@@ -268,7 +268,8 @@ def valida_transazioni(tr, isin_ammessi):
             raise ValueError(f"«transazioni» n. {k}: l'ISIN «{isin}» non è tra i titoli del portafoglio (aggiungilo con peso 0 se l'hai già venduto).")
         data = x.get("data")
         try:
-            datetime.date.fromisoformat(str(data))
+            if not isinstance(data, str) or datetime.date.fromisoformat(data).isoformat() != data:
+                raise ValueError
         except ValueError:
             raise ValueError(f"«transazioni» n. {k} ({isin}): «data» deve essere AAAA-MM-GG.")
         tipo = x.get("tipo")
@@ -1236,6 +1237,9 @@ class Portafogli:
 
 
 # ---- server locale: solo 127.0.0.1
+MAX_JSON_PORTAFOGLIO = 2 * 1024 * 1024  # spazio per 5000 movimenti, anche con JSON indentato
+
+
 def crea_server(prezzi, porta, portafogli):
     ammessi = {f"127.0.0.1:{porta}", f"localhost:{porta}"}
 
@@ -1340,7 +1344,7 @@ def crea_server(prezzi, porta, portafogli):
             percorso = self.path.split("?")[0]
             if percorso in ("/api/salva", "/api/elimina", "/api/cartella", "/api/modifica", "/api/annulla-proposte"):
                 try:
-                    r = self.corpo_json(65536)
+                    r = self.corpo_json(MAX_JSON_PORTAFOGLIO if percorso == "/api/salva" else 65536)
                     if percorso == "/api/annulla-proposte":
                         return self.invia(200, portafogli.annulla_proposte(r.get("file")))
                     if percorso == "/api/modifica":
@@ -1364,7 +1368,7 @@ def crea_server(prezzi, porta, portafogli):
                 return self.invia(200, nuovo)
             if percorso == "/api/salva-titoli":
                 n = int(self.headers.get("Content-Length") or 0)
-                if n > 65536:
+                if n > MAX_JSON_PORTAFOGLIO:
                     return self.invia(413, {"errore": "richiesta troppo grande"})
                 corpo = self.rfile.read(n)
 
@@ -1379,7 +1383,7 @@ def crea_server(prezzi, porta, portafogli):
                 return self.flusso(salva_titoli)
             if percorso == "/api/bozza":
                 n = int(self.headers.get("Content-Length") or 0)
-                if n > 65536:
+                if n > MAX_JSON_PORTAFOGLIO:
                     return self.invia(413, {"errore": "richiesta troppo grande"})
                 corpo = self.rfile.read(n)
 
@@ -1394,7 +1398,7 @@ def crea_server(prezzi, porta, portafogli):
                 return self.flusso(bozza)
             if percorso == "/api/crea":
                 n = int(self.headers.get("Content-Length") or 0)
-                if n > 65536:
+                if n > MAX_JSON_PORTAFOGLIO:
                     return self.invia(413, {"errore": "richiesta troppo grande"})
                 corpo = self.rfile.read(n)
 

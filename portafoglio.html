@@ -467,7 +467,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
 <script>
 const D = JSON.parse(document.getElementById("dati").textContent);
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const nf = (v, d = 0) => v.toLocaleString("it-IT", { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: "always" });
+const nf = (v, d = 0) => v == null ? "—" : v.toLocaleString("it-IT", { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: "always" });
 const eur = (v, d = 0) => nf(v, d) + " €", pct = (v, d = 1) => nf(v * 100, d) + "%", sgn = (v, d = 1) => (v > 0.00005 ? "+" : "") + pct(v, d), sgnE = (v, d = 0) => (v > 0.5 / Math.pow(10, d) ? "+" : "") + eur(v, d);
 /* ---------- «i»: spiegazione di ogni dato importante (descrizione, come si legge, valori tipici) ---------- */
 const INFO = {
@@ -482,7 +482,7 @@ const INFO = {
   v_pannello: { t: "Valutazione del portafoglio", d: "Un quadro di indicatori oggettivi calcolati con i dati già presenti nell'app, ciascuno con un semaforo rispetto a soglie che puoi cambiare.", l: "Verde: dentro il limite. Giallo: vicino al limite. Rosso: fuori. Non è un voto unico: serve a vedere dove sono i punti deboli.", v: "Le soglie predefinite sono convenzioni prudenti: adattale al tuo obiettivo e alla tua tolleranza al rischio." },
   v_vol: { t: "Rischio (volatilità annua)", d: "Quanto oscillano i rendimenti in un anno (deviazione standard annualizzata).", l: "Più è alta, più il valore sale e scende. Una volatilità del 10% significa oscillazioni tipiche di ±10% in un anno.", v: "Obbligazionario 2–5%; misto 7–12%; azionario mondiale 14–18%; settoriali 20–40%." },
   v_dd: { t: "Perdita massima storica", d: "La discesa più grande dal massimo precedente al minimo nel periodo osservato.", l: "È il test più concreto del rischio: trasformalo in euro sul tuo capitale e chiediti se lo sopporteresti.", v: "Misto −10/−20%; azionario −25/−35%; nelle crisi gravi fino a −50%." },
-  v_sharpe: { t: "Indice di Sharpe", d: "Rendimento oltre il tasso senza rischio (2%) per ogni unità di rischio: (rendimento − 2%) ÷ volatilità.", l: "Più è alto, più rendimento ottieni per ogni punto di rischio. Confronta solo portafogli sullo stesso periodo.", v: "Sotto 0,3 debole; 0,4–0,7 normale; sopra 0,8 ottimo (ma spesso merito del periodo)." },
+  v_sharpe: { t: "Indice di Sharpe", d: "Rendimento medio aritmetico annualizzato, meno il tasso senza rischio del 2%, diviso per la volatilità annua. Sulla frontiera lo Sharpe atteso usa le stime della modalità selezionata.", l: "Più è alto, più rendimento ottieni per ogni punto di rischio. Confronta solo portafogli sullo stesso periodo.", v: "Sotto 0,3 debole; 0,4–0,7 normale; sopra 0,8 ottimo (ma spesso merito del periodo)." },
   v_gap: { t: "Distanza dalla frontiera", d: "Quanto rendimento in più darebbe la frontiera efficiente a parità di rischio, con gli stessi fondi e gli stessi limiti.", l: "0 = sei sulla curva. Più la distanza è grande, più rendimento storico lasci per strada a quel rischio.", v: "Entro 2 punti è vicino; oltre 4 è lontano. Una certa distanza è normale se diversifichi."},
   v_neff: { t: "Fondi effettivi", d: "Quanti fondi di peso uguale darebbero la stessa concentrazione: 1 ÷ somma dei pesi al quadrato.", l: "Se hai 10 fondi ma uno pesa il 60%, i fondi effettivi sono pochi. Conta come sono distribuiti i pesi, non quanti fondi hai.", v: "Sotto 3,5 concentrato; 5–8 buono; con 6–10 ETF è tipico 4–7." },
   v_dr: { t: "Diversificazione (DR)", d: "Rapporto tra la media pesata dei rischi dei singoli fondi e il rischio del portafoglio.", l: "1 = i fondi si muovono tutti insieme. Più sale, più si compensano tra loro.", v: "1,1–1,2 poco diversificato; 1,3–1,5 buono; oltre 1,6 raro con soli ETF azionari." },
@@ -513,7 +513,7 @@ const INFO = {
   c_valute: { t: "Valute dei titoli", d: "In quali valute sono espressi i titoli sottostanti. Anche se il fondo è in euro, il rischio cambio resta.", l: "Se il dollaro si indebolisce, i titoli in dollari valgono meno in euro (salvo copertura).", v: "Con ETF mondiali il dollaro pesa 40–60% della parte azionaria." },
   c_titoli: { t: "Primi titoli azionari", d: "I singoli titoli più pesanti sommando tutti i fondi.", l: "Mostra le concentrazioni nascoste: lo stesso titolo può stare in più fondi.", v: "In un ETF mondiale i primi titoli valgono 3–6% ciascuno." },
   c_obbl: { t: "Obbligazioni per paese dell'emittente", d: "Chi ha emesso le obbligazioni che possiedi, per paese.", l: "Una forte concentrazione in uno Stato o in un'area aumenta il rischio di credito e di cambio.", v: "Euro-governativi: Italia, Francia, Germania, Spagna; globali: USA ~40%." },
-  f_front: { t: "Frontiera efficiente", d: "La curva dei portafogli con il rendimento più alto possibile per ogni livello di rischio, usando solo i tuoi fondi e i limiti scelti.", l: "Un punto sotto la curva rende meno di un altro con lo stesso rischio. È calcolata sul passato: dà un orientamento, non un obiettivo.", v: "Stare entro 2–3 punti dalla curva è normale se diversifichi." },
+  f_front: { t: "Frontiera efficiente", d: "La curva stima il rendimento atteso per ciascun livello di rischio con i limiti scelti. Media e covarianza sono calcolate sui rendimenti a cinque sedute della finestra selezionata e annualizzate. La modalità prudente avvicina le medie dei fondi alla media complessiva.", l: "Un punto sotto la curva rende meno di un altro con lo stesso rischio. È calcolata sul passato: dà un orientamento, non un obiettivo.", v: "Stare entro 2–3 punti dalla curva è normale se diversifichi." },
   f_incertezza: { t: "Quanta incertezza vuoi accettare", d: "Cursore sulla frontiera: a sinistra meno rischio e rendimento più basso, a destra più rischio e rendimento più alto.", l: "Muovilo e guarda sotto cosa cambia: rendimento, rischio, perdita massima.", v: "Scegli il livello di perdita massima che sopporteresti, non quello di rendimento che vorresti." },
   r_quota: { t: "Quota per classe", d: "Limite minimo e massimo che puoi imporre alla quota di azioni, obbligazioni e materie prime nel portafoglio.", l: "Trascina i due cursori: la frontiera si ricalcola solo con portafogli dentro questi limiti.", v: "Predefinito 0–100%: nessun limite." },
   r_totale: { t: "Totale dell'investimento da raggiungere", d: "L'importo totale che vuoi avere investito a fine ribilanciamento.", l: "La differenza con quello che hai ora è la somma da investire (o da disinvestire se è negativa).", v: "Predefinito: il valore dell'investimento del portafoglio." },
@@ -561,7 +561,7 @@ const VUOTO = !(D.funds && D.funds.length);  // modello senza portafoglio: si mo
 $("#titolo").textContent = NOMEPF; $("#vtag").textContent = META.modello ? "modello" : VERS; document.title = NOMEPF + (META.modello ? "" : " · " + VERS);
 if (META.descrizione) { $("#sub").textContent = META.descrizione; $("#sub").hidden = false; }
 if (VUOTO) { document.body.classList.add("vuoto"); $("#start").hidden = false; $("#scarica-json").hidden = true; $("#report-pdf").hidden = true; }
-(D.funds || []).forEach((f) => { f.ter = f.ter ?? 0; f.mix = Object.assign({ aree: {}, settori: {}, valute: {}, paesi: [], top: [], nt: 0 }, f.mix || {}); f.cls = f.cls || "Azionario"; f.ruolo = f.ruolo || "Satellite"; f.tipo = f.tipo || f.cls; });
+(D.funds || []).forEach((f) => { f.mix = Object.assign({ aree: {}, settori: {}, valute: {}, paesi: [], top: [], nt: 0 }, f.mix || {}); f.cls = f.cls || "Azionario"; f.ruolo = f.ruolo || "Satellite"; f.tipo = f.tipo || f.cls; });
 $("#nfondi").textContent = (D.funds || []).length; if (META.nota_composizione) $("#nota-comp").textContent += " " + META.nota_composizione;
 const F = D.funds, NF = F.length, BASE = D.meta.base, RF = D.meta.rf, AMT = D.meta.amount;
 const COLR = new Proxy({ Nucleo: "var(--c1)", Emergenti: "var(--c4)", Satellite: "var(--c2)", Obbligazioni: "var(--c3)", Oro: "var(--oro)", "Materie prime": "var(--oro)" }, { get: (o, k) => o[k] || "var(--c8)" });
@@ -594,7 +594,7 @@ let BOZZA = null;  // simulazione di un punto della frontiera: { w, q0, lots, es
 const salva = () => { try { localStorage.setItem(KEY, JSON.stringify(BOZZA && ST.esempio ? { ...ST, lots: BOZZA.lots } : ST)); } catch (e) {} };
 
 /* ---------- serie, rendimenti, covarianze ---------- */
-let DATES = [], PX = [], RD = [], MU = [], COV = [], MUW = [], COVW = [], LMAX = 1, LIVE = null;
+let DATES = [], PX = [], RD = [], MU = [], COV = [], MUW = [], COVW = [], LIVE = null;
 function costruisci() {
   DATES = D.dates.slice(); PX = F.map((f) => D.px[f.s].slice());
   const st = (LIVE && LIVE.storico) || {};
@@ -624,7 +624,6 @@ function momenti() {
   const n5 = R5.length, m = F.map((_, i) => sum(R5.map((r) => r[i])) / n5), k = 252 / 5;
   MUW = m.map((x) => x * k);
   COVW = F.map((_, a) => F.map((_, b) => { let s = 0; for (let t = 0; t < n5; t++) s += (R5[t][a] - m[a]) * (R5[t][b] - m[b]); return (s / (n5 - 1)) * k; }));
-  let v = F.map(() => 1); for (let it = 0; it < 60; it++) { const u = COVW.map((r) => sum(r.map((c, j) => c * v[j]))); const nrm = Math.hypot(...u) || 1; v = u.map((x) => x / nrm); LMAX = nrm; }
 }
 function serie(w, i0 = 0) { const out = [1]; let v = 1; for (let t = i0 + 1; t < DATES.length; t++) { const rd = RD[t]; let r = 0; for (let i = 0; i < NF; i++) r += w[i] * rd[i]; v *= 1 + r; out.push(v); } return out; }
 function statistiche(w, i0 = 0) {
@@ -633,7 +632,7 @@ function statistiche(w, i0 = 0) {
   const r5 = []; for (let t = 5; t < n; t++) r5.push(v[t] / v[t - 5] - 1);
   const mean = sum(r5) / r5.length, sd = Math.sqrt(sum(r5.map((x) => (x - mean) * (x - mean))) / (r5.length - 1)), vol = sd * Math.sqrt(252 / 5);
   const cagr = Math.pow(v[n - 1], 252 / (n - 1)) - 1;
-  return { v, cagr, vol, sharpe: vol ? (cagr - RF) / vol : 0, dd, da: DATES[i0 + t0], a: DATES[i0 + t1] };
+  return { v, cagr, vol, sharpe: vol > 1e-12 ? (mean * (252 / 5) - RF) / vol : null, dd, da: DATES[i0 + t0], a: DATES[i0 + t1] };
 }
 function ddIn(v, i0, da, a) { let mx = 0, dd = 0; for (let t = 0; t < v.length; t++) { const d = DATES[i0 + t]; if (d < da || d > a) continue; if (v[t] > mx) mx = v[t]; dd = Math.min(dd, v[t] / mx - 1); } return dd; }
 function anniRend(v, i0 = 0) { const out = {}; const last = DATES[DATES.length - 1].slice(0, 4); for (let y = +DATES[i0].slice(0, 4); y <= +last; y++) { const fine = lastIdx(y + "-12-31"), ini = lastIdx((y - 1) + "-12-31"); if (fine < 0) continue; const a = ini >= i0 ? v[ini - i0] : v[0], b = v[Math.min(fine, DATES.length - 1) - i0]; if (b != null && a) out[y] = b / a - 1; } return out; }
@@ -645,7 +644,9 @@ const pesiPiano = () => WPROP || F.map((f) => f.w);
 const pesiOrig = () => (BOZZA ? BOZZA.w : pesiPiano());
 function infoLotto(i, lot) {
   const q = +lot.q; if (!(q > 0)) return null; if (!lot.d) return { err: "manca la data" };
-  const t = lastIdx(lot.d); if (t < 0) return { err: "prima dell'inizio dello storico (" + dataIt(DATES[0]) + ")" };
+  const indice = lastIdx(lot.d);
+  if (indice < 0 && !(+lot.p > 0)) return { err: "movimento precedente allo storico: inserisci il prezzo eseguito" };
+  const t = Math.max(0, indice);  // la posizione esiste già al primo giorno del grafico
   const pr = +lot.p > 0 ? +lot.p : PX[i][t]; return { q, t, pr, costo: q * pr, tipo: lot.t === "v" ? "v" : "a", dd: lot.d, avv: lot.d > DATES[DATES.length - 1] ? "data oltre l'ultimo prezzo: uso l'ultimo" : "" };
 }
 function posizioni() {
@@ -701,14 +702,21 @@ const VAL_SPEC = [
 ];
 const valSoglia = (s) => ({ ...s, ...((ST.val || {})[s.k] || {}) });
 function divers(w) {  // fondi effettivi, rapporto di diversificazione e contributo al rischio di ciascun fondo
-  const sw = COV.map((r) => sum(r.map((x, j) => x * w[j]))), v = sum(w.map((x, i) => x * sw[i]));
-  return { neff: 1 / sum(w.map((x) => x * x)), dr: v > 0 ? sum(w.map((x, i) => x * Math.sqrt(COV[i][i]))) / Math.sqrt(v) : 1, rc: w.map((x, i) => (v > 0 ? (x * sw[i]) / v : 0)) };
+  const sw = COVW.map((r) => sum(r.map((x, j) => x * w[j]))), v = sum(w.map((x, i) => x * sw[i]));
+  return { neff: 1 / sum(w.map((x) => x * x)), dr: v > 0 ? sum(w.map((x, i) => x * Math.sqrt(COVW[i][i]))) / Math.sqrt(v) : 1, rc: w.map((x, i) => (v > 0 ? (x * sw[i]) / v : 0)) };
+}
+function terMedio(w) {
+  if (F.some((f, i) => w[i] > 1e-10 && !Number.isFinite(f.ter))) return null;
+  return sum(F.map((f, i) => w[i] * (f.ter ?? 0)));
 }
 function valDati(w) {
   const i0 = FRI0(), st = statistiche(w, i0), d = divers(w), M = mixPort(w), aree = Object.entries(M.aree).filter(([k]) => k !== "Oro" && k !== "Altro");
-  let gap = null; const P = FRONT && !FRONT.err && FRONT.pts && FRONT.pts.length ? FRONT.pts : null;
-  if (P && st.vol >= P[0].vol && st.vol <= P[P.length - 1].vol) { let j = 1; while (j < P.length - 1 && P[j].vol < st.vol) j++; const a = P[j - 1], b = P[j], rr = a.ret + ((b.ret - a.ret) * (st.vol - a.vol)) / (b.vol - a.vol || 1); gap = Math.max(0, (rr - st.cagr) * 100); }
-  return { vol: st.vol * 100, dd: -st.dd * 100, sharpe: st.sharpe, gap, neff: d.neff, dr: d.dr, pmax: Math.max(...w) * 100, rcmax: Math.max(...d.rc) * 100, ter: sum(F.map((f, i) => w[i] * f.ter)), tech: (M.settori["Tecnologia"] || 0) * 100, area: aree.length ? Math.max(...aree.map((x) => x[1])) * 100 : 0, azioni: perClasse(w).Azionario * 100, n: w.filter((x) => x > 0.005).length };
+  const modello = metricheFrontiera(w); const P = FRONT && !FRONT.err && FRONT.pts && FRONT.pts.length ? FRONT.pts : null;
+  const rr = rendimentoPariRischio(P, modello.vol);
+  const gap = rr === null ? null : Math.max(0, (rr - modello.ret) * 100);
+  return { vol: modello.vol * 100, dd: -st.dd * 100, sharpe: modello.vol > 1e-12 ? (sum(w.map((x, i) => x * MUW[i])) - RF) / modello.vol : null, gap, neff: d.neff, dr: d.dr, pmax: Math.max(...w) * 100, rcmax: Math.max(...d.rc) * 100, ter: terMedio(w),
+    tech: F.some((f, i) => w[i] > 1e-10 && f.cls === "Azionario" && !Object.keys(f.mix.settori).length) ? null : (M.settori["Tecnologia"] || 0) * 100,
+    area: F.some((f, i) => w[i] > 1e-10 && !Object.keys(f.mix.aree).length) ? null : aree.length ? Math.max(...aree.map((x) => x[1])) * 100 : 0, azioni: perClasse(w).Azionario * 100, n: w.filter((x) => x > 0.005).length };
 }
 function valStato(s, v) {  // "v" verde, "g" giallo, "r" rosso, "n" non calcolabile
   if (v == null || !isFinite(v)) return "n";
@@ -732,11 +740,11 @@ function disegnaValutazione() {
   const { s: sel, ha } = valSelezione(), w = valPesi(sel);
   $("#val-sel").hidden = !(ha.piano || ha.obiettivo); $('#val-sel [data-vs="piano"]').hidden = !ha.piano; $('#val-sel [data-vs="obiettivo"]').hidden = !ha.obiettivo;
   $$("#val-sel button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.vs === sel)));
-  const dati = valDati(w), conta = { v: 0, g: 0, r: 0 };
+  const dati = valDati(w), conta = { v: 0, g: 0, r: 0, n: 0 };
   const sogl = (s) => (s.dir === "intervallo" ? `verde tra ${s.ok[0]}% e ${s.ok[1]}%, giallo entro ${s.ko} punti` : s.dir === "basso" ? `verde fino a ${nf(s.ok, s.d)}${s.u}, rosso oltre ${nf(s.ko, s.d)}${s.u}` : `verde da ${nf(s.ok, s.d)}, rosso sotto ${nf(s.ko, s.d)}`);
-  el.innerHTML = VAL_SPEC.map((b) => { const s = valSoglia(b), v = dati[s.k], st = valStato(s, v); if (st !== "n") conta[st]++;
+  el.innerHTML = VAL_SPEC.map((b) => { const s = valSoglia(b), v = dati[s.k], st = valStato(s, v); conta[st]++;
     return `<div class="val-r"><span class="val-d ${st}" title="${{ v: "Nei limiti", g: "Vicino al limite", r: "Fuori dai limiti", n: "Non calcolabile" }[st]}"></span><span>${s.t}${inf("v_" + s.k)}</span><span class="val-v">${v == null || !isFinite(v) ? "—" : nf(v, s.d) + s.u}</span><span class="val-s">${sogl(s)}</span></div>`; }).join("");
-  $("#val-sum").innerHTML = `<span><b style="color:var(--good)">${conta.v}</b> nei limiti</span><span><b style="color:var(--warn)">${conta.g}</b> vicini al limite</span><span><b style="color:var(--bad)">${conta.r}</b> fuori</span>`;
+  $("#val-sum").innerHTML = `<span><b style="color:var(--good)">${conta.v}</b> nei limiti</span><span><b style="color:var(--warn)">${conta.g}</b> vicini al limite</span><span><b style="color:var(--bad)">${conta.r}</b> fuori</span>${conta.n ? `<span>${conta.n} non calcolabili</span>` : ""}`;
   $("#val-nota").textContent = (sel === "obiettivo" ? "sull'obiettivo del ribilanciamento" : sel === "piano" ? "sul piano proposto (investito + da investire)" : VAL > 0 ? "sul portafoglio corrente (solo investito)" : "sul piano") + " · dati di " + dataIt(DATES[FRI0()]) + " – " + dataIt(DATES[DATES.length - 1]);
   disegnaQualita(w);
 }
@@ -779,30 +787,78 @@ function verifica(V) {
   if (a > 1 + 1e-9 || b < 1 - 1e-9) return "I vincoli non permettono di arrivare al 100%: somma minima " + nf(a * 100, 0) + "%, somma massima " + nf(b * 100, 0) + "%.";
   return null;
 }
-function proietta(y, V) {
-  const R = Math.max(...y.map(Math.abs)) + 2, G = V.G, w = new Array(NF);
-  const sg = (g, sh) => { let s = 0; for (const i of G[g]) s += Math.min(V.hi[i], Math.max(V.lo[i], y[i] - sh)); return s; };
-  const shiftG = (g, nu) => {
-    const s0 = sg(g, nu);
-    if (s0 > V.GU[g] + 1e-13) { let a = 0, b = R; for (let k = 0; k < 36; k++) { const m = (a + b) / 2; if (sg(g, nu + m) > V.GU[g]) a = m; else b = m; } return (a + b) / 2; }
-    if (s0 < V.GL[g] - 1e-13) { let a = -R, b = 0; for (let k = 0; k < 36; k++) { const m = (a + b) / 2; if (sg(g, nu + m) < V.GL[g]) b = m; else a = m; } return (a + b) / 2; }
-    return 0;
-  };
-  const tot = (nu) => { let s = 0; for (let g = 0; g < G.length; g++) s += sg(g, nu + shiftG(g, nu)); return s; };
-  let a = -R, b = R; for (let k = 0; k < 40; k++) { const m = (a + b) / 2; if (tot(m) > 1) a = m; else b = m; }
-  const nu = (a + b) / 2;
-  for (let g = 0; g < G.length; g++) { const m = shiftG(g, nu); for (const i of G[g]) w[i] = Math.min(V.hi[i], Math.max(V.lo[i], y[i] - nu - m)); }
+// Estremo a massimo rendimento: soddisfa prima i minimi di classe, poi assegna il residuo.
+function massimoLineare(V, mu) {
+  const w = V.lo.slice(), gruppi = V.G.map(g => sum(g.map(i => w[i])));
+  const ordine = mu.map((_, i) => i).sort((a, b) => mu[b] - mu[a]);
+  function assegna(i, g, spazio) {
+    const incremento = Math.max(0, Math.min(spazio, V.hi[i] - w[i]));
+    w[i] += incremento;
+    gruppi[g] += incremento;
+  }
+  for (const i of ordine) {
+    const g = V.gruppo[i];
+    assegna(i, g, V.GL[g] - gruppi[g]);
+  }
+  for (const i of ordine) {
+    const g = V.gruppo[i];
+    assegna(i, g, Math.min(1 - sum(w), V.GU[g] - gruppi[g]));
+  }
   return w;
 }
-function risolvi(gamma, w0, V, mu) {
-  const step = 1 / Math.max(gamma * LMAX, 0.05); let x = w0.slice(), y = x.slice(), tk = 1;
-  for (let it = 0; it < 300; it++) {
-    const yy = y.map((v, i) => { let s = 0; for (let j = 0; j < NF; j++) s += COVW[i][j] * y[j]; return v + step * (mu[i] - gamma * s); });
-    const z = proietta(yy, V), tn = (1 + Math.sqrt(1 + 4 * tk * tk)) / 2; let d = 0;
-    for (let i = 0; i < NF; i++) d += Math.abs(z[i] - x[i]);
-    y = z.map((v, i) => v + ((tk - 1) / tn) * (v - x[i])); x = z; tk = tn; if (d < 1e-9) break;
+
+function pesiAmmessi(w, V) {
+  const entro = (x, a, b) => Number.isFinite(x) && x >= a - 1e-8 && x <= b + 1e-8;
+  return entro(sum(w), 1, 1) && w.every((x, i) => entro(x, V.lo[i], V.hi[i])) &&
+    V.G.every((g, k) => entro(sum(g.map(i => w[i])), V.GL[k], V.GU[k]));
+}
+
+// Minimizza varianza/2 - premio * rendimento con scambi di peso ammissibili.
+// Sugli ex aequo dell'estremo a massimo rendimento si minimizza solo la varianza.
+function risolvi(premio, iniziale, V, mu, soloPari = false) {
+  const w = iniziale.slice();
+  for (let it = 0; it < 5000; it++) {
+    const classe = V.G.map(g => sum(g.map(i => w[i])));
+    const grad = COVW.map((r, i) => sum(r.map((c, j) => c * w[j])) - premio * mu[i]);
+    let migliore = 0, da = -1, a = -1, passo = 0;
+    for (let i = 0; i < NF; i++) for (let j = 0; j < NF; j++) {
+      const delta = grad[i] - grad[j];
+      if (delta <= 0 || (soloPari && mu[i] !== mu[j])) continue;
+      const g = V.gruppo[i], h = V.gruppo[j];
+      let spazio = Math.min(w[i] - V.lo[i], V.hi[j] - w[j]);
+      if (g !== h) spazio = Math.min(spazio, classe[g] - V.GL[g], V.GU[h] - classe[h]);
+      if (spazio <= 1e-13) continue;
+      const curva = Math.max(0, COVW[i][i] + COVW[j][j] - 2 * COVW[i][j]);
+      const t = curva > 0 ? Math.min(spazio, delta / curva) : spazio;
+      const guadagno = t * (delta - 0.5 * curva * t);
+      if (guadagno > migliore) { migliore = guadagno; da = i; a = j; passo = t; }
+    }
+    if (migliore <= 1e-18) return w;
+    w[da] -= passo;
+    w[a] += passo;
   }
-  return x;
+  throw new Error("Il calcolo della frontiera non è convergente con questi dati.");
+}
+
+function rendimentiAttesi() {
+  const media = sum(MUW) / NF;
+  return ST.prud ? MUW.map(x => (x + media) / 2) : MUW;
+}
+
+function metricheFrontiera(w, mu = rendimentiAttesi()) {
+  const ret = sum(mu.map((r, i) => w[i] * r));
+  const varianza = sum(COVW.map((r, i) => w[i] * sum(r.map((v, j) => w[j] * v))));
+  const vol = Math.sqrt(Math.max(0, varianza));
+  return { w, ret, vol, sharpe: vol > 1e-12 ? (ret - RF) / vol : null };
+}
+
+function rendimentoPariRischio(P, vol) {
+  if (!P || !P.length || vol < P[0].vol - 1e-10 || vol > P[P.length - 1].vol + 1e-10) return null;
+  const j = P.findIndex(p => p.vol >= vol);
+  if (j < 0) return P[P.length - 1].ret;
+  if (j === 0) return P[0].ret;
+  const a = P[j - 1], b = P[j];
+  return a.ret + (b.ret - a.ret) * (vol - a.vol) / (b.vol - a.vol);
 }
 let FRONT = null, FRSEQ = 0, FIXC = null;
 /* due casi con la composizione attuale per classe (azioni / obbligazioni / materie prime) tenuta ferma: rischio minimo e rendimento massimo, con i limiti per fondo dei vincoli */
@@ -812,17 +868,48 @@ async function calcolaFrontiera() {
   if (err) { FRONT = { err, pts: [] }; disegnaFrontiera(); return; }
   $("#frstato").textContent = "Calcolo della frontiera…";
   await new Promise((r) => setTimeout(r, 20));
-  const i0f = FRI0(), mm = sum(MUW) / NF, mu = ST.prud ? MUW.map((x) => 0.5 * x + 0.5 * mm) : MUW, pts = []; let w = proietta(F.map(() => 1 / NF), V); const NP = 200;
-  for (let k = 0; k < NP; k++) {
-    const gamma = Math.exp(Math.log(3000) - (k * Math.log(3000 / 0.03)) / (NP - 1)); w = risolvi(gamma, w, V, mu); const s = statistiche(w, i0f);
-    pts.push({ w: w.slice(), ret: s.cagr, vol: s.vol, sharpe: s.sharpe, dd: s.dd });
-    if (k % 20 === 19) { await new Promise((r) => setTimeout(r, 0)); if (seq !== FRSEQ) return; }
+  const mu = rendimentiAttesi(), pts = [];
+  V.gruppo = Array(NF);
+  V.G.forEach((g, k) => g.forEach(i => { V.gruppo[i] = k; }));
+  try {
+    const aggiungi = w => {
+      if (!pesiAmmessi(w, V)) throw new Error("I pesi calcolati non rispettano i vincoli.");
+      const punto = metricheFrontiera(w, mu);
+      pts.push(punto);
+      return punto;
+    };
+    const max = aggiungi(risolvi(0, massimoLineare(V, mu), V, mu, true));
+    const min = aggiungi(risolvi(0, max.w, V, mu));
+    const tratti = [[min, max]];
+    // Nel piano (rendimento, varianza) la tangente parallela alla corda
+    // individua un portafoglio intermedio ottimo per quel premio.
+    for (let k = 0; k < tratti.length && k < 127; k++) {
+      const [a, b] = tratti[k], dr = b.ret - a.ret;
+      if (dr <= 1e-12 || b.vol <= a.vol + 1e-12) continue;
+      const premio = (b.vol ** 2 - a.vol ** 2) / (2 * dr);
+      const medio = aggiungi(risolvi(premio, a.w.map((x, i) => (x + b.w[i]) / 2), V, mu));
+      if (medio.ret > a.ret + 1e-12 && medio.ret < b.ret - 1e-12)
+        tratti.push([a, medio], [medio, b]);
+      if (k % 16 === 15) { await new Promise(r => setTimeout(r, 0)); if (seq !== FRSEQ) return; }
+    }
+  } catch (e) {
+    FRONT = { err: e.message, pts: [] };
+    $("#frstato").textContent = "";
+    disegnaFrontiera();
+    return;
   }
-  pts.sort((a, b) => a.vol - b.vol); const full = []; for (const p of pts) if (!full.length || p.ret > full[full.length - 1].ret + 1e-5) full.push(p);
-  const shF = full.reduce((a, p, i) => (p.sharpe > full[a].sharpe ? i : a), 0), span = full[full.length - 1].vol - full[0].vol, eff = []; full.forEach((p, i) => { if (!eff.length || i === full.length - 1 || i === shF || p.vol - eff[eff.length - 1].vol >= span / 60) eff.push(p); });
+  pts.sort((a, b) => a.vol - b.vol || b.ret - a.ret);
+  const eff = [];
+  for (const p of pts) {
+    const ultimo = eff[eff.length - 1];
+    if (!ultimo || p.ret > ultimo.ret + 1e-12) {
+      if (ultimo && p.vol <= ultimo.vol + 1e-12) eff.pop();
+      eff.push(p);
+    }
+  }
   if (seq !== FRSEQ) return;
   const prima = FRONT && FRONT.pts ? FRONT.pts.length : 0;
-  FRONT = { pts: eff, sharpe: eff.reduce((a, p, i) => (p.sharpe > eff[a].sharpe ? i : a), 0), minvar: 0 }; $("#frstato").textContent = "";
+  FRONT = { pts: eff, sharpe: eff.reduce((a, p, i) => ((p.sharpe ?? -Infinity) > (eff[a].sharpe ?? -Infinity) ? i : a), 0), minvar: 0 }; $("#frstato").textContent = "";
   if (typeof SEL === "number") SEL = prima > 1 ? Math.max(0, Math.min(eff.length - 1, Math.round((SEL / (prima - 1)) * (eff.length - 1)))) : Math.min(SEL, eff.length - 1);  // la curva è cambiata (altri dati o vincoli): si resta nello stesso punto relativo
   if (ST.rib.t === "analisi") { const A = analisiFrontiera(); if (A && A.best >= 0) SEL = A.best; disegnaFrontiera(); aggiornaRib(); return; }  // criterio «Analisi»: il punto si rivaluta sulla curva nuova
   disegnaFrontiera(); if (SEL !== "tuo") proponi(); else aggiornaRib();
@@ -928,7 +1015,7 @@ function disegnaMix() {
 
 /* ---------- riepilogo, posizioni, tabella ---------- */
 function disegnaKpi() {
-  const s = statistiche(WCUR), ter = sum(F.map((f, i) => WCUR[i] * f.ter)) / 100, pl = VAL - INV + REAL, last = DATES[DATES.length - 1];
+  const s = statistiche(WCUR), ter = terMedio(WCUR), pl = VAL - INV + REAL, last = DATES[DATES.length - 1];
   const fl = []; POS.forEach((p) => p.lots.forEach((x) => { if (x && !x.err) fl.push({ t: new Date(x.dd).getTime(), v: x.tipo === "v" ? (x.qeff ?? x.q) * x.pr : -x.costo }); })); fl.sort((a, b) => a.t - b.t); let xi = null;
   if (fl.length && VAL > 0 && new Date(last).getTime() - fl[0].t > 30 * 864e5) { fl.push({ t: new Date(last).getTime(), v: VAL }); xi = xirr(fl); }
   const hasPos = VAL > 0 || ACQ > 0, planVal = sum(F.map((f, i) => f.q0 * PX[i][PX[i].length - 1]));  // senza acquisti: il piano d'esempio ai prezzi correnti
@@ -941,7 +1028,7 @@ function disegnaKpi() {
     ["Risultato", hasPos ? `<span class="${cls(pl)}">${sgnE(pl)}</span>` : "—", hasPos && INV > 0 ? `<span class="${cls(pl)}">${sgn(pl / INV, 2)}</span> sull'investito` + (REAL !== 0 ? ` · realizzato ${sgnE(REAL)}` : "") + (xi == null ? "" : ` · <span class="${cls(xi)}">${sgn(xi)}</span> annuo (XIRR)`) : "al " + dataIt(last)],
     ["Rendita strategia", rs == null ? "—" : `<span class="${cls(rs)}">${sgn(rs)}</span>`, rs == null ? "nessun acquisto inserito" : "1 € su ogni titolo dal primo acquisto · " + strat.length + " titoli"],
     ["Rendimento storico", pct(s.cagr), "annuo composto · vol. " + pct(s.vol) + " · Sharpe " + nf(s.sharpe, 2)],
-    ["Perdita massima", pct(s.dd), "storica: dal " + dataIt(s.da) + " al " + dataIt(s.a)], ["Costo annuo", pct(ter, 2), hasPos ? "TER medio ≈ " + eur(VAL * ter) + " all'anno" : "TER medio dei fondi"], ["Diversificazione", nf(dr, 2), "fondi effettivi " + nf(neff, 1) + " su " + NF]].map((k) => `<div><div class="l">${k[0]}${inf(KINFO[k[0]])}</div><div class="v">${k[1]}</div><div class="n">${k[2]}</div></div>`).join("");
+    ["Perdita massima", pct(s.dd), "storica: dal " + dataIt(s.da) + " al " + dataIt(s.a)], ["Costo annuo", ter == null ? "—" : pct(ter / 100, 2), hasPos && ter != null ? "TER medio ≈ " + eur(VAL * ter / 100) + " all'anno" : "TER medio dei fondi"], ["Diversificazione", nf(dr, 2), "fondi effettivi " + nf(neff, 1) + " su " + NF]].map((k) => `<div><div class="l">${k[0]}${inf(KINFO[k[0]])}</div><div class="v">${k[1]}</div><div class="n">${k[2]}</div></div>`).join("");
   $("#banner").innerHTML = ST.esempio ? `<div class="banner"><span>Valori di esempio: il piano di acquisto da ${eur(AMT)} ai prezzi del ${dataIt(BASE)}. Sostituiscili con i tuoi acquisti.</span><button class="btn sec small" id="azzera" type="button">Inserisci i miei acquisti</button></div>` : "";
   const az = $("#azzera"); if (az) az.onclick = () => apriModTit();  // gli acquisti si inseriscono in «Modifica portafoglio»
 }
@@ -965,24 +1052,24 @@ let SEL = "tuo";
 function disegnaFrontiera(dalCursore) {
   setTimeout(disegnaValutazione, 0);  // la distanza dalla frontiera si aggiorna con la curva
   const box = $("#front"), hbox = $("#front-home"); if (!FRONT) return; if (FRONT.err) { box.innerHTML = hbox.innerHTML = `<p class="lerr">${esc(FRONT.err)}</p>`; $("#fcomp").innerHTML = ""; $("#fleg").innerHTML = $("#fleg-home").innerHTML = ""; return; }
-  const P = FRONT.pts, tuo = statistiche(WCUR, FRI0()), ob = statistiche(pesiOrig(), FRI0()), sh = P[FRONT.sharpe], mv = P[0], fx = fissa(), fxp = fx.pts || [], ANA = analisiFrontiera();
+  const P = FRONT.pts, tuo = metricheFrontiera(WCUR), ob = metricheFrontiera(pesiOrig()), sh = P[FRONT.sharpe], mv = P[0], fx = fissa(), fxp = fx.pts || [], ANA = analisiFrontiera();
   const svgDi = (larg) => {
   const W = Math.max(300, Math.round(larg || 640)), H = Math.round(Math.min(360, Math.max(250, W * 0.58))), L = 44, R = 14, T = 16, B = 36;
-  const fxc = (fx.curva || []).slice().sort((a, b) => a.vol - b.vol), xs = P.map((p) => p.vol).concat([tuo.vol, ob.vol], fxc.map((p) => p.vol)), ys = P.map((p) => p.ret).concat([tuo.cagr, ob.cagr], fxc.map((p) => p.ret));
+  const fxc = (fx.curva || []).slice().sort((a, b) => a.vol - b.vol), xs = P.map((p) => p.vol).concat([tuo.vol, ob.vol], fxc.map((p) => p.vol)), ys = P.map((p) => p.ret).concat([tuo.ret, ob.ret], fxc.map((p) => p.ret));
   const x0 = Math.min(...xs) - 0.004, x1 = Math.max(...xs) + 0.004, y0 = Math.min(...ys) - 0.006, y1 = Math.max(...ys) + 0.006, X = (v) => L + ((v - x0) / (x1 - x0)) * (W - L - R), Y = (v) => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B);
   let g = ""; for (let v = Math.ceil(x0 * 100); v <= Math.floor(x1 * 100); v++) g += `<line x1="${X(v / 100)}" x2="${X(v / 100)}" y1="${T}" y2="${H - B}" stroke="var(--line)"/><text x="${X(v / 100)}" y="${H - B + 15}" font-size="11" fill="var(--muted)" text-anchor="middle">${v}%</text>`;
   for (let v = Math.ceil(y0 * 100); v <= Math.floor(y1 * 100); v++) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v / 100)}" y2="${Y(v / 100)}" stroke="var(--line)"/><text x="${L - 6}" y="${Y(v / 100) + 4}" font-size="11" fill="var(--muted)" text-anchor="end">${v}%</text>`;
   const line = P.map((p, i) => (i ? "L" : "M") + X(p.vol).toFixed(1) + " " + Y(p.ret).toFixed(1)).join(" "), rombo = (v, r, c, k, tt) => { const x = X(v), y = Y(r); return `<path class="pt" tabindex="0" data-k="${k}" d="M${x} ${y - 9} L${x + 9} ${y} L${x} ${y + 9} L${x - 9} ${y} Z" fill="${c}" stroke="var(--bg)" stroke-width="1.5"><title>${tt}</title></path>`; };
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Frontiera efficiente: rischio e rendimento storico">${g}<text x="${(L + W - R) / 2}" y="${H - 3}" font-size="11" fill="var(--muted)" text-anchor="middle">Rischio (volatilità annua)</text><text x="12" y="${(T + H - B) / 2}" font-size="11" fill="var(--muted)" text-anchor="middle" transform="rotate(-90 12 ${(T + H - B) / 2})">Rendimento annuo</text>
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Frontiera efficiente: rischio e rendimento atteso">${g}<text x="${(L + W - R) / 2}" y="${H - 3}" font-size="11" fill="var(--muted)" text-anchor="middle">Rischio (volatilità annua)</text><text x="12" y="${(T + H - B) / 2}" font-size="11" fill="var(--muted)" text-anchor="middle" transform="rotate(-90 12 ${(T + H - B) / 2})">Rendimento atteso annuo</text>
     <path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2"/>${P.map((p, i) => `<circle class="pt" tabindex="0" data-k="${i}" cx="${X(p.vol).toFixed(1)}" cy="${Y(p.ret).toFixed(1)}" r="${SEL === i ? 7 : 4.5}" fill="${SEL === i ? "var(--accent)" : "var(--bg)"}" stroke="var(--accent)" stroke-width="2"><title>Rischio ${pct(p.vol)} · rendimento ${pct(p.ret)}${ANA && ANA.pts[i] ? " · Analisi: " + ANA.pts[i].c.v + " verdi, " + ANA.pts[i].c.g + " gialli, " + ANA.pts[i].c.r + " rossi" + (ANA.pts[i].tutto ? " (tutto verde)" : ANA.pts[i].migliora ? " (migliora l'attuale)" : "") : ""}</title></circle>${ANA && ANA.pts[i] && (ANA.pts[i].tutto || ANA.pts[i].migliora) ? `<circle cx="${X(p.vol).toFixed(1)}" cy="${Y(p.ret).toFixed(1)}" r="10" fill="none" stroke="var(--good)" stroke-width="2"${ANA.pts[i].tutto ? "" : ' stroke-dasharray="3 2.5"'} pointer-events="none"/>` : ""}`).join("")}
     <circle class="pt" tabindex="0" data-k="sharpe" cx="${X(sh.vol).toFixed(1)}" cy="${Y(sh.ret).toFixed(1)}" r="8" fill="none" stroke="var(--warn)" stroke-width="2.5"><title>Massimo Sharpe</title></circle>
-    ${fxc.length ? `<path d="${fxc.map((p, i) => (i ? "L" : "M") + X(p.vol).toFixed(1) + " " + Y(p.ret).toFixed(1)).join(" ")}" fill="none" stroke="var(--c4)" stroke-width="1.8" stroke-dasharray="5 4"/>` : ""}${fxp.map((p) => { const x = X(p.vol), y = Y(p.ret), sel = SEL === p.k; return `<path class="pt" tabindex="0" data-k="${p.k}" d="M${x.toFixed(1)} ${(y - 9).toFixed(1)} L${(x + 9).toFixed(1)} ${(y + 7).toFixed(1)} L${(x - 9).toFixed(1)} ${(y + 7).toFixed(1)} Z" fill="var(--c4)" stroke="${sel ? "var(--fg)" : "var(--bg)"}" stroke-width="${sel ? 2.5 : 1.5}" stroke-linejoin="round"><title>${p.nome}</title></path><text x="${x.toFixed(1)}" y="${(y - 14).toFixed(1)}" font-size="11" font-weight="600" fill="var(--c4)" text-anchor="middle">${p.k === "fmin" ? "min" : "max"}</text>`; }).join("")}${rombo(ob.vol, ob.cagr, "var(--c2)", "obiettivo", WPROP ? "Piano proposto" : "Piano di partenza")}${rombo(tuo.vol, tuo.cagr, "var(--good)", "tuo", "Portafoglio corrente")}
-    <text x="${X(tuo.vol) + 12}" y="${Y(tuo.cagr) + 18}" font-size="12" font-weight="600" fill="var(--good)">Corrente</text><text x="${X(ob.vol) + 12}" y="${Y(ob.cagr) + (Math.abs(X(ob.vol) - X(tuo.vol)) < 60 && Math.abs(Y(ob.cagr) - Y(tuo.cagr)) < 24 ? -12 : 18)}" font-size="12" font-weight="600" fill="var(--c2)">${WPROP ? "Proposto" : "Piano"}</text></svg>`;
+    ${fxc.length ? `<path d="${fxc.map((p, i) => (i ? "L" : "M") + X(p.vol).toFixed(1) + " " + Y(p.ret).toFixed(1)).join(" ")}" fill="none" stroke="var(--c4)" stroke-width="1.8" stroke-dasharray="5 4"/>` : ""}${fxp.map((p) => { const x = X(p.vol), y = Y(p.ret), sel = SEL === p.k; return `<path class="pt" tabindex="0" data-k="${p.k}" d="M${x.toFixed(1)} ${(y - 9).toFixed(1)} L${(x + 9).toFixed(1)} ${(y + 7).toFixed(1)} L${(x - 9).toFixed(1)} ${(y + 7).toFixed(1)} Z" fill="var(--c4)" stroke="${sel ? "var(--fg)" : "var(--bg)"}" stroke-width="${sel ? 2.5 : 1.5}" stroke-linejoin="round"><title>${p.nome}</title></path><text x="${x.toFixed(1)}" y="${(y - 14).toFixed(1)}" font-size="11" font-weight="600" fill="var(--c4)" text-anchor="middle">${p.k === "fmin" ? "min" : "max"}</text>`; }).join("")}${rombo(ob.vol, ob.ret, "var(--c2)", "obiettivo", WPROP ? "Piano proposto" : "Piano di partenza")}${rombo(tuo.vol, tuo.ret, "var(--good)", "tuo", "Portafoglio corrente")}
+    <text x="${X(tuo.vol) + 12}" y="${Y(tuo.ret) + 18}" font-size="12" font-weight="600" fill="var(--good)">Corrente</text><text x="${X(ob.vol) + 12}" y="${Y(ob.ret) + (Math.abs(X(ob.vol) - X(tuo.vol)) < 60 && Math.abs(Y(ob.ret) - Y(tuo.ret)) < 24 ? -12 : 18)}" font-size="12" font-weight="600" fill="var(--c2)">${WPROP ? "Proposto" : "Piano"}</text></svg>`;
   };
   box.innerHTML = svgDi(box.clientWidth); hbox.innerHTML = svgDi(hbox.clientWidth);
   const legHtml = `<span><i style="background:var(--good);transform:rotate(45deg) scale(.85)"></i>portafoglio corrente (solo investito)${inf("f_corrente")}</span><span><i style="background:var(--c2);transform:rotate(45deg) scale(.85)"></i>${WPROP ? "piano proposto (investito + da investire)" : "piano di partenza"}${inf("f_piano")}</span><span><i style="background:none;border:2px solid var(--warn);border-radius:50%"></i>massimo Sharpe${inf("f_sharpe")}</span><span><i style="background:var(--accent);border-radius:50%"></i>frontiera</span>${ANA && ANA.nTutto ? `<span><i style="background:none;border:2px solid var(--good);border-radius:50%"></i>tutto verde in Analisi (${ANA.nTutto} punti)${inf("f_analisi")}</span>` : ""}${ANA && ANA.nMigl ? `<span><i style="background:none;border:2px dashed var(--good);border-radius:50%"></i>migliora l'Analisi attuale (${ANA.nMigl} punti)${inf("f_analisi")}</span>` : ""}${fxp.length ? `<span><i style="background:var(--c4);clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:0"></i>frontiera a stessa composizione per classe (min = rischio minimo, max = rendimento massimo)</span>` : ""}`;
   /* perché la curva è corta e perché non ci sono punti che migliorano l'Analisi */
-  const V = vincoli(), fuori = (w) => w.some((x, i) => x < V.lo[i] - 0.005 || x > V.hi[i] + 0.005) || V.G.some((g, k) => { const s = sum(g.map((i) => w[i])); return s < V.GL[k] - 0.005 || s > V.GU[k] + 0.005; });
+  const V = vincoli(), fuori = w => !pesiAmmessi(w, V);
   const note = [];
   if (VAL > 0 && fuori(WCUR) || WPROP && fuori(pesiPiano())) note.push(`Il ${VAL > 0 && fuori(WCUR) ? "portafoglio corrente" : "piano"} ha pesi <b>fuori dai limiti</b> (vincoli) della frontiera: la curva usa solo portafogli dentro i limiti, per questo è corta e non arriva fino al tuo livello di rischio. Si cambiano in «Ribilanciamento…» (limiti per fondo e per classe).`);
   if (ANA && !ANA.nTutto && !ANA.nMigl) note.push(`Nessun punto della curva migliora l'Analisi attuale (${ANA.cur.v} indicatori verdi su ${ANA.tot}${ANA.cur.r ? ", " + ANA.cur.r + " rossi" : ""}): con questi limiti i portafogli possibili non fanno meglio${note.length ? "" : "; allarga i limiti o cambia gli anni di storico"}.`);
@@ -990,30 +1077,28 @@ function disegnaFrontiera(dalCursore) {
   $("#fleg").innerHTML = legHtml + notaHtml; $("#fleg-home").innerHTML = legHtml + notaHtml;
   $$(".pt", hbox).forEach((e) => { const k = e.dataset.k; e.addEventListener("click", () => { SEL = /^\d+$/.test(k) ? +k : k; proponi(); apriRib(); }); });  // dalla home: il punto scelto diventa l'obiettivo e si apre il Ribilanciamento
   $$(".pt", box).forEach((e) => { const k = e.dataset.k; const f = () => { SEL = /^\d+$/.test(k) ? +k : k; disegnaFrontiera(); proponi(); }; e.addEventListener("click", f); e.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); f(); } }); });
-  const sel = pesoSel(), wr = arrotonda(sel.w), s = statistiche(wr, FRI0()), c = statistiche(WCUR, FRI0()), tit = SEL === "tuo" ? "Portafoglio corrente" : SEL === "obiettivo" ? (WPROP ? "Piano proposto" : "Piano di partenza") : SEL === "sharpe" ? "Portafoglio proposto · massimo Sharpe" : SEL === "fmin" || SEL === "fmax" ? (fxp.find((p) => p.k === SEL) || {}).nome || "Portafoglio proposto" : "Portafoglio proposto";
+  const sel = pesoSel(), wr = sel.w, s = { ...statistiche(wr, FRI0()), ...metricheFrontiera(wr) }, c = { ...statistiche(WCUR, FRI0()), ...tuo }, tit = SEL === "tuo" ? "Portafoglio corrente" : SEL === "obiettivo" ? (WPROP ? "Piano proposto" : "Piano di partenza") : SEL === "sharpe" ? "Portafoglio proposto · massimo Sharpe" : SEL === "fmin" || SEL === "fmax" ? (fxp.find((p) => p.k === SEL) || {}).nome || "Portafoglio proposto" : "Portafoglio proposto";
   sincRischio(P, tuo, ob, dalCursore);
-  let gap = ""; if (tuo.vol >= P[0].vol && tuo.vol <= P[P.length - 1].vol) { let j = 1; while (j < P.length - 1 && P[j].vol < tuo.vol) j++; const a = P[j - 1], b = P[j], rr = a.ret + ((b.ret - a.ret) * (tuo.vol - a.vol)) / (b.vol - a.vol || 1); gap = `<p class="muted" style="margin:6px 0">A pari rischio (${pct(tuo.vol)}) la frontiera rende ${pct(rr)}: ${rr >= tuo.cagr ? `<span class="up">${nf((rr - tuo.cagr) * 100, 1)} punti</span> in più del tuo portafoglio` : "il tuo portafoglio sta sopra la curva (curva con i tuoi vincoli)"}.</p>`; }
-  const dv = (w) => { const sw = COV.map((r) => sum(r.map((x, j) => x * w[j]))), v = sum(w.map((x, i) => x * sw[i])); return { neff: 1 / sum(w.map((x) => x * x)), dr: v > 0 ? sum(w.map((x, i) => x * Math.sqrt(COV[i][i]))) / Math.sqrt(v) : 1 }; };  // diversificazione: fondi effettivi e rapporto di diversificazione
-  const riga = (n, a, b, f, bene) => { const d = a - b; return `<tr><td>${n}</td><td class="num">${f(a)}</td><td class="num">${f(b)}</td><td class="num ${Math.abs(d) < 0.0005 ? "" : (d > 0) === bene ? "up" : "down"}">${Math.abs(d) < 0.0005 ? "—" : (d > 0 ? "+" : "") + f(d)}</td></tr>`; };
-  $("#fcomp").innerHTML = `<h3>${tit}</h3>${SEL === "tuo" ? '<p class="muted" style="margin:4px 0">Sposta il cursore del rischio: qui compare il portafoglio proposto.</p>' : ""}${gap}${fx.err ? `<p class="muted" style="margin:6px 0">Casi a stessa composizione non calcolabili: ${esc(fx.err)}</p>` : ""}<table class="cmp"><thead><tr><th></th><th>${SEL === "tuo" ? "Tuo" : "Proposto"}</th><th>Attuale</th><th>Diff.</th></tr></thead><tbody>${riga("Rendimento annuo" + inf("k_rend"), s.cagr, c.cagr, (x) => pct(x), true)}${riga("Rischio (volatilità)" + inf("v_vol"), s.vol, c.vol, (x) => pct(x), false)}${riga("Sharpe" + inf("v_sharpe"), s.sharpe, c.sharpe, (x) => nf(x, 2), true)}${riga("Perdita massima" + inf("v_dd"), s.dd, c.dd, (x) => pct(x), true)}${riga("Fondi effettivi" + inf("v_neff"), dv(wr).neff, dv(WCUR).neff, (x) => nf(x, 1), true)}${riga("Diversificazione (DR)" + inf("v_dr"), dv(wr).dr, dv(WCUR).dr, (x) => nf(x, 2), true)}</tbody></table><p class="muted" style="font-size:12px;margin:6px 0 0">Fondi effettivi: quanti fondi di peso uguale darebbero la stessa concentrazione (1 ÷ somma dei pesi²). DR: rischio dei fondi presi da soli ÷ rischio del portafoglio; più è alto, più i fondi si compensano.</p>
+  let gap = ""; const rr = rendimentoPariRischio(P, tuo.vol); if (rr !== null) { gap = `<p class="muted" style="margin:6px 0">A pari rischio (${pct(tuo.vol)}) la frontiera rende ${pct(rr)}: ${rr >= tuo.ret ? `<span class="up">${nf((rr - tuo.ret) * 100, 1)} punti</span> in più del tuo portafoglio` : "il tuo portafoglio sta sopra la curva (curva con i tuoi vincoli)"}.</p>`; }
+  const riga = (n, a, b, f, bene) => { const d = a == null || b == null ? 0 : a - b; return `<tr><td>${n}</td><td class="num">${f(a)}</td><td class="num">${f(b)}</td><td class="num ${Math.abs(d) < 0.0005 ? "" : (d > 0) === bene ? "up" : "down"}">${Math.abs(d) < 0.0005 ? "—" : (d > 0 ? "+" : "") + f(d)}</td></tr>`; };
+  $("#fcomp").innerHTML = `<h3>${tit}</h3>${SEL === "tuo" ? '<p class="muted" style="margin:4px 0">Sposta il cursore del rischio: qui compare il portafoglio proposto.</p>' : ""}${gap}${fx.err ? `<p class="muted" style="margin:6px 0">Casi a stessa composizione non calcolabili: ${esc(fx.err)}</p>` : ""}<table class="cmp"><thead><tr><th></th><th>${SEL === "tuo" ? "Tuo" : "Proposto"}</th><th>Attuale</th><th>Diff.</th></tr></thead><tbody>${riga("Rendimento atteso annuo", s.ret, c.ret, (x) => pct(x), true)}${riga("Rischio (volatilità)" + inf("v_vol"), s.vol, c.vol, (x) => pct(x), false)}${riga("Sharpe atteso" + inf("v_sharpe"), s.sharpe, c.sharpe, (x) => nf(x, 2), true)}${riga("Perdita massima" + inf("v_dd"), s.dd, c.dd, (x) => pct(x), true)}${riga("Fondi effettivi" + inf("v_neff"), divers(wr).neff, divers(WCUR).neff, (x) => nf(x, 1), true)}${riga("Diversificazione (DR)" + inf("v_dr"), divers(wr).dr, divers(WCUR).dr, (x) => nf(x, 2), true)}</tbody></table><p class="muted" style="font-size:12px;margin:6px 0 0">Fondi effettivi: quanti fondi di peso uguale darebbero la stessa concentrazione (1 ÷ somma dei pesi²). DR: rischio dei fondi presi da soli ÷ rischio del portafoglio; più è alto, più i fondi si compensano.</p>
     <div class="scroll"><table style="font-size:13px"><thead><tr><th>Fondo</th><th>ISIN</th><th>Proposto</th><th>Attuale</th><th>Diff.</th></tr></thead><tbody>` +
     F.map((f, i) => ({ f, i, w: wr[i] })).sort((a, b) => b.w - a.w).map(({ f, i, w }) => { const d = w - WCUR[i]; return `<tr><td>${flink(i, f.s)}</td><td class="num" style="white-space:nowrap">${f.isin}</td><td class="num">${pct(w)}</td><td class="num">${VAL > 0 ? pct(WCUR[i]) : pct(f.w)}</td><td class="num ${cls(d)}">${Math.abs(d) < 0.0005 ? "—" : sgn(d)}</td></tr>`; }).join("") + `</tbody></table></div>
     <div class="azioni"><button class="btn sec small" id="salvapf" type="button">Salva solo i pesi come nuovo portafoglio…</button></div><p class="lerr" id="sv-nosrv"></p>`;
-  { const b = $("#bozza"); if (!BOZZA) b.innerHTML = ""; else { const so = statistiche(BOZZA.w, FRI0()); b.innerHTML = `<div class="banner" style="margin-bottom:10px"><span><b>Simulazione:</b> la pagina mostra il portafoglio scelto sulla frontiera (rischio ${pct(s.vol)}, rendimento ${pct(s.cagr)}). Originale: rischio ${pct(so.vol)}, rendimento ${pct(so.cagr)}. Non è ancora salvato.</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="bz-salva" type="button">Salva come nuovo portafoglio…</button><button class="btn sec small" id="bz-ann" type="button">Annulla</button></span></div>`; $("#bz-ann").onclick = annullaBozza; $("#bz-salva").onclick = () => apriSalva(F.map((f) => f.w), s, "Portafoglio dalla frontiera"); } }
+  { const b = $("#bozza"); if (!BOZZA) b.innerHTML = ""; else { const so = metricheFrontiera(BOZZA.w); b.innerHTML = `<div class="banner" style="margin-bottom:10px"><span><b>Simulazione:</b> la pagina mostra il portafoglio scelto sulla frontiera (rischio ${pct(s.vol)}, rendimento ${pct(s.ret)}). Originale: rischio ${pct(so.vol)}, rendimento ${pct(so.ret)}. Non è ancora salvato.</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="bz-salva" type="button">Salva come nuovo portafoglio…</button><button class="btn sec small" id="bz-ann" type="button">Annulla</button></span></div>`; $("#bz-ann").onclick = annullaBozza; $("#bz-salva").onclick = () => apriSalva(F.map((f) => f.w), s, "Portafoglio dalla frontiera"); } }
   $("#salvapf").onclick = () => apriSalva(wr, s, tit);
 }
 /* pesi in multipli di 0,1%, con la somma esattamente 100% (il resto va al fondo più grande): sono quelli salvati nel nuovo portafoglio */
-function arrotonda(w) { const r = w.map((x) => Math.round(x * 1000) / 1000), d = Math.round((1 - sum(r)) * 1000); if (d) { const k = r.indexOf(Math.max(...r)); r[k] = Math.round((r[k] + d / 1000) * 1000) / 1000; } return r; }
 /* cursore: sceglie un punto della frontiera (indice nella curva, dal rischio più basso al più alto) */
 function sincRischio(P, tuo, ob, dalCursore) {
   const rs = $("#rs"); rs.disabled = false; const v0 = P[0].vol, v1 = P[P.length - 1].vol;
-  const fp = fissa().pts || [], x = typeof SEL === "number" ? P[SEL] : SEL === "sharpe" ? P[FRONT.sharpe] : (SEL === "fmin" || SEL === "fmax") && fp.length ? fp.find((p) => p.k === SEL) : SEL === "obiettivo" ? { vol: ob.vol, ret: ob.cagr } : { vol: tuo.vol, ret: tuo.cagr };
+  const fp = fissa().pts || [], x = typeof SEL === "number" ? P[SEL] : SEL === "sharpe" ? P[FRONT.sharpe] : (SEL === "fmin" || SEL === "fmax") && fp.length ? fp.find((p) => p.k === SEL) : SEL === "obiettivo" ? { vol: ob.vol, ret: ob.ret } : { vol: tuo.vol, ret: tuo.ret };
   if (!dalCursore) rs.value = Math.round(Math.max(0, Math.min(1, (x.vol - v0) / (v1 - v0 || 1))) * +rs.max);  // se si sta trascinando, il cursore resta dove lo metti
   rs.setAttribute("aria-valuetext", "rischio " + pct(x.vol) + ", rendimento " + pct(x.ret));
   $("#rs-v").innerHTML = `rischio <b>${pct(x.vol)}</b> · rendimento <b>${pct(x.ret)}</b>` + (typeof SEL === "number" || SEL === "sharpe" ? "" : ` <span class="muted">(${SEL === "obiettivo" ? (WPROP ? "piano proposto" : "piano") : "corrente"})</span>`);
 }
 $("#rs").addEventListener("input", (e) => { const P = FRONT && FRONT.pts; if (!P || !P.length) return; const v = P[0].vol + (+e.target.value / +e.target.max) * (P[P.length - 1].vol - P[0].vol); SEL = P.reduce((a, p, i) => (Math.abs(p.vol - v) < Math.abs(P[a].vol - v) ? i : a), 0); disegnaFrontiera(true); proponiRitardo(); });  // il cursore è sul rischio: sceglie il punto della frontiera più vicino
-$$("#rischio [data-rs]").forEach((b) => b.addEventListener("click", () => { const k = b.dataset.rs; if (k === "srisk" || k === "srend") { const P = FRONT && FRONT.pts; if (!P || !P.length) return; const o = statistiche(BOZZA ? BOZZA.wcur : WCUR, FRI0()); SEL = P.reduce((a, p, i) => ((k === "srisk" ? Math.abs(p.vol - o.vol) < Math.abs(P[a].vol - o.vol) : Math.abs(p.ret - o.cagr) < Math.abs(P[a].ret - o.cagr)) ? i : a), 0); } else if (k === "maxrr") { const P = FRONT && FRONT.pts; if (!P || !P.length) return; SEL = P.length - 1; } else SEL = k === "minvar" ? 0 : k; disegnaFrontiera(); proponi(); }));
+$$("#rischio [data-rs]").forEach((b) => b.addEventListener("click", () => { const k = b.dataset.rs; if (k === "srisk" || k === "srend") { const P = FRONT && FRONT.pts; if (!P || !P.length) return; const o = metricheFrontiera(BOZZA ? BOZZA.wcur : WCUR); SEL = P.reduce((a, p, i) => ((k === "srisk" ? Math.abs(p.vol - o.vol) < Math.abs(P[a].vol - o.vol) : Math.abs(p.ret - o.ret) < Math.abs(P[a].ret - o.ret)) ? i : a), 0); } else if (k === "maxrr") { const P = FRONT && FRONT.pts; if (!P || !P.length) return; SEL = P.length - 1; } else SEL = k === "minvar" ? 0 : k; disegnaFrontiera(); proponi(); }));
 function applicaBozza(w) {
   if (!BOZZA) BOZZA = { w: F.map((f) => f.w), q0: F.map((f) => f.q0), lots: JSON.parse(JSON.stringify(ST.lots)), esempio: ST.esempio, wcur: WCUR.slice() };
   F.forEach((f, i) => { f.w = w[i]; f.q0 = Math.floor((IMPORTO() * w[i]) / f.p0); });
@@ -1026,7 +1111,7 @@ function annullaBozza() {
   BOZZA = null; SEL = "tuo"; aggiorna();
 }
 function proponi() {  // il punto scelto sulla frontiera diventa l'obiettivo del ribilanciamento; la pagina non cambia
-  if (SEL === "tuo" || SEL === "obiettivo") ST.rib.t = "obiettivo"; else { ST.rib.t = "sel"; ST.rib.w = arrotonda(pesoSel().w).slice(); }
+  if (SEL === "tuo" || SEL === "obiettivo") ST.rib.t = "obiettivo"; else { ST.rib.t = "sel"; ST.rib.w = pesoSel().w.slice(); }
   salva(); aggiornaRib();
 }
 let tb = null; const proponiRitardo = () => { clearTimeout(tb); tb = setTimeout(proponi, 300); };
@@ -1042,13 +1127,13 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#rib
 let ANF = null;
 function analisiFrontiera() {
   const P = FRONT && !FRONT.err && FRONT.pts && FRONT.pts.length ? FRONT.pts : null; if (!P) return null;
-  const wc = valPesi("corrente"), key = P.length + "|" + P[0].vol + "|" + P[P.length - 1].ret + "|" + JSON.stringify(ST.val || {}) + "|" + wc.map((x) => x.toFixed(3)).join();
-  if (ANF && ANF.key === key) return ANF;
-  const spec = VAL_SPEC.map(valSoglia), conta = (w) => { const d = valDati(w), c = { v: 0, g: 0, r: 0 }; spec.forEach((s) => { const st = valStato(s, d[s.k]); if (st !== "n") c[st]++; }); return c; };
-  const cur = conta(wc), pts = P.map((p) => { const c = conta(p.w), tutto = c.v > 0 && c.g === 0 && c.r === 0, migliora = !tutto && c.r <= cur.r && c.v >= cur.v && (c.r < cur.r || c.v > cur.v); return { c, tutto, migliora, giro: VAL > 0 ? sum(p.w.map((x, i) => Math.abs(x - wc[i]))) : 0 }; });
+  const wc = valPesi("corrente"), key = FRSEQ + "|" + ST.esempio + "|" + (VAL > 0) + "|" + JSON.stringify(ST.val || {}) + "|" + wc.join();
+  if (ANF && ANF.frontiera === FRONT && ANF.key === key) return ANF;
+  const spec = VAL_SPEC.map(valSoglia), conta = (w) => { const d = valDati(w), c = { v: 0, g: 0, r: 0, n: 0 }; spec.forEach((s) => { const st = valStato(s, d[s.k]); c[st]++; }); return c; };
+  const cur = conta(wc), pts = P.map((p) => { const c = conta(p.w), tutto = c.v === spec.length, migliora = !tutto && c.n <= cur.n && c.r <= cur.r && c.v >= cur.v && (c.r < cur.r || c.v > cur.v); return { c, tutto, migliora, giro: !ST.esempio && VAL > 0 ? sum(p.w.map((x, i) => Math.abs(x - wc[i]))) : 0 }; });
   const ok = pts.some((x) => x.tutto) ? (x) => x.tutto : (x) => x.migliora; let best = -1;
-  pts.forEach((x, i) => { if (!ok(x)) return; const b = best < 0 ? null : pts[best]; if (!b || x.c.r < b.c.r || (x.c.r === b.c.r && (x.c.g < b.c.g || (x.c.g === b.c.g && (VAL > 0 ? x.giro < b.giro - 1e-9 : P[i].sharpe > P[best].sharpe))))) best = i; });
-  return (ANF = { key, cur, pts, best, nTutto: pts.filter((x) => x.tutto).length, nMigl: pts.filter((x) => x.migliora).length, tot: cur.v + cur.g + cur.r });
+  pts.forEach((x, i) => { if (!ok(x)) return; const b = best < 0 ? null : pts[best]; if (!b || x.c.r < b.c.r || (x.c.r === b.c.r && (x.c.g < b.c.g || (x.c.g === b.c.g && (!ST.esempio && VAL > 0 ? x.giro < b.giro - 1e-9 : (P[i].sharpe ?? -Infinity) > (P[best].sharpe ?? -Infinity)))))) best = i; });
+  return (ANF = { key, frontiera: FRONT, cur, pts, best, nTutto: pts.filter((x) => x.tutto).length, nMigl: pts.filter((x) => x.migliora).length, tot: spec.length });
 }
 function pesiObiettivo() { const t = ST.rib.t, P = FRONT && FRONT.pts && FRONT.pts.length ? FRONT.pts : null; if (t === "analisi" && P) { const A = analisiFrontiera(); if (A && A.best >= 0) return P[A.best].w; } if (t === "sharpe" && P) return P[FRONT.sharpe].w; if (t === "minvar" && P) return P[0].w; if (t === "sel" && ST.rib.w && ST.rib.w.length === NF) return ST.rib.w; return pesiPiano(); }
 /* ---------- controllo della deriva: regola 5/25 ---------- */
@@ -1193,7 +1278,7 @@ function disegnaStorici() {
   segPer();
 }
 function disegnaAnagrafica() {
-  $("#ana").innerHTML = F.map((f, i) => `<div class="panel"><div class="fhead"><h3>${flink(i)}</h3><span class="tag">${f.ruolo}</span></div><dl><dt>Simbolo · ISIN</dt><dd>${f.s} · ${f.isin}</dd><dt>Emittente</dt><dd>${esc(f.emittente)}</dd><dt>Tipo</dt><dd>${esc(f.tipo)}</dd><dt>Costo annuo (TER)</dt><dd>${pct(f.ter / 100, 2)}</dd><dt>Patrimonio</dt><dd>${f.aum != null ? nf(Math.round(f.aum)) + " mln €" : "n.d."}</dd><dt>Scambi medi a Milano</dt><dd>${f.adv != null ? nf(f.adv, 2) + " mln €/giorno" : "n.d."}</dd><dt>Replica</dt><dd>${esc(f.repl || "n.d.")}</dd><dt>Domicilio</dt><dd>${esc(f.dom || "n.d.")}</dd><dt>Lancio</dt><dd>${f.lancio ? dataIt(f.lancio) : "n.d."}</dd><dt>Proventi</dt><dd>Accumulazione</dd></dl></div>`).join("");
+  $("#ana").innerHTML = F.map((f, i) => `<div class="panel"><div class="fhead"><h3>${flink(i)}</h3><span class="tag">${f.ruolo}</span></div><dl><dt>Simbolo · ISIN</dt><dd>${f.s} · ${f.isin}</dd><dt>Emittente</dt><dd>${esc(f.emittente)}</dd><dt>Tipo</dt><dd>${esc(f.tipo)}</dd><dt>Costo annuo (TER)</dt><dd>${f.ter == null ? "n.d." : pct(f.ter / 100, 2)}</dd><dt>Patrimonio</dt><dd>${f.aum != null ? nf(Math.round(f.aum)) + " mln €" : "n.d."}</dd><dt>Scambi medi a Milano</dt><dd>${f.adv != null ? nf(f.adv, 2) + " mln €/giorno" : "n.d."}</dd><dt>Replica</dt><dd>${esc(f.repl || "n.d.")}</dd><dt>Domicilio</dt><dd>${esc(f.dom || "n.d.")}</dd><dt>Lancio</dt><dd>${f.lancio ? dataIt(f.lancio) : "n.d."}</dd><dt>Proventi</dt><dd>Accumulazione</dd></dl></div>`).join("");
 }
 
 /* ---------- scheda di un fondo ---------- */
@@ -1225,7 +1310,7 @@ function apri(i) {
     <div class="panel"><div class="fhead"><h3>Perdita dal massimo precedente</h3></div><div class="chart" id="s-dd"></div></div>
     <div><h4>Rendimento per anno solare</h4><div class="years" style="margin-top:8px">${Object.entries(s.anni).map(([y, x]) => `<div><div class="y">${y}</div><div class="num ${cls(x)}">${sgn(x)}</div></div>`).join("")}</div></div>
     <div class="grid"><div class="panel"><div class="fhead"><h3>Area geografica</h3></div><ul class="bars" id="s-aree"></ul></div>${f.cls === "Azionario" ? `<div class="panel"><div class="fhead"><h3>Settori</h3></div><ul class="bars" id="s-sett"></ul></div>` : ""}<div class="panel"><div class="fhead"><h3>Valute</h3></div><ul class="bars" id="s-val"></ul></div>${mix.top.length ? `<div class="panel"><div class="fhead"><h3>Primi titoli</h3></div><ul class="bars" id="s-top"></ul></div>` : ""}${mix.paesi.length ? `<div class="panel"><div class="fhead"><h3>Paesi</h3></div><ul class="bars" id="s-paesi"></ul></div>` : ""}</div>
-    <div class="grid"><div class="panel"><h3>Anagrafica</h3><dl><dt>Classe</dt><dd>${esc(f.cls)}</dd><dt>Tipo</dt><dd>${esc(f.tipo)}</dd><dt>Costo annuo (TER)</dt><dd>${pct(f.ter / 100, 2)}</dd><dt>Patrimonio</dt><dd>${f.aum != null ? nf(Math.round(f.aum)) + " mln €" : "n.d."}</dd><dt>Scambi medi a Milano</dt><dd>${f.adv != null ? nf(f.adv, 2) + " mln €/giorno" : "n.d."}</dd><dt>Replica</dt><dd>${esc(f.repl || "n.d.")}</dd><dt>Domicilio</dt><dd>${esc(f.dom || "n.d.")}</dd><dt>Lancio</dt><dd>${f.lancio ? dataIt(f.lancio) : "n.d."}</dd><dt>Valuta del fondo</dt><dd>${esc(f.valuta || "n.d.")}</dd><dt>Titoli in portafoglio</dt><dd>${f.n ? nf(f.n) : "n.d."}</dd><dt>Proventi</dt><dd>Accumulazione</dd></dl>
+    <div class="grid"><div class="panel"><h3>Anagrafica</h3><dl><dt>Classe</dt><dd>${esc(f.cls)}</dd><dt>Tipo</dt><dd>${esc(f.tipo)}</dd><dt>Costo annuo (TER)</dt><dd>${f.ter == null ? "n.d." : pct(f.ter / 100, 2)}</dd><dt>Patrimonio</dt><dd>${f.aum != null ? nf(Math.round(f.aum)) + " mln €" : "n.d."}</dd><dt>Scambi medi a Milano</dt><dd>${f.adv != null ? nf(f.adv, 2) + " mln €/giorno" : "n.d."}</dd><dt>Replica</dt><dd>${esc(f.repl || "n.d.")}</dd><dt>Domicilio</dt><dd>${esc(f.dom || "n.d.")}</dd><dt>Lancio</dt><dd>${f.lancio ? dataIt(f.lancio) : "n.d."}</dd><dt>Valuta del fondo</dt><dd>${esc(f.valuta || "n.d.")}</dd><dt>Titoli in portafoglio</dt><dd>${f.n ? nf(f.n) : "n.d."}</dd><dt>Proventi</dt><dd>Accumulazione</dd></dl>
       <p style="margin-top:10px;font-size:13px"><a href="https://www.justetf.com/it/etf-profile.html?isin=${f.isin}" target="_blank" rel="noopener">Scheda su justETF</a></p></div>
       <div class="panel"><h3>La tua posizione</h3>${p.q ? `<dl><dt>Quote</dt><dd>${nf(p.q, p.q % 1 ? 2 : 0)}</dd><dt>Costo medio</dt><dd>${eur(p.costo / p.q, 3)}</dd><dt>Investito (costo residuo)</dt><dd>${eur(p.costo)}</dd><dt>Valore</dt><dd>${eur(p.valore)}</dd><dt>Risultato non realizzato</dt><dd class="${cls(p.pl)}">${sgnE(p.pl)}${p.costo ? " (" + sgn(p.pl / p.costo, 1) + ")" : ""}</dd>${p.inc > 0 ? `<dt>Acquistato in tutto</dt><dd>${eur(p.acq)}</dd><dt>Venduto (incassato)</dt><dd>${eur(p.inc)}</dd><dt>Risultato da acquisto</dt><dd class="${cls(p.valore + p.inc - p.acq)}">${sgnE(p.valore + p.inc - p.acq)}</dd>` : ""}<dt>Peso attuale / piano</dt><dd>${pct(WCUR[i])} / ${pct(f.w, 0)}</dd></dl>` : '<p class="muted" style="margin-top:8px">Nessun acquisto inserito per questo fondo.</p>'}</div></div>`;
   $("#ovl").hidden = false; document.body.style.overflow = "hidden";
@@ -1461,8 +1546,8 @@ function riepilogoDati() {  // sintesi di questo portafoglio ai prezzi di oggi; 
   // rendimento di un periodo: dai tuoi acquisti se ci sono già, altrimenti dai titoli che hai ora (stesse quote) → a: true (asterisco)
   const per = (p) => { const a = iniPer(p); if (a >= last) return null; if (su && a >= su.i0) { const r = rendPeriodo(su.val.slice(a - su.i0), su.inv.slice(a - su.i0)); if (r != null) return { r, a: false }; } return hv[a] > 0 ? { r: hv[last] / hv[a] - 1, a: true } : null; };
   const a1 = iniPer(1), a2 = su ? Math.max(a1, su.i0) : a1, sp0 = su ? su.val.slice(a2 - su.i0) : hv.slice(a1), pas = Math.max(1, Math.ceil(sp0.length / 130)), sp = sp0.filter((_, k) => k % pas === 0 || k === sp0.length - 1);
-  const s = statistiche(WCUR), ter = sum(F.map((f, i) => WCUR[i] * f.ter)) / 100;
-  return { nome: NOMEPF, versione: VERS, descr: META.descrizione || "", piano: !reale, last: DATES[last], val, costo, pl, plp: costo > 0 ? pl / (piano ? costo : INV) : null, real: reale ? REAL : 0, xi, g: per("1d"), m: per("1m"), y: per("ytd"), a: per(1), righe, cls: perClasse(WCUR), cagr: s.cagr, vol: s.vol, dd: s.dd, ter, sp, desde: DATES[a2] };
+  const s = statistiche(WCUR), ter = terMedio(WCUR);
+  return { nome: NOMEPF, versione: VERS, descr: META.descrizione || "", piano: !reale, last: DATES[last], val, costo, pl, plp: costo > 0 ? pl / (piano ? costo : INV) : null, real: reale ? REAL : 0, xi, g: per("1d"), m: per("1m"), y: per("ytd"), a: per(1), righe, cls: perClasse(WCUR), cagr: s.cagr, vol: s.vol, dd: s.dd, ter: ter == null ? null : ter / 100, sp, desde: DATES[a2] };
 }
 function riepLeggi(file) {  // apre di nascosto «portafoglio.html?pf=…&riep=1»: la pagina aperta risponde con un messaggio contenente la sua sintesi
   return new Promise((ok, ko) => {
@@ -1498,7 +1583,7 @@ function riepHtml(dati, saltati) {
     h += `<section class="rp-pf"><h2>${esc(d.nome)} <small>${esc(d.versione)}${d.piano ? " · solo piano, nessun acquisto" : ""}</small></h2>${d.descr ? `<p class="muted">${esc(d.descr)}</p>` : ""}`;
     h += `<div class="rp-kpi"><div><div class="l">Valore${d.piano ? " del piano" : ""}</div><div class="v">${eur(d.val)}</div></div>`;
     if (!d.piano) h += `<div><div class="l">Investito</div><div class="v">${eur(d.costo)}</div></div><div><div class="l">Risultato</div><div class="v"><span class="${cls(d.pl)}">${sgnE(d.pl)}</span>${d.plp == null ? "" : ` <small class="${cls(d.plp)}">${sgn(d.plp, 2)}</small>`}</div></div>` + (d.real ? `<div><div class="l">Realizzato</div><div class="v"><span class="${cls(d.real)}">${sgnE(d.real)}</span></div></div>` : "") + (d.xi == null ? "" : `<div><div class="l">Annuo (XIRR)</div><div class="v"><span class="${cls(d.xi)}">${sgn(d.xi)}</span></div></div>`);
-    h += `<div><div class="l">Volatilità</div><div class="v">${pct(d.vol)}</div></div><div><div class="l">Perdita massima</div><div class="v">${pct(d.dd)}</div></div><div><div class="l">Costo annuo</div><div class="v">${pct(d.ter, 2)}</div></div></div>`;
+    h += `<div><div class="l">Volatilità</div><div class="v">${pct(d.vol)}</div></div><div><div class="l">Perdita massima</div><div class="v">${pct(d.dd)}</div></div><div><div class="l">Costo annuo</div><div class="v">${(d.ter == null ? "—" : pct(d.ter, 2))}</div></div></div>`;
     h += `<div class="muted" style="font-size:9px">${d.piano ? "Ultimo anno, titoli del piano" : "Valore dal " + dataIt(d.desde)}</div>${rpSpark(d.sp)}`;
     h += `<table><thead><tr><th>Titolo</th><th>Quote</th><th>Prezzo</th><th>Valore</th><th>Peso</th><th>Risultato</th></tr></thead><tbody>${d.righe.map((r) => `<tr><td><b>${esc(r.s)}</b> <small>${esc(r.nome)}</small></td><td>${nf(r.q, r.q % 1 ? 2 : 0)}</td><td>${nf(r.prezzo, r.prezzo < 20 ? 3 : 2)} €</td><td>${eur(r.val)}</td><td>${pct(r.peso, 1)}</td><td><span class="${cls(r.pl)}">${sgnE(r.pl)}</span>${r.costo ? ` <small class="${cls(r.pl)}">${sgn(r.pl / r.costo, 1)}</small>` : ""}</td></tr>`).join("")}</tbody></table></section>`;
   });
@@ -1700,8 +1785,8 @@ function mtPesi() {
 }
 function prezzoAl(isin, data) {  // chiusura del titolo alla data (ultimo giorno disponibile non dopo la data); null se il titolo è nuovo
   const i = F.findIndex((f) => f.isin === isin); if (i < 0) return null;
-  let k0 = 0; for (let k = 0; k < DATES.length; k++) { if (DATES[k] <= data) k0 = k; else break; }
-  return PX[i][k0];
+  const k = lastIdx(data);
+  return k < 0 ? null : PX[i][k];
 }
 function mtSomma() {  // pesi calcolati accanto a ogni titolo
   const w = mtPesi(); MT.forEach((x, i) => { const el = document.querySelector(`#mt-tab [data-mw="${i}"]`); if (el) el.textContent = nf(w[i], 1) + "%"; });
@@ -1853,7 +1938,7 @@ function mtDati() {  // {titoli, transazioni} da mandare al programma, oppure nu
     if (!/^\d{4}-\d{2}-\d{2}$/.test(r.d || "")) return no(nome + ": scrivi la data.");
     if (!(+r.q > 0)) return no(nome + ": le quote devono essere maggiori di 0.");
     let p = +r.p;
-    if (!(p > 0)) { const pa = prezzoAl(x.isin, r.d); if (pa > 0) p = Math.round(pa * 1e4) / 1e4; else return no(nome + ": scrivi il prezzo unitario (per un titolo nuovo non è noto)."); }
+    if (!(p > 0)) { const pa = prezzoAl(x.isin, r.d); if (pa > 0) p = Math.round(pa * 1e4) / 1e4; else return no(nome + ": scrivi il prezzo unitario eseguito. Manca una quotazione per questa data."); }
     transazioni.push({ isin: x.isin, data: r.d, tipo: r.t, quote: +r.q, prezzo: p, pianificata: r.pi ? "Y" : "N" });
   }
   transazioni.sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : a.tipo === "acquisto" ? -1 : 1));

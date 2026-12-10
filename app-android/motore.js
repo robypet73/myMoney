@@ -193,7 +193,8 @@
       if (!x || typeof x !== "object") throw Err("«transazioni» n. " + (k + 1) + ": deve essere un oggetto.");
       const isin = String(x.isin || "").trim().toUpperCase(), n = k + 1;
       if (!ammessi.has(isin)) throw Err("«transazioni» n. " + n + ": l'ISIN «" + isin + "» non è tra i titoli del portafoglio (aggiungilo con peso 0 se l'hai già venduto).");
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(x.data)) || isNaN(new Date(x.data + "T12:00:00Z"))) throw Err("«transazioni» n. " + n + " (" + isin + "): «data» deve essere AAAA-MM-GG.");
+      const giorno = new Date(x.data + "T12:00:00Z");
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(x.data) || x.data.startsWith("0000") || !Number.isFinite(giorno.getTime()) || giorno.toISOString().slice(0, 10) !== x.data) throw Err("«transazioni» n. " + n + " (" + isin + "): «data» deve essere AAAA-MM-GG.");
       if (x.tipo !== "acquisto" && x.tipo !== "vendita") throw Err("«transazioni» n. " + n + " (" + isin + "): «tipo» deve essere «acquisto» o «vendita».");
       const quote = parseFloat(x.quote), prezzo = parseFloat(x.prezzo);
       if (!(quote > 0 && prezzo > 0)) throw Err("«transazioni» n. " + n + " (" + isin + "): «quote» e «prezzo» devono essere numeri maggiori di 0 (la vendita ha tipo «vendita», non quote negative).");

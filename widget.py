@@ -54,9 +54,7 @@ def dati_widget(doc, definizione):
         s = sigla.get(str(x.get("isin")).upper())
         if not s:
             continue
-        t = _ultimo_indice(date, str(x["data"]))
-        if t < 0:
-            continue
+        t = max(0, _ultimo_indice(date, str(x["data"])))
         lotti.append({"s": s, "t": t, "d": str(x["data"]), "v": x["tipo"] == "vendita", "q": float(x["quote"]), "pr": float(x["prezzo"])})
     lotti.sort(key=lambda l: (l["d"], 1 if l["v"] else 0))  # a pari data prima gli acquisti
     stato = {}  # per titolo: quote e costo medio residui
