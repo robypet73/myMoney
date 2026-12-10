@@ -1320,7 +1320,8 @@ def crea_server(prezzi, porta, portafogli):
                     return self.invia(500, {"errore": str(e)})
                 if testo is None:
                     return self.invia(404, {"errore": pf + " non c'è nella cartella " + CARTELLA_PF})
-                portafogli.segna(pf)
+                if "riep" not in urllib.parse.parse_qs(u.query):  # il riepilogo PDF legge i portafogli di nascosto: non cambia l'ultimo aperto
+                    portafogli.segna(pf)
                 return self.invia(200, testo.encode(), "text/html; charset=utf-8")
             return self.invia(404, {"errore": "non trovato"})
 
