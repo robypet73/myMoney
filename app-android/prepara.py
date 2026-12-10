@@ -29,7 +29,7 @@ def main():
     t = open(os.path.join(RADICE, "portafoglio.html"), encoding="utf-8").read()
     t = cambia(t, 'const D = JSON.parse(document.getElementById("dati").textContent);', "const D = window.MOTORE.doc();")
     t = cambia(t, "<script>\nconst D = ", '<script src="seed.js"></script>\n<script src="motore.js"></script>\n<script>\nconst D = ')
-    t = cambia(t, "</style>", "#report-pdf, #riep-pdf, #scarica-json { display: none !important; }  /* nell'app non ci sono stampa né scarico di file */\n.pfsel { display: flex; flex-wrap: wrap; max-width: 100%; } .pfsel select { flex: 1 1 180px; min-width: 0; max-width: 100%; text-overflow: ellipsis; }  /* il menu non allarga la pagina */\n</style>")
+    t = cambia(t, "</style>", "#report-pdf, #scarica-json { display: none !important; }  /* nell'app non ci sono stampa né scarico di file */\n.pfsel { display: flex; flex-wrap: wrap; max-width: 100%; } .pfsel select { flex: 1 1 180px; min-width: 0; max-width: 100%; text-overflow: ellipsis; }  /* il menu non allarga la pagina */\n</style>")
     t = '<!doctype html>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n' + t  # nell'app la pagina è sola: serve il tipo di documento, la codifica e la vista per il telefono
     open(os.path.join(WWW, "portafoglio.html"), "w", encoding="utf-8").write(t)
     shutil.copy(os.path.join(QUI, "motore.js"), os.path.join(WWW, "motore.js"))

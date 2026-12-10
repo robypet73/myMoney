@@ -127,7 +127,6 @@ pre.fmt { margin: 0 0 10px; background: var(--bg); border: 1px solid var(--line)
 .ct-col { display: flex; flex-direction: column; gap: 10px; } .ct-col[hidden] { display: none; }
 .ct-s { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 13px; cursor: pointer; } .ct-s:hover, .ct-s:focus-visible { border-color: var(--accent); } .ct-s span { color: var(--muted); word-break: break-all; }
 .solo-stampa { display: none; }
-#riep { display: none; } .rp-r { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; } .rp-r input { margin-top: 3px; } .rp-r small { display: block; font-size: 12px; } #riep-l { display: flex; flex-direction: column; gap: 8px; max-height: 46vh; overflow: auto; }
 @media print {
   @page { size: A4; margin: 12mm; }
   :root { color-scheme: light; --bg: #fff; --surface: #fff; --raised: #f3f5f8; --line: #d5dbe3; --fg: #111827; --muted: #5b6678; --accent: #1d6fd6; --good: #16803c; --bad: #c62828; --warn: #a86a00; --oro: #a87900;
@@ -148,15 +147,6 @@ pre.fmt { margin: 0 0 10px; background: var(--bg); border: 1px solid var(--line)
   #tab td:nth-child(2) { white-space: nowrap !important; }
   table small, table .muted, table .sub { font-size: 8.5px !important; }
   table, tr { break-inside: avoid; }
-  /* riepilogo di tutti i portafogli: si stampa solo il suo blocco */
-  body.stampa-riep > *:not(#riep) { display: none !important; }
-  body.stampa-riep #riep { display: block; }
-  #riep h1 { font-size: 20px; margin: 0 0 2px; } #riep h2 { font-size: 14px; margin: 16px 0 6px; } #riep h2 small { font-weight: 400; color: var(--muted); font-size: 11px; } #riep p { margin: 0 0 6px; }
-  #riep table { margin: 4px 0 8px; border-collapse: collapse; } #riep th { text-align: right; } #riep td { text-align: right; } #riep th:first-child, #riep td:first-child { text-align: left; }
-  #riep tr.tot td { font-weight: 700; border-top: 1.5px solid var(--fg); } #riep tr.piano td { color: var(--muted); }
-  .rp-pf { break-inside: avoid; border-top: 1px solid var(--line); margin-top: 14px; padding-top: 4px; }
-  .rp-kpi { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 2px 0 6px; } .rp-kpi div { min-width: 80px; } .rp-kpi .l { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; } .rp-kpi .v { font-size: 13px; font-weight: 600; }
-  .rp-sp { display: block; margin: 2px 0 4px; } .rp-nota { font-size: 9px; color: var(--muted); }
 }
 @media (max-width: 760px) { #invest { grid-template-columns: minmax(0, 1fr); } }
 /* cursore del rischio sulla frontiera */
@@ -206,7 +196,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     </div>
     <div class="agg">
       <button class="btn" id="aggiorna" type="button" hidden>Aggiorna i valori</button>
-      <div class="agg-btn"><button class="btn analisi" id="btn-analisi" type="button" title="Valutazione del portafoglio con semafori e qualità dei fondi">Analisi</button><button class="btn nuovo js-nuovo" id="pf-nuovo" type="button" hidden title="Nome, versione e titoli con ISIN e peso o valore">Crea portafoglio</button><button class="btn sec js-carica" type="button">Carica portafoglio (JSON)</button><button class="btn sec" id="scarica-json" type="button">Scarica JSON</button><button class="btn sec" id="report-pdf" type="button" title="Stampa tutto il report e salvalo come PDF">Report PDF</button><button class="btn sec" id="riep-pdf" type="button" hidden title="PDF di sintesi con lo stato di tutti i portafogli">Riepilogo PDF</button><input type="file" id="file-json" accept=".json,application/json" hidden></div>
+      <div class="agg-btn"><button class="btn analisi" id="btn-analisi" type="button" title="Valutazione del portafoglio con semafori e qualità dei fondi">Analisi</button><button class="btn nuovo js-nuovo" id="pf-nuovo" type="button" hidden title="Nome, versione e titoli con ISIN e peso o valore">Crea portafoglio</button><button class="btn sec js-carica" type="button">Carica portafoglio (JSON)</button><button class="btn sec" id="scarica-json" type="button">Scarica JSON</button><button class="btn sec" id="report-pdf" type="button" title="Stampa tutto il report e salvalo come PDF">Report PDF</button><input type="file" id="file-json" accept=".json,application/json" hidden></div>
       <div id="stato" role="status"></div>
     </div>
   </header>
@@ -421,14 +411,6 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
   </form>
   <div id="sv-fatto" hidden style="display:flex;flex-direction:column;gap:14px"><p id="sv-fm"></p><div class="scar-foot" style="gap:8px"><button class="btn sec" id="sv-resta" type="button">Resta qui</button><button class="btn" id="sv-apri" type="button">Apri il nuovo portafoglio</button></div></div>
 </div></div>
-<div class="ovl" id="riep-dlg" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="riep-t" style="max-width:600px">
-  <div class="top"><h2 id="riep-t">Riepilogo PDF dei portafogli</h2><button class="x" id="riep-x" type="button" aria-label="Chiudi">×</button></div>
-  <p class="muted">Un PDF con lo stato di tutti gli investimenti: valore, risultato e rendimenti di ogni portafoglio, totali e composizione di ogni portafoglio. Spunta quelli da includere (di solito l'ultima versione di ciascuno).</p>
-  <div id="riep-l"></div>
-  <p class="muted" style="font-size:12px">Nei totali ogni portafoglio spuntato conta per intero: due versioni dello stesso portafoglio si sommano. I portafogli senza acquisti (solo piano) compaiono ma non entrano nei totali.</p>
-  <div class="lerr" id="riep-err" role="alert"></div>
-  <div class="scar-foot" style="gap:8px"><span class="muted" id="riep-st" style="margin-right:auto"></span><button class="btn sec" id="riep-ann" type="button">Annulla</button><button class="btn" id="riep-ok" type="button">Crea il PDF</button></div>
-</div></div>
 <div class="ovl" id="analisi" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="an-t" style="max-width:900px">
   <div class="top"><div><h2 id="an-t">Analisi del portafoglio</h2><p class="muted" id="val-nota" style="margin:2px 0 0;font-size:13px"></p></div><button class="x" id="an-x" type="button" aria-label="Chiudi">×</button></div>
   <div class="panel" id="val-pan">
@@ -556,7 +538,6 @@ const cls = (v) => (v > 0.00005 ? "up" : v < -0.00005 ? "down" : "");
 const dataIt = (d) => d.slice(8, 10) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const META = D.meta, NOMEPF = META.nome || "francesca", VERS = META.versione || "V1";
-const RIEP = new URLSearchParams(location.search).has("riep");  // pagina aperta di nascosto dal riepilogo PDF: legge i prezzi e consegna i dati, senza scaricare né segnare «ultimo aperto»
 const VUOTO = !(D.funds && D.funds.length);  // modello senza portafoglio: si mostra solo il caricamento del JSON
 $("#titolo").textContent = NOMEPF; $("#vtag").textContent = META.modello ? "modello" : VERS; document.title = NOMEPF + (META.modello ? "" : " · " + VERS);
 if (META.descrizione) { $("#sub").textContent = META.descrizione; $("#sub").hidden = false; }
@@ -1367,12 +1348,6 @@ function ricevi(d) {
 }
 async function leggi() { try { const r = await fetch("/api/prezzi", { cache: "no-store" }); if (!r.ok) throw 0; ricevi(await r.json()); } catch (e) { stato("Il programma locale non risponde: restano i prezzi del " + dataIt(BASE) + ". Riavvia avvia.cmd.", true); } }
 async function avvia() {
-  if (RIEP) {
-    if (VUOTO) { parent.postMessage({ riep_err: "dati dei titoli non ancora scaricati: aprilo una volta dall'elenco dei portafogli" }, location.origin); return; }
-    { try { const r = await fetch("/api/prezzi", { cache: "no-store" }); if (r.ok) { const j = await r.json(); if (j && j.prezzi) { MODO = "locale"; ricevi(j); } } } catch (e) {} }
-    try { parent.postMessage({ riep: riepilogoDati() }, location.origin); } catch (e) { parent.postMessage({ riep_err: String((e && e.message) || e) }, location.origin); }
-    return;
-  }
   caricaPortafogli();
   if (VUOTO) return;
   try { const r = await fetch("/api/prezzi", { cache: "no-store" }); if (r.ok) { const j = await r.json(); if (j && j.prezzi) { MODO = "locale"; ricevi(j); setInterval(leggi, 15000); } } } catch (e) {}
@@ -1523,7 +1498,6 @@ async function caricaPortafogli() {
   const s = $("#pfsel"); s.innerHTML = PF.lista.map((x) => `<option value="${esc(x.file)}"${x.file === PF.file ? " selected" : ""} title="${esc(x.descrizione || "")}">${esc(x.nome)} · ${esc(x.versione)}</option>`).join("");
   try { const rc = await fetch("/api/cartella", { cache: "no-store" }); if (rc.ok) { PF.cartella = await rc.json(); const b = $("#pf-cartella"); b.hidden = false; b.title = "Cartella dei portafogli: " + PF.cartella.cartella; $("#pf-cartella-x").hidden = !(PF.cartella.nativo && PF.cartella.personalizzata); } } catch (e) {}
   $("#pfsel-w").hidden = false; $("#pfsel-w").hidden = PF.lista.length === 0 && !PF.cartella; $("#pf-del").hidden = $("#pf-mod").hidden = VUOTO || !PF.lista.some((x) => x.file === PF.file);
-  $("#riep-pdf").hidden = !PF.lista.length;
   $("#imp-modtit").hidden = VUOTO; $("#imp-annprop").hidden = VUOTO; $$(".js-nuovo").forEach((b) => { b.hidden = false; });  // «Crea portafoglio» serve il programma locale o l'app
 }
 $("#report-pdf").onclick = () => {  // il browser stampa tutta la pagina con lo stile da carta; si sceglie «Salva come PDF»
@@ -1531,86 +1505,6 @@ $("#report-pdf").onclick = () => {  // il browser stampa tutta la pagina con lo 
   $("#stampa-data").textContent = "Report del " + d.toLocaleDateString("it-IT") + " · prezzi al " + dataIt(DATES[DATES.length - 1]);
   document.title = NOMEPF + "_" + VERS + "_report_" + d.toISOString().slice(0, 10);  // è il nome che il browser propone per il file PDF
   const fine = () => { document.title = t0; window.removeEventListener("afterprint", fine); };
-  window.addEventListener("afterprint", fine); window.print();
-};
-/* ---------- riepilogo PDF di tutti i portafogli ---------- */
-function riepilogoDati() {  // sintesi di questo portafoglio ai prezzi di oggi; la legge la pagina principale (anche da un iframe «?riep=1»)
-  const T = DATES.length, last = T - 1, piano = VAL <= 0, ib = lastIdx(BASE), reale = !piano && !ST.esempio;
-  const qv = F.map((f, i) => (piano ? f.q0 : POS[i].q)), righe = [];
-  F.forEach((f, i) => { const q = qv[i]; if (!(q > 0)) return; const pr = POS[i].prezzo, c = piano ? q * PX[i][ib] : POS[i].costo, v = q * pr; righe.push({ isin: f.isin, s: f.s, nome: f.name, cls: f.cls, q, prezzo: pr, val: v, costo: c, pl: v - c }); });
-  const val = sum(righe.map((r) => r.val)), costo = sum(righe.map((r) => r.costo)); righe.forEach((r) => { r.peso = val > 0 ? r.val / val : 0; });
-  const pl = piano ? val - costo : VAL - INV + REAL;
-  let xi = null;
-  if (reale) { const fl = []; POS.forEach((p) => p.lots.forEach((x) => { if (x && !x.err) fl.push({ t: new Date(x.dd).getTime(), v: x.tipo === "v" ? (x.qeff ?? x.q) * x.pr : -x.costo }); })); fl.sort((a, b) => a.t - b.t); if (fl.length && VAL > 0 && new Date(DATES[last]).getTime() - fl[0].t > 30 * 864e5) { fl.push({ t: new Date(DATES[last]).getTime(), v: VAL }); xi = xirr(fl); } }
-  const su = reale ? serieUtente() : null, hv = DATES.map((_, t) => sum(F.map((f, i) => (qv[i] > 0 ? qv[i] * PX[i][t] : 0))));
-  // rendimento di un periodo: dai tuoi acquisti se ci sono già, altrimenti dai titoli che hai ora (stesse quote) → a: true (asterisco)
-  const per = (p) => { const a = iniPer(p); if (a >= last) return null; if (su && a >= su.i0) { const r = rendPeriodo(su.val.slice(a - su.i0), su.inv.slice(a - su.i0)); if (r != null) return { r, a: false }; } return hv[a] > 0 ? { r: hv[last] / hv[a] - 1, a: true } : null; };
-  const a1 = iniPer(1), a2 = su ? Math.max(a1, su.i0) : a1, sp0 = su ? su.val.slice(a2 - su.i0) : hv.slice(a1), pas = Math.max(1, Math.ceil(sp0.length / 130)), sp = sp0.filter((_, k) => k % pas === 0 || k === sp0.length - 1);
-  const s = statistiche(WCUR), ter = terMedio(WCUR);
-  return { nome: NOMEPF, versione: VERS, descr: META.descrizione || "", piano: !reale, last: DATES[last], val, costo, pl, plp: costo > 0 ? pl / (piano ? costo : INV) : null, real: reale ? REAL : 0, xi, g: per("1d"), m: per("1m"), y: per("ytd"), a: per(1), righe, cls: perClasse(WCUR), cagr: s.cagr, vol: s.vol, dd: s.dd, ter: ter == null ? null : ter / 100, sp, desde: DATES[a2] };
-}
-function riepLeggi(file) {  // apre di nascosto «portafoglio.html?pf=…&riep=1»: la pagina aperta risponde con un messaggio contenente la sua sintesi
-  return new Promise((ok, ko) => {
-    const fr = document.createElement("iframe"); fr.setAttribute("aria-hidden", "true"); fr.tabIndex = -1;
-    fr.style.cssText = "position:fixed;left:-99999px;top:0;width:1200px;height:900px;border:0;visibility:hidden";
-    let tm = null;
-    const fine = (e, d) => { clearTimeout(tm); window.removeEventListener("message", ric); fr.remove(); if (e) ko(e); else ok(d); };
-    const ric = (ev) => { if (ev.origin !== location.origin || ev.source !== fr.contentWindow || !ev.data) return; if (ev.data.riep) fine(null, ev.data.riep); else if (ev.data.riep_err) fine(new Error(ev.data.riep_err)); };
-    window.addEventListener("message", ric); tm = setTimeout(() => fine(new Error("tempo scaduto")), 60000);
-    fr.src = location.pathname + "?pf=" + encodeURIComponent(file) + "&riep=1"; document.body.appendChild(fr);
-  });
-}
-const rpPer = (x) => (x ? `<span class="${cls(x.r)}">${sgn(x.r)}${x.a ? "*" : ""}</span>` : "—");
-function rpSpark(v, w = 300, h = 44) {
-  if (!v || v.length < 2) return ""; const mn = Math.min(...v), mx = Math.max(...v), up = v[v.length - 1] >= v[0];
-  return `<svg class="rp-sp" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><polyline fill="none" stroke="${up ? "var(--good)" : "var(--bad)"}" stroke-width="1.5" points="${v.map((x, i) => ((i / (v.length - 1)) * w).toFixed(1) + "," + (h - 3 - ((x - mn) / (mx - mn || 1)) * (h - 6)).toFixed(1)).join(" ")}"/></svg>`;
-}
-function riepHtml(dati, saltati) {
-  const oggi = new Date(), ult = dati.map((d) => d.last).sort().pop() || "", reali = dati.filter((d) => !d.piano);
-  const tv = sum(reali.map((d) => d.val)), tc = sum(reali.map((d) => d.costo)), tp = sum(reali.map((d) => d.pl)), nome = (d) => `<b>${esc(d.nome)}</b> <small>${esc(d.versione)}</small>`;
-  const riga = (d) => `<tr class="${d.piano ? "piano" : ""}"><td>${nome(d)}${d.piano ? "<br><small>solo piano, nessun acquisto</small>" : ""}</td><td>${eur(d.val)}</td><td>${d.piano ? "—" : eur(d.costo)}</td><td>${d.piano ? "—" : `<span class="${cls(d.pl)}">${sgnE(d.pl)}</span>`}</td><td>${d.piano || d.plp == null ? "—" : `<span class="${cls(d.plp)}">${sgn(d.plp, 2)}</span>`}</td><td>${rpPer(d.g)}</td><td>${rpPer(d.m)}</td><td>${rpPer(d.y)}</td><td>${rpPer(d.a)}</td></tr>`;
-  let h = `<h1>Riepilogo dei portafogli</h1><p class="muted">Documento del ${oggi.toLocaleDateString("it-IT")} · prezzi al ${ult ? dataIt(ult) : "—"} · ${dati.length} portafogli</p>`;
-  h += `<h2>Situazione</h2><table><thead><tr><th>Portafoglio</th><th>Valore</th><th>Investito</th><th>Risultato</th><th>Ris. %</th><th>1 giorno</th><th>1 mese</th><th>YTD</th><th>1 anno</th></tr></thead><tbody>${dati.map(riga).join("")}`;
-  if (reali.length) h += `<tr class="tot"><td>Totale investimenti</td><td>${eur(tv)}</td><td>${eur(tc)}</td><td><span class="${cls(tp)}">${sgnE(tp)}</span></td><td>${tc > 0 ? `<span class="${cls(tp)}">${sgn(tp / tc, 2)}</span>` : "—"}</td><td></td><td></td><td></td><td></td></tr>`;
-  h += `</tbody></table>`;
-  if (reali.length > 1 || (reali.length && tv > 0)) {  // tutti i titoli insieme
-    const mix = { Azionario: 0, Obbligazionario: 0, "Materie prime": 0, Altro: 0 }, tit = new Map();
-    reali.forEach((d) => { Object.keys(mix).forEach((k) => { mix[k] += (d.cls[k] || 0) * d.val; }); d.righe.forEach((r) => { const x = tit.get(r.isin) || { s: r.s, nome: r.nome, val: 0, pf: [] }; x.val += r.val; x.pf.push(d.nome + " " + d.versione); tit.set(r.isin, x); }); });
-    h += `<h2>Tutti gli investimenti insieme</h2><p>${Object.entries(mix).filter(([, v]) => v > 0).map(([k, v]) => `${esc(CNOME[k] || k)} <b>${pct(v / tv, 0)}</b>`).join(" · ")}</p>`;
-    h += `<table><thead><tr><th>Titolo</th><th>Valore</th><th>Peso</th><th>Nei portafogli</th></tr></thead><tbody>${[...tit.entries()].sort((a, b) => b[1].val - a[1].val).map(([isin, x]) => `<tr><td><b>${esc(x.s)}</b> <small>${esc(x.nome)}</small></td><td>${eur(x.val)}</td><td>${pct(x.val / tv, 1)}</td><td style="text-align:left"><small>${esc(x.pf.join(", "))}</small></td></tr>`).join("")}</tbody></table>`;
-  }
-  dati.forEach((d) => {
-    h += `<section class="rp-pf"><h2>${esc(d.nome)} <small>${esc(d.versione)}${d.piano ? " · solo piano, nessun acquisto" : ""}</small></h2>${d.descr ? `<p class="muted">${esc(d.descr)}</p>` : ""}`;
-    h += `<div class="rp-kpi"><div><div class="l">Valore${d.piano ? " del piano" : ""}</div><div class="v">${eur(d.val)}</div></div>`;
-    if (!d.piano) h += `<div><div class="l">Investito</div><div class="v">${eur(d.costo)}</div></div><div><div class="l">Risultato</div><div class="v"><span class="${cls(d.pl)}">${sgnE(d.pl)}</span>${d.plp == null ? "" : ` <small class="${cls(d.plp)}">${sgn(d.plp, 2)}</small>`}</div></div>` + (d.real ? `<div><div class="l">Realizzato</div><div class="v"><span class="${cls(d.real)}">${sgnE(d.real)}</span></div></div>` : "") + (d.xi == null ? "" : `<div><div class="l">Annuo (XIRR)</div><div class="v"><span class="${cls(d.xi)}">${sgn(d.xi)}</span></div></div>`);
-    h += `<div><div class="l">Volatilità</div><div class="v">${pct(d.vol)}</div></div><div><div class="l">Perdita massima</div><div class="v">${pct(d.dd)}</div></div><div><div class="l">Costo annuo</div><div class="v">${(d.ter == null ? "—" : pct(d.ter, 2))}</div></div></div>`;
-    h += `<div class="muted" style="font-size:9px">${d.piano ? "Ultimo anno, titoli del piano" : "Valore dal " + dataIt(d.desde)}</div>${rpSpark(d.sp)}`;
-    h += `<table><thead><tr><th>Titolo</th><th>Quote</th><th>Prezzo</th><th>Valore</th><th>Peso</th><th>Risultato</th></tr></thead><tbody>${d.righe.map((r) => `<tr><td><b>${esc(r.s)}</b> <small>${esc(r.nome)}</small></td><td>${nf(r.q, r.q % 1 ? 2 : 0)}</td><td>${nf(r.prezzo, r.prezzo < 20 ? 3 : 2)} €</td><td>${eur(r.val)}</td><td>${pct(r.peso, 1)}</td><td><span class="${cls(r.pl)}">${sgnE(r.pl)}</span>${r.costo ? ` <small class="${cls(r.pl)}">${sgn(r.pl / r.costo, 1)}</small>` : ""}</td></tr>`).join("")}</tbody></table></section>`;
-  });
-  h += `<p class="rp-nota">I rendimenti dei periodi sono quelli dei tuoi acquisti; con * sono calcolati sui titoli che hai ora (stesse quote), perché i tuoi acquisti iniziano dopo l'inizio del periodo. Il risultato comprende le vendite già realizzate. Prezzi: justETF. I portafogli «solo piano» non sono investiti e non entrano nei totali.${saltati.length ? " Non letti: " + esc(saltati.join(", ")) + "." : ""}</p>`;
-  return h;
-}
-function riepApri() {
-  const ult = {}; PF.lista.forEach((x) => { const v = nVers(x.versione); if (!(x.nome in ult) || v > ult[x.nome]) ult[x.nome] = v; });
-  $("#riep-l").innerHTML = PF.lista.slice().sort((a, b) => a.nome.localeCompare(b.nome) || nVers(a.versione) - nVers(b.versione)).map((x) => `<label class="rp-r"><input type="checkbox" value="${esc(x.file)}"${nVers(x.versione) === ult[x.nome] ? " checked" : ""}><span><b>${esc(x.nome)}</b> · ${esc(x.versione)}${x.descrizione ? `<small class="muted">${esc(x.descrizione)}</small>` : ""}</span></label>`).join("");
-  $("#riep-err").textContent = $("#riep-st").textContent = ""; $("#riep-ok").disabled = false; $("#riep-dlg").hidden = false; document.body.style.overflow = "hidden"; $("#riep-ok").focus();
-}
-function riepChiudi() { $("#riep-dlg").hidden = true; document.body.style.overflow = ""; }
-$("#riep-pdf").onclick = riepApri; $("#riep-x").onclick = $("#riep-ann").onclick = riepChiudi; $("#riep-dlg").addEventListener("mousedown", (e) => { if (e.target.id === "riep-dlg") riepChiudi(); });
-$("#riep-ok").onclick = async () => {
-  const sel = $$("#riep-l input:checked").map((i) => i.value); if (!sel.length) { $("#riep-err").textContent = "Spunta almeno un portafoglio."; return; }
-  $("#riep-err").textContent = ""; $("#riep-ok").disabled = true;
-  const dati = [], saltati = [];
-  for (let k = 0; k < sel.length; k++) {
-    const x = PF.lista.find((y) => y.file === sel[k]) || { nome: sel[k], versione: "" }; $("#riep-st").textContent = "Leggo i portafogli… " + (k + 1) + " di " + sel.length;
-    try { dati.push(!VUOTO && !PF.bozza && sel[k] === PF.file ? riepilogoDati() : await riepLeggi(sel[k])); } catch (e) { saltati.push(x.nome + " " + x.versione); }
-  }
-  if (!dati.length) { $("#riep-err").textContent = "Non sono riuscito a leggere nessun portafoglio."; $("#riep-ok").disabled = false; return; }
-  let el = $("#riep"); if (!el) { el = document.createElement("div"); el.id = "riep"; document.body.appendChild(el); }
-  el.innerHTML = riepHtml(dati, saltati); riepChiudi();
-  const t0 = document.title, d = new Date(); document.title = "myMoney_riepilogo_" + d.toISOString().slice(0, 10);  // nome proposto per il file PDF
-  document.body.classList.add("stampa-riep");
-  const fine = () => { document.body.classList.remove("stampa-riep"); document.title = t0; window.removeEventListener("afterprint", fine); };
   window.addEventListener("afterprint", fine); window.print();
 };
 async function cartellaApp(azione) {
@@ -1993,6 +1887,6 @@ $("#val-ed").addEventListener("input", (e) => {
 $("#val-reset").addEventListener("click", () => { ST.val = {}; salva(); valEditor(); disegnaValutazione(); if (FRONT && FRONT.pts) { disegnaFrontiera(); aggiornaRib(); } });
 valEditor();
 /* ---------- avvio ---------- */
-if (!VUOTO) { costruisci(); disegnaVincoli(); disegnaBlocchi(); disegnaAnagrafica(); aggiornaSubito(); $("#rb-t").value = ST.rib.t; if (!RIEP) calcolaFrontiera(); }
-if (META.autocarica && !RIEP) { caricaPortafogli(); creaDaDefinizione({ file: META.autocarica }, true); } else avvia();
+if (!VUOTO) { costruisci(); disegnaVincoli(); disegnaBlocchi(); disegnaAnagrafica(); aggiornaSubito(); $("#rb-t").value = ST.rib.t; calcolaFrontiera(); }
+if (META.autocarica) { caricaPortafogli(); creaDaDefinizione({ file: META.autocarica }, true); } else avvia();
 </script>
