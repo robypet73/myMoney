@@ -62,6 +62,18 @@ jobs:
           if ($p.HasExited -and $p.ExitCode -ne 0) { throw "myMoney-widget.exe è uscito con errore $($p.ExitCode)" }
           if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
           Write-Host "widget ok"
+      - name: Prova la finestra del widget (Tcl/Tk)
+        shell: pwsh
+        run: |
+          # senza --prova il widget apre davvero la finestra Tk: se mancano i dati di Tcl/Tk PyInstaller mostra «Unhandled exception in script» e resta aperto
+          $p = Start-Process -FilePath dist\myMoney\myMoney-widget.exe -PassThru
+          Start-Sleep -Seconds 12
+          $p.Refresh()
+          if ($p.HasExited) { throw "myMoney-widget.exe è uscito subito (codice $($p.ExitCode))" }
+          Write-Host "finestra del widget: «$($p.MainWindowTitle)» (handle $($p.MainWindowHandle))"
+          if ($p.MainWindowTitle -like "*Unhandled exception*") { Stop-Process -Id $p.Id -Force; throw "il widget mostra un errore all'avvio: $($p.MainWindowTitle)" }
+          Stop-Process -Id $p.Id -Force
+          Write-Host "finestra del widget ok"
       - name: Installa Inno Setup
         run: choco install innosetup --no-progress -y
       - name: Costruisce l'installer

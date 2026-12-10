@@ -24,12 +24,18 @@ a = Analysis(
 )
 pyz = PYZ(a.pure)
 
+# i «runtime hook» di PyInstaller (pyi_rth_*: per esempio quello di Tkinter, che indica dove sono i dati di Tcl/Tk) vanno in entrambi i programmi:
+# senza, il widget dà «Can't find a usable init.tcl»
+def scripts(nome):
+    return [s for s in a.scripts if s[0] == nome or s[0].startswith("pyi_rth")]
+
+
 exe_app = EXE(
-    pyz, [s for s in a.scripts if s[0] == "app_server"], [],
+    pyz, scripts("app_server"), [],
     exclude_binaries=True, name="myMoney", console=False, icon=icona,
 )
 exe_widget = EXE(
-    pyz, [s for s in a.scripts if s[0] == "app_widget"], [],
+    pyz, scripts("app_widget"), [],
     exclude_binaries=True, name="myMoney-widget", console=False, icon=icona,
 )
 coll = COLLECT(exe_app, exe_widget, a.binaries, a.datas, name="myMoney")
