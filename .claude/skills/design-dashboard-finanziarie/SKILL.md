@@ -120,6 +120,7 @@ Disegna per uno schermo di 360–430px tenuto con una mano, poi allarga.
 - **Aree sicure**: `env(safe-area-inset-*)` su intestazioni e barre fisse (notch, barra dei gesti). Altezze a schermo intero con `100dvh`/`100svh`, mai `100vh`.
 - **Hover solo dove esiste**: effetti al passaggio dentro `@media (hover: hover) and (pointer: fine)`; sul telefono lo stato attivo (`:active`) dà il riscontro.
 - **Tabelle dense sul telefono**: prima scelta, la tabella resta tabella con la prima colonna `position: sticky` e scorrimento orizzontale con un'ombra che indica che c'è altro (scroll-driven animation, vedi sotto). Seconda scelta, sotto una certa larghezza del contenitore ogni riga diventa una riga a due livelli (nome e valore sopra, dettagli piccoli sotto), con le container query.
+- **Su PC tutto lo spazio**: dal tablet in su il layout occupa l'intera larghezza della finestra, senza un `max-width` stretto centrato né bande vuote ai lati (margini interni `clamp(16px, 3vw, 48px)`). Si limita la lunghezza delle righe di testo, non la larghezza del layout. Sopra ~1100px usa una griglia a più colonne (es. valore e grafico a sinistra, KPI e composizione a destra, tabella dei titoli e ultime operazioni sotto) e riempi lo spazio con contenuti utili, non stirando i componenti; il grafico si ridisegna sulla larghezza reale della sua colonna. Il telefono resta ottimizzato com'è: è il PC che si espande, non il telefono che si stringe.
 - **KPI**: 2 colonne sul telefono, 4 sul tablet, tutte in una riga sul PC; il valore principale da solo sulla prima riga se serve.
 - Corpo del testo ≥ 15px sul telefono, ≥ 12px per le note più piccole; righe di testo ≤ 75 caratteri.
 - **Prestazioni** (WebView di telefoni medi): `content-visibility: auto` con `contain-intrinsic-size` sulle sezioni sotto la piega; anima solo `transform` e `opacity`; ridisegna i grafici con `requestAnimationFrame` durante il trascinamento; pochi nodi SVG (semplifica le serie lunghe al numero di pixel disponibili).
@@ -194,6 +195,7 @@ const ratio = (x, y) => { const [a, b] = [Y(x), Y(y)].sort((p, q) => p - q); ret
 - [ ] Solo token del tema, nessun colore o carattere sparso; chiaro e scuro coerenti, grafici compresi.
 - [ ] Numeri tabellari, allineati a destra, formato italiano con `useGrouping: "always"`, vero segno meno, decimali coerenti.
 - [ ] Guadagni e perdite riconoscibili anche senza colore (segno, freccia); opzione daltonici.
+- [ ] PC: layout a tutta larghezza, nessuna banda vuota ai lati, griglia a più colonne sopra ~1100px.
 - [ ] Telefono: bersagli ≥ 44px, aree sicure, azioni frequenti a portata di pollice, nessuno scorrimento orizzontale della pagina.
 - [ ] Finestre e menu con `<dialog>`/`popover`; focus visibile; `prefers-reduced-motion` rispettato.
 - [ ] Funzioni recenti protette da `@supports`, la pagina funziona anche senza.
