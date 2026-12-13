@@ -11,7 +11,7 @@ Stessa pagina `portafoglio.html` del programma per PC, dentro un involucro [Capa
 
 ## Come si ottiene l'APK
 
-- Dalla cartella principale: doppio clic su `costruisci.cmd` (oppure `python costruisci.py android` per il solo APK). Crea `dist/v<versione>/myMoney-<versione>.apk`; serve Android Studio (SDK e JDK) e Node.js 18+. Vedi il README principale.
+- Dalla cartella principale: doppio clic su `costruisci.cmd` (oppure `python costruisci.py android` per il solo APK). Crea `dist/v<versione>/myMoney-<versione>.apk`; serve Android Studio (SDK), un JDK 21+ (va bene il 25) e Node.js 24+ (JDK e Node, se mancano, si scaricano da soli). Capacitor 9. Vedi il README principale.
 - Installalo sul telefono (consenti l'installazione da fonti sconosciute). Firma: senza `--keystore` è la chiave di debug del computer; se Android rifiuta l'aggiornamento perché la firma è diversa, disinstalla la versione precedente.
 
 ## Cartella dei portafogli (telefono o Google Drive)

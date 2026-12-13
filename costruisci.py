@@ -18,7 +18,7 @@ Cosa serve
 - Sempre: Python 3.9 o più recente.
 - Installer: Windows. PyInstaller, tzdata, pystray e Pillow si installano da soli con pip; Inno Setup 6, se manca,
   si installa da solo (winget, oppure dal sito jrsoftware.org).
-- APK: Node.js 18+ (se manca si scarica da solo), un JDK 17 (se manca si scarica da solo; i JDK 21/25 non vanno con Gradle 8.2) e l'Android SDK
+- APK: Node.js 24+ e un JDK 21-27, per esempio il tuo JDK 25 in JAVA_HOME (se mancano si scaricano da soli, portatili), e l'Android SDK
   (quello di Android Studio: %LOCALAPPDATA%\\Android\\Sdk, oppure ANDROID_HOME).
 
 Firma dell'APK: senza indicazioni si usa la chiave di debug del computer (~/.android/debug.keystore). Per una chiave
@@ -225,8 +225,8 @@ def versione_java(java):
     return int(m.group(2) or 0) if n == 1 else n
 
 
-JDK_MIN, JDK_MAX = 17, 19  # Capacitor 6 usa Gradle 8.2.1 e AGP 8.2: vogliono Java 17 e Gradle 8.2 non parte con Java 20 o più recenti
-                           # (con Java 21/25 si ha «Unsupported class file major version 65/69»)
+JDK_MIN, JDK_MAX = 21, 27  # Capacitor 9 (AGP 9, Gradle 9.8) compila per Java 21 e Gradle 9.8 parte con Java 21...27
+JDK_PORTATILE = 25  # se non c'è un JDK adatto se ne scarica uno portatile di questa versione
 
 
 def _cartelle_java(env):
@@ -255,18 +255,18 @@ def _cartelle_java(env):
 
 
 def scarica_jdk():
-    """JDK 17 portatile (Eclipse Temurin) in build\\jdk: nessuna installazione, niente amministratore."""
+    """JDK portatile (Eclipse Temurin, versione JDK_PORTATILE) in build\\jdk: nessuna installazione, niente amministratore."""
     import platform
     import tarfile
     import zipfile
     arch = {"amd64": "x64", "x86_64": "x64", "arm64": "aarch64", "aarch64": "aarch64"}.get(platform.machine().lower(), "x64")
     sistema = "windows" if SU_WINDOWS else ("mac" if sys.platform == "darwin" else "linux")
-    url = f"https://api.adoptium.net/v3/binary/latest/{JDK_MIN}/ga/{sistema}/{arch}/jdk/hotspot/normal/eclipse"
+    url = f"https://api.adoptium.net/v3/binary/latest/{JDK_PORTATILE}/ga/{sistema}/{arch}/jdk/hotspot/normal/eclipse"
     dest = os.path.join(BUILD, "jdk")
     shutil.rmtree(dest, ignore_errors=True)
     os.makedirs(dest)
     file = os.path.join(dest, "jdk.zip" if SU_WINDOWS else "jdk.tar.gz")
-    scrivi(f"  scarico un JDK {JDK_MIN} portatile (Eclipse Temurin): {url}")
+    scrivi(f"  scarico un JDK {JDK_PORTATILE} portatile (Eclipse Temurin): {url}")
     urllib.request.urlretrieve(url, file)
     if SU_WINDOWS:
         with zipfile.ZipFile(file) as z:
@@ -278,37 +278,37 @@ def scarica_jdk():
 
 
 def trova_java(env):
-    """Un JDK tra 17 e 19 (meglio 17): ritorna (cartella, versione) e imposta JAVA_HOME solo per i comandi di questa build.
-    Scavalca un JAVA_HOME che punta a un Java troppo vecchio (8, 11) o troppo nuovo (21, 25); se non ce n'è uno adatto
-    scarica un JDK 17 portatile in build\\jdk."""
+    """Il JDK per Gradle (21 o più recente): prima MYMONEY_JDK, poi JAVA_HOME (per esempio il tuo JDK 25), poi il più recente
+    tra quelli installati; se non ce n'è uno adatto scarica un JDK portatile in build\\jdk. Ritorna (cartella, versione) e
+    imposta JAVA_HOME solo per i comandi di questa build."""
     exe = "java.exe" if SU_WINDOWS else "java"
+    preferiti = [p for p in (os.environ.get("MYMONEY_JDK"), env.get("JAVA_HOME")) if p]
     for tentativo in (1, 2):
         trovati = []
         for c in _cartelle_java(env):
             if os.path.isfile(os.path.join(c, "bin", exe)):
                 trovati.append((c, versione_java(os.path.join(c, "bin", exe))))
-        adatti = sorted((t for t in trovati if JDK_MIN <= t[1] <= JDK_MAX), key=lambda t: t[1])
-        if adatti:
-            c, v = adatti[0]
+        adatti = [t for t in trovati if JDK_MIN <= t[1] <= JDK_MAX]
+        scelto = next((t for p in preferiti for t in adatti if os.path.normcase(os.path.abspath(t[0])) == os.path.normcase(os.path.abspath(p))), None)
+        if not scelto and adatti:
+            scelto = max(adatti, key=lambda t: t[1])
+        if scelto:
+            c, v = scelto
             env["JAVA_HOME"] = c
             env["PATH"] = os.path.join(c, "bin") + os.pathsep + env.get("PATH", "")
             return c, v
         if tentativo == 1:
             altri = "; ".join(f"{c} (Java {v or '?'})" for c, v in trovati)
-            scrivi(f"  nessun JDK {JDK_MIN}-{JDK_MAX}" + (f" (trovati: {altri})" if altri else "") + f": serve Java {JDK_MIN} per Gradle 8.2 di Capacitor 6.")
+            scrivi(f"  nessun JDK {JDK_MIN}-{JDK_MAX}" + (f" (trovati: {altri})" if altri else "") + ".")
             try:
                 scarica_jdk()
             except Exception as e:
                 scrivi(f"  scarico del JDK non riuscito: {e}")
                 break
-    ripiego = sorted((t for t in trovati if 20 <= t[1] <= 21), key=lambda t: t[1])  # meglio di niente: Gradle 8.2 di solito parte anche con Java 21
-    if ripiego:
-        c, v = ripiego[0]
-        scrivi(f"  uso Java {v} ({c}) in mancanza di Java {JDK_MIN}: se Gradle si lamenta, installa Eclipse Temurin {JDK_MIN} (https://adoptium.net)")
-        env["JAVA_HOME"] = c
-        env["PATH"] = os.path.join(c, "bin") + os.pathsep + env.get("PATH", "")
-        return c, v
     return "", 0
+
+
+NODE_MIN = 24  # Capacitor 9 vuole Node.js 24 o più recente
 
 
 def _versione_node(node):
@@ -381,7 +381,7 @@ def scarica_node():
 
 
 def trova_node(env):
-    """Node.js 18+: cerca ovunque; se non c'è (o è vecchio) ne scarica una copia portatile in build\\node.
+    """Node.js NODE_MIN+: cerca ovunque; se non c'è (o è vecchio) ne scarica una copia portatile in build\\node.
     Ritorna (npm, npx, versione) e mette la sua cartella in testa al PATH, perché npm e Capacitor lancino lo stesso node."""
     provati = []
     for d in _cartelle_node():
@@ -390,18 +390,18 @@ def trova_node(env):
             continue
         v, n = _versione_node(trio[0])
         provati.append(f"{d} ({v or 'non parte'})")
-        if n >= 18:
+        if n >= NODE_MIN:
             env["PATH"] = d + os.pathsep + env.get("PATH", "")
             scrivi(f"  Node.js {v}: {d}")
             return trio[1], trio[2], v
-    scrivi("  Node.js 18+ non trovato." + (" Trovati: " + "; ".join(provati) if provati else " Nessun node con npm e npx nel PATH né nei percorsi soliti."))
+    scrivi(f"  Node.js {NODE_MIN}+ non trovato." + (" Trovati: " + "; ".join(provati) if provati else " Nessun node con npm e npx nel PATH né nei percorsi soliti."))
     try:
         d = scarica_node()
     except Exception as e:
-        raise Errore(f"Node.js 18+ non trovato e non sono riuscito a scaricarlo ({e}). Installalo da https://nodejs.org (LTS) e rilancia.")
+        raise Errore(f"Node.js {NODE_MIN}+ non trovato e non sono riuscito a scaricarlo ({e}). Installalo da https://nodejs.org (LTS) e rilancia.")
     trio = _node_in(d)
     v, n = _versione_node(trio[0]) if trio else ("", 0)
-    if n < 18:
+    if n < NODE_MIN:
         raise Errore(f"il Node.js scaricato in {d} non funziona")
     env["PATH"] = d + os.pathsep + env.get("PATH", "")
     scrivi(f"  Node.js {v} portatile: {d}")
@@ -461,7 +461,7 @@ def costruisci_android(versione, uscita, keystore="", pass_keystore="android", a
     mancano = []
     jdk, vj = trova_java(env)
     if not jdk:
-        mancano.append("un JDK 17 (installa Eclipse Temurin 17 da https://adoptium.net, oppure indica la cartella con la variabile MYMONEY_JDK)")
+        mancano.append(f"un JDK {JDK_MIN} o più recente, fino al {JDK_MAX} (per esempio Eclipse Temurin 25 da https://adoptium.net; oppure la sua cartella nella variabile MYMONEY_JDK)")
     sdk = trova_sdk()
     if not sdk:
         mancano.append("l'Android SDK (installa Android Studio e aprilo una volta, oppure imposta ANDROID_HOME)")
