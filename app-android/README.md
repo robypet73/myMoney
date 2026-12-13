@@ -1,10 +1,10 @@
 # App Android (APK)
 
-Stessa pagina `portafoglio.html` del programma per PC, dentro un involucro [Capacitor](https://capacitorjs.com). **Non tocca** `build.py`, `portafoglio.html` né `portafogli/`: l'app usa una copia modificata al momento della compilazione.
+Stessa pagina `portafoglio.html` del programma per PC, dentro un involucro [Capacitor](https://capacitorjs.com). **Non tocca** `avvia_myMoney.py`, `portafoglio.html` né `portafogli/`: l'app usa una copia modificata al momento della compilazione.
 
 | File | A cosa serve |
 |---|---|
-| `motore.js` | il programma Python (`build.py` + `fonti.py`) riscritto in JavaScript: elenco, salvataggio ed eliminazione dei portafogli (nella memoria dell'app), scarico da justETF, scheda dei titoli, prezzi |
+| `motore.js` | il programma Python (`avvia_myMoney.py` + `fonti.py`) riscritto in JavaScript: elenco, salvataggio ed eliminazione dei portafogli (nella memoria dell'app), scarico da justETF, scheda dei titoli, prezzi |
 | `prepara.py` | prepara `www/`: copia `portafoglio.html` con tre modifiche in memoria, scrive `seed.js` con i portafogli di `portafogli/`, le schede note dei titoli e le tabelle di `fonti.py` |
 | `overlay/` | codice nativo Android aggiunto in compilazione: `MyMoneyFolderPlugin` (cartella scelta con il selettore di Android, sul telefono o su Google Drive), `MyMoneyWidget` + plugin (widget della schermata Home), risorse e permessi |
 | `capacitor.config.json`, `package.json` | involucro Capacitor; `CapacitorHttp` rende nativo `fetch`, così justETF risponde senza limiti CORS |

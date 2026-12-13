@@ -8,14 +8,14 @@ import threading
 import urllib.request
 import webbrowser
 
-import build
+import avvia_myMoney as programma
 
 PORTA = 8800
 
 
 def _log():
     try:
-        d = build.cartella_dati()
+        d = programma.cartella_dati()
         return open(os.path.join(d, "myMoney.log"), "w", encoding="utf-8", buffering=1)
     except OSError:
         return open(os.devnull, "w")
@@ -23,9 +23,9 @@ def _log():
 
 def _gia_attivo():
     """Porta di un myMoney della stessa versione già aperto (un solo programma alla volta), oppure None.
-    Un myMoney di un'altra versione (per esempio quello installato prima, rimasto nell'area di notifica, o build.py lanciato
+    Un myMoney di un'altra versione (per esempio quello installato prima, rimasto nell'area di notifica, o avvia_myMoney.py lanciato
     dai sorgenti) non si riusa: altrimenti si riaprirebbe la pagina vecchia. Questo programma parte sulla prima porta libera."""
-    mia = build.versione()
+    mia = programma.versione()
     for p in range(PORTA, PORTA + 20):
         try:
             with urllib.request.urlopen(f"http://127.0.0.1:{p}/api/versione", timeout=1.5) as r:
@@ -45,14 +45,14 @@ def main():
     if p:  # già in esecuzione: si riapre solo la pagina
         webbrowser.open(f"http://127.0.0.1:{p}/")
         return
-    threading.Thread(target=build.avvia_app, daemon=True).start()
+    threading.Thread(target=programma.avvia_app, daemon=True).start()
     try:
         import pystray
         from PIL import Image
-        icona = Image.open(os.path.join(build.cartella_programma(), "icons", "myMoney-256.png"))
+        icona = Image.open(os.path.join(programma.cartella_programma(), "icons", "myMoney-256.png"))
 
         def apri(*_):
-            webbrowser.open(f"http://127.0.0.1:{build.PORTA_ATTIVA or PORTA}/")
+            webbrowser.open(f"http://127.0.0.1:{programma.PORTA_ATTIVA or PORTA}/")
 
         def esci(ic, *_):
             ic.stop()

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""build: apre nel browser la pagina portafoglio.html con l'ultimo portafoglio caricato e scarica da justETF i prezzi aggiornati.
+"""avvia_myMoney: apre nel browser la pagina portafoglio.html con l'ultimo portafoglio caricato e scarica da justETF i prezzi aggiornati.
 
 Ogni portafoglio è un file JSON nella cartella «portafogli» (nome_V1.json, nome_V2.json…; lo schema è portafogli/schema.json).
 La pagina è una sola, portafoglio.html: il programma la serve con i dati del portafoglio scelto. All'apertura si carica l'ultimo portafoglio aperto
@@ -7,7 +7,7 @@ e parte subito lo scarico dei prezzi; dal menu in alto si passa a qualsiasi altr
 
 Tutti i dati vengono da justETF (scheda del fondo, storico e prezzi). Solo libreria standard di Python (3.9 o più recente).
 
-Avvio dai sorgenti:  python build.py   (il programma per l'utente si installa con l'installer creato da costruisci.py)
+Avvio dai sorgenti:  python avvia_myMoney.py   (il programma per l'utente si installa con l'installer creato da costruisci.py)
 Opzioni: --minuti 5  --porta 8800  --no-browser  --file nome_V1.json (apre quel portafoglio invece dell'ultimo)
 
 Il programma ascolta solo su 127.0.0.1. I dati scaricati (ultimo scarico dei prezzi, scheda e storico di ogni titolo) stanno nella cartella dell'utente

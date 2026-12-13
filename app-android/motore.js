@@ -1,4 +1,4 @@
-/* motore.js — il programma Python (build.py + fonti.py) riscritto per girare dentro l'app Android.
+/* motore.js — il programma Python (avvia_myMoney.py + fonti.py) riscritto per girare dentro l'app Android.
    Fa le stesse cose del server locale: elenco e salvataggio dei portafogli (nella memoria dell'app), scarico da justETF, scheda dei titoli,
    costruzione dei dati della pagina. La pagina continua a chiamare /api/...: qui le richieste vengono intercettate e risolte in locale.
    Le chiamate verso justETF passano da fetch, che in Capacitor (CapacitorHttp) è nativo e quindi senza limiti CORS. */
@@ -43,7 +43,7 @@
   // ---- cartella dei portafogli scelta con il selettore di Android (memoria del telefono o Google Drive); la memoria dell'app resta la copia di lavoro
   const plug = (n) => { const C = window.Capacitor; if (!C || !(C.isNativePlatform ? C.isNativePlatform() : true)) return null; try { return (C.Plugins && C.Plugins[n]) || (C.registerPlugin && C.registerPlugin(n)) || null; } catch (e) { return null; } };
   const cartellaAttiva = () => leggiLS("mm:cartella");
-  function formatta(d) {  // come formatta_definizione di build.py: un titolo per riga
+  function formatta(d) {  // come formatta_definizione di avvia_myMoney.py: un titolo per riga
     const j = (x) => JSON.stringify(x), r = [], tutto = { $schema: "schema.json", ...Object.fromEntries(Object.entries(d).filter(([k]) => k !== "$schema")) };
     Object.entries(tutto).forEach(([k, v]) => {
       if (k === "titoli" || k === "transazioni" || k === "obiettivo") r.push("  " + j(k) + ": [\n" + v.map((x) => "    " + j(x)).join(",\n") + "\n  ]");
@@ -186,7 +186,7 @@
 
   // ---- definizione del portafoglio
   function intervallo(x, cosa) { if (!(Array.isArray(x) && x.length === 2 && x.every((v) => typeof v === "number") && 0 <= x[0] && x[0] <= x[1] && x[1] <= 100)) throw Err("«vincoli»: " + cosa + " deve essere [minimo, massimo] in percentuale, da 0 a 100."); return [x[0], x[1]]; }
-  function validaTransazioni(tr, ammessi) {  // [{isin, data, tipo: acquisto|vendita, quote, prezzo}] come in build.py
+  function validaTransazioni(tr, ammessi) {  // [{isin, data, tipo: acquisto|vendita, quote, prezzo}] come in avvia_myMoney.py
     if (tr === undefined || tr === null) return [];
     if (!Array.isArray(tr) || tr.length > 5000) throw Err("«transazioni»: un elenco (al massimo 5000) di {\"isin\", \"data\", \"tipo\", \"quote\", \"prezzo\"}.");
     const out = tr.map((x, k) => {
@@ -219,7 +219,7 @@
       return { isin, quote: Math.round(q * 1e6) / 1e6 };
     });
   }
-  function pesiDaQuote(df, ultimi) {  // come pesi_da_quote di build.py: quote (eseguite e pianificate; con quota obiettivo e senza pianificate, la quota obiettivo) × prezzo medio d'acquisto; senza quote null
+  function pesiDaQuote(df, ultimi) {  // come pesi_da_quote di avvia_myMoney.py: quote (eseguite e pianificate; con quota obiettivo e senza pianificate, la quota obiettivo) × prezzo medio d'acquisto; senza quote null
     const qta = {}, acq = {}, costo = {}, pian = new Set();
     df.transazioni.forEach((t) => { const i = t.isin; qta[i] = (qta[i] || 0) + (t.tipo === "acquisto" ? t.quote : -t.quote); if (t.tipo === "acquisto") { acq[i] = (acq[i] || 0) + t.quote; costo[i] = (costo[i] || 0) + t.quote * t.prezzo; } if (t.pianificata === "Y") pian.add(i); });
     const ob = Object.fromEntries(df.obiettivo.map((o) => [o.isin, o.quote]));

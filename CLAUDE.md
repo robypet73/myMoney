@@ -1,7 +1,7 @@
 # myMoney: istruzioni per Claude
 
 - Rispondi e scrivi i testi dell'interfaccia in **italiano**.
-- Lo stack è volutamente semplice: una sola pagina `portafoglio.html` (CSS e JS vanilla inline, grafici SVG), server Python `build.py`, app Android Capacitor in `app-android/`. Niente framework né build per la pagina. Vedi `README.md` per i dettagli.
+- Lo stack è volutamente semplice: una sola pagina `portafoglio.html` (CSS e JS vanilla inline, grafici SVG), server Python `avvia_myMoney.py`, app Android Capacitor in `app-android/`. Niente framework né build per la pagina. Vedi `README.md` per i dettagli.
 
 ## Interfacce: sempre con l'agente `ui-designer`
 
