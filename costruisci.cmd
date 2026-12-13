@@ -1,8 +1,9 @@
 @echo off
 rem Doppio clic: compila myMoney e crea in dist\v<versione>\ l'installer per Windows e l'APK per Android.
 rem Tutto il lavoro lo fa costruisci.py (leggi li' cosa serve). Esempi:
-rem   costruisci.cmd                     installer + APK con la versione del file VERSIONE
-rem   costruisci.cmd --versione 1.3.0    cambia versione e costruisce
+rem   costruisci.cmd             installer + APK, versione +0.0.1 (1.0.4 -> 1.0.5)
+rem   costruisci.cmd --minor     versione +0.1.0 (1.0.5 -> 1.1.0)
+rem   costruisci.cmd --major     versione +1.0.0 (1.1.0 -> 2.0.0)
 rem   costruisci.cmd windows             solo l'installer      costruisci.cmd android    solo l'APK
 cd /d "%~dp0"
 where py >nul 2>nul
