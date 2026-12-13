@@ -3,7 +3,7 @@
 nel periodo scelto, variazione di oggi e grafico del portafoglio, come il widget Android.
 
 Usa gli stessi portafogli (JSON) e la stessa cartella scelta nel programma (anche Google Drive), scarica da justETF i prezzi aggiornati e si
-aggiorna da solo. Serve solo Python con Tkinter (incluso nell'installazione di Python per Windows). Avvio: avvia-widget.cmd
+aggiorna da solo. Serve solo Python con Tkinter (incluso nell'installazione di Python per Windows). Avvio dai sorgenti: python widget.py (con l'installer: myMoney-widget.exe)
 
 Comandi: «Port. ›» passa al portafoglio successivo (in cerchio) · «periodo ›» (per esempio «1 anno ›») passa al periodo successivo del grafico (in cerchio) · ⚙ (o tasto destro) apre le impostazioni (periodo del grafico, frequenza
 di aggiornamento, dimensione, avvio con Windows) · si sposta trascinandolo con il mouse · doppio clic aggiorna subito.

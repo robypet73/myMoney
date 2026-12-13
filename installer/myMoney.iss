@@ -1,7 +1,10 @@
 ; Inno Setup: installa myMoney (programma + widget) per l'utente corrente, senza bisogno di amministratore.
-; Si costruisce da .github/workflows/windows.yml:  iscc /DVersione=2026.11.24 installer\myMoney.iss
+; Lo costruisce costruisci.py:  iscc /DVersione=1.2.3 /DSorgente=<cartella di PyInstaller> /O<cartella> /F<nome> installer\myMoney.iss
 #ifndef Versione
-  #define Versione "1.0"
+  #define Versione "sviluppo"
+#endif
+#ifndef Sorgente
+  #define Sorgente "..\build\myMoney"
 #endif
 
 [Setup]
@@ -13,8 +16,8 @@ DefaultDirName={autopf}\myMoney
 DefaultGroupName=myMoney
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
-OutputDir=..\dist-installer
-OutputBaseFilename=myMoney-Setup
+OutputDir=..\dist\v{#Versione}
+OutputBaseFilename=myMoney-Setup-{#Versione}
 SetupIconFile=..\icons\myMoney.ico
 UninstallDisplayIcon={app}\myMoney.exe
 Compression=lzma2
@@ -32,7 +35,7 @@ Name: "desktop"; Description: "Crea un'icona sul Desktop"; GroupDescription: "Co
 Name: "widget"; Description: "Avvia il widget con Windows"; GroupDescription: "Widget:"; Flags: unchecked
 
 [Files]
-Source: "..\dist\myMoney\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#Sorgente}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{group}\myMoney"; Filename: "{app}\myMoney.exe"; IconFilename: "{app}\_internal\icons\myMoney.ico"; Comment: "Portafogli ETF nel browser"
@@ -50,3 +53,15 @@ Filename: "{app}\myMoney-widget.exe"; Parameters: "--avvio off"; Flags: runhidde
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"
+
+[Code]
+// Prima di copiare i file si chiudono myMoney e il widget se sono aperti (anche nell'area di notifica):
+// altrimenti resterebbe in funzione la versione di prima e, aprendo myMoney, si vedrebbe la pagina vecchia.
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  Codice: Integer;
+begin
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM myMoney.exe', '', SW_HIDE, ewWaitUntilTerminated, Codice);
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM myMoney-widget.exe', '', SW_HIDE, ewWaitUntilTerminated, Codice);
+  Result := '';
+end;

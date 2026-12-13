@@ -7,7 +7,7 @@ e parte subito lo scarico dei prezzi; dal menu in alto si passa a qualsiasi altr
 
 Tutti i dati vengono da justETF (scheda del fondo, storico e prezzi). Solo libreria standard di Python (3.9 o più recente).
 
-Avvio:  avvia.cmd  (doppio clic su Windows)   oppure   python build.py
+Avvio dai sorgenti:  python build.py   (il programma per l'utente si installa con l'installer creato da costruisci.py)
 Opzioni: --minuti 5  --porta 8800  --no-browser  --file nome_V1.json (apre quel portafoglio invece dell'ultimo)
 
 Il programma ascolta solo su 127.0.0.1. I dati scaricati (ultimo scarico dei prezzi, scheda e storico di ogni titolo) stanno nella cartella dell'utente
@@ -57,6 +57,15 @@ def cartella_programma():
     if congelato():
         return getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(sys.executable)))
     return os.path.dirname(os.path.abspath(__file__))
+
+
+def versione():
+    """Versione del programma: il file VERSIONE (lo scrive costruisci.py e va dentro l'installer); «sviluppo» se manca."""
+    try:
+        with open(os.path.join(cartella_programma(), "VERSIONE"), encoding="utf-8") as fh:
+            return fh.read().strip() or "sviluppo"
+    except OSError:
+        return "sviluppo"
 
 
 def cartella_portafogli_predefinita(base):
@@ -1297,6 +1306,8 @@ def crea_server(prezzi, porta, portafogli):
                         return self.invia(200, fh.read().encode("utf-8"), "text/plain; charset=utf-8")
                 except OSError:
                     return self.invia(404, {"errore": "script non trovato"})
+            if p == "/api/versione":
+                return self.invia(200, {"versione": versione()})
             if p == "/api/cartella":
                 return self.invia(200, portafogli.cartella_info())
             if p == "/":

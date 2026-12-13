@@ -4,58 +4,60 @@ Una sola pagina, **`portafoglio.html`**, da cui si fa tutto. Ogni portafoglio è
 
 | File / cartella | A cosa serve |
 |---|---|
-| `avvia.cmd` | doppio clic su Windows: lancia `build.py` |
 | `build.py` | il programma: server locale (solo su 127.0.0.1), scarico da justETF, lettura e salvataggio dei portafogli |
 | `fonti.py` | scarica da justETF i dati di un titolo (scheda del fondo e storico dei prezzi in euro) |
-| `widget.py`, `avvia-widget.cmd` | **widget per il desktop** (Windows, anche macOS/Linux): doppio clic su `avvia-widget.cmd` |
+| `widget.py` | **widget per il desktop** (Windows, anche macOS/Linux) |
 | `portafoglio.html` | **la pagina**: il codice di tutto; i dati del portafoglio scelto vengono inseriti dal programma |
 | `portafogli/` | i portafogli: `nome_V1.json`, `nome_V2.json`… e lo schema |
 | `portafogli/schema.json` | lo **schema JSON** (JSON Schema) del formato di un portafoglio |
 | `portafogli/titoli/` | (facoltativa) schede già complete dei titoli noti; se manca si scaricano da justETF |
-| `icons/` | l'icona dell'app: `myMoney.ico` (Windows, per il collegamento sul desktop), `myMoney.icns` (macOS), `myMoney-256.png` (Linux) e le immagini per telefono e web |
-| `crea-collegamento.cmd` | doppio clic su Windows: crea sul Desktop il collegamento «myMoney» con l'icona (altrimenti: tasto destro su `avvia.cmd` → Invia a → Desktop, poi Proprietà → Cambia icona → `icons\myMoney.ico`) |
-| `installer/`, `.github/workflows/windows.yml` | **installer per Windows** (`myMoney-Setup.exe`: programma + widget, senza Python): PyInstaller + Inno Setup, costruito da GitHub Actions o in locale con `installer\costruisci-installer.cmd` |
-| `costruisci.py` | **build in locale con un solo comando**: installer per Windows e APK per Android (vedi «Costruire installer e APK sul proprio PC») |
+| `icons/` | l'icona dell'app: `myMoney.ico` e `myMoney-256.png` (Windows), `icon-192.png` e `icon-maskable-512.png` (app Android), `icon.svg` (il disegno originale) |
+| `installer/` | **installer per Windows** (programma + widget, senza Python): PyInstaller (`myMoney.spec`) + Inno Setup (`myMoney.iss`) |
+| `app-android/` | **app Android** (Capacitor): vedi `app-android/README.md` |
+| `costruisci.cmd`, `costruisci.py` | **un solo comando** che crea installer e APK in `dist\v<versione>\` |
+| `VERSIONE` | la versione del programma (la usa `costruisci.py` per installer, APK e nome della cartella) |
 
 Per usarlo vedi «Installazione» qui sotto (installer per Windows, oppure Python 3.9+ e nient'altro).
 
 ## Installazione
 
 ### Windows: con l'installer (consigliato, non serve Python)
-1. Scarica **`myMoney-Setup.exe`** dalla release [windows-latest](https://github.com/robypet73/myMoney/releases/tag/windows-latest) (si ricostruisce da sola a ogni modifica del programma) e fai doppio clic.
+1. Costruisci l'installer (vedi sotto) e fai doppio clic su **`dist\v<versione>\myMoney-Setup-<versione>.exe`**. Se myMoney o il widget sono aperti, l'installer li chiude prima di aggiornarli.
 2. Windows SmartScreen può avvisare perché l'installer non è firmato: «Ulteriori informazioni» → «Esegui comunque».
 3. Scegli se creare l'icona sul Desktop e se avviare il widget con Windows. Non serve l'amministratore: si installa per il tuo utente (`%LOCALAPPDATA%\Programs\myMoney`).
 4. In Start trovi **myMoney** (la pagina nel browser), **myMoney widget** e la scorciatoia alla cartella dei portafogli.
 
 Come funziona dopo l'installazione:
-- **Nessuna finestra nera**: myMoney lavora in secondo piano e sta nell'area di notifica (accanto all'orologio; se non si vede è sotto la freccia «^»). Doppio clic o clic destro → «Apri myMoney»; «Esci» ferma il programma e lo scarico dei prezzi. Riaprirlo mentre è già attivo riapre solo la pagina. Messaggi ed errori sono in `%LOCALAPPDATA%\myMoney\myMoney.log`.
+- **Nessuna finestra nera**: myMoney lavora in secondo piano e sta nell'area di notifica (accanto all'orologio; se non si vede è sotto la freccia «^»). Doppio clic o clic destro → «Apri myMoney»; «Esci» ferma il programma e lo scarico dei prezzi. Riaprirlo mentre è già attivo riapre solo la pagina (se quello attivo è di un'altra versione, per esempio rimasto da prima di un aggiornamento, non viene riusato: parte quello nuovo). Messaggi ed errori sono in `%LOCALAPPDATA%\myMoney\myMoney.log`.
 - I **portafogli** (i JSON) stanno in `Documenti\myMoney\portafogli`: restano anche se disinstalli o aggiorni. I prezzi scaricati stanno in `%LOCALAPPDATA%\myMoney`.
-- **Aggiornare**: scarica e lancia di nuovo l'ultimo `myMoney-Setup.exe` (sovrascrive il programma, non tocca i portafogli).
+- **Aggiornare**: lancia il nuovo `myMoney-Setup-<versione>.exe` (sovrascrive il programma, non tocca i portafogli).
 - **Disinstallare**: Impostazioni → App → myMoney (toglie anche l'avvio automatico del widget).
 
-### Costruire installer e APK sul proprio PC (senza GitHub)
-Un solo comando crea sia l'installer per Windows sia l'APK per Android: doppio clic su **`installer\costruisci-installer.cmd`** (oppure `python costruisci.py`). Per farne uno solo: `costruisci-installer.cmd windows` o `costruisci-installer.cmd android` (stessa cosa con `python costruisci.py windows|android`). Alla fine un riepilogo dice cosa è riuscito e dove trovarlo.
+### Costruire installer e APK (un solo comando)
+Doppio clic su **`costruisci.cmd`** (oppure `python costruisci.py`). Compila tutto e mette il risultato in **`dist\v<versione>\`**, con la versione scritta nel file `VERSIONE`:
 
-| Cosa | Dove finisce | Cosa serve |
-|---|---|---|
-| Installer Windows | **`dist-installer\myMoney-Setup.exe`** (i due programmi anche in `dist\myMoney`) | **solo su Windows**. Python 3.9+ ([python.org](https://www.python.org/downloads/), spunta «Add python.exe to PATH»). PyInstaller e le librerie si installano da soli; [Inno Setup 6](https://jrsoftware.org/isdl.php), se manca, si installa da solo per il tuo utente. Prima di creare l'installer il programma impacchettato viene avviato per controllare che risponda. |
-| APK Android | **`dist-android\myMoney-Portafogli.apk`** | Windows, macOS o Linux. Python 3.9+, [Node.js](https://nodejs.org) 18+ e [Android Studio](https://developer.android.com/studio) (dà l'Android SDK e il JDK; in alternativa un JDK 17/21 e `ANDROID_HOME`). La prima compilazione scarica Gradle e le librerie Android: alcuni minuti. |
+| File | Cosa serve per costruirlo |
+|---|---|
+| `myMoney-Setup-<versione>.exe` (installer Windows) | **solo su Windows**. Python 3.9+ ([python.org](https://www.python.org/downloads/), spunta «Add python.exe to PATH»). PyInstaller e le librerie si installano da soli; [Inno Setup 6](https://jrsoftware.org/isdl.php), se manca, si installa da solo. Prima di creare l'installer si controlla che la pagina impacchettata sia identica a `portafoglio.html` e che il programma parta e risponda con la versione giusta. |
+| `myMoney-<versione>.apk` (app Android) | [Node.js](https://nodejs.org) 18+ e [Android Studio](https://developer.android.com/studio) (dà l'Android SDK e il JDK; in alternativa un JDK 17+ e `ANDROID_HOME`). Lo script trova da solo SDK e JDK (anche se `JAVA_HOME` punta a un Java vecchio) e accetta le licenze dell'SDK. La prima compilazione scarica Gradle e le librerie: alcuni minuti. |
+| `costruisci.log` | tutto quello che è successo: se qualcosa non va, la risposta è qui |
 
-Sugli altri sistemi `python costruisci.py` salta l'installer (PyInstaller crea solo eseguibili del sistema su cui gira) e fa l'APK. Se Inno Setup non si installa, i due programmi restano pronti in `dist\myMoney`, usabili così.
+- **Nuova versione**: `costruisci.cmd --versione 1.3.0` (aggiorna `VERSIONE` e crea `dist\v1.3.0\`). Rilanciando con la stessa versione la sua cartella viene svuotata e ricreata.
+- **Uno solo dei due**: `costruisci.cmd windows` oppure `costruisci.cmd android`.
+- Lo script avvisa se su GitHub ci sono modifiche che nella tua copia mancano (`git pull`): l'installer impacchetta i file della tua cartella.
+- I file di lavoro vanno in `build\` e `app-android\android\`: si possono cancellare quando vuoi.
 
-**Firma dell'APK**: senza indicazioni si usa la chiave di debug del computer, diversa da quella dell'APK pubblicato su GitHub, quindi per passare dall'uno all'altro va disinstallata l'app. Per firmare con la stessa chiave fissa del segreto `MYMONEY_KEYSTORE_B64`: `python costruisci.py android --keystore percorso\mymoney.keystore` (oppure la variabile `MYMONEY_KEYSTORE`; password predefinita `android`, alias `androiddebugkey`, come su GitHub). Il `versionCode` è il numero di commit del repository (`--version-code` per cambiarlo).
-
-Su GitHub lo stesso lavoro lo fanno `.github/workflows/windows.yml` (Actions → «Windows installer») e `.github/workflows/android.yml` (Actions → «Android APK»), che pubblicano nelle release.
+**Firma dell'APK**: senza indicazioni si usa la chiave di debug del computer; per installare sopra un APK firmato con un'altra chiave va prima disinstallata l'app. Per una chiave fissa: `costruisci.cmd android --keystore percorso\mymoney.keystore` (oppure la variabile `MYMONEY_KEYSTORE`; password predefinita `android`, alias `androiddebugkey`). Il `versionCode` è il numero di commit del repository (`--version-code` per cambiarlo).
 
 ### Windows, macOS, Linux: con Python (senza installer)
-Serve Python 3.9 o più recente, nient'altro: `avvia.cmd` (Windows, doppio clic) oppure `python build.py`; il widget con `avvia-widget.cmd` / `python widget.py`. Qui il terminale resta aperto finché il programma gira.
+Serve Python 3.9 o più recente, nient'altro: `python build.py`; il widget con `python widget.py` (su Windows `pyw widget.py` per non avere la finestra nera). Qui il terminale resta aperto finché il programma gira.
 
 ### Android
-Scarica l'APK da [android-latest](https://github.com/robypet73/myMoney/releases/download/android-latest/myMoney-Portafogli.apk) e installalo (consenti l'installazione da questa fonte). Se Android rifiuta l'aggiornamento, disinstalla la versione precedente.
+Copia sul telefono `dist\v<versione>\myMoney-<versione>.apk` (costruito con `costruisci.cmd`) e installalo (consenti l'installazione da questa fonte). Se Android rifiuta l'aggiornamento, disinstalla la versione precedente.
 
 ## Uso
 
-1. `avvia.cmd` (oppure `python build.py`). Si apre `portafoglio.html` con **l'ultimo portafoglio caricato** (`--file nome_V1.json` per forzarne uno). Dal menu «Portafoglio» in alto si passa a qualsiasi altro JSON della cartella.
+1. Apri myMoney (oppure `python build.py`). Si apre `portafoglio.html` con **l'ultimo portafoglio caricato** (`--file nome_V1.json` per forzarne uno). Dal menu «Portafoglio» in alto si passa a qualsiasi altro JSON della cartella.
 2. **All'apertura parte da solo il download** dei prezzi da justETF (lo stato compare sotto i pulsanti). Alla prima apertura di un portafoglio, o in un giorno nuovo, il programma scarica anche scheda e storico dei suoi titoli: una finestra mostra l'avanzamento, poi la pagina si apre.
 3. **Aggiorna i valori**: rifà lo scarico dei prezzi quando vuoi (finestra con l'avanzamento).
 4. **Carica portafoglio (JSON)**: scegli un file nel formato qui sotto. Il programma lo salva in `portafogli/` (nome e versione esistenti non si sovrascrivono: cambia la versione), scarica i dati dei titoli e apre il portafoglio.
@@ -72,15 +74,15 @@ Scarica l'APK da [android-latest](https://github.com/robypet73/myMoney/releases/
 
 ## Widget per il desktop
 
-`avvia-widget.cmd` apre una piccola finestra sempre in primo piano, come il widget Android: valore del portafoglio, rendita sull'investito, **rendimento nel periodo del grafico** (1 mese… YTD, Tutto) e variazione di oggi, grafico con gli assi e l'ora dell'ultimo aggiornamento. Usa gli stessi portafogli e la stessa cartella scelta nel programma (anche Google Drive) e scarica da justETF i prezzi aggiornati, da solo (ogni ora, scelta dalle impostazioni). Serve solo Python con Tkinter, già incluso nell'installazione normale di Python per Windows.
+Il widget (myMoney widget dal menu Start, oppure `python widget.py`) apre una piccola finestra sempre in primo piano, come il widget Android: valore del portafoglio, rendita sull'investito, **rendimento nel periodo del grafico** (1 mese… YTD, Tutto) e variazione di oggi, grafico con gli assi e l'ora dell'ultimo aggiornamento. Usa gli stessi portafogli e la stessa cartella scelta nel programma (anche Google Drive) e scarica da justETF i prezzi aggiornati, da solo (ogni ora, scelta dalle impostazioni). Serve solo Python con Tkinter, già incluso nell'installazione normale di Python per Windows.
 
 - **Port. ›**: passa al portafoglio successivo, in cerchio.
 - **Periodo ›** (accanto a «Port. ›», per esempio «1 anno ›»): un tocco passa al periodo successivo del grafico (1 mese, 3 mesi, 6 mesi, 1 anno, 3 anni, 5 anni, YTD, Tutto), in cerchio; vale sia per il widget Android sia per quello Windows.
 - **⚙** (o tasto destro): periodo del grafico, frequenza di aggiornamento (15 minuti… 6 ore), dimensione (piccolo, medio, grande), «Avvia con Windows», «Aggiorna ora», «Chiudi il widget».
 - Si sposta trascinandolo con il mouse (la posizione è ricordata); il doppio clic aggiorna subito.
 - **Posizione rispetto alle altre finestre** (nelle impostazioni): «Dietro le finestre» (predefinita: se ci passi sopra con un'altra finestra il widget resta sotto, come un widget sul desktop), «Normale» o «Sempre in primo piano».
-- **Avvio automatico con Windows**: la spunta «Avvia con Windows» nelle impostazioni, oppure un doppio clic su `widget-avvio-automatico.cmd` (per toglierlo: `widget-avvio-automatico.cmd off`). Mette un piccolo file `myMoney-widget.vbs` nella cartella Esecuzione automatica dell'utente, che avvia il widget senza finestre nere.
-- Non ha bisogno che `avvia.cmd` sia aperto: legge i file JSON direttamente. `python widget.py --prova` stampa i valori senza aprire la finestra.
+- **Avvio automatico con Windows**: la spunta «Avvia con Windows» nelle impostazioni, oppure `python widget.py --avvio on` (per toglierlo: `--avvio off`). Mette un piccolo file `myMoney-widget.vbs` nella cartella Esecuzione automatica dell'utente, che avvia il widget senza finestre nere.
+- Non ha bisogno che myMoney sia aperto: legge i file JSON direttamente. `python widget.py --prova` stampa i valori senza aprire la finestra.
 
 ## Sintesi e grafici
 

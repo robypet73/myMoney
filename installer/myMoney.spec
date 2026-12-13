@@ -1,11 +1,12 @@
 # -*- mode: python ; coding: utf-8 -*-
 # PyInstaller: due programmi senza finestra nera (myMoney.exe con pagina nel browser e icona nell'area di notifica, myMoney-widget.exe) in una sola cartella.
-# Si lancia dalla cartella principale del progetto:  pyinstaller installer/myMoney.spec
+# Lo lancia costruisci.py dalla cartella principale del progetto (risultato in build\\myMoney).
 import os
 
 radice = os.path.abspath(os.getcwd())
 dati = [
     (os.path.join(radice, "portafoglio.html"), "."),
+    (os.path.join(radice, "VERSIONE"), "."),
     (os.path.join(radice, "fineco_gratis.json"), "."),
     (os.path.join(radice, "portafogli", "schema.json"), "portafogli"),
     (os.path.join(radice, "drive", "mymoney_drive.gs"), "drive"),

@@ -1,4 +1,7 @@
 dist/
+build/
 build-pyi/
 dist-installer/
 dist-android/
+__pycache__/
+*.pyc
