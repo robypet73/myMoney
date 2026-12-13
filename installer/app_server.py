@@ -1,6 +1,7 @@
 """Punto d'ingresso di myMoney.exe per l'installer di Windows: nessuna finestra nera.
 Il programma lavora in secondo piano e sta nell'area di notifica (accanto all'orologio): clic destro sull'icona → «Apri myMoney» / «Esci».
 Messaggi e errori vanno nel file myMoney.log nella cartella dei dati (%LOCALAPPDATA%\\myMoney)."""
+import json
 import os
 import sys
 import threading
@@ -21,11 +22,14 @@ def _log():
 
 
 def _gia_attivo():
-    """Porta di un myMoney già aperto (un solo programma alla volta), oppure None."""
+    """Porta di un myMoney della stessa versione già aperto (un solo programma alla volta), oppure None.
+    Un myMoney di un'altra versione (per esempio quello installato prima, rimasto nell'area di notifica, o build.py lanciato
+    dai sorgenti) non si riusa: altrimenti si riaprirebbe la pagina vecchia. Questo programma parte sulla prima porta libera."""
+    mia = build.versione()
     for p in range(PORTA, PORTA + 20):
         try:
-            with urllib.request.urlopen(f"http://127.0.0.1:{p}/api/cartella", timeout=1.5) as r:
-                if b"predefinita" in r.read():
+            with urllib.request.urlopen(f"http://127.0.0.1:{p}/api/versione", timeout=1.5) as r:
+                if json.loads(r.read()).get("versione") == mia:
                     return p
         except Exception:
             continue
@@ -37,7 +41,7 @@ def main():
     if sys.stdout is None or sys.stderr is None or not sys.stdout.isatty():
         log = _log()
         sys.stdout = sys.stderr = log
-    p = _gia_attivo()
+    p = None if "--porta" in sys.argv else _gia_attivo()  # con --porta (la prova di costruisci.py) si parte sempre
     if p:  # già in esecuzione: si riapre solo la pagina
         webbrowser.open(f"http://127.0.0.1:{p}/")
         return

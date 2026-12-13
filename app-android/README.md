@@ -8,14 +8,11 @@ Stessa pagina `portafoglio.html` del programma per PC, dentro un involucro [Capa
 | `prepara.py` | prepara `www/`: copia `portafoglio.html` con tre modifiche in memoria, scrive `seed.js` con i portafogli di `portafogli/`, le schede note dei titoli e le tabelle di `fonti.py` |
 | `overlay/` | codice nativo Android aggiunto in compilazione: `MyMoneyFolderPlugin` (cartella scelta con il selettore di Android, sul telefono o su Google Drive), `MyMoneyWidget` + plugin (widget della schermata Home), risorse e permessi |
 | `capacitor.config.json`, `package.json` | involucro Capacitor; `CapacitorHttp` rende nativo `fetch`, così justETF risponde senza limiti CORS |
-| `../.github/workflows/android.yml` | compila l'APK e lo pubblica nella release **`android-latest`** (Releases del repository) |
 
 ## Come si ottiene l'APK
 
-- Si compila da solo a ogni modifica di `portafoglio.html`, `portafogli/`, `fonti.py`, `icons/` o `app-android/` su `main`; oppure a mano da **Actions → Android APK → Run workflow**.
-- Scaricalo da **Releases → App Android** (file `myMoney-Portafogli.apk`) e installalo sul telefono (consenti l'installazione da fonti sconosciute).
-- Oppure sul tuo computer: `python costruisci.py android` (dalla cartella principale; serve Android Studio e Node.js) crea `dist-android/myMoney-Portafogli.apk` con gli stessi passi del workflow. Vedi il README principale.
-- Firma: se nel repository c'è il segreto `MYMONEY_KEYSTORE_B64` l'APK è firmato con quella chiave fissa e si installa sopra la versione precedente; altrimenti la firma è casuale e per aggiornare va disinstallata la versione precedente.
+- Dalla cartella principale: doppio clic su `costruisci.cmd` (oppure `python costruisci.py android` per il solo APK). Crea `dist/v<versione>/myMoney-<versione>.apk`; serve Android Studio (SDK e JDK) e Node.js 18+. Vedi il README principale.
+- Installalo sul telefono (consenti l'installazione da fonti sconosciute). Firma: senza `--keystore` è la chiave di debug del computer; se Android rifiuta l'aggiornamento perché la firma è diversa, disinstalla la versione precedente.
 
 ## Cartella dei portafogli (telefono o Google Drive)
 
