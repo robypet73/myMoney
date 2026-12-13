@@ -18,7 +18,7 @@ Cosa serve
 - Sempre: Python 3.9 o più recente.
 - Installer: Windows. PyInstaller, tzdata, pystray e Pillow si installano da soli con pip; Inno Setup 6, se manca,
   si installa da solo (winget, oppure dal sito jrsoftware.org).
-- APK: Node.js 18+, un JDK 17 o più recente (va bene quello dentro Android Studio) e l'Android SDK
+- APK: Node.js 18+ (se manca si scarica da solo), un JDK 17 (se manca si scarica da solo; i JDK 21/25 non vanno con Gradle 8.2) e l'Android SDK
   (quello di Android Studio: %LOCALAPPDATA%\\Android\\Sdk, oppure ANDROID_HOME).
 
 Firma dell'APK: senza indicazioni si usa la chiave di debug del computer (~/.android/debug.keystore). Per una chiave
@@ -225,35 +225,89 @@ def versione_java(java):
     return int(m.group(2) or 0) if n == 1 else n
 
 
-def trova_java(env):
-    """Il JDK più adatto (17 o più recente): ritorna (cartella, versione) e imposta JAVA_HOME, che Gradle usa prima del PATH.
-    Un JAVA_HOME che punta a un Java vecchio (8, 11) è la causa più comune di «APK non creato»: qui si scavalca."""
-    exe = "java.exe" if SU_WINDOWS else "java"
-    cand = []
+JDK_MIN, JDK_MAX = 17, 19  # Capacitor 6 usa Gradle 8.2.1 e AGP 8.2: vogliono Java 17 e Gradle 8.2 non parte con Java 20 o più recenti
+                           # (con Java 21/25 si ha «Unsupported class file major version 65/69»)
+
+
+def _cartelle_java(env):
+    cand = [os.environ.get("MYMONEY_JDK")]
     if SU_WINDOWS:
-        for base in (os.environ.get("ProgramFiles"), os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs")):
+        for base in (os.environ.get("ProgramFiles"), os.environ.get("ProgramFiles(x86)"), os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs")):
             if base:
-                cand += [os.path.join(base, "Android", "Android Studio", "jbr"), os.path.join(base, "Android Studio", "jbr")]
-                for fornitore in ("Java", "Eclipse Adoptium", "Microsoft", "Zulu", "Amazon Corretto", "BellSoft"):
+                cand += [os.path.join(base, "Android", "Android Studio", "jbr"), os.path.join(base, "Android Studio", "jbr"),
+                         os.path.join(base, "Android", "Android Studio", "jre")]
+                for fornitore in ("Java", "Eclipse Adoptium", "Eclipse Foundation", "Microsoft", "Zulu", "Amazon Corretto", "BellSoft", "Semeru"):
                     cand += sorted(glob.glob(os.path.join(base, fornitore, "*")), reverse=True)
         cand += sorted(glob.glob(os.path.join(os.path.expanduser("~"), ".jdks", "*")), reverse=True)
+        cand += sorted(glob.glob(os.path.join(os.path.expanduser("~"), "scoop", "apps", "*jdk*", "current")), reverse=True)
     else:
         cand += ["/Applications/Android Studio.app/Contents/jbr/Contents/Home", "/opt/android-studio/jbr", os.path.expanduser("~/android-studio/jbr")]
+        cand += sorted(glob.glob("/usr/lib/jvm/*"), reverse=True) + sorted(glob.glob("/Library/Java/JavaVirtualMachines/*/Contents/Home"), reverse=True)
     cand.append(env.get("JAVA_HOME"))
     j = shutil.which("java")
     if j:
         cand.append(os.path.dirname(os.path.dirname(os.path.realpath(j))))
-    scartati = []
+    cand += sorted(glob.glob(os.path.join(BUILD, "jdk", "*")), reverse=True)
     for c in cand:
-        if c and os.path.isfile(os.path.join(c, "bin", exe)):
-            v = versione_java(os.path.join(c, "bin", exe))
-            if v >= 17:
-                env["JAVA_HOME"] = c
-                env["PATH"] = os.path.join(c, "bin") + os.pathsep + env.get("PATH", "")
-                return c, v
-            scartati.append(f"{c} (Java {v or '?'})")
-    if scartati:
-        scrivi("  Java trovati ma troppo vecchi: " + "; ".join(dict.fromkeys(scartati)))
+        if c and os.path.isdir(os.path.join(c, "Contents", "Home")):  # JDK per macOS scompattato
+            cand.append(os.path.join(c, "Contents", "Home"))
+    return list(dict.fromkeys(c for c in cand if c))
+
+
+def scarica_jdk():
+    """JDK 17 portatile (Eclipse Temurin) in build\\jdk: nessuna installazione, niente amministratore."""
+    import platform
+    import tarfile
+    import zipfile
+    arch = {"amd64": "x64", "x86_64": "x64", "arm64": "aarch64", "aarch64": "aarch64"}.get(platform.machine().lower(), "x64")
+    sistema = "windows" if SU_WINDOWS else ("mac" if sys.platform == "darwin" else "linux")
+    url = f"https://api.adoptium.net/v3/binary/latest/{JDK_MIN}/ga/{sistema}/{arch}/jdk/hotspot/normal/eclipse"
+    dest = os.path.join(BUILD, "jdk")
+    shutil.rmtree(dest, ignore_errors=True)
+    os.makedirs(dest)
+    file = os.path.join(dest, "jdk.zip" if SU_WINDOWS else "jdk.tar.gz")
+    scrivi(f"  scarico un JDK {JDK_MIN} portatile (Eclipse Temurin): {url}")
+    urllib.request.urlretrieve(url, file)
+    if SU_WINDOWS:
+        with zipfile.ZipFile(file) as z:
+            z.extractall(dest)
+    else:
+        with tarfile.open(file) as z:
+            z.extractall(dest)
+    os.remove(file)
+
+
+def trova_java(env):
+    """Un JDK tra 17 e 19 (meglio 17): ritorna (cartella, versione) e imposta JAVA_HOME solo per i comandi di questa build.
+    Scavalca un JAVA_HOME che punta a un Java troppo vecchio (8, 11) o troppo nuovo (21, 25); se non ce n'è uno adatto
+    scarica un JDK 17 portatile in build\\jdk."""
+    exe = "java.exe" if SU_WINDOWS else "java"
+    for tentativo in (1, 2):
+        trovati = []
+        for c in _cartelle_java(env):
+            if os.path.isfile(os.path.join(c, "bin", exe)):
+                trovati.append((c, versione_java(os.path.join(c, "bin", exe))))
+        adatti = sorted((t for t in trovati if JDK_MIN <= t[1] <= JDK_MAX), key=lambda t: t[1])
+        if adatti:
+            c, v = adatti[0]
+            env["JAVA_HOME"] = c
+            env["PATH"] = os.path.join(c, "bin") + os.pathsep + env.get("PATH", "")
+            return c, v
+        if tentativo == 1:
+            altri = "; ".join(f"{c} (Java {v or '?'})" for c, v in trovati)
+            scrivi(f"  nessun JDK {JDK_MIN}-{JDK_MAX}" + (f" (trovati: {altri})" if altri else "") + f": serve Java {JDK_MIN} per Gradle 8.2 di Capacitor 6.")
+            try:
+                scarica_jdk()
+            except Exception as e:
+                scrivi(f"  scarico del JDK non riuscito: {e}")
+                break
+    ripiego = sorted((t for t in trovati if 20 <= t[1] <= 21), key=lambda t: t[1])  # meglio di niente: Gradle 8.2 di solito parte anche con Java 21
+    if ripiego:
+        c, v = ripiego[0]
+        scrivi(f"  uso Java {v} ({c}) in mancanza di Java {JDK_MIN}: se Gradle si lamenta, installa Eclipse Temurin {JDK_MIN} (https://adoptium.net)")
+        env["JAVA_HOME"] = c
+        env["PATH"] = os.path.join(c, "bin") + os.pathsep + env.get("PATH", "")
+        return c, v
     return "", 0
 
 
@@ -407,7 +461,7 @@ def costruisci_android(versione, uscita, keystore="", pass_keystore="android", a
     mancano = []
     jdk, vj = trova_java(env)
     if not jdk:
-        mancano.append("un JDK 17 o più recente (quello di Android Studio va bene)")
+        mancano.append("un JDK 17 (installa Eclipse Temurin 17 da https://adoptium.net, oppure indica la cartella con la variabile MYMONEY_JDK)")
     sdk = trova_sdk()
     if not sdk:
         mancano.append("l'Android SDK (installa Android Studio e aprilo una volta, oppure imposta ANDROID_HOME)")
@@ -458,7 +512,7 @@ def costruisci_android(versione, uscita, keystore="", pass_keystore="android", a
     gradlew = os.path.join(android, "gradlew.bat" if SU_WINDOWS else "gradlew")
     if not SU_WINDOWS:
         os.chmod(gradlew, 0o755)
-    cmd = [gradlew, "assembleDebug", "--no-daemon", "--console=plain"]
+    cmd = [gradlew, "assembleDebug", "--no-daemon", "--console=plain", f"-Dorg.gradle.java.home={env['JAVA_HOME']}"]
     if keystore:
         if not os.path.isfile(keystore):
             raise Errore(f"keystore non trovato: {keystore}")
