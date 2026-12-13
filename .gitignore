@@ -1,0 +1,4 @@
+dist/
+build-pyi/
+dist-installer/
+dist-android/
