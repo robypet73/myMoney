@@ -21,6 +21,7 @@ import os
 import re
 import secrets
 import shutil
+import subprocess
 import sys
 import tempfile
 import threading
@@ -1246,6 +1247,52 @@ class Portafogli:
 
 # ---- server locale: solo 127.0.0.1
 MAX_JSON_PORTAFOGLIO = 2 * 1024 * 1024  # spazio per 5000 movimenti, anche con JSON indentato
+MUTEX_WIDGET = "Local\\myMoney-widget"  # il widget lo crea all'avvio: c'è già un widget aperto se il mutex esiste
+
+
+def comando_widget():
+    """Comando che avvia il widget per il desktop, oppure None dove non si può avviare dalla pagina (solo Windows, con il widget presente):
+    con l'installer myMoney-widget.exe accanto a myMoney.exe; dai sorgenti pythonw widget.py (senza finestra nera)."""
+    if os.name != "nt":
+        return None
+    if congelato():
+        exe = os.path.join(os.path.dirname(os.path.abspath(sys.executable)), "myMoney-widget.exe")
+        return [exe] if os.path.exists(exe) else None
+    script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "widget.py")
+    if not os.path.exists(script):
+        return None
+    py = sys.executable
+    pyw = os.path.join(os.path.dirname(py), "pythonw.exe")
+    return [pyw if os.path.exists(pyw) else py, script]
+
+
+def widget_attivo():
+    """True se un widget è già aperto (Windows: il mutex con nome che il widget tiene finché resta aperto)."""
+    if os.name != "nt":
+        return False
+    try:
+        import ctypes
+        k = ctypes.windll.kernel32
+        h = k.OpenMutexW(0x00100000, False, MUTEX_WIDGET)  # SYNCHRONIZE
+        if h:
+            k.CloseHandle(h)
+            return True
+    except (OSError, AttributeError):
+        pass
+    return False
+
+
+def avvia_widget():
+    """Avvia il widget staccato dal programma (resta aperto anche chiudendo myMoney). Esito: "avviato", "attivo" o "non disponibile"."""
+    cmd = comando_widget()
+    if not cmd:
+        return "non disponibile"
+    if widget_attivo():
+        return "attivo"
+    flag = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+    subprocess.Popen(cmd, cwd=os.path.dirname(cmd[-1]), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     close_fds=True, creationflags=flag)
+    return "avviato"
 
 
 def crea_server(prezzi, porta, portafogli):
@@ -1310,6 +1357,8 @@ def crea_server(prezzi, porta, portafogli):
                 return self.invia(200, {"versione": versione()})
             if p == "/api/cartella":
                 return self.invia(200, portafogli.cartella_info())
+            if p == "/api/widget":  # la pagina mostra il pulsante del widget solo se qui si può avviare
+                return self.invia(200, {"disponibile": comando_widget() is not None, "attivo": widget_attivo()})
             if p == "/":
                 return self.vai("/" + MODELLO)
             if p == "/" + MODELLO:
@@ -1421,6 +1470,13 @@ def crea_server(prezzi, porta, portafogli):
                     riga({"t": "creato", **info})
 
                 return self.flusso(crea)
+            if percorso == "/api/widget":
+                self.rfile.read(int(self.headers.get("Content-Length") or 0))
+                try:
+                    esito = avvia_widget()
+                except OSError as e:
+                    return self.invia(500, {"errore": "Non sono riuscito ad avviare il widget: " + str(e)})
+                return self.invia(404 if esito == "non disponibile" else 200, {"esito": esito})
             if percorso != "/api/aggiorna":
                 return self.invia(404, {"errore": "non trovato"})
             self.rfile.read(int(self.headers.get("Content-Length") or 0))

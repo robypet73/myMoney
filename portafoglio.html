@@ -716,6 +716,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
   <button class="js-carica" type="button" role="menuitem">Carica portafoglio (JSON)…</button>
   <button id="scarica-json" type="button" role="menuitem">Scarica JSON</button>
   <button id="report-pdf" type="button" role="menuitem" title="Stampa tutto il report e salvalo come PDF">Report PDF</button>
+  <button id="pf-widget" type="button" role="menuitem" hidden title="Apre una piccola finestra sul desktop di Windows con il valore e il grafico del portafoglio">Widget sul desktop</button>
   <hr>
   <button id="pf-mod" type="button" role="menuitem" hidden title="Cambia nome, versione o descrizione">Modifica nome e descrizione…</button>
   <button id="pf-cartella" type="button" role="menuitem" hidden>Cartella dei portafogli…</button>
@@ -2193,6 +2194,7 @@ async function caricaPortafogli() {
   } catch (e) { PF.server = false; return; }
   const s = $("#pfsel"); s.innerHTML = PF.lista.map((x) => `<option value="${esc(x.file)}"${x.file === PF.file ? " selected" : ""} title="${esc(x.descrizione || "")}">${esc(x.nome)} · ${esc(x.versione)}</option>`).join("");
   try { const rc = await fetch("/api/cartella", { cache: "no-store" }); if (rc.ok) { PF.cartella = await rc.json(); const b = $("#pf-cartella"); b.hidden = false; b.title = "Cartella dei portafogli: " + PF.cartella.cartella; $("#pf-cartella-x").hidden = !(PF.cartella.nativo && PF.cartella.personalizzata); } } catch (e) {}
+  controllaWidget();
   $("#pfsel-w").hidden = false; $("#pfsel-w").hidden = PF.lista.length === 0 && !PF.cartella; $("#pf-del").hidden = $("#pf-mod").hidden = VUOTO || !PF.lista.some((x) => x.file === PF.file);
   $("#imp-modtit").hidden = VUOTO; $("#imp-annprop").hidden = VUOTO; $$(".js-nuovo").forEach((b) => { b.hidden = false; });  // «Crea portafoglio» serve il programma locale o l'app
 }
@@ -2202,6 +2204,20 @@ $("#report-pdf").onclick = () => {  // il browser stampa tutta la pagina con lo 
   document.title = NOMEPF + "_" + VERS + "_report_" + d.toISOString().slice(0, 10);  // è il nome che il browser propone per il file PDF
   const fine = () => { document.title = t0; window.removeEventListener("afterprint", fine); };
   window.addEventListener("afterprint", fine); window.print();
+};
+async function controllaWidget() {  // widget per il desktop di Windows: c'è solo col programma locale che può avviarlo
+  try { const r = await fetch("/api/widget", { cache: "no-store" }); if (r.ok) { const j = await r.json(); $("#pf-widget").hidden = j.disponibile !== true; } } catch (e) {}
+}
+$("#pf-widget").onclick = async () => {
+  const b = $("#pf-widget"); if (b.disabled) return; b.disabled = true; stato("Apro il widget…");
+  try {
+    const r = await fetch("/api/widget", { method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" }, body: "{}" });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 404) { b.hidden = true; throw new Error("qui il widget non si può avviare, serve myMoney sul PC Windows"); }
+    if (!r.ok) throw new Error(j.errore || "HTTP " + r.status);
+    stato(j.esito === "attivo" ? "Il widget è già aperto" : "Widget aperto sul desktop");
+  } catch (e) { stato("Widget non aperto: " + String(e.message).replace(/\.\s*$/, "") + ". Riprova o avvia myMoney-widget.exe.", true); }
+  finally { b.disabled = false; }
 };
 async function cartellaApp(azione) {
   try {
