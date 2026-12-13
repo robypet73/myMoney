@@ -1447,11 +1447,20 @@ function rendimentoPariRischio(P, vol) {
 let FRONT = null, FRSEQ = 0, FIXC = null;
 /* due casi con la composizione attuale per classe (azioni / obbligazioni / materie prime) tenuta ferma: rischio minimo e rendimento massimo, con i limiti per fondo dei vincoli */
 function fissa() { return { key: "", curva: [], pts: [] }; }  // il criterio «stessa composizione» è stato tolto: nessuna curva né punti min/max
+function sospendiFrontiera(motivo) {
+  clearTimeout(tb);
+  const precedente = FRONT?.pts.length || FRONT?.precedente || 0;
+  FRONT = { err: motivo, pts: [], precedente };
+  $("#frstato").textContent = "";
+  disegnaFrontiera();
+  aggiornaRib();
+}
 async function calcolaFrontiera() {
   const seq = ++FRSEQ, V = vincoli(), err = verifica(V); $("#vmsg").textContent = err || ""; segFr(); $("#per1").textContent = dataIt(DATES[FRI0()]) + " – " + dataIt(DATES[DATES.length - 1]);
-  if (err) { FRONT = { err, pts: [] }; disegnaFrontiera(); return; }
+  if (err) return sospendiFrontiera(err);
   $("#frstato").textContent = "Calcolo della frontiera…";
   await new Promise((r) => setTimeout(r, 20));
+  if (seq !== FRSEQ) return;
   const mu = rendimentiAttesi(), pts = [];
   V.gruppo = Array(NF);
   V.G.forEach((g, k) => g.forEach(i => { V.gruppo[i] = k; }));
@@ -1477,10 +1486,7 @@ async function calcolaFrontiera() {
       if (k % 16 === 15) { await new Promise(r => setTimeout(r, 0)); if (seq !== FRSEQ) return; }
     }
   } catch (e) {
-    FRONT = { err: e.message, pts: [] };
-    $("#frstato").textContent = "";
-    disegnaFrontiera();
-    return;
+    return sospendiFrontiera(e.message);
   }
   pts.sort((a, b) => a.vol - b.vol || b.ret - a.ret);
   const eff = [];
@@ -1492,11 +1498,11 @@ async function calcolaFrontiera() {
     }
   }
   if (seq !== FRSEQ) return;
-  const prima = FRONT && FRONT.pts ? FRONT.pts.length : 0;
+  const prima = FRONT?.pts.length || FRONT?.precedente || 0;
   FRONT = { pts: eff, sharpe: eff.reduce((a, p, i) => ((p.sharpe ?? -Infinity) > (eff[a].sharpe ?? -Infinity) ? i : a), 0), minvar: 0 }; $("#frstato").textContent = "";
   if (typeof SEL === "number") SEL = prima > 1 ? Math.max(0, Math.min(eff.length - 1, Math.round((SEL / (prima - 1)) * (eff.length - 1)))) : Math.min(SEL, eff.length - 1);  // la curva è cambiata (altri dati o vincoli): si resta nello stesso punto relativo
   if (ST.rib.t === "analisi") { const A = analisiFrontiera(); if (A && A.best >= 0) SEL = A.best; disegnaFrontiera(); aggiornaRib(); return; }  // criterio «Analisi»: il punto si rivaluta sulla curva nuova
-  disegnaFrontiera(); if (SEL !== "tuo") proponi(); else aggiornaRib();
+  disegnaFrontiera(); if (ST.rib.t === "sel" && SEL !== "tuo") proponi(); else aggiornaRib();
 }
 
 /* ---------- grafici ---------- */
@@ -1649,7 +1655,18 @@ function disegnaTabella() {
 let SEL = "tuo";
 function disegnaFrontiera(dalCursore) {
   setTimeout(disegnaValutazione, 0);  // la distanza dalla frontiera si aggiorna con la curva
-  const box = $("#front"), hbox = $("#front-home"); if (!FRONT) return; if (FRONT.err) { box.innerHTML = hbox.innerHTML = $("#front-mini").innerHTML = `<p class="lerr">${esc(FRONT.err)}</p>`; $$(".fr-dist").forEach((p) => { p.textContent = ""; }); $("#fcomp").innerHTML = ""; $("#fleg").innerHTML = $("#fleg-home").innerHTML = ""; return; }
+  const box = $("#front"), hbox = $("#front-home");
+  if (!FRONT) return;
+  $$("#rischio [data-rs]").forEach(b => { b.disabled = !!FRONT.err; });
+  if (FRONT.err) {
+    box.textContent = hbox.textContent = $("#front-mini").textContent = FRONT.err;
+    $$(".fr-dist").forEach((p) => { p.textContent = ""; });
+    $("#rs").disabled = true;
+    $("#rs").removeAttribute("aria-valuetext");
+    $("#rs-v").textContent = "";
+    $("#fcomp").innerHTML = $("#fleg").innerHTML = $("#fleg-home").innerHTML = "";
+    return;
+  }
   const P = FRONT.pts, tuo = metricheFrontiera(WCUR), ob = metricheFrontiera(pesiOrig()), sh = P[FRONT.sharpe], mv = P[0], fx = fissa(), fxp = fx.pts || [], ANA = analisiFrontiera();
   const rr0 = rendimentoPariRischio(P, tuo.vol), gS = valSoglia(VAL_SPEC.find((s) => s.k === "gap")), gap0 = rr0 === null ? null : Math.max(0, (rr0 - tuo.ret) * 100), gSt = valStato(gS, gap0), gCol = gSt === "v" ? "var(--good)" : gSt === "g" ? "var(--warn)" : "var(--bad)";  // distanza dalla frontiera: stessa misura e stesse soglie dell'Analisi
   const svgDi = (larg, alt) => {
@@ -1689,7 +1706,6 @@ function disegnaFrontiera(dalCursore) {
   { const b = $("#bozza"); if (!BOZZA) b.innerHTML = ""; else { const so = metricheFrontiera(BOZZA.w); b.innerHTML = `<div class="banner" style="margin-bottom:10px"><span><b>Simulazione:</b> la pagina mostra il portafoglio scelto sulla frontiera (rischio ${pct(s.vol)}, rendimento ${pct(s.ret)}). Originale: rischio ${pct(so.vol)}, rendimento ${pct(so.ret)}. Non è ancora salvato.</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="bz-salva" type="button">Salva come nuovo portafoglio…</button><button class="btn sec small" id="bz-ann" type="button">Annulla</button></span></div>`; $("#bz-ann").onclick = annullaBozza; $("#bz-salva").onclick = () => apriSalva(F.map((f) => f.w), s, "Portafoglio dalla frontiera"); } }
   $("#salvapf").onclick = () => apriSalva(wr, s, tit);
 }
-/* pesi in multipli di 0,1%, con la somma esattamente 100% (il resto va al fondo più grande): sono quelli salvati nel nuovo portafoglio */
 /* cursore: sceglie un punto della frontiera (indice nella curva, dal rischio più basso al più alto) */
 function sincRischio(P, tuo, ob, dalCursore) {
   const rs = $("#rs"); rs.disabled = false; const v0 = P[0].vol, v1 = P[P.length - 1].vol;
@@ -1755,15 +1771,54 @@ function riempi(v, w, B) {  // valori finali f_i = max(v_i, L·w_i) con somma = 
   for (let k = 0; k < 90; k++) { const L = (lo + hi) / 2; if (sum(v.map((vi, i) => Math.max(vi, L * w[i]))) > S) hi = L; else lo = L; }
   return v.map((vi, i) => Math.max(vi, lo * w[i]));
 }
+// Gli acquisti possono usare solo il versamento e il ricavato delle vendite intere.
+function ordiniInteri(importi, prezzi, delta) {
+  const ordini = F.map((f, i) => {
+    const pr = prezzi[i], richieste = importi[i] / pr;
+    const vendibili = Math.floor(POS[i].q + 1e-9);
+    const n = Math.max(-vendibili, Math.min(0, Math.round(richieste)));
+    return { i, isin: f.isin, s: f.s, n, pr, data: DATES[DATES.length - 1] };
+  });
+  let disponibile = delta - sum(ordini.map(o => o.n * o.pr));
+  // Un prelievo può richiedere una quota in più rispetto alla vendita arrotondata.
+  const scarto = o => importi[o.i] / o.pr - o.n;
+  if (disponibile < -1e-8) {
+    const vendite = ordini.filter(o => scarto(o) < -1e-9 && POS[o.i].q + o.n >= 1 - 1e-9);
+    for (const o of vendite.sort((a, b) => scarto(a) - scarto(b))) {
+      o.n--;
+      disponibile += o.pr;
+      if (disponibile >= -1e-8) break;
+    }
+  }
+  const acquisti = ordini.filter(o => importi[o.i] > 0);
+  const richiesto = sum(acquisti.map(o => importi[o.i]));
+  const fattore = richiesto > 0 ? Math.min(1, Math.max(0, disponibile) / richiesto) : 0;
+  for (const o of acquisti) {
+    o.n = Math.floor(importi[o.i] * fattore / o.pr);
+    disponibile -= o.n * o.pr;
+  }
+  // Distribuisci il residuo dove una quota in più avvicina maggiormente all'obiettivo.
+  const beneficio = o => (2 * scarto(o) - 1) * o.pr;
+  for (const o of acquisti.sort((a, b) => beneficio(b) - beneficio(a))) {
+    if (scarto(o) >= 0.5 - 1e-9 && o.pr <= disponibile + 1e-8) {
+      o.n++;
+      disponibile -= o.pr;
+    }
+  }
+  return ordini.map(o => ({ ...o, imp: o.n * o.pr, pr: Math.round(o.pr * 1e4) / 1e4 }));
+}
 function calcolaRib() {
+  if (!FRONT || FRONT.err) return { vuoto: true, motivo: FRONT?.err || "Calcolo della frontiera…" };
   /* Obiettivo: i pesi scelti (piano, massimo Sharpe, punto della frontiera…). Il totale da raggiungere T0 si sceglie (predefinito: il valore dell'investimento del portafoglio); la differenza con quello che hai ora
      è la somma da investire (o, se negativa, da disinvestire). I titoli che hai già si toccano solo se spunti acquisti o vendite; i titoli non ancora acquistati si comprano sempre. */
   const acq = ST.rib.a !== false, vend = !!ST.rib.v, wt = pesiObiettivo(), last = DATES.length - 1;
+  if (ST.rib.t === "sel" && (!ST.rib.w || !pesiAmmessi(wt, vincoli())))
+    return { vuoto: true, motivo: "Seleziona un punto della nuova frontiera." };
   const base = VAL, T0 = Math.max(0, totaleRib()), delta = T0 - VAL, B0 = T0 - VAL;  // B0 < 0: per arrivare al totale serve vendere
   const v = POS.map((p) => p.valore), pr = F.map((f, i) => PX[i][last]), tieni = POS.map((p) => p.q > 1e-9);
   let x = F.map(() => 0), modo, B = Math.max(0, B0), T = VAL + B, tot = T, tgt = wt.map((w) => w * T), avviso = "";
   if (!(T0 > 0)) return { vuoto: true };
-  if (acq && vend) { T = T0; tot = T0; B = B0; tgt = wt.map((w) => w * T); x = tgt.map((g, i) => g - v[i]); modo = "Acquisti e vendite: porta il portafoglio ai pesi scelti con le operazioni qui sotto."; }
+  if (acq && vend) { T = T0; tot = T0; tgt = wt.map((w) => w * T); x = tgt.map((g, i) => g - v[i]); modo = "Acquisti e vendite: porta il portafoglio ai pesi scelti con le operazioni qui sotto."; }
   else if (acq) {
     const f = riempi(v, wt, B); x = f.map((fi, i) => fi - v[i]); tgt = f;  // obiettivo raggiungibile senza vendere
     modo = "Solo acquisti: non si vende nulla. I titoli che hai già e che superano l'obiettivo restano dove sono; la somma da investire va ai titoli sotto l'obiettivo per avvicinarsi ai pesi scelti.";
@@ -1781,15 +1836,11 @@ function calcolaRib() {
     if (B0 < 0) avviso = " Per arrivare a un totale più basso di quello che hai ora serve spuntare le vendite.";
     else if (!(B > 0)) avviso = " Per comprare porta il totale da raggiungere sopra quello che hai ora.";
   }
-  const ops = F.map((f, i) => {
-    let n = Math.round(x[i] / pr[i]);
-    if (n < 0) n = -Math.min(-n, Math.floor(POS[i].q + 1e-9));
-    if (n > 0 && !acq && tieni[i]) n = 0;   // i titoli che hai già non si comprano senza la spunta
-    if (n < 0 && !vend) n = 0;              // e non si vendono
-    return { i, isin: f.isin, s: f.s, n, pr: Math.round(pr[i] * 1e4) / 1e4, imp: n * pr[i], data: DATES[last] };
-  });
+  if (!vend && delta < -1e-8) return { vuoto: true, motivo: "Per ridurre il totale, abilita le vendite." };
+  const ops = ordiniInteri(x, pr, delta);
   const speso = sum(ops.map((o) => o.imp));
-  return { wt, tgt, tot, ops, speso, dopoV: VAL + speso, B, base, delta, T0, modo: modo + avviso, acq, vend };
+  if (speso > delta + 1e-7) return { vuoto: true, motivo: "Con le quote intere vendibili non puoi ridurre il portafoglio fino al totale indicato." };
+  return { wt, tgt, tot, ops, speso, dopoV: VAL + speso, base, delta, T0, modo: modo + avviso, acq, vend };
 }
 /* ripartizione per classe di attivo: Azionario, Obbligazionario, Materie prime, Altro (qualunque altro fondo) */
 const CLASSI4 = ["Azionario", "Obbligazionario", "Materie prime", "Altro"];
@@ -1817,12 +1868,19 @@ function aggiornaRib() {
   $("#rb-t").value = ST.rib.t; if (document.activeElement !== $("#rb-tot")) $("#rb-tot").value = Math.round(totaleRib() * 100) / 100; $("#rb-v").checked = vend; $("#rb-a").checked = acq;
   $("#rb-att").textContent = "· ora hai " + eur(VAL);
   const R = calcolaRib();
-  if (R.vuoto) { $("#rb").innerHTML = ""; $("#rb-n").textContent = "Indica il totale dell'investimento da raggiungere: il piano mostrerà quante quote comprare e vendere."; $("#rb-crea").disabled = true; return; }
-  const { wt, tgt, tot, ops, speso, dopoV, B } = R;
+  $("#rb-analisi").disabled = !!R.vuoto;
+  if (R.vuoto) {
+    $("#rb").innerHTML = $("#rb-classi").innerHTML = "";
+    $("#rb-an").hidden = true;
+    $("#rb-n").textContent = R.motivo || "Indica il totale dell'investimento da raggiungere.";
+    $("#rb-crea").disabled = true;
+    return;
+  }
+  const { wt, tgt, tot, ops, speso, dopoV } = R;
   disegnaClassi(R);
   $("#rb").innerHTML = `<thead><tr><th>Fondo</th><th>Ora${inf("r_ora")}</th><th>Obiettivo${inf("r_obiettivo")}</th><th>Operazione${inf("r_operazione")}</th><th>Dopo${inf("r_dopo")}</th></tr></thead><tbody>` + F.map((f, i) => { const o = ops[i], dopo = POS[i].valore + o.imp; return `<tr><td>${flink(i, f.s)}<div class="fsub">${esc(f.name)}</div></td><td class="num">${eur(POS[i].valore)}<div class="fsub">${VAL > 0 ? pct(WCUR[i]) : "—"}</div></td><td class="num">${eur(tgt[i])}<div class="fsub">${pct(wt[i])}</div></td><td class="num ${o.n > 0 ? "up" : o.n < 0 ? "down" : ""}">${o.n === 0 ? "—" : (o.n > 0 ? "Compra " : "Vendi ") + nf(Math.abs(o.n)) + " quote"}<div class="fsub">${o.n ? sgnE(o.imp) : ""}</div></td><td class="num">${pct(dopoV > 0 ? dopo / dopoV : 0)}</td></tr>`; }).join("") + `</tbody><tfoot><tr><td>Totale</td><td class="num">${eur(VAL)}</td><td class="num">${eur(tot)}</td><td class="num">${sgnE(speso)}</td><td class="num">${eur(dopoV)}</td></tr></tfoot>`;
-  const rest = B - Math.max(0, speso);
-  $("#rb-n").textContent = R.modo + " Totale da raggiungere " + eur(R.T0) + ": ora hai " + eur(R.base) + (R.delta ? (R.delta > 0 ? ", da investire " : ", da disinvestire ") + eur(Math.abs(R.delta)) : "") + ". Quote arrotondate all'intero, prezzi del " + dataIt(DATES[DATES.length - 1]) + (rest > 0.5 && speso > 0 ? "; restano circa " + eur(rest) : "") + (speso < 0 ? "; incasso circa " + eur(-speso) : "") + ". Commissioni e imposte non incluse.";
+  const rest = R.T0 - dopoV;
+  $("#rb-n").textContent = R.modo + " Totale da raggiungere " + eur(R.T0) + ": ora hai " + eur(R.base) + (R.delta ? (R.delta > 0 ? ", da investire " : ", da disinvestire ") + eur(Math.abs(R.delta)) : "") + ". Quote arrotondate all'intero, prezzi del " + dataIt(DATES[DATES.length - 1]) + (rest >= 0.005 ? "; restano circa " + eur(rest) : "") + (speso < 0 ? "; incasso circa " + eur(-speso) : "") + ". Commissioni e imposte non incluse.";
   $("#rb-crea").disabled = ST.esempio || !ops.some((o) => o.n !== 0); if (!$("#analisi").hidden) disegnaValutazione();
   $("#rb-crea").title = ST.esempio ? "Inserisci prima i tuoi acquisti (Modifica portafoglio)" : ops.some((o) => o.n !== 0) ? "" : "Nessuna operazione da impostare";
 }
@@ -1934,8 +1992,25 @@ function disegnaVincoli() {
 }
 const segFr = () => { $$("#frper button, #frper-home button, #frper-mini button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.p === (ST.frper || 3)))); $("#fr-dati").innerHTML = "Frontiera calcolata su <b>" + (ST.frper || 3) + (ST.frper === 1 ? " anno" : " anni") + "</b> di storico (" + dataIt(DATES[FRI0()]) + " – " + dataIt(DATES[DATES.length - 1]) + ")" + (ST.prud ? ", rendimenti prudenti" : "") + "."; $("#frper-n").textContent = (ST.frper || 3) === 1 ? "Con un solo anno la curva è instabile: poche osservazioni per tanti fondi." : ""; };
 $$("#frper button, #frper-home button, #frper-mini button").forEach((b) => b.addEventListener("click", () => { ST.frper = +b.dataset.p; salva(); momenti(); richiediFrontiera(); segFr(); }));
-let tf = null; const richiediFrontiera = () => { clearTimeout(tf); tf = setTimeout(calcolaFrontiera, 350); };
-$("#vinc").addEventListener("input", (e) => { const t = e.target; if (!t.dataset.v) return; const x = +t.value; t.classList.toggle("bad", !(x >= 0 && x <= 100)); if (!(x >= 0 && x <= 100)) return; (t.dataset.v === "f" ? ST.vinc.fondi : ST.vinc.classi)[t.dataset.id][t.dataset.b] = x; salva(); richiediFrontiera(); });
+let tf = null;
+function richiediFrontiera() {
+  clearTimeout(tf);
+  ++FRSEQ;
+  if ($("#vinc .bad")) return sospendiFrontiera("Inserisci limiti tra 0 e 100.");
+  sospendiFrontiera("Calcolo della frontiera…");
+  tf = setTimeout(calcolaFrontiera, 350);
+}
+$("#vinc").addEventListener("input", e => {
+  const t = e.target;
+  if (!t.dataset.v) return;
+  const x = t.valueAsNumber, valido = x >= 0 && x <= 100;
+  t.classList.toggle("bad", !valido);
+  if (valido) {
+    (t.dataset.v === "f" ? ST.vinc.fondi : ST.vinc.classi)[t.dataset.id][t.dataset.b] = x;
+    salva();
+  }
+  richiediFrontiera();
+});
 $("#vreset").onclick = () => { ST.vinc = vincDef(); salva(); disegnaVincoli(); disegnaBlocchi(); richiediFrontiera(); };
 $("#blocchi").addEventListener("input", (e) => {  // slider min-max di una classe: il minimo non supera il massimo
   const c = e.target.dataset.slm || e.target.dataset.slx; if (!c) return;
@@ -2212,14 +2287,8 @@ const trSalva = () => movimenti().concat(SV.pian && SV.pian.length ? SV.pian : S
 const obiettivoDa = (ops) => { const n = {}; ops.forEach((o) => { n[o.isin] = (n[o.isin] || 0) + o.n; }); return F.map((f, i) => ({ isin: f.isin, quote: Math.max(0, Math.round((POS[i].q + (n[f.isin] || 0)) * 1e6) / 1e6) })).filter((x) => x.quote > 0 || n[x.isin] != null); };  // quote da avere alla fine = quelle che hai + le operazioni proposte
 function opsRibilancio(w) {  // acquisti e vendite (quote intere, ultimo prezzo) che portano i titoli che hai davvero sui pesi `w`, senza nuovi versamenti
   if (ST.esempio || !(VAL > 0)) return [];
-  const last = DATES.length - 1, out = [];
-  F.forEach((f, i) => {
-    const pr = PX[i][last], q = POS[i].q; if (!(pr > 0)) return;
-    let n = Math.round((w[i] * VAL - POS[i].valore) / pr);
-    if (n < 0) n = -Math.min(-n, Math.floor(q + 1e-9));
-    if (n !== 0) out.push({ isin: f.isin, s: f.s, n, pr: Math.round(pr * 1e4) / 1e4, data: DATES[last] });
-  });
-  return out;
+  const importi = w.map((peso, i) => peso * VAL - POS[i].valore);
+  return ordiniInteri(importi, POS.map(p => p.prezzo), 0).filter(o => o.n !== 0);
 }
 function opsDaPesi(w, importo) {  // senza acquisti tuoi: i pesi scelti diventano acquisti pianificati (quote intere, ultimo prezzo), perché il file non contiene i pesi
   const last = DATES.length - 1, out = [];
