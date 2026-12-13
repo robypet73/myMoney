@@ -2,12 +2,14 @@
 """costruisci: con un solo comando compila myMoney e crea l'installer per Windows e l'APK per Android.
 
   costruisci.cmd                       (doppio clic su Windows) installer + APK
-  python costruisci.py                 installer + APK con la versione scritta nel file VERSIONE
-  python costruisci.py --versione 1.3.0    cambia la versione (aggiorna il file VERSIONE) e costruisce
+  python costruisci.py                 installer + APK, versione +0.0.1 (1.0.4 -> 1.0.5)
+  python costruisci.py --minor         versione +0.1.0 (1.0.5 -> 1.1.0)
+  python costruisci.py --major         versione +1.0.0 (1.1.0 -> 2.0.0)
   python costruisci.py windows         solo l'installer
   python costruisci.py android         solo l'APK
 
-Tutto finisce in dist\\v<versione>\\ (la cartella si svuota a ogni costruzione):
+La versione sta nel file VERSIONE: si aggiorna a ogni costruzione riuscita; se la costruzione non riesce torna com'era,
+così rilanciando si riusa lo stesso numero. Tutto finisce in dist\\v<versione>\\:
   myMoney-Setup-<versione>.exe    installer per Windows
   myMoney-<versione>.apk          app per Android
   costruisci.log                  tutto quello che è successo (utile se qualcosa non va)
@@ -42,7 +44,7 @@ APP = os.path.join(RADICE, "app-android")
 BUILD = os.path.join(RADICE, "build")  # file di lavoro (PyInstaller, programmi impacchettati): si possono cancellare
 FILE_VERSIONE = os.path.join(RADICE, "VERSIONE")
 SU_WINDOWS = os.name == "nt"
-RE_VERSIONE = re.compile(r"^\d+(\.\d+){0,3}$")
+RE_VERSIONE = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 LOG = None  # file costruisci.log nella cartella della versione
 
 
@@ -392,13 +394,10 @@ def icone(main):
         open(bg, "w", encoding="utf-8").write(re.sub("#FFFFFF", "#0B1F1A", t, flags=re.I))
 
 
-def codice_versione():
-    """versionCode: numero di commit del repository (cresce a ogni modifica)."""
-    try:
-        r = subprocess.run(["git", "rev-list", "--count", "HEAD"], cwd=RADICE, capture_output=True, text=True)
-        return max(1, int(r.stdout.strip()))
-    except (OSError, ValueError):
-        return 1
+def codice_versione(versione):
+    """versionCode dell'APK dalla versione: X.Y.Z -> X*1000000 + Y*1000 + Z (1.2.3 -> 1002003), cresce a ogni nuova versione."""
+    x, y, z = (int(n) for n in RE_VERSIONE.match(versione).groups())
+    return x * 1000000 + y * 1000 + z
 
 
 def costruisci_android(versione, uscita, keystore="", pass_keystore="android", alias="androiddebugkey", version_code=0):
@@ -446,7 +445,7 @@ def costruisci_android(versione, uscita, keystore="", pass_keystore="android", a
     g, n = re.subn(r"^dependencies \{", dip, g, count=1, flags=re.M)
     if not n:
         raise Errore("non trovo «dependencies {» in android/app/build.gradle (Capacitor è cambiato?)")
-    codice = version_code or codice_versione()
+    codice = version_code or codice_versione(versione)
     g = re.sub(r"versionCode \d+", f"versionCode {codice}", g, count=1)
     g = re.sub(r'versionName "[^"]*"', f'versionName "{versione}"', g, count=1)
     open(gradle, "w", encoding="utf-8").write(g)
@@ -484,8 +483,28 @@ def leggi_versione():
     try:
         v = open(FILE_VERSIONE, encoding="utf-8").read().strip().lstrip("vV")
     except OSError:
-        v = ""
-    return v if RE_VERSIONE.match(v) else "1.0.0"
+        return "1.0.0"
+    if re.match(r"^\d+$", v):
+        v += ".0.0"
+    elif re.match(r"^\d+\.\d+$", v):
+        v += ".0"
+    if not RE_VERSIONE.match(v):
+        sys.exit(f"il file VERSIONE contiene «{v}»: deve essere del tipo 1.2.3")
+    return v
+
+
+def incrementa(v, parte):
+    x, y, z = (int(n) for n in RE_VERSIONE.match(v).groups())
+    if parte == "major":
+        return f"{x + 1}.0.0"
+    if parte == "minor":
+        return f"{x}.{y + 1}.0"
+    return f"{x}.{y}.{z + 1}"
+
+
+def scrivi_versione(v):
+    with open(FILE_VERSIONE, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(v + "\n")
 
 
 def main():
@@ -497,31 +516,36 @@ def main():
     ap = argparse.ArgumentParser(prog="costruisci", description="Crea l'installer per Windows e l'APK per Android in dist\\v<versione>.")
     ap.add_argument("cosa", nargs="?", choices=["tutto", "windows", "android"], default="tutto",
                     help="tutto (predefinito: installer se sei su Windows, più l'APK), windows o android")
-    ap.add_argument("--versione", help="nuova versione, per esempio 1.3.0 (si scrive nel file VERSIONE)")
+    salto = ap.add_mutually_exclusive_group()
+    salto.add_argument("--minor", dest="parte", action="store_const", const="minor", help="versione +0.1.0 (predefinito: +0.0.1)")
+    salto.add_argument("--major", dest="parte", action="store_const", const="major", help="versione +1.0.0 (predefinito: +0.0.1)")
     ap.add_argument("--keystore", default=os.environ.get("MYMONEY_KEYSTORE", ""), help="keystore per firmare l'APK con una chiave fissa")
     ap.add_argument("--password-keystore", default=os.environ.get("MYMONEY_KEYSTORE_PASS", "android"), help="password del keystore e della chiave (predefinita: android)")
     ap.add_argument("--alias", default=os.environ.get("MYMONEY_KEYSTORE_ALIAS", "androiddebugkey"), help="alias della chiave (predefinito: androiddebugkey)")
-    ap.add_argument("--version-code", type=int, default=0, help="versionCode dell'APK (predefinito: numero di commit)")
+    ap.add_argument("--version-code", type=int, default=0, help="versionCode dell'APK (predefinito: dalla versione, 1.2.3 -> 1002003)")
     a = ap.parse_args()
     if sys.version_info < (3, 9):
         sys.exit("Serve Python 3.9 o più recente.")
 
-    if a.versione:
-        v = a.versione.strip().lstrip("vV")
-        if not RE_VERSIONE.match(v):
-            sys.exit(f"versione non valida: {a.versione} (esempio: 1.3.0)")
-        with open(FILE_VERSIONE, "w", encoding="utf-8", newline="\n") as fh:
-            fh.write(v + "\n")
-    versione = leggi_versione()
-    if not os.path.isfile(FILE_VERSIONE):
-        with open(FILE_VERSIONE, "w", encoding="utf-8", newline="\n") as fh:
-            fh.write(versione + "\n")
+    precedente = leggi_versione()
+    versione = incrementa(precedente, a.parte or "patch")
+    scrivi_versione(versione)  # serve già adesso: va dentro l'installer
+    ok = False
+    try:
+        ok = costruisci(a, precedente, versione)
+    finally:
+        if not ok:
+            scrivi_versione(precedente)
+    sys.exit(0 if ok else 1)
 
+
+def costruisci(a, precedente, versione):
+    global LOG
     uscita = os.path.join(RADICE, "dist", "v" + versione)
     shutil.rmtree(uscita, ignore_errors=True)  # niente file di una costruzione precedente
     os.makedirs(uscita, exist_ok=True)
     LOG = open(os.path.join(uscita, "costruisci.log"), "w", encoding="utf-8")
-    scrivi(f"myMoney {versione}  ->  {uscita}")
+    scrivi(f"myMoney {precedente} -> {versione}  ->  {uscita}")
     scrivi(f"  {datetime.datetime.now():%d/%m/%Y %H:%M}, Python {sys.version.split()[0]}")
     controlla_sorgenti()
 
@@ -546,8 +570,13 @@ def main():
     for nome, ok, testo in esiti:
         scrivi(f"  {'OK    ' if ok else 'ERRORE'} {nome}: {testo}")
     scrivi(f"\nRegistro completo: {os.path.join(uscita, 'costruisci.log')}")
+    ok = bool(esiti) and all(ok for _, ok, _ in esiti)
+    if ok:
+        scrivi(f"Versione {versione} salvata nel file VERSIONE: ricordati di fare commit (git commit -am \"Versione {versione}\").")
+    else:
+        scrivi(f"La costruzione non è riuscita: il file VERSIONE torna a {precedente}, al prossimo tentativo si riusa {versione}.")
     LOG.close()
-    sys.exit(0 if esiti and all(ok for _, ok, _ in esiti) else 1)
+    return ok
 
 
 if __name__ == "__main__":
