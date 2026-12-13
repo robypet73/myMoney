@@ -255,21 +255,101 @@ def trova_java(env):
     return "", 0
 
 
-def trova_node(env):
-    if SU_WINDOWS:  # Node installato ma la finestra aperta prima dell'installazione non ha il PATH aggiornato
-        for base in (os.environ.get("ProgramFiles"), os.environ.get("ProgramFiles(x86)"), os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs")):
-            if base and os.path.isfile(os.path.join(base, "nodejs", "node.exe")):
-                env["PATH"] = env.get("PATH", "") + os.pathsep + os.path.join(base, "nodejs")
-    percorso = env.get("PATH")
-    node, npm, npx = (shutil.which(n, path=percorso) for n in ("node", "npm", "npx"))
-    if not (node and npm and npx):
-        return None
+def _versione_node(node):
     try:
-        v = subprocess.run([node, "--version"], capture_output=True, text=True).stdout.strip()
-        maggiore = int(v.lstrip("v").split(".")[0])
-    except (OSError, ValueError):
-        return None
-    return (npm, npx, v) if maggiore >= 18 else None
+        v = subprocess.run([node, "--version"], capture_output=True, text=True, timeout=30).stdout.strip()
+        return v, int(v.lstrip("v").split(".")[0])
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return "", 0
+
+
+def _cartelle_node():
+    """Dove può stare Node.js: variabili, PATH, installazione normale, nvm-windows, fnm, Scoop, Chocolatey, e la copia portatile di build\\node."""
+    home, la, ad = os.path.expanduser("~"), os.environ.get("LOCALAPPDATA", ""), os.environ.get("APPDATA", "")
+    pf = [os.environ.get(v) for v in ("ProgramFiles", "ProgramFiles(x86)", "ProgramW6432")]
+    c = [os.environ.get("NODE_HOME"), os.environ.get("NVM_SYMLINK"), os.environ.get("VOLTA_HOME") and os.path.join(os.environ["VOLTA_HOME"], "bin")]
+    c += os.environ.get("PATH", "").split(os.pathsep)
+    if SU_WINDOWS:
+        c += [b and os.path.join(b, "nodejs") for b in pf] + [la and os.path.join(la, "Programs", "nodejs"), la and os.path.join(la, "Volta", "bin")]
+        nvm = os.environ.get("NVM_HOME") or (ad and os.path.join(ad, "nvm"))
+        if nvm:
+            c += sorted(glob.glob(os.path.join(nvm, "v*")), reverse=True)
+        if ad:
+            c += sorted(glob.glob(os.path.join(ad, "fnm", "node-versions", "*", "installation")), reverse=True)
+        c += [os.path.join(home, "scoop", "apps", "nodejs-lts", "current"), os.path.join(home, "scoop", "apps", "nodejs", "current"),
+              os.path.join(os.environ.get("ChocolateyInstall", r"C:\ProgramData\chocolatey"), "bin")]
+    else:
+        c += ["/usr/local/bin", "/opt/homebrew/bin", "/usr/bin"] + sorted(glob.glob(os.path.join(home, ".nvm", "versions", "node", "*", "bin")), reverse=True)
+    c += sorted(glob.glob(os.path.join(BUILD, "node", "*", "bin")) + glob.glob(os.path.join(BUILD, "node", "*")), reverse=True)
+    visti = []
+    for d in c:
+        if d and d.strip('"') not in visti:
+            visti.append(d.strip('"'))
+    return visti
+
+
+def _node_in(d):
+    """node, npm e npx nella cartella d (su Windows node.exe, npm.cmd, npx.cmd), oppure None."""
+    nomi = ("node.exe", "npm.cmd", "npx.cmd") if SU_WINDOWS else ("node", "npm", "npx")
+    p = [os.path.join(d, n) for n in nomi]
+    return p if all(os.path.isfile(x) for x in p) else None
+
+
+def scarica_node():
+    """Node.js LTS portatile da nodejs.org in build\\node (nessuna installazione, niente amministratore). Ritorna la cartella con node."""
+    import json
+    import tarfile
+    import zipfile
+    import platform
+    with urllib.request.urlopen("https://nodejs.org/dist/index.json", timeout=60) as r:
+        lts = next(v["version"] for v in json.load(r) if v.get("lts"))
+    arch = {"amd64": "x64", "x86_64": "x64", "arm64": "arm64", "aarch64": "arm64"}.get(platform.machine().lower(), "x64")
+    sistema = "win" if SU_WINDOWS else ("darwin" if sys.platform == "darwin" else "linux")
+    nome = f"node-{lts}-{sistema}-{arch}"
+    file = nome + (".zip" if SU_WINDOWS else ".tar.gz")
+    dest = os.path.join(BUILD, "node")
+    os.makedirs(dest, exist_ok=True)
+    arch_file = os.path.join(dest, file)
+    scrivi(f"  scarico Node.js {lts} portatile: https://nodejs.org/dist/{lts}/{file}")
+    urllib.request.urlretrieve(f"https://nodejs.org/dist/{lts}/{file}", arch_file)
+    if SU_WINDOWS:
+        with zipfile.ZipFile(arch_file) as z:
+            z.extractall(dest)
+        cart = os.path.join(dest, nome)
+    else:
+        with tarfile.open(arch_file) as z:
+            z.extractall(dest)
+        cart = os.path.join(dest, nome, "bin")
+    os.remove(arch_file)
+    return cart
+
+
+def trova_node(env):
+    """Node.js 18+: cerca ovunque; se non c'è (o è vecchio) ne scarica una copia portatile in build\\node.
+    Ritorna (npm, npx, versione) e mette la sua cartella in testa al PATH, perché npm e Capacitor lancino lo stesso node."""
+    provati = []
+    for d in _cartelle_node():
+        trio = _node_in(d)
+        if not trio:
+            continue
+        v, n = _versione_node(trio[0])
+        provati.append(f"{d} ({v or 'non parte'})")
+        if n >= 18:
+            env["PATH"] = d + os.pathsep + env.get("PATH", "")
+            scrivi(f"  Node.js {v}: {d}")
+            return trio[1], trio[2], v
+    scrivi("  Node.js 18+ non trovato." + (" Trovati: " + "; ".join(provati) if provati else " Nessun node con npm e npx nel PATH né nei percorsi soliti."))
+    try:
+        d = scarica_node()
+    except Exception as e:
+        raise Errore(f"Node.js 18+ non trovato e non sono riuscito a scaricarlo ({e}). Installalo da https://nodejs.org (LTS) e rilancia.")
+    trio = _node_in(d)
+    v, n = _versione_node(trio[0]) if trio else ("", 0)
+    if n < 18:
+        raise Errore(f"il Node.js scaricato in {d} non funziona")
+    env["PATH"] = d + os.pathsep + env.get("PATH", "")
+    scrivi(f"  Node.js {v} portatile: {d}")
+    return trio[1], trio[2], v
 
 
 def accetta_licenze(sdk, env):
@@ -324,10 +404,8 @@ def codice_versione():
 def costruisci_android(versione, uscita, keystore="", pass_keystore="android", alias="androiddebugkey", version_code=0):
     titolo("APK Android")
     env = dict(os.environ)
+    npm, npx, vn = trova_node(env)
     mancano = []
-    node = trova_node(env)
-    if not node:
-        mancano.append("Node.js 18 o più recente (https://nodejs.org; dopo l'installazione apri una finestra nuova)")
     jdk, vj = trova_java(env)
     if not jdk:
         mancano.append("un JDK 17 o più recente (quello di Android Studio va bene)")
@@ -336,7 +414,6 @@ def costruisci_android(versione, uscita, keystore="", pass_keystore="android", a
         mancano.append("l'Android SDK (installa Android Studio e aprilo una volta, oppure imposta ANDROID_HOME)")
     if mancano:
         raise Errore("per l'APK manca: " + "; ".join(mancano) + ".")
-    npm, npx, vn = node
     env["ANDROID_HOME"] = env["ANDROID_SDK_ROOT"] = sdk
     scrivi(f"  Node {vn}   JDK {vj}: {jdk}   Android SDK: {sdk}")
     accetta_licenze(sdk, env)
