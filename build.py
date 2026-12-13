@@ -16,6 +16,7 @@ Il programma ascolta solo su 127.0.0.1. I dati scaricati (ultimo scarico dei pre
 import argparse
 import datetime
 import json
+import math
 import os
 import re
 import secrets
@@ -1097,9 +1098,7 @@ class Portafogli:
         token = self.bozza(da, titoli, avanza, valore, transazioni, obiettivo)["token"]
         try:
             doc = self.costruisci("bozza:" + token, scarica=False)
-            w = {f["s"]: round(f["w"], 3) for f in doc["funds"]}
-            grande = max(w, key=lambda s: w[s])
-            w[grande] = round(w[grande] + (1 - sum(w.values())), 3)  # l'arrotondamento a tre decimali non deve far uscire la somma da 100%
+            w = {f["s"]: f["w"] for f in doc["funds"]}
             return self.salva("bozza:" + token, nome, versione, descrizione, w)
         finally:
             self.bozze.pop(token, None)
@@ -1191,10 +1190,10 @@ class Portafogli:
         if not isinstance(pesi, dict) or set(pesi) != set(sigla_isin):
             raise ValueError("I pesi non corrispondono ai fondi del portafoglio.")
         try:
-            w = {k: round(float(x), 3) for k, x in pesi.items()}
+            w = {k: float(x) for k, x in pesi.items()}
         except (TypeError, ValueError):
             raise ValueError("Pesi non validi.")
-        if min(w.values()) < 0 or abs(sum(w.values()) - 1) > 0.0015:
+        if any(not math.isfinite(x) or x < 0 for x in w.values()) or abs(sum(w.values()) - 1) > 0.0015:
             raise ValueError("I pesi devono essere positivi e dare 100%.")
         amount = origine.get("valore") or doc["meta"]["amount"]
         if importo is not None:

@@ -360,8 +360,7 @@
   async function salvaTitoli(da, titoli, nome, versione, descrizione, avanza, valore, transazioni, obiettivo) {  // salva nome_Vn.json da `da` con i titoli cambiati ([{isin, peso?}]), scaricando i dati dei titoli nuovi
     const token = (await bozza(da, titoli, avanza, valore, transazioni, obiettivo)).token;
     try {
-      const doc = costruisciDaCache("bozza:" + token), w = Object.fromEntries(doc.funds.map((f) => [f.s, Math.round(f.w * 1000) / 1000]));
-      const grande = Object.keys(w).reduce((a, k) => (w[k] > w[a] ? k : a)); w[grande] = Math.round((w[grande] + (1 - sum(Object.values(w)))) * 1000) / 1000;  // la somma resta 100% dopo l'arrotondamento
+      const doc = costruisciDaCache("bozza:" + token), w = Object.fromEntries(doc.funds.map(f => [f.s, f.w]));
       const info = salva("bozza:" + token, nome, versione, descrizione, w);
       await specchioOk();
       return info;
@@ -374,8 +373,8 @@
     descrizione = String(descrizione || "").split(/\s+/).filter(Boolean).join(" "); if (!descrizione) throw Err("Scrivi una breve descrizione."); if (descrizione.length > 300) throw Err("La descrizione può avere al massimo 300 caratteri.");
     const doc = costruisciDaCache(da), siglaIsin = Object.fromEntries(doc.funds.map((f) => [f.s, f.isin]));
     if (!pesi || typeof pesi !== "object" || Object.keys(pesi).sort().join() !== Object.keys(siglaIsin).sort().join()) throw Err("I pesi non corrispondono ai fondi del portafoglio.");
-    const w = Object.fromEntries(Object.entries(pesi).map(([k, x]) => [k, Math.round(parseFloat(x) * 1000) / 1000]));
-    if (Object.values(w).some((x) => isNaN(x) || x < 0) || Math.abs(sum(Object.values(w)) - 1) > 0.0015) throw Err("I pesi devono essere positivi e dare 100%.");
+    const w = Object.fromEntries(Object.entries(pesi).map(([k, x]) => [k, parseFloat(x)]));
+    if (Object.values(w).some(x => !Number.isFinite(x) || x < 0) || Math.abs(sum(Object.values(w)) - 1) > 0.0015) throw Err("I pesi devono essere positivi e dare 100%.");
     let amount = origine.valore || doc.meta.amount;
     if (importo !== undefined && importo !== null) { amount = Math.round(parseFloat(importo) * 100) / 100; if (isNaN(amount)) throw Err("Importo non valido."); if (!(amount >= 100 && amount <= 1e9)) throw Err("L'importo deve essere tra 100 e 1.000.000.000 euro."); }
     const versioneT = "V" + v, nuovo = nome + "_" + versioneT + ".json";
@@ -512,13 +511,21 @@
   function pubblicaWidget() {
     const W = plug("MyMoneyWidget"); if (!W || typeof F === "undefined" || typeof DATES === "undefined" || !F.length || (typeof META !== "undefined" && META.bozza)) return;  // una bozza non va sul widget
     try {
-      const last = DATES.length - 1, hasPos = VAL > 0, q = (i) => (hasPos ? POS[i].q : F[i].q0);
+      const last = DATES.length - 1, hasPos = VAL > 0 || ACQ > 0, q = (i) => (hasPos ? POS[i].q : F[i].q0);
       const pos = F.map((f, i) => ({ q: q(i), isin: f.isin, p: PX[i][last] })).filter((x) => x.q > 0);
       const val = hasPos ? VAL : sum(pos.map((x) => x.q * x.p));
       let i0 = 0, v = null, iv = null;  // serie del valore: dai tuoi acquisti se ci sono, altrimenti quella del piano su tutto lo storico
-      if (hasPos) { const su = serieUtente(); if (su && su.val.length > 1) { v = su.val; iv = su.inv && su.inv.length === su.val.length ? su.inv : null; i0 = DATES.length - v.length; } }
+      if (hasPos) {
+        const su = serieUtente();
+        if (su && (su.val.length > 1 || VAL === 0)) {
+          v = su.val;
+          iv = su.inv;
+          i0 = DATES.length - v.length;
+        }
+      }
       if (!v) { const s0 = statistiche(pesiPiano(), 0).v; v = s0.map((x) => (x / s0[s0.length - 1]) * val); }  // il piano è una rendita relativa: la serie è scalata in modo che oggi valga quanto il valore attuale
-      const n = v.length, giorno = n > 1 ? v[n - 1] / v[n - 2] - 1 : null, ds = [], vs = [], is = [];
+      const n = v.length, ds = [], vs = [], is = [];
+      const giorno = n > 1 && v[n - 2] > 0 ? rendPeriodo(v.slice(-2), iv ? iv.slice(-2) : [0, 0]) : null;
       v.forEach((x, k) => { if (k >= n - 400 || k % 5 === 0 || k === n - 1) { ds.push(DATES[i0 + k]); vs.push(Math.round(x * 100) / 100); if (iv) is.push(Math.round(iv[k] * 100) / 100); } });  // ultimi 400 giorni per intero, prima uno ogni cinque
       vs[vs.length - 1] = Math.round(val * 100) / 100;
       // acquisti più recenti dell'inizio dello storico: «hd/hv» è l'andamento dei titoli che hai ora (stesse quote) su tutto lo storico, per i periodi (YTD…) che iniziano prima dei tuoi acquisti

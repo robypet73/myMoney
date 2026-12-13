@@ -515,6 +515,15 @@ public class MyMoneyWidget extends AppWidgetProvider {
             String[] per = periodo(c, id);
             JSONArray ds = d.optJSONArray("ds"), vs = d.optJSONArray("vs");
             int n = ds == null || vs == null ? 0 : Math.min(ds.length(), vs.length());
+            // Gli aggiornamenti in background modificano la serie anche ad app chiusa.
+            // Usa le ultime due osservazioni reali prima di scegliere il periodo del grafico.
+            JSONArray cap = d.optJSONArray("is");
+            Double giorno = null;
+            if (n >= 2 && vs.getDouble(n - 2) > 0) {
+                double prima = vs.getDouble(n - 2);
+                double flusso = cap != null && cap.length() == n ? cap.getDouble(n - 1) - cap.getDouble(n - 2) : 0;
+                giorno = (vs.getDouble(n - 1) - prima - flusso) / (prima + Math.max(0, flusso));
+            }
             // la parte di serie nel periodo scelto
             int from = 0;
             boolean alt = false;
@@ -530,7 +539,6 @@ public class MyMoneyWidget extends AppWidgetProvider {
             }
             String[] dd = new String[Math.max(0, n - from)];
             double[] ss = new double[dd.length];
-            JSONArray cap = d.optJSONArray("is");
             boolean conCap = !alt && cap != null && cap.length() == ds.length();
             double[] ii = new double[dd.length];
             for (int i = 0; i < dd.length; i++) {
@@ -540,17 +548,18 @@ public class MyMoneyWidget extends AppWidgetProvider {
             }
             // rendimento nel periodo del grafico: guadagno (valore finale - iniziale - nuovi versamenti) sul capitale di partenza più i versamenti
             boolean hasPer = ss.length >= 2 && ss[0] > 0;
-            double perRet = 0;
+            double perRet = 0, perProfit = 0;
             if (hasPer) {
                 double flussi = conCap ? ii[ii.length - 1] - ii[0] : 0;
                 double base = ss[0] + Math.max(0, flussi);
-                perRet = base > 0 ? (ss[ss.length - 1] - ss[0] - flussi) / base : 0;
+                perProfit = ss[ss.length - 1] - ss[0] - flussi;
+                perRet = perProfit / base;
             }
             v.setTextViewText(R.id.w_name, d.optString("name", "Portafoglio") + " · " + per[1]);
             String vt = eur(val);
-            boolean hasRoi = cost > 0 || ss.length >= 2;
-            double roi = cost > 0 ? (val - cost + real) / cost : ss.length >= 2 && ss[0] > 0 ? val / ss[0] - 1 : 0;
-            double profit = cost > 0 ? val - cost + real : ss.length >= 2 ? val - ss[0] : 0;
+            boolean hasRoi = cost > 0 || hasPer;
+            double roi = cost > 0 ? (val - cost + real) / cost : perRet;
+            double profit = cost > 0 ? val - cost + real : perProfit;
             if (tiny && hasRoi) {
                 SpannableStringBuilder sb = new SpannableStringBuilder(vt + "  " + pct(roi));
                 sb.setSpan(new ForegroundColorSpan(roi >= 0 ? UP : DOWN), vt.length() + 2, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -574,8 +583,8 @@ public class MyMoneyWidget extends AppWidgetProvider {
                 dayTxt.append(ps);
                 dayTxt.setSpan(new ForegroundColorSpan(perRet >= 0 ? UP : DOWN), 0, ps.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             }
-            if (!d.isNull("day")) {
-                double day = d.getDouble("day");
+            if (giorno != null) {
+                double day = giorno;
                 if (dayTxt.length() > 0) dayTxt.append("  ");
                 int s0 = dayTxt.length();
                 dayTxt.append("Oggi " + pct(day));

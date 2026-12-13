@@ -94,7 +94,8 @@ def dati_widget(doc, definizione):
         hv = [sum(q * px[s][t] for s, (q, c) in stato.items() if q > 0) for t in range(T)]
         if hv[-1] > 0:
             alt = (list(date), [x / hv[-1] * val for x in hv])
-    return {"val": val, "cost": cost, "real": real, "day": (vs[-1] / vs[-2] - 1) if len(vs) > 1 and vs[-2] else None, "ds": date[i0:], "vs": vs, "is_": inv, "alt": alt}
+    oggi = rendimento_periodo(vs[-2:], inv[-2:])
+    return {"val": val, "cost": cost, "real": real, "day": oggi, "ds": date[i0:], "vs": vs, "is_": inv, "alt": alt}
 
 
 def aggiungi_prezzi_recenti(doc, recenti):
@@ -474,7 +475,8 @@ class Widget:
         if w["cost"] > 0:
             roi, profit, eti = (w["val"] - w["cost"] + w["real"]) / w["cost"], w["val"] - w["cost"] + w["real"], "sull'investito"
         elif len(vs) >= 2 and vs[0] > 0:
-            roi, profit, eti = w["val"] / vs[0] - 1, w["val"] - vs[0], "in " + nomeper
+            flussi = iv[-1] - iv[0] if iv else 0
+            roi, profit, eti = rendimento_periodo(vs, iv), w["val"] - vs[0] - flussi, "in " + nomeper
         else:
             roi = profit = eti = None
         y = 74 * s
