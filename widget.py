@@ -16,7 +16,7 @@ import sys
 import threading
 import time
 
-import build
+import avvia_myMoney as programma
 import fonti
 
 PERIODI = [("1m", "1 mese", 31), ("3m", "3 mesi", 92), ("6m", "6 mesi", 183), ("1a", "1 anno", 365), ("3a", "3 anni", 1096), ("5a", "5 anni", 1827), ("ytd", "YTD", None), ("max", "Tutto", None)]
@@ -220,7 +220,7 @@ def imposta_avvio(attivo):
     pyw = os.path.join(os.path.dirname(py), "pythonw.exe")
     if os.path.exists(pyw):
         py = pyw
-    if build.congelato():  # installato con l'installer: si avvia direttamente l'eseguibile del widget
+    if programma.congelato():  # installato con l'installer: si avvia direttamente l'eseguibile del widget
         here, comando = os.path.dirname(py), '"""' + py + '""", 0, False'
     else:
         here = os.path.dirname(os.path.abspath(__file__))
@@ -635,9 +635,9 @@ def avvia():
         ok = imposta_avvio(a.avvio == "on")
         print(("Avvio automatico " + ("attivato: il widget partirà all'accesso a Windows." if a.avvio == "on" else "disattivato.")) if ok else "Non sono riuscito a modificare l'avvio automatico.")
         return
-    cartella = build.cartella_programma()
-    dati = build.cartella_dati()
-    pf = build.Portafogli(cartella, os.path.join(dati, "ultimo.json"), dati=dati)
+    cartella = programma.cartella_programma()
+    dati = programma.cartella_dati()
+    pf = programma.Portafogli(cartella, os.path.join(dati, "ultimo.json"), dati=dati)
     imp = Impostazioni(dati)
     if a.prova:
         for i in pf.elenco():
