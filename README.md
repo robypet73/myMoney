@@ -15,6 +15,7 @@ Una sola pagina, **`portafoglio.html`**, da cui si fa tutto. Ogni portafoglio è
 | `icons/` | l'icona dell'app: `myMoney.ico` (Windows, per il collegamento sul desktop), `myMoney.icns` (macOS), `myMoney-256.png` (Linux) e le immagini per telefono e web |
 | `crea-collegamento.cmd` | doppio clic su Windows: crea sul Desktop il collegamento «myMoney» con l'icona (altrimenti: tasto destro su `avvia.cmd` → Invia a → Desktop, poi Proprietà → Cambia icona → `icons\myMoney.ico`) |
 | `installer/`, `.github/workflows/windows.yml` | **installer per Windows** (`myMoney-Setup.exe`: programma + widget, senza Python): PyInstaller + Inno Setup, costruito da GitHub Actions o in locale con `installer\costruisci-installer.cmd` |
+| `costruisci.py` | **build in locale con un solo comando**: installer per Windows e APK per Android (vedi «Costruire installer e APK sul proprio PC») |
 
 Per usarlo vedi «Installazione» qui sotto (installer per Windows, oppure Python 3.9+ e nient'altro).
 
@@ -32,8 +33,19 @@ Come funziona dopo l'installazione:
 - **Aggiornare**: scarica e lancia di nuovo l'ultimo `myMoney-Setup.exe` (sovrascrive il programma, non tocca i portafogli).
 - **Disinstallare**: Impostazioni → App → myMoney (toglie anche l'avvio automatico del widget).
 
-### Windows: costruire l'installer sul proprio PC (senza GitHub)
-Serve solo Python 3.9 o più recente ([python.org](https://www.python.org/downloads/), spunta «Add python.exe to PATH»). Doppio clic su **`installer\costruisci-installer.cmd`**: installa PyInstaller, crea i programmi e, se manca, scarica e installa da solo [Inno Setup 6](https://jrsoftware.org/isdl.php). Alla fine trovi **`dist-installer\myMoney-Setup.exe`**. Se Inno Setup non si installa, restano pronti in `dist\myMoney` i due programmi (`myMoney.exe`, `myMoney-widget.exe`), usabili così. Su GitHub lo stesso lavoro lo fa `.github/workflows/windows.yml` (Actions → «Windows installer» → Run workflow).
+### Costruire installer e APK sul proprio PC (senza GitHub)
+Un solo comando crea sia l'installer per Windows sia l'APK per Android: doppio clic su **`installer\costruisci-installer.cmd`** (oppure `python costruisci.py`). Per farne uno solo: `costruisci-installer.cmd windows` o `costruisci-installer.cmd android` (stessa cosa con `python costruisci.py windows|android`). Alla fine un riepilogo dice cosa è riuscito e dove trovarlo.
+
+| Cosa | Dove finisce | Cosa serve |
+|---|---|---|
+| Installer Windows | **`dist-installer\myMoney-Setup.exe`** (i due programmi anche in `dist\myMoney`) | **solo su Windows**. Python 3.9+ ([python.org](https://www.python.org/downloads/), spunta «Add python.exe to PATH»). PyInstaller e le librerie si installano da soli; [Inno Setup 6](https://jrsoftware.org/isdl.php), se manca, si installa da solo per il tuo utente. Prima di creare l'installer il programma impacchettato viene avviato per controllare che risponda. |
+| APK Android | **`dist-android\myMoney-Portafogli.apk`** | Windows, macOS o Linux. Python 3.9+, [Node.js](https://nodejs.org) 18+ e [Android Studio](https://developer.android.com/studio) (dà l'Android SDK e il JDK; in alternativa un JDK 17/21 e `ANDROID_HOME`). La prima compilazione scarica Gradle e le librerie Android: alcuni minuti. |
+
+Sugli altri sistemi `python costruisci.py` salta l'installer (PyInstaller crea solo eseguibili del sistema su cui gira) e fa l'APK. Se Inno Setup non si installa, i due programmi restano pronti in `dist\myMoney`, usabili così.
+
+**Firma dell'APK**: senza indicazioni si usa la chiave di debug del computer, diversa da quella dell'APK pubblicato su GitHub, quindi per passare dall'uno all'altro va disinstallata l'app. Per firmare con la stessa chiave fissa del segreto `MYMONEY_KEYSTORE_B64`: `python costruisci.py android --keystore percorso\mymoney.keystore` (oppure la variabile `MYMONEY_KEYSTORE`; password predefinita `android`, alias `androiddebugkey`, come su GitHub). Il `versionCode` è il numero di commit del repository (`--version-code` per cambiarlo).
+
+Su GitHub lo stesso lavoro lo fanno `.github/workflows/windows.yml` (Actions → «Windows installer») e `.github/workflows/android.yml` (Actions → «Android APK»), che pubblicano nelle release.
 
 ### Windows, macOS, Linux: con Python (senza installer)
 Serve Python 3.9 o più recente, nient'altro: `avvia.cmd` (Windows, doppio clic) oppure `python build.py`; il widget con `avvia-widget.cmd` / `python widget.py`. Qui il terminale resta aperto finché il programma gira.

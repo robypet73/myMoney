@@ -14,6 +14,7 @@ Stessa pagina `portafoglio.html` del programma per PC, dentro un involucro [Capa
 
 - Si compila da solo a ogni modifica di `portafoglio.html`, `portafogli/`, `fonti.py`, `icons/` o `app-android/` su `main`; oppure a mano da **Actions → Android APK → Run workflow**.
 - Scaricalo da **Releases → App Android** (file `myMoney-Portafogli.apk`) e installalo sul telefono (consenti l'installazione da fonti sconosciute).
+- Oppure sul tuo computer: `python costruisci.py android` (dalla cartella principale; serve Android Studio e Node.js) crea `dist-android/myMoney-Portafogli.apk` con gli stessi passi del workflow. Vedi il README principale.
 - Firma: se nel repository c'è il segreto `MYMONEY_KEYSTORE_B64` l'APK è firmato con quella chiave fissa e si installa sopra la versione precedente; altrimenti la firma è casuale e per aggiornare va disinstallata la versione precedente.
 
 ## Cartella dei portafogli (telefono o Google Drive)
