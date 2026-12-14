@@ -109,10 +109,14 @@
     [...cifre].reverse().forEach((c, i) => { let d = +c; if (i % 2 === 1) { d *= 2; if (d > 9) d -= 9; } tot += d; });
     return tot % 10 === 0;
   }
-  async function serie(isin, dal) {
+  async function serie(isin, dal, fondo) {
     const j = await scarica(GRAFICO(isin, dal || sommaGiorni(oggi(), -(365 * 10 + 3)), oggi()), true), out = [];
     ((j && j.series) || []).forEach((x) => { const v = x.value && x.value.raw; if (v && feriale(x.date)) out.push([x.date, Math.round(parseFloat(v) * 1e4) / 1e4]); });
     if (!out.length) throw new Error(isin + ": nessun prezzo su justETF");
+    if (fondo) {
+      const eventi = j.features?.DIVIDENDS;
+      fondo.dividendi = Array.isArray(eventi) ? eventi.filter(x => x.date && +x.value?.raw > 0).map(x => [x.date, +x.value.raw]) : null;
+    }
     return out;
   }
 
@@ -140,7 +144,7 @@
     return { isin, name: nome, ticker: campo(t, "etf-profile-header_identifier-button-ticker") || null, ter: num(campo(t, "tl_etf-basics_value_ter")), aum: num(campo(t, "etf-profile-header_fund-size-value-wrapper")),
       focus: campo(t, "tl_etf-basics_value_investment-focus"), repl, dom: campo(t, "tl_etf-basics_value_domicile-country") || null, emittente: campo(t, "tl_etf-basics_value_fund-provider") || null,
       lancio: dataIt(campo(t, "tl_etf-basics_value_launch-date")), valuta: campo(t, "tl_etf-basics_value_fund-currency") || null, n: Math.round(num(campo(t, "etf-profile-header_holdings-value")) || 0) || null,
-      top: righe(t, "top-holdings"), paesi: righe(t, "countries"), settori: righe(t, "sectors") };
+      dist: campo(t, "tl_etf-basics_value_distribution-policy") || null, top: righe(t, "top-holdings"), paesi: righe(t, "countries"), settori: righe(t, "sectors") };
   }
   const classe = (focus) => { const f = (focus || "").split(",")[0].trim().toLowerCase(); return /^(bond|money)/.test(f) ? "Obbligazionario" : /^(commod|precious|crypto)/.test(f) ? "Materie prime" : "Azionario"; };
   const eOro = (nome, focus) => /\bgold\b|\boro\b|precious/i.test(nome + " " + focus);
@@ -165,7 +169,7 @@
       aree[a] = (aree[a] || 0) + w;
       const v = insEuro.has(n) ? "EUR" : T.VALUTE[n] || "Altre valute"; valute[v] = (valute[v] || 0) + w;
     });
-    if (cls === "Obbligazionario") valute = { [p.valuta || "EUR"]: 1.0 };
+    if (cls === "Obbligazionario") valute = { [p.valuta || "Non disponibile"]: 1.0 };
     [[aree, "Altro"], [valute, "Altre valute"]].forEach(([d, k]) => { const resto = 1 - sum(Object.values(d)); if (resto > 0.0005 && Object.keys(d).length) d[k] = (d[k] || 0) + resto; });
     let settori = {};
     if (cls === "Azionario") { p.settori.forEach(([n, w]) => { const k = T.SETTORI[n] || "Altro"; settori[k] = (settori[k] || 0) + w; }); const resto = 1 - sum(Object.values(settori)); if (Object.keys(settori).length && resto > 0.0005) settori["Altro"] = (settori["Altro"] || 0) + resto; }
@@ -175,7 +179,7 @@
   }
   function costruisciFondo(p, sigla) {
     const cls = classe(p.focus), [tipo, ruolo] = tipoRuolo(cls, p.focus, p.name);
-    return { s: sigla, isin: p.isin, name: p.name, cls, ruolo, tipo, w: 0, q0: 0, p0: 0, ter: p.ter, aum: p.aum, adv: null, emittente: p.emittente, repl: p.repl, dom: p.dom, lancio: p.lancio, valuta: p.valuta, n: p.n, mix: costruisciMix(p, cls) };
+    return { s: sigla, isin: p.isin, name: p.name, cls, ruolo, tipo, w: 0, q0: 0, p0: 0, ter: p.ter, aum: p.aum, adv: null, emittente: p.emittente, repl: p.repl, dom: p.dom, lancio: p.lancio, valuta: p.valuta, n: p.n, dist: p.dist, profilo_al: oggi(), mix: costruisciMix(p, cls) };
   }
   function siglaProposta(p) {
     let s = (p.ticker || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase(); if (s) return s.slice(0, 8);
@@ -266,12 +270,20 @@
 
   // ---- dati dei titoli: schede note (con l'app), memoria dell'app, justETF
   const scheda = (isin) => leggiLS("mm:scheda:" + isin);
-  const fondoNoto = (isin) => { const s = SEED.titoli[isin]; if (s && s.fondo) return JSON.parse(JSON.stringify(s.fondo)); const c = scheda(isin); return c && c.fondo ? JSON.parse(JSON.stringify(c.fondo)) : null; };
+  const fondoNoto = (isin) => {
+    const f = scheda(isin)?.fondo || SEED.titoli[isin]?.fondo;
+    return f ? JSON.parse(JSON.stringify(f)) : null;
+  };
   const sigleUsate = () => { const u = new Set(Object.values(SEED.titoli).map((s) => s.fondo && s.fondo.s)); Object.keys(LS).filter((k) => k.startsWith("mm:scheda:")).forEach((k) => { const s = leggiLS(k); if (s && s.fondo) u.add(s.fondo.s); }); return u; };
   async function titoloScarica(isin, usate, say) {  // scarica ciò che manca per un ISIN e lo mette nella memoria dell'app
     const sc = scheda(isin); let fondo = fondoNoto(isin);
-    if (sc && sc.scaricato === oggi() && sc.serie && fondo) { say({ t: "testo", testo: isin + ": dati scaricati oggi, li riuso (" + sc.serie.length + " prezzi)" }); return; }
-    if (fondo) say({ t: "testo", testo: isin + ": profilo già noto (" + fondo.name + "), aggiorno i prezzi" });
+    if (sc && sc.scaricato === oggi() && sc.serie && fondo && "dividendi" in fondo) { say({ t: "testo", testo: isin + ": dati scaricati oggi, li riuso (" + sc.serie.length + " prezzi)" }); return; }
+    if (fondo) {
+      if (!fondo.profilo_al || fondo.profilo_al <= sommaGiorni(oggi(), -30)) {
+        try { fondo = costruisciFondo(parseProfilo(await scarica(PROFILO + isin, false), isin), fondo.s); }
+        catch { say({ t: "testo", testo: isin + ": profilo non aggiornato, uso la scheda precedente" }); }
+      }
+    }
     else {
       say({ t: "testo", testo: isin + ": scarico la scheda del fondo da justETF…" });
       const p = parseProfilo(await scarica(PROFILO + isin, false), isin); let sigla = siglaProposta(p), k = 1; const base = sigla;
@@ -280,7 +292,7 @@
       say({ t: "testo", testo: fondo.name + " · " + fondo.tipo + " · TER " + fondo.ter + "% · patrimonio " + fondo.aum + " mln €", c: "t" });
     }
     say({ t: "testo", testo: isin + ": scarico lo storico dei prezzi in euro da justETF…" });
-    const s = await serie(isin);
+    const s = await serie(isin, null, fondo);
     if (!scriviLS("mm:scheda:" + isin, { scaricato: oggi(), fondo, serie: s })) throw Err("Memoria dell'app piena: elimina qualche portafoglio.");
   }
   function costruisciDaCache(nomefile, avanza) {  // documento {meta, funds, dates, px}; LookupError se mancano dati di oggi
@@ -290,7 +302,7 @@
     df.pesi.forEach(([isin, w], k) => {
       say({ t: "titolo", s: isin, isin, k: k + 1, n: df.pesi.length });
       const sc = scheda(isin), f = fondoNoto(isin);
-      if (!(sc && sc.scaricato === oggi() && sc.serie && f)) throw Object.assign(new Error(isin + ": dati da scaricare"), { mancano: true });
+      if (!(sc && sc.scaricato === oggi() && sc.serie && f && "dividendi" in f)) throw Object.assign(new Error(isin + ": dati da scaricare"), { mancano: true });
       if (fondi.some((x) => x.s === f.s)) throw Err(isin + ": sigla " + f.s + " già usata nel portafoglio");
       delete f.sym; f.w = w; fondi.push(f); serieTot[f.s] = sc.serie; siglaDi[isin] = f.s;
       say({ t: "dati", s: f.s, isin, fonte: FONTE, righe: sc.serie.slice(-40) });
@@ -303,7 +315,16 @@
     Object.entries(serieTot).forEach(([sigla, x]) => { const xs = x.slice().sort((a, b) => (a[0] < b[0] ? -1 : 1)); let ult = null, j = 0; px[sigla] = date.map((dd) => { while (j < xs.length && xs[j][0] <= dd) { ult = xs[j][1]; j++; } return ult; }); });
     const calc = pesiDaQuote(df, Object.fromEntries(Object.entries(siglaDi).map(([isin, s]) => [isin, px[s][px[s].length - 1]])));  // i pesi si calcolano dalle quote; senza quote restano quelli segnaposto
     if (calc) df.pesi.forEach(([isin], k) => { fondi.find((f) => f.s === siglaDi[isin]).w = calc[k]; });
-    fondi.forEach((f) => { f.p0 = px[f.s][px[f.s].length - 1]; f.q0 = Math.floor(df.amount * f.w / f.p0); });
+    const piano = new Map(), pianificati = new Set();
+    df.transazioni.forEach(t => {
+      piano.set(t.isin, (piano.get(t.isin) || 0) + (t.tipo === "acquisto" ? t.quote : -t.quote));
+      if (t.pianificata === "Y") pianificati.add(t.isin);
+    });
+    df.obiettivo.forEach(o => { if (!pianificati.has(o.isin)) piano.set(o.isin, o.quote); });
+    fondi.forEach(f => {
+      f.p0 = px[f.s][px[f.s].length - 1];
+      f.q0 = piano.size ? Math.max(0, piano.get(f.isin) || 0) : Math.floor(df.amount * f.w / f.p0);
+    });
     const meta = { nome: df.nome, versione, descrizione: df.descrizione, chiave: "pf-" + df.nome + "-" + versione, file: nomefile, base: date[date.length - 1], from: date[0], amount: df.amount, rf: 0.02, origine: "json" };
     if (nomefile.startsWith("bozza:")) { meta.chiave += "-bozza-" + nomefile.slice(6); meta.bozza = true; if (d._da) meta.bozza_da = d._da; }  // acquisti e limiti nel browser distinti da quelli del portafoglio di partenza
     if (df.frontiera) meta.frontiera = df.frontiera;
@@ -435,9 +456,12 @@
     const { titoli, base } = titoliNoti(), vecchi = leggiPrezzi(), prezzi = { ...vecchi.prezzi }, storico = JSON.parse(JSON.stringify(vecchi.storico || {})), avvisi = []; let risposte = 0;
     const nt = Object.keys(titoli).length; say({ t: "inizio", n: nt });
     let k = 0;
+    const stacchi = {};
     for (const [sigla, t] of Object.entries(titoli)) {
       k++; say({ t: "titolo", s: sigla, isin: t.isin, k, n: nt });
-      let s; try { s = await serie(t.isin, sommaGiorni(oggi(), -12)); } catch (e) { avvisi.push(sigla + ": prezzo non scaricato"); say({ t: "errore", s: sigla, testo: sigla + ": prezzo non scaricato" }); continue; }
+      const fonte = {};
+      let s; try { s = await serie(t.isin, sommaGiorni(oggi(), -12), fonte); } catch (e) { avvisi.push(sigla + ": prezzo non scaricato"); say({ t: "errore", s: sigla, testo: sigla + ": prezzo non scaricato" }); continue; }
+      if (fonte.dividendi?.length) stacchi[sigla] = fonte.dividendi;
       risposte++; say({ t: "dati", s: sigla, isin: t.isin, fonte: FONTE, righe: s });
       let prec = (prezzi[sigla] && prezzi[sigla].p) || t.p0, ok = true;
       for (const [d, p] of s) { if (d <= base) continue; if (!(p / prec > 0.6 && p / prec < 1.6)) { avvisi.push(sigla + ": prezzo anomalo il " + d + " (" + p + "), ignorato"); say({ t: "avviso", testo: avvisi[avvisi.length - 1] }); ok = false; break; } (storico[d] = storico[d] || {})[sigla] = p; prec = p; }
@@ -448,7 +472,7 @@
     for (const [sigla, t] of Object.entries(titoli)) { const x = q[t.isin]; if (!x) continue; const prec = (prezzi[sigla] && prezzi[sigla].p) || t.p0; if (x.p / prec > 0.6 && x.p / prec < 1.6) live[sigla] = x; else avvisi.push(sigla + ": prezzo gettex anomalo (" + x.p + "), ignorato"); }
     if (nt && !Object.keys(live).length) avvisi.push("gettex non raggiunto: restano i prezzi XETRA di justETF");
     say({ t: "testo", testo: "gettex: " + Object.keys(live).length + " prezzi in tempo reale" });
-    const nuovo = { at: new Date().toISOString().replace(/\.\d+Z$/, "Z"), fonte: risposte ? FONTE : vecchi.fonte || "", prezzi, storico, avvisi, risposte, live };
+    const nuovo = { at: new Date().toISOString().replace(/\.\d+Z$/, "Z"), fonte: risposte ? FONTE : vecchi.fonte || "", prezzi, storico, avvisi, risposte, live, stacchi };
     scriviLS("mm:prezzi", nuovo); ultimoTentativo = Date.now(); say({ t: "salvato", n: Object.keys(prezzi).length });
     return nuovo;
   }
@@ -517,21 +541,17 @@
       let i0 = 0, v = null, iv = null;  // serie del valore: dai tuoi acquisti se ci sono, altrimenti quella del piano su tutto lo storico
       if (hasPos) {
         const su = serieUtente();
-        if (su && (su.val.length > 1 || VAL === 0)) {
+        if (su) {
           v = su.val;
           iv = su.inv;
           i0 = DATES.length - v.length;
         }
       }
-      if (!v) { const s0 = statistiche(pesiPiano(), 0).v; v = s0.map((x) => (x / s0[s0.length - 1]) * val); }  // il piano è una rendita relativa: la serie è scalata in modo che oggi valga quanto il valore attuale
-      const n = v.length, ds = [], vs = [], is = [];
-      const giorno = n > 1 && v[n - 2] > 0 ? rendPeriodo(v.slice(-2), iv ? iv.slice(-2) : [0, 0]) : null;
-      v.forEach((x, k) => { if (k >= n - 400 || k % 5 === 0 || k === n - 1) { ds.push(DATES[i0 + k]); vs.push(Math.round(x * 100) / 100); if (iv) is.push(Math.round(iv[k] * 100) / 100); } });  // ultimi 400 giorni per intero, prima uno ogni cinque
-      vs[vs.length - 1] = Math.round(val * 100) / 100;
-      // acquisti più recenti dell'inizio dello storico: «hd/hv» è l'andamento dei titoli che hai ora (stesse quote) su tutto lo storico, per i periodi (YTD…) che iniziano prima dei tuoi acquisti
-      let hd = null, hv = null;
-      if (i0 > 0 && val > 0) { const h = DATES.map((_, t) => sum(F.map((f, i) => (q(i) > 0 ? q(i) * PX[i][t] : 0)))), fin = h[h.length - 1]; if (fin > 0) { hd = []; hv = []; h.forEach((x, k) => { if (k >= h.length - 400 || k % 5 === 0 || k === h.length - 1) { hd.push(DATES[k]); hv.push(Math.round((x / fin) * val * 100) / 100); } }); } }
-      const d = { name: NOMEPF + " " + VERS, val: Math.round(val * 100) / 100, cost: hasPos && INV > 0 ? Math.round(INV * 100) / 100 : 0, real: Math.round(REAL * 100) / 100, day: giorno, ds, vs, ...(iv ? { is } : {}), ...(hd ? { hd, hv } : {}), pos, at: Date.now() };
+      if (!v) { const s0 = statistiche(WCUR, 0).v; v = s0.map((x) => (x / s0[s0.length - 1]) * val); }  // il piano è una rendita relativa: la serie è scalata in modo che oggi valga quanto il valore attuale
+      const ds = DATES.slice(i0), vs = v.map(x => Math.round(x * 100) / 100);
+      const giorno = iv ? variazioneOggi({val:v, inv:iv}).rendimento : rendPeriodo(v.slice(-2), [0, 0]);
+      const d = { name: NOMEPF + " " + VERS, val: Math.round(val * 100) / 100, cost: INV, acq: ACQ,
+        real: REAL, proventi: PROVENTI, day: giorno, ds, vs, ...(iv ? { is: iv } : {}), pos, at: Date.now() };
       const files = typeof PF !== "undefined" && PF.lista && PF.lista.length ? PF.lista.map((x) => x.file) : null, s = JSON.stringify(d), firma = s + JSON.stringify(files);
       if (firma === ultimoWidget) return; ultimoWidget = firma;
       W.update({ data: s, file: (META && META.file) || "portafoglio", ...(files ? { files } : {}) }).catch(() => {});  // un portafoglio per volta; l'elenco serve a togliere dal widget quelli eliminati

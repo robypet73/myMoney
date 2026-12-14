@@ -391,15 +391,6 @@ public class MyMoneyWidget extends AppWidgetProvider {
                     vs.put(vs.length() - 1, val);
                 }
             }
-            JSONArray hd = d.optJSONArray("hd"), hv = d.optJSONArray("hv");  // andamento dei titoli che hai ora: anche qui l'ultimo punto è il valore di adesso
-            if (hd != null && hv != null && hv.length() > 0 && hv.length() == hd.length()) {
-                if (hd.getString(hd.length() - 1).compareTo(today) < 0) {
-                    hd.put(today);
-                    hv.put(val);
-                } else {
-                    hv.put(hv.length() - 1, val);
-                }
-            }
             d.put("at", System.currentTimeMillis());
             ed.putString(chiave(f), d.toString());
             cambiato = true;
@@ -429,12 +420,12 @@ public class MyMoneyWidget extends AppWidgetProvider {
         return String.format(Locale.ITALY, "%+.2f%%", v * 100);
     }
 
-    static final String[][] PERIODI = {{"1m", "1 mese", "31"}, {"3m", "3 mesi", "92"}, {"6m", "6 mesi", "183"}, {"1a", "1 anno", "365"}, {"3a", "3 anni", "1096"}, {"5a", "5 anni", "1827"}, {"ytd", "Da inizio anno", "-1"}, {"max", "Tutto lo storico", "0"}};
+    static final String[][] PERIODI = {{"1d", "1 giorno", "1"}, {"1w", "1 settimana", "7"}, {"1m", "1 mese", "31"}, {"3m", "3 mesi", "92"}, {"6m", "6 mesi", "183"}, {"1a", "1 anno", "365"}, {"3a", "3 anni", "1096"}, {"5a", "5 anni", "1827"}, {"ytd", "Da inizio anno", "-1"}, {"max", "Tutto lo storico", "0"}};
 
     static String[] periodo(Context c, int id) {
         String k = c.getSharedPreferences(PREFS, 0).getString("per_" + id, "1a");
         for (String[] p : PERIODI) if (p[0].equals(k)) return p;
-        return PERIODI[3];
+        return PERIODI[5];  // 1 anno
     }
 
     static long giorni(String iso) throws Exception {
@@ -519,47 +510,47 @@ public class MyMoneyWidget extends AppWidgetProvider {
             // Usa le ultime due osservazioni reali prima di scegliere il periodo del grafico.
             JSONArray cap = d.optJSONArray("is");
             Double giorno = null;
-            if (n >= 2 && vs.getDouble(n - 2) > 0) {
-                double prima = vs.getDouble(n - 2);
-                double flusso = cap != null && cap.length() == n ? cap.getDouble(n - 1) - cap.getDouble(n - 2) : 0;
-                giorno = (vs.getDouble(n - 1) - prima - flusso) / (prima + Math.max(0, flusso));
+            boolean conCap = cap != null && cap.length() == n;
+            if (n >= 2 || (n == 1 && conCap)) {
+                double prima = n >= 2 ? vs.getDouble(n - 2) : 0;
+                double flusso = conCap ? cap.getDouble(n - 1) - (n >= 2 ? cap.getDouble(n - 2) : 0) : 0;
+                double base = prima + Math.max(0, flusso);
+                if (base > 0) giorno = (vs.getDouble(n - 1) - prima - flusso) / base;
             }
             // la parte di serie nel periodo scelto
             int from = 0;
-            boolean alt = false;
             if (n > 1 && !per[0].equals("max")) {
                 String ultimaData = ds.getString(n - 1);
                 long cut = per[0].equals("ytd") ? giorni((Integer.parseInt(ultimaData.substring(0, 4)) - 1) + "-12-31") : giorni(ultimaData) - Long.parseLong(per[2]);
-                JSONArray hd = d.optJSONArray("hd"), hv = d.optJSONArray("hv");
-                if (hd != null && hv != null && Math.min(hd.length(), hv.length()) > 1 && giorni(ds.getString(0)) > cut) {
-                    // gli acquisti sono più recenti dell'inizio del periodo: si mostra l'andamento dei titoli che hai ora nel periodo
-                    ds = hd; vs = hv; n = Math.min(hd.length(), hv.length()); alt = true;
-                }
                 while (from < n - 2 && giorni(ds.getString(from)) < cut) from++;
             }
             String[] dd = new String[Math.max(0, n - from)];
             double[] ss = new double[dd.length];
-            boolean conCap = !alt && cap != null && cap.length() == ds.length();
             double[] ii = new double[dd.length];
             for (int i = 0; i < dd.length; i++) {
                 dd[i] = ds.getString(from + i);
                 ss[i] = vs.getDouble(from + i);
                 ii[i] = conCap ? cap.optDouble(from + i, 0) : 0;
             }
-            // rendimento nel periodo del grafico: guadagno (valore finale - iniziale - nuovi versamenti) sul capitale di partenza più i versamenti
-            boolean hasPer = ss.length >= 2 && ss[0] > 0;
-            double perRet = 0, perProfit = 0;
-            if (hasPer) {
-                double flussi = conCap ? ii[ii.length - 1] - ii[0] : 0;
-                double base = ss[0] + Math.max(0, flussi);
-                perProfit = ss[ss.length - 1] - ss[0] - flussi;
-                perRet = perProfit / base;
+            // Rendimenti giornalieri concatenati con i flussi netti della pagina.
+            boolean hasPer = false;
+            double fattore = 1;
+            for (int i = 1; i < ss.length; i++) {
+                double flusso = ii[i] - ii[i - 1];
+                double base = ss[i - 1] + Math.max(0, flusso);
+                if (base > 0) {
+                    fattore *= (ss[i] - Math.min(0, flusso)) / base;
+                    hasPer = true;
+                }
             }
+            double perRet = fattore - 1;
+            double perProfit = hasPer ? ss[ss.length-1] - ss[0] - (ii[ii.length-1] - ii[0]) : 0;
             v.setTextViewText(R.id.w_name, d.optString("name", "Portafoglio") + " · " + per[1]);
             String vt = eur(val);
-            boolean hasRoi = cost > 0 || hasPer;
-            double roi = cost > 0 ? (val - cost + real) / cost : perRet;
-            double profit = cost > 0 ? val - cost + real : perProfit;
+            double acq = d.optDouble("acq", cost), proventi = d.optDouble("proventi", 0);
+            boolean hasRoi = acq > 0 || hasPer;
+            double profit = acq > 0 ? val - cost + real + proventi : perProfit;
+            double roi = acq > 0 ? profit / acq : perRet;
             if (tiny && hasRoi) {
                 SpannableStringBuilder sb = new SpannableStringBuilder(vt + "  " + pct(roi));
                 sb.setSpan(new ForegroundColorSpan(roi >= 0 ? UP : DOWN), vt.length() + 2, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -570,7 +561,7 @@ public class MyMoneyWidget extends AppWidgetProvider {
             if (hasRoi) {
                 v.setTextViewText(R.id.w_roi, pct(roi) + "  " + (profit >= 0 ? "+" : "") + eur(profit));
                 v.setTextColor(R.id.w_roi, roi >= 0 ? UP : DOWN);
-                v.setTextViewText(R.id.w_roi_l, cost > 0 ? "sull'investito" : "in " + per[1]);
+                v.setTextViewText(R.id.w_roi_l, acq > 0 ? (proventi > 0 ? "acquisti · lordo stim." : "sugli acquisti") : "in " + per[1]);
             } else {
                 v.setTextViewText(R.id.w_roi, "");
                 v.setTextViewText(R.id.w_roi_l, "");
@@ -663,8 +654,9 @@ public class MyMoneyWidget extends AppWidgetProvider {
         fm.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
         SimpleDateFormat fi = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
         if (span <= 45) {
-            for (int k = 0; k < 4; k++) {
-                long t = t0 + Math.round(span * k / 3.0);
+            int intervalli = (int) Math.min(3, span);
+            for (int k = 0; k <= intervalli; k++) {
+                long t = t0 + Math.round(span * k / (double) intervalli);
                 pos.add(new float[]{(float) (x0 + (x1 - x0) * (t - t0) / (double) span)});
                 lab.add(fm.format(new Date(t * 86400000L)));
             }
