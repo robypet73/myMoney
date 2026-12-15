@@ -179,6 +179,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     --oro: oklch(80% .12 85); --bond2: oklch(85% .07 185);
     --display: "Space Grotesk", "Inter", system-ui, sans-serif; --text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
     --sintesi: 26px; --testo: 14px; --nota: 12px;
+    /* testata: il valore è l'unico numero grande, poi il rendimento sull'investito, poi gli altri */
+    --n-valore: var(--sintesi); --n-primo: calc(var(--sintesi) * .85); --n-altro: calc(var(--sintesi) * .66);
     --pad: clamp(16px, 3vw, 48px); --gap: clamp(20px, 2.2vw, 40px); --r: 12px;
   }
   :root[data-cvd] { --gain: oklch(70% .13 250); --loss: oklch(72% .16 55); }
@@ -305,6 +307,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     & .t .lungo { display: none; }
     & .t:empty { display: none; }
     & .sp { grid-area: sp; width: 60px; height: 26px; overflow: visible; }
+    & .k-b { display: none; }
   }
   @container (width >= 456px) {
     .rend-l { grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 0; }
@@ -379,6 +382,50 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     & .barra { grid-column: 1 / -1; height: 6px; background: var(--surface); border-radius: 3px; }
     & .barra i { display: block; height: 6px; border-radius: 3px; background: var(--c, var(--c1)); }
     & li.vuoto { display: block; color: var(--muted); max-height: none; }
+  }
+
+  /* azioni, obbligazioni e altro: una barra sottile con le quote sotto, allineate come in un estratto */
+  .classi { gap: 0; }
+  .cl-barra { display: flex; gap: 2px; height: 8px; border-radius: 2px; overflow: hidden;
+    & i { flex: 0 1 0; min-width: 2px; background: var(--c); }
+  }
+  .classi { container-type: inline-size; }
+  .cl-leg { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); column-gap: 12px;
+    & li { display: flex; flex-direction: column; gap: 1px; min-width: 0; line-height: 1.2; }
+    & b { padding-left: 14px; }
+    & li + li { padding-left: 12px; border-left: 1px solid var(--line); }
+    & b { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  }
+  /* dal tablet in su nome e quota stanno sulla stessa riga */
+  @container (width >= 520px) {
+    .cl-leg li { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .cl-leg b { padding-left: 0; }
+  }
+  .cl-n { display: inline-flex; align-items: center; gap: 6px; min-width: 0; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    & i { flex: none; width: 8px; height: 8px; border-radius: 2px; background: var(--c); }
+  }
+  /* la ciambella, prima scheda della composizione: grafico a sinistra, quote ed euro a destra */
+  .torta-c { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(16px, 2.4vw, 40px); padding-block: 6px; }
+  .torta-g { height: 100%; max-height: 240px; aspect-ratio: 1; min-height: 0; display: block; justify-self: center;
+    & text { font-variant-numeric: tabular-nums; }
+    & .torta-m { font-family: var(--display); font-weight: 600; fill: var(--fg); }
+    & .torta-ml { font-family: var(--text); fill: var(--muted); }
+  }
+  .torta-leg { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0;
+    & li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+    & li:last-child { border-bottom: 0; padding-bottom: 0; }
+    & .cl-n { color: var(--fg); }
+    & b { font-family: var(--display); font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    & .cl-e { grid-column: 2; text-align: right; color: var(--muted); white-space: nowrap; }
+    & .cl-e:empty { display: none; }
+    & .cl-d { grid-column: 1; grid-row: 2; color: var(--muted); padding-left: 14px; }
+    & li:has(.cl-d) .cl-e { grid-row: 2; }
+    & li.zero :is(b, .cl-n) { color: var(--muted); }
+  }
+  @container (width < 420px) {
+    .torta-c { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; justify-items: center; }
+    .torta-g { max-height: 260px; }
+    .torta-leg { width: 100%; }
   }
 
   /* tabella compatta dei titoli */
@@ -520,7 +567,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     body.vuoto .cont > section:not(#start), body.vuoto .nav-mob, body.vuoto .nav-pc, body.vuoto #btn-analisi { display: none !important; }
     /* le sezioni che riempiono lo spazio */
     .cont > .andh, .cont > .compo, .cont > .titoli, .cont > .front, .cont > .storico, .cont > .comp, .cont > .frontiera, .cont > .caro-sez, .cont > .altro { flex: 1 1 0; }
-    .cont > .testata, .cont > .sez-kpi { flex: none; }
+    .cont > .testata, .cont > .sez-kpi, .cont > .classi { flex: none; }
     .cont > section.caro.on { display: grid; }
     #s-testata.on { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,3.2fr) minmax(0,2.4fr); align-items: start; gap: 0; }
     .kpi-mini dl { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -539,6 +586,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
       #ana { overflow-x: hidden; scroll-snap-type: none; }
     }
     #s-testata .rend-l .r { align-content: start; grid-template-rows: auto auto auto auto; }
+    #s-testata .rend-l { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); }
+    #s-testata :is(.valore .big, .r .v, .kpi-mini dd.num) { min-height: calc(var(--n-valore) * 1.15); display: flex; align-items: flex-end; }
     #s-testata .r .sp { height: 24px; }
     #s-testata .valore { justify-content: flex-start; }
     #s-testata .kpi-mini dd.num { line-height: 1.15; }
@@ -558,10 +607,40 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     .solo-pc { display: none !important; }
     .compo { padding-bottom: 2px; }
     .cont { overflow: auto; }
-    #s-testata.on { grid-template-columns: 196px 564px 462px; overflow-x: auto; }
+    /* Valore e rendimento sull'investito affiancati, gli altri due rendimenti sotto, più piccoli: tutto visibile senza scorrere. */
+    #s-testata.on { grid-template-columns: minmax(min-content, 1.1fr) minmax(0, 1fr); grid-template-areas: "val prima" "r2 r3"; align-items: stretch; }
+    #s-testata { --div: 14px;
+      & .valore { grid-area: val; padding-right: var(--div); }
+      & :is(.rend, .rend-l) { display: contents; }
+      & #s-kmini { display: none; }  /* gli stessi dati sono nella vista Indicatori */
+      & .r { padding: 0; border: 0; column-gap: 8px; align-content: start; }
+      & .r.prima { grid-area: prima; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "k k" "v sp" "s s" "t t"; padding-left: var(--div); border-left: 1px solid var(--line); }
+      & .r.prima .sp { width: 48px; justify-self: start; margin-left: 4px; }
+      & .r.prima .s { white-space: normal; text-wrap: pretty; }
+      & .r:not(.prima) { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "k k" "v t"; align-items: baseline; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+      & .r:nth-child(2) { grid-area: r2; padding-right: var(--div); }
+      & .r:nth-child(3) { grid-area: r3; padding-left: var(--div); border-left: 1px solid var(--line); }
+      & .r:not(.prima) :is(.s, .sp) { display: none; }
+      & .r .t { text-align: left; }
+      & :is(.valore .big, .r.prima .v) { min-height: calc(var(--n-valore) * 1.15); display: flex; align-items: flex-end; line-height: 1.15; }
+      & .oggi > span { white-space: nowrap; }
+      & .r.prima .v { text-align: left; }
+    }
     .kpi-mini dd:not(.num) { color: var(--muted); }
     .kpi-mini dd:empty { display: none; }
-    .cont > .andh { min-height: 245px; }
+    .cont > .andh { min-height: 200px; }
+    /* panoramica più compatta: testata più bassa, poi la barra delle classi, poi il grafico */
+    .cont[data-vista="panoramica"] { gap: 10px; }
+    #s-testata {
+      & .valore { gap: 0; }
+      & .r.prima .s { line-height: 1.25; }
+      & .r.prima .t { margin-top: 1px; }
+      & .r:not(.prima) { margin-top: 6px; padding-top: 6px; }
+      & :is(.valore .big, .r.prima .v) { min-height: calc(var(--n-valore) * 1.1); line-height: 1.1; }
+      & :is(.etich, .r .k) { min-height: 20px; }
+    }
+    #s-andh { gap: 6px; }
+    #s-andh .testa { min-height: 24px; }
     .cont > .compo, .cont > .comp { min-height: 210px; }
     .cont > .frontiera { min-height: 360px; }
     .cont > .storico { min-height: 315px; }
@@ -603,7 +682,12 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     #aggiorna { width: 44px; padding: 0; }
     #menu-b { width: 44px; padding: 0; }
   }
+  @media screen and (width < 700px) {
+    #s-testata .r .k-l { display: none; }
+    #s-testata .r .k-b { display: inline; }
+  }
   @media screen and (width < 1100px) and (width >= 700px) {
+    #s-testata .r .t .lungo { display: inline; }
     .kpi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .caro-sez .schede { grid-auto-columns: calc((100% - var(--cg)) / 2); }
   }
@@ -614,6 +698,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
 
   /* ---- PC: tutta la larghezza, schede in alto, ogni vista in uno schermo ---- */
   @media screen and (width >= 1100px) {
+    :root { --n-valore: calc(var(--sintesi) * 1.2); --n-primo: var(--sintesi); --n-altro: calc(var(--sintesi) * .76); }
     .solo-tel { display: none !important; }
     .nav-mob { display: none; }
     .barra-su { grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: "id nav stato azioni"; padding-block: 8px; border-bottom: 1px solid var(--line); column-gap: clamp(14px, 1.6vw, 28px);
@@ -711,7 +796,13 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
   @media screen {
     .app { font-size: var(--testo); }
     :where(.app *) { font-size: inherit; }
-    .app :is(.big, .r .v, .kpi .v, .kpi-mini dd.num) { font-size: var(--sintesi); }
+    .app .kpi .v { font-size: var(--sintesi); }
+    .app .big { font-size: var(--n-valore); }
+    .app :is(.r .v, .kpi-mini dd.num) { font-size: var(--n-altro); }
+    .app .r.prima .v { font-size: var(--n-primo); }
+    /* telefono: le etichette della testata stanno su una riga anche a 360px */
+    @media (width < 1100px) { #s-testata :is(.etich, .r .k) { font-size: 13px; } }
+    @media (width < 380px) { #s-testata :is(.etich, .r .k) { font-size: var(--nota); } }
     .app .kpi-mini dt { font-size: var(--testo); }
     @media (1100px <= width < 1450px) {
       #s-testata :is(.r .k, .etich, dt) { font-size: var(--nota); min-height: 2.6em; display: flex; align-items: flex-end; }
@@ -722,6 +813,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
       .testa > .muted, .sec-head > .muted, .r .s, .r .t, .oggi, .kpi .l, .kpi .n,
       .fr-dist, .leg, .nota-lunga, .sub, .isin, th, .years .y, svg text) { font-size: var(--nota); }
     .app :is(.fsub, .cvar, .nota-r, #fr-dati) { font-size: var(--nota); }
+    .app :is(.cl-leg .cl-n, .torta-leg .cl-e, .torta-leg .cl-d) { font-size: var(--nota); }
+    .app .torta-leg b { font-size: var(--n-altro); }
     .app :is(h1, h2, #pfsel) { font-weight: 650; }
     .app :is(.kpi-mini dd, .r .v, .big) { font-variant-numeric: tabular-nums; }
   }
@@ -749,12 +842,13 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     .cont > .testata { display: grid !important; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 18px; }
     .testata > .rend { min-width: 0; width: 100%; }
     /* sezioni nate solo per lo schermo (riassunti già presenti per intero più avanti nel report) */
-    .cont > #s-andh, #s-kmini, .cont > #s-titoli, .cont > #s-front, .cont > #s-altro { display: none !important; }
+    .cont > #s-andh, .cont > #s-classi, #s-kmini, .cont > #s-titoli, .cont > #s-front, .cont > #s-altro { display: none !important; }
     .cont > section > h2, .fhead, .frhead, .sec-head { break-after: avoid; }
     .rend-l { grid-template-columns: repeat(3, minmax(0, 1fr)); border: 0; }
     .r { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "k k" "v sp" "s s" "t t"; padding: 0 10px; border-left: 1px solid var(--line); }
     .r + .r { border-top: 0; }
     .r .v { font-size: 18px; text-align: left; } .r .t { text-align: left; }
+    .r .v { font-size: 15px; } .r.prima .v { font-size: 20px; } .valore .big { font-size: 26px; }
     .r .k { white-space: normal; font-size: 12px; } .r .s { white-space: normal; }
     .chart.riempi { flex: none; height: auto; }
     .chart.riempi > svg { position: static; height: auto; }
@@ -762,6 +856,9 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     .scheda > h3 { display: block; margin: 0 0 4px; font-size: 12px; }
     .righe li { display: grid; grid-template-columns: minmax(0, 1fr) 5ch; max-height: none; break-inside: avoid; font-size: 10px; }
     .righe .barra { grid-column: 1 / -1; height: 4px; } .righe .barra i { height: 4px; }
+    .torta-c { grid-template-columns: 90px minmax(0, 1fr); grid-template-rows: auto; justify-items: stretch; gap: 14px; padding: 0; }
+    .torta-g { width: 90px; height: 90px; max-height: none; }
+    .torta-leg { gap: 4px; font-size: 10px; } .torta-leg li { padding-bottom: 3px; } .torta-leg b { font-size: 12px; }
     .compo .sotto { display: none; }
     #ana { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     #fondi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -850,6 +947,10 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
   </div>
   </section>
 
+  <section class="classi solo-schermo" id="s-classi" data-v="panoramica" data-vpc="" aria-label="Azioni, obbligazioni e altro">
+    <div id="h-classi"></div>
+  </section>
+
   <section class="andh solo-schermo" id="s-andh" data-v="panoramica" data-vpc="panoramica" aria-labelledby="t-andh">
     <div class="testa"><h2 id="t-andh">Andamento</h2><span class="muted" id="andh-n"></span></div>
     <div class="seg per-sel" role="group" aria-label="Periodo del grafico"></div>
@@ -906,6 +1007,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     <div class="frecce"><button type="button" data-prec aria-label="Composizione: pagina precedente"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg></button><button type="button" data-succ aria-label="Composizione: pagina successiva"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button></div>
     <div class="sotto" aria-live="polite"><span class="nome" id="compo-nome"></span><span class="nota" id="compo-nota"></span></div>
     <div class="schede" id="schede" tabindex="0" aria-label="Ripartizioni del portafoglio: usa le frecce sinistra e destra per cambiare scheda">
+      <div class="scheda torta" role="group" aria-roledescription="scheda" data-nome="Azioni, obbligazioni e altro" data-i="c_ripart"><h3>Azioni, obbligazioni e altro</h3><div class="torta-c" id="p-classi"></div></div>
       <div class="scheda" role="group" aria-roledescription="scheda" data-nome="Tipo di investimento" data-i="c_tipo"><h3>Tipo di investimento</h3><ul class="righe" id="p-tipo"></ul></div>
       <div class="scheda" role="group" aria-roledescription="scheda" data-nome="Area geografica" data-i="c_aree"><h3>Area geografica</h3><ul class="righe" id="p-aree"></ul></div>
       <div class="scheda" role="group" aria-roledescription="scheda" data-nome="Paesi principali" data-i="c_paesi"><h3>Paesi principali</h3><ul class="righe" id="e-paesi"></ul></div>
@@ -1137,7 +1239,8 @@ const eur = (v, d = 0) => nf(v, d) + " €", pct = (v, d = 1) => nf(v * 100, d) 
 const INFO = {
   k_valore: { t: "Valore attuale", d: "Quanto vale oggi quello che possiedi davvero: quote × ultimo prezzo di ciascun titolo.", l: "Confrontalo con «Investito»: la differenza è il risultato non ancora realizzato. Senza acquisti inseriti mostra il valore del piano.", v: "Dipende dal capitale: non esiste un valore «giusto»." },
   k_investito: { t: "Investito", d: "Il capitale ancora investito: costo delle quote che hai, al prezzo medio d'acquisto. Le vendite lo riducono.", l: "Gli acquisti solo pianificati («da investire») non contano qui finché non li esegui.", v: "Serve come base per il risultato in %." },
-  k_risultato: { t: "Risultato", d: "Valore meno costo residuo, più il risultato delle vendite e i proventi lordi stimati alla data di stacco. La percentuale è sul totale degli acquisti, anche per le posizioni chiuse. L’XIRR annualizza i flussi datati, inclusi i proventi stimati. Non tiene conto delle ritenute del broker.", l: "In euro e in percentuale sul totale acquistato. Il rendimento annuo ha senso solo dopo qualche mese.", v: "Su 1–2 anni da −10% a +15% è normale per un portafoglio misto: non giudicare prima di 3–5 anni." },
+  k_risultato: { t: "Risultato", d: "Valore meno costo residuo, più il risultato delle vendite e i proventi lordi stimati alla data di stacco. La percentuale è sull’investito, cioè sui versamenti netti: acquisti meno incassi delle vendite e proventi lordi stimati (la linea tratteggiata del grafico Andamento). L’XIRR annualizza i flussi datati, inclusi i proventi stimati. Non tiene conto delle ritenute del broker.", l: "In euro e in percentuale sui versamenti netti. Il rendimento annuo ha senso solo dopo qualche mese.", v: "Su 1–2 anni da −10% a +15% è normale per un portafoglio misto: non giudicare prima di 3–5 anni." },
+  k_ren: { t: "Rendimento sull’investito", d: "Quanto hai guadagnato o perso rispetto ai soldi che hai messo davvero: valore di oggi meno versamenti netti, diviso i versamenti netti. I versamenti netti sono gli acquisti meno gli incassi delle vendite e i proventi lordi stimati: è la linea tratteggiata «Versamenti netti» del grafico Andamento.", l: "Sotto il numero vedi il risultato in euro e la base. La freccia confronta con un mese fa, in punti percentuali. Se hai ritirato più di quanto hai versato la base è zero o negativa e la percentuale non si calcola (n.d.): conta il risultato in euro.", v: "Non dice quanto in fretta: per confrontare periodi diversi guarda il rendimento annuo (XIRR). Su 1–2 anni da −10% a +15% è normale per un portafoglio misto." },
   k_strategia: { t: "Rendita strategia", d: "Se avessi messo 1 € su ogni titolo ancora aperto il giorno del suo primo acquisto, quanto guadagneresti oggi in media.", l: "Misura la qualità delle scelte dei titoli, non il tempismo né i pesi. Più è alta, meglio sono andati i titoli scelti.", v: "Confrontala con il rendimento storico: se è molto più bassa, hai scelto titoli che sono andati peggio del resto." },
   k_rend: { t: "Rendimento annuo storico", d: "Rendimento composto sugli anni effettivi, con pesi costanti e proventi lordi stimati reinvestiti. Volatilità e Sharpe usano rendimenti a cinque sedute annualizzati su 252 sedute.", l: "È una ricostruzione del passato, non una previsione: più la finestra è corta, più dipende dal periodo.", v: "Azioni mondiali 6–9% l'anno su 10+ anni, obbligazioni 2–4%, oro 3–8%. Sopra il 12% su 3–5 anni è quasi sempre merito del periodo." },
   k_dd: { t: "Perdita massima", d: "La discesa più grande dal massimo precedente al minimo successivo nel periodo osservato (drawdown).", l: "Chiediti: sopporterei di vedere il capitale scendere di questa percentuale senza vendere?", v: "Obbligazionario −5/−10%; misto −10/−20%; azionario −25/−35%; nelle crisi gravi −40/−55%." },
@@ -1167,6 +1270,7 @@ const INFO = {
   g_gm: { t: "Guadagno rispetto al minimo precedente", d: "Quanto il valore è salito dal minimo toccato fino a quel giorno.", l: "Mostra la forza delle risalite dopo i cali.", v: "Dopo una crisi gravi le risalite possono superare il +50%." },
   c_classi: { t: "Composizione", d: "Come è ripartito il capitale tra azioni, obbligazioni, materie prime (oro) e altro, e i titoli con quote, costo e rendita.", l: "La barra in alto mostra le classi; la tabella i singoli titoli.", v: "Prudente 20–30% azioni; bilanciato 40–60%; dinamico 70–90%." },
   c_dentro: { t: "Dentro il portafoglio", d: "Cosa c'è davvero dentro i fondi: tipi, aree geografiche, settori, valute e titoli principali.", l: "Due fondi diversi possono contenere gli stessi titoli: qui lo vedi sommando tutto.", v: "Confronta con il mondo azionario: USA 62–65%, Europa 15%, Giappone 5–6%, emergenti 10–11%." },
+  c_ripart: { t: "Azioni, obbligazioni e altro", d: "Quota del portafoglio nei fondi azionari, in quelli obbligazionari e nel resto (oro, materie prime e altri fondi), calcolata sui pesi attuali o sul piano se non hai inserito acquisti.", l: "È la stessa ripartizione della barra nella vista Pesi; le schede seguenti guardano dentro ai fondi.", v: "Prudente 20–30% azioni; bilanciato 40–60%; dinamico 70–90%." },
   c_tipo: { t: "Tipo di investimento", d: "Ripartizione per tipo di fondo: azioni, obbligazioni (Stato, aziende), oro.", l: "Il numero al centro è la quota azionaria.", v: "Dinamico 70–90% azioni." },
   c_aree: { t: "Area geografica", d: "Dove sono le attività che possiedi, vedendo dentro i fondi.", l: "Non è dove ha sede il fondo ma dove operano le società.", v: "Mondo azionario: USA 62–65%, Europa 15%, Giappone 5–6%, emergenti 10–11%." },
   c_settori: { t: "Settori", d: "Ripartizione della parte azionaria per settore economico.", l: "Aiuta a vedere concentrazioni nascoste, per esempio la tecnologia negli ETF mondiali.", v: "Nel mondo: tecnologia ~25%, finanza ~16%, industria ~11%, salute ~10%." },
@@ -1772,12 +1876,12 @@ function disegnaMix() {  // composizione: una scheda del carosello per ogni ripa
 /* ---------- riepilogo, posizioni, tabella ---------- */
 function disegnaKpi() {
   const s = statistiche(WCUR), ter = terMedio(WCUR), last = DATES.at(-1), hasPos = ACQ > 0;
-  const { pl, xi, rs } = metricheAl(DATES.length - 1), planVal = sum(F.map((f,i) => f.q0 * POS[i].prezzo));
+  const { pl, xi, rs, inv: vn, ren } = metricheAl(DATES.length - 1), planVal = sum(F.map((f,i) => f.q0 * POS[i].prezzo));
   const sdv = COV.map((r, i) => Math.sqrt(r[i])), vp = Math.sqrt(sum(WCUR.map((x, i) => sum(WCUR.map((y, j) => x * y * COV[i][j]))))), dr = vp ? sum(WCUR.map((x, i) => x * sdv[i])) / vp : 1, neff = 1 / sum(WCUR.map((x) => x * x));
   const storico = "dal " + dataIt(DATES[0]);
   $("#kpi").innerHTML = [[hasPos ? "Valore attuale" : "Valore del piano", hasPos ? eur(VAL) : eur(planVal), hasPos ? "oggi, ai prezzi del " + dataIt(last) : "del piano ai prezzi di oggi · nessun acquisto inserito"],
     ["Investito", hasPos ? eur(INV) : "—", "Costo residuo"],
-    ["Risultato", hasPos ? `<span class="${cls(pl)}">${sgnE(pl)}</span>` : "—", hasPos ? `<span class="${cls(pl)}">${sgn(pl / ACQ, 2)}</span> sugli acquisti` + (PROVENTI ? ` · proventi lordi stimati ${eur(PROVENTI, 2)}` : "") + (REAL !== 0 ? ` · realizzato ${sgnE(REAL)}` : "") + (xi == null ? "" : ` · <span class="${cls(xi)}">${sgn(xi)}</span> annuo (XIRR)`) : "al " + dataIt(last)],
+    ["Risultato", hasPos ? `<span class="${cls(pl)}">${sgnE(pl)}</span>` : "—", hasPos ? (ren == null ? "investito netto " + eur(vn) : `<span class="${cls(pl)}">${sgn(ren, 2)}</span> sull'investito (${eur(vn)})`) + (PROVENTI ? ` · proventi lordi stimati ${eur(PROVENTI, 2)}` : "") + (REAL !== 0 ? ` · realizzato ${sgnE(REAL)}` : "") + (xi == null ? "" : ` · <span class="${cls(xi)}">${sgn(xi)}</span> annuo (XIRR)`) : "al " + dataIt(last)],
     ["Rendita strategia", rs == null ? "—" : `<span class="${cls(rs)}">${sgn(rs)}</span>`, rs == null ? "Nessuna posizione aperta" : "1 € per titolo aperto dal primo acquisto"],
     ["Rendimento storico", pct(s.cagr), storico + " · vol. " + pct(s.vol) + " · Sharpe storico " + nf(s.sharpe, 2)],
     ["Perdita massima", pct(s.dd), "storica: dal " + dataIt(s.da) + " al " + dataIt(s.a)], ["Costo annuo", ter == null ? "—" : pct(ter / 100, 2), hasPos && ter != null ? "TER medio ≈ " + eur(VAL * ter / 100) + " all'anno" : "TER medio dei fondi"], ["Diversificazione", nf(dr, 2), "fondi effettivi " + nf(neff, 1) + " su " + NF]].map((k) => `<div><div class="l">${k[0]}${inf(KINFO[k[0]])}</div><div class="v">${k[1]}</div><div class="n">${k[2]}</div></div>`).join("");
@@ -2198,7 +2302,7 @@ $("#blocchi").addEventListener("input", (e) => {  // slider min-max di una class
 $("#prud").onchange = (e) => { ST.prud = e.target.checked; salva(); richiediFrontiera(); };
 
 /* ---------- eventi dell'interfaccia ---------- */
-let tg = null; const aggiornaSubito = () => { calcolaPos(); disegnaKpi(); disegnaValutazione(); disegnaBarraClassi(); disegnaTabella(); disegnaMix(); disegnaStorici(); if (FRONT && !FRONT.err) disegnaFrontiera(); aggiornaRib(); disegnaPanoramica(); };
+let tg = null; const aggiornaSubito = () => { calcolaPos(); disegnaKpi(); disegnaValutazione(); disegnaBarraClassi(); disegnaTabella(); disegnaMix(); disegnaClassiHome(); disegnaStorici(); if (FRONT && !FRONT.err) disegnaFrontiera(); aggiornaRib(); disegnaPanoramica(); };
 const aggiorna = () => { clearTimeout(tg); aggiornaSubito(); };
 const aggiornaRitardo = () => { clearTimeout(tg); tg = setTimeout(aggiornaSubito, 250); };
 $("#rb-t").onchange = (e) => { ST.rib.t = e.target.value; if (ST.rib.t === "sharpe") SEL = "sharpe"; else if (ST.rib.t === "minvar") SEL = 0; else if (ST.rib.t === "analisi") { const A = analisiFrontiera(); if (A && A.best >= 0) SEL = A.best; } else if (ST.rib.t === "obiettivo") SEL = "obiettivo"; salva(); disegnaFrontiera(); aggiornaRib(); }; $("#rb-tot").oninput = (e) => { ST.rib.tot = +e.target.value > 0 ? +e.target.value : 0; salva(); aggiornaRib(); }; $("#rb-crea").onclick = creaDaRib; $("#rb-a").onchange = (e) => { ST.rib.a = e.target.checked; salva(); aggiornaRib(); }; $("#rb-v").onchange = (e) => { ST.rib.v = e.target.checked; salva(); aggiornaRib(); };
@@ -2795,6 +2899,38 @@ PCQ.addEventListener("change", () => mostraVista(VISTA));
 /* sul telefono le viste che si aprono da «Altro» hanno il ritorno */
 SOTTO_ALTRO.forEach((k) => { const s = $$("#cont > section[data-v]").find((x) => x.dataset.v.split(" ").includes(k)); if (!s) return; const h = s.querySelector(".testa, .sec-head"); if (h && !h.querySelector(".indietro")) h.insertAdjacentHTML("afterbegin", '<button type="button" class="indietro solo-tel" data-vai="altro" aria-label="Torna a Altro"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg>Altro</button>'); });
 
+/* azioni, obbligazioni e altro: barra sotto la testata (telefono e tablet), ciambella come prima scheda della composizione */
+function treClassi(w) {
+  const c = perClasse(w), oro = c["Materie prime"], resto = c.Altro;
+  const det = oro > 0.0005 && resto > 0.0005 ? "oro e materie prime " + pct(oro, 1) + ", altri fondi " + pct(resto, 1) : oro > 0.0005 ? "oro e materie prime" : resto > 0.0005 ? "altri fondi" : "";
+  return [{ n: "Azioni", x: c.Azionario, col: "var(--c1)" }, { n: "Obbligazioni", x: c.Obbligazionario, col: "var(--c3)" }, { n: "Altro", x: oro + resto, col: "var(--oro)", det }];
+}
+function disegnaClassiHome() {
+  if (VUOTO) return;
+  const parti = treClassi(WCUR), vis = parti.filter((p) => p.x > 0.0005), nota = VAL > 0 ? "Sui tuoi pesi attuali" : "Sul piano di partenza";
+  const sintesi = "Ripartizione: " + parti.map((p) => p.n + " " + pct(p.x, 1)).join(", ");
+  const tit = (p) => esc(p.n + " " + pct(p.x, 1) + (p.det ? " (" + p.det + ")" : ""));
+  const bar = $("#h-classi");
+  if (bar) bar.innerHTML = `<div class="cl-barra" role="img" aria-label="${esc(sintesi)}">${vis.map((p) => `<i style="flex-grow:${(p.x * 1000).toFixed(1)};--c:${p.col}" title="${tit(p)}"></i>`).join("")}</div>
+    <ul class="cl-leg" style="--n:${vis.length || 1}">${vis.map((p) => `<li title="${tit(p)}"><span class="cl-n"><i style="--c:${p.col}"></i>${p.n}</span><b class="num">${pct(p.x, 1)}</b></li>`).join("")}</ul>`;
+  const box = $("#p-classi"); if (!box) return;
+  box.parentElement.dataset.nota = nota;
+  if (!vis.length) { box.innerHTML = '<p class="muted">Nessun dato per questo portafoglio.</p>'; return; }
+  /* ciambella: corona piena con piccoli spazi di larghezza costante tra le parti; al centro la quota in azioni */
+  const R = 100, r = 66, g = vis.length > 1 ? 4 : 0, tot = sum(vis.map((q) => q.x));
+  const pt = (t, k) => `${(Math.sin(t) * k).toFixed(2)} ${(-Math.cos(t) * k).toFixed(2)}`;
+  let a = 0;
+  const fette = vis.map((p) => { const t0 = a * 2 * Math.PI, t1 = (a += p.x / tot) * 2 * Math.PI;
+    if (t1 - t0 > 2 * Math.PI - 1e-6) return `<path d="M0 ${-R}A${R} ${R} 0 1 1 0 ${R}A${R} ${R} 0 1 1 0 ${-R}ZM0 ${-r}A${r} ${r} 0 1 0 0 ${r}A${r} ${r} 0 1 0 0 ${-r}Z" fill="${p.col}" fill-rule="evenodd"/>`;
+    const o0 = t0 + g / 2 / R, o1 = t1 - g / 2 / R, i0 = t0 + g / 2 / r, i1 = t1 - g / 2 / r;
+    if (i1 <= i0) return "";  // parte troppo piccola per avere uno spessore visibile: resta in legenda
+    return `<path d="M${pt(o0, R)}A${R} ${R} 0 ${o1 - o0 > Math.PI ? 1 : 0} 1 ${pt(o1, R)}L${pt(i1, r)}A${r} ${r} 0 ${i1 - i0 > Math.PI ? 1 : 0} 0 ${pt(i0, r)}Z" fill="${p.col}"/>`; }).join("");
+  const az = parti[0], [ci, cd] = nf(az.x * 100, 1).split(",");
+  box.innerHTML = `<svg class="torta-g" viewBox="-102 -102 204 204" role="img" aria-label="${esc(sintesi)}">${fette}
+    <text class="torta-m" text-anchor="middle" y="6" style="font-size:34px">${ci}<tspan style="font-size:22px">${cd != null ? "," + cd : ""}%</tspan></text>
+    <text class="torta-ml" text-anchor="middle" y="30" style="font-size:14px">in azioni</text></svg>
+    <ul class="torta-leg">${parti.map((p) => `<li class="${p.x > 0.0005 ? "" : "zero"}"><span class="cl-n"><i style="--c:${p.col}"></i>${p.n}</span><b class="num">${pct(p.x, 1)}</b><span class="cl-e num">${VAL > 0 ? eur(p.x * VAL) : ""}</span>${p.det ? `<span class="cl-d">${esc(p.det[0].toUpperCase() + p.det.slice(1))}</span>` : ""}</li>`).join("")}</ul>`;
+}
 /* ---------- carosello: schede a scorrimento (scroll-snap) con puntini, frecce e tastiera ---------- */
 const CARO = {};
 function carosello(sez, onPagina) {
@@ -2841,13 +2977,13 @@ $("#ana").addEventListener("focusin", e => {
 
 /* ---------- panoramica: valore, tre rendimenti con la tendenza, andamento, titoli ---------- */
 function metricheAl(t) {  // gli stessi conti di posizioni() e disegnaKpi(), fermati al giorno t: servono per la tendenza dei tre rendimenti
-  let val = 0, costo = 0, real = 0, acquisti = 0, proventi = 0; const strat = [], fl = [];
+  let val = 0, costo = 0, real = 0, acquisti = 0, incassi = 0, proventi = 0; const strat = [], fl = [];
   F.forEach((f, i) => {
     const ord = POS[i].lots.filter((x) => x && !x.err && x.t <= t).sort((a, b) => (a.dd < b.dd ? -1 : a.dd > b.dd ? 1 : (a.tipo === "a" ? 0 : 1) - (b.tipo === "a" ? 0 : 1)));
     let q = 0, c = 0;
     ord.forEach((x) => {
       if (x.tipo === "a") { q += x.q; c += x.costo; acquisti += x.costo; fl.push({ t: new Date(x.dd).getTime(), v: -x.costo }); return; }
-      fl.push({ t: new Date(x.dd).getTime(), v: (x.qeff ?? x.q) * x.pr });
+      fl.push({ t: new Date(x.dd).getTime(), v: (x.qeff ?? x.q) * x.pr }); incassi += (x.qeff ?? x.q) * x.pr;
       const v = Math.min(x.q, q); if (v > 0) { const med = c / q; c -= v * med; real += v * (x.pr - med); q -= v; } if (q < 1e-9) { q = 0; c = 0; }
     });
     for (const cedola of POS[i].cedole) if (cedola.t <= t) {
@@ -2860,8 +2996,8 @@ function metricheAl(t) {  // gli stessi conti di posizioni() e disegnaKpi(), fer
   fl.sort((a, b) => a.t - b.t); let xi = null; const fine = new Date(DATES[t]).getTime();
   if (val > 0) fl.push({ t: fine, v: val });
   if (fl.length > 1 && fl.at(-1).t - fl[0].t > 30 * 864e5) xi = xirr(fl);
-  const pl = val - costo + real + proventi;
-  return { val, costo, pl, ren: acquisti > 0 ? pl / acquisti : null, rs: strat.length ? sum(strat) / strat.length : null, xi };
+  const pl = val - costo + real + proventi, inv = acquisti - incassi - proventi;  // investito = versamenti netti: acquisti meno incassi delle vendite e proventi; pl = val − inv
+  return { val, costo, pl, inv, ren: acquisti > 0 && inv > 0 ? pl / inv : null, rs: strat.length ? sum(strat) / strat.length : null, xi };
 }
 function tendenze() {  // un punto al mese negli ultimi 12 mesi, più oggi
   const last = DATES.length - 1, out = [];
@@ -2892,14 +3028,15 @@ function disegnaPanoramica() {
   const annuo = hasPos ? { v: ora.xi, s: ora.xi == null ? "XIRR non disponibile" : "XIRR dal " + fMeseA.format(giorno(primo)), serie: T.map(x => x.xi), info: "k_risultato" }
     : { v: s.cagr, s: "Storico dal " + fMeseA.format(giorno(DATES[0])), serie: [], info: "k_rend" };
   const R = [
-    { k: "Rendimento acquisti", v: hasPos ? ora.ren : null, s: hasPos ? `${meno(sgnE(ora.pl))} su ${eur(ACQ)}` : "Nessun acquisto", serie: T.map(x => x.ren), info: "k_risultato" },
+    { k: '<span class="k-l">Rendimento sull’investito</span><span class="k-b">Sull’investito</span>', nome: "Rendimento sull’investito", prima: true, v: hasPos ? ora.ren : null,
+      s: !hasPos ? "Nessun acquisto" : (ora.ren == null ? `${meno(sgnE(ora.pl))}, hai ritirato più di quanto versato` : `${meno(sgnE(ora.pl))} su ${eur(ora.inv)} investiti`).replace(/ €/g, "\u00a0€"), serie: T.map(x => x.ren), info: "k_ren" },
     { k: "Rendita strategia", v: ora.rs, s: ora.rs == null ? "Nessuna posizione" : "1 € per titolo aperto", serie: T.map((x) => x.rs), info: "k_strategia" },
     { k: "Rendimento annuo", ...annuo },
   ];
   $("#h-rend").innerHTML = R.map((r) => {
     const m = r.serie.filter((x) => x != null && isFinite(x)), d = m.length >= 2 && prima && r.serie[r.serie.length - 2] != null ? r.v - r.serie[r.serie.length - 2] : null;
     const fmt = (x) => meno(sgn(x));
-    return `<div class="r"><div class="k">${r.k}${inf(r.info)}</div><div class="v num ${r.v == null ? "muted" : cls(r.v)}">${r.v == null ? "n.d." : fmt(r.v)}</div>${spark(r.serie, r.k, fmt)}<div class="s num">${r.s}</div>
+    return `<div class="r${r.prima ? " prima" : ""}"><div class="k">${r.k}${inf(r.info)}</div><div class="v num ${r.v == null ? "muted" : cls(r.v)}">${r.v == null ? "n.d." : fmt(r.v)}</div>${spark(r.serie, r.nome || r.k, fmt)}<div class="s num">${r.s}</div>
       <div class="t num ${d == null ? "muted" : cls(d)}">${d == null ? "" : `${freccia(d)}${meno((d > 0.00005 ? "+" : "") + nf(d * 100, 1))} pt<span class="lungo muted"> da ${mese}</span>`}</div></div>`;
   }).join("");
   /* altri indicatori in breve: gli stessi del riepilogo */
@@ -2961,12 +3098,15 @@ function disegnaAndHome() {
   const n = y.length, X = (i) => (i / (n - 1)) * pw, Y = (v) => top + (1 - (v - y0) / (y1 - y0)) * ph;
   const passo = Math.max(1, Math.floor(n / Math.max(60, pw / 2))), idx = []; for (let i = 0; i < n; i += passo) idx.push(i); if (idx[idx.length - 1] !== n - 1) idx.push(n - 1);
   const linea = (a) => idx.map((i, k) => (k ? "L" : "M") + X(i).toFixed(1) + " " + Y(a[i]).toFixed(1)).join(" ");
+  /* etichetta dei versamenti dal lato opposto alla linea del valore; sul telefono l'asse sta dentro il grafico e cede il posto all'etichetta */
+  const yI = Y(inv[n - 1]), sotto = y[n - 1] >= inv[n - 1], lyInv = Math.min(Math.max(sotto ? yI + 15 : yI - 6, top + 12), top + ph - 3);
+  const urta = (yt) => yt - 11 < lyInv + 4 && yt + 1 > lyInv - 15;
   let s = "";
-  for (let v = y0 + step; v < y1; v += step) { const yy = Y(v).toFixed(1); s += `<line x1="0" x2="${pw}" y1="${yy}" y2="${yy}" stroke="var(--line)"/>` + (pc ? `<text x="${w}" y="${(+yy + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="12" class="num">${meno(nf(v))}</text>` : +yy < top + 14 ? "" : `<text x="${pw}" y="${(+yy - 5).toFixed(1)}" text-anchor="end" fill="var(--muted)" stroke="var(--bg)" stroke-width="3" paint-order="stroke" font-size="11" class="num">${meno(nf(v))}</text>`); }
+  for (let v = y0 + step; v < y1; v += step) { const yy = Y(v).toFixed(1); s += `<line x1="0" x2="${pw}" y1="${yy}" y2="${yy}" stroke="var(--line)"/>` + (pc ? `<text x="${w}" y="${(+yy + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="12" class="num">${meno(nf(v))}</text>` : +yy < top + 14 || urta(+yy - 5) ? "" : `<text x="${pw}" y="${(+yy - 5).toFixed(1)}" text-anchor="end" fill="var(--muted)" stroke="var(--bg)" stroke-width="3" paint-order="stroke" font-size="11" class="num">${meno(nf(v))}</text>`); }
   const d = linea(y);
   s += `<path d="${d} L${pw} ${top + ph} L0 ${top + ph}Z" fill="var(--accent)" opacity=".1"/>`;
   s += `<path d="${linea(inv)}" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-dasharray="3 4" opacity=".85"/>`;
-  s += `<text x="${pw}" y="${(Y(inv[n - 1]) + 15).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="${pc ? 12 : 11}" class="num" stroke="var(--bg)" stroke-width="3" paint-order="stroke">${etInv} ${meno(eur(inv[n - 1]))}</text>`;
+  s += `<text x="${pw}" y="${lyInv.toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="${pc ? 12 : 11}" class="num" stroke="var(--bg)" stroke-width="3" paint-order="stroke">${etInv} ${meno(eur(inv[n - 1]))}</text>`;
   s += `<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="${pc ? 2.25 : 2}" stroke-linejoin="round"/>`;
   s += `<circle cx="${X(n - 1).toFixed(1)}" cy="${Y(y[n - 1]).toFixed(1)}" r="3.5" fill="var(--accent)"/>`;
   const nl = Math.max(2, Math.min(n, 7, Math.floor(pw / (pc ? 110 : 80))));
