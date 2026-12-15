@@ -488,9 +488,10 @@ class Widget:
         c.create_text(12 * s, 44 * s, text=eur(w["val"]), anchor="w", fill=TESTO, font=fo(22, True))
         ds, vs, iv = periodo_serie(w["ds"], w["vs"], w["is_"], per)
         # riga della rendita (sull'investito) a sinistra; periodo e oggi a destra
-        if w.get("acq", 0) > 0:
-            profit = w["val"] - w["cost"] + w["real"] + w["proventi"]
-            roi, eti = profit / w["acq"], "sugli acquisti" + (" · lordo stim." if w["proventi"] else "")
+        if w.get("acq", 0) > 0 and w["is_"] and w["is_"][-1] > 0:
+            # rendita sull'investito: guadagno rispetto ai versamenti netti (acquisti meno incassi di vendite e proventi)
+            profit = w["val"] - w["is_"][-1]
+            roi, eti = profit / w["is_"][-1], "sull'investito" + (" · lordo stim." if w["proventi"] else "")
         elif len(vs) >= 2 and vs[0] > 0:
             flussi = iv[-1] - iv[0] if iv else 0
             roi, profit, eti = rendimento_periodo(vs, iv), w["val"] - vs[0] - flussi, "in " + nomeper

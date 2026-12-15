@@ -548,9 +548,12 @@ public class MyMoneyWidget extends AppWidgetProvider {
             v.setTextViewText(R.id.w_name, d.optString("name", "Portafoglio") + " · " + per[1]);
             String vt = eur(val);
             double acq = d.optDouble("acq", cost), proventi = d.optDouble("proventi", 0);
-            boolean hasRoi = acq > 0 || hasPer;
-            double profit = acq > 0 ? val - cost + real + proventi : perProfit;
-            double roi = acq > 0 ? profit / acq : perRet;
+            // rendita sull'investito: guadagno rispetto ai versamenti netti (acquisti meno incassi di vendite e proventi)
+            double investito = conCap && n > 0 ? cap.optDouble(n - 1, 0) : cost - real - proventi;
+            boolean sullInv = acq > 0 && investito > 0;
+            boolean hasRoi = sullInv || hasPer;
+            double profit = sullInv ? val - investito : perProfit;
+            double roi = sullInv ? profit / investito : perRet;
             if (tiny && hasRoi) {
                 SpannableStringBuilder sb = new SpannableStringBuilder(vt + "  " + pct(roi));
                 sb.setSpan(new ForegroundColorSpan(roi >= 0 ? UP : DOWN), vt.length() + 2, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -561,7 +564,7 @@ public class MyMoneyWidget extends AppWidgetProvider {
             if (hasRoi) {
                 v.setTextViewText(R.id.w_roi, pct(roi) + "  " + (profit >= 0 ? "+" : "") + eur(profit));
                 v.setTextColor(R.id.w_roi, roi >= 0 ? UP : DOWN);
-                v.setTextViewText(R.id.w_roi_l, acq > 0 ? (proventi > 0 ? "acquisti · lordo stim." : "sugli acquisti") : "in " + per[1]);
+                v.setTextViewText(R.id.w_roi_l, sullInv ? (proventi > 0 ? "investito · lordo stim." : "sull'investito") : "in " + per[1]);
             } else {
                 v.setTextViewText(R.id.w_roi, "");
                 v.setTextViewText(R.id.w_roi_l, "");

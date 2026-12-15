@@ -74,12 +74,25 @@ function analisi(lots, prezzi = [100, 110], dividendi = []) {
 
 const acquisto = {q:10, p:100, d:"2026-03-02", t:"a"};
 
-test("vendita parziale e totale mantengono lo stesso denominatore", () => {
+test("rendimento sull'investito: guadagno sui versamenti netti", () => {
+  const c = analisi([acquisto, {...acquisto, q:5, p:110, d:"2026-03-03"}], [100, 120]);
+  const m = c.metricheAl(1);
+  assert.equal(m.inv, 1550);
+  assert.equal(m.pl, 1800 - 1550);
+  assert.ok(Math.abs(m.ren - 250 / 1550) < 1e-12);
+  const v = analisi([acquisto, {q:5, p:110, d:"2026-03-03", t:"v"}], [100, 120]).metricheAl(1);
+  assert.equal(v.inv, 1000 - 550);
+  assert.equal(v.pl, 600 - 450);
+  assert.ok(Math.abs(v.ren - 150 / 450) < 1e-12);
+});
+
+test("vendita parziale e totale mantengono lo stesso risultato", () => {
   for (const q of [9,10]) {
     const c = analisi([acquisto, {q, p:110, d:"2026-03-03", t:"v"}]);
     const m = c.metricheAl(1);
     assert.equal(m.pl, 100);
-    assert.equal(m.ren, 0.1);
+    assert.equal(m.inv, 1000 - q * 110);
+    assert.equal(m.ren, q === 10 ? null : 100 / (1000 - q * 110));
     assert.equal(m.val, (10-q)*110);
     assert.equal(c.variazioneOggi(c.serieUtente()).utile, 100);
   }

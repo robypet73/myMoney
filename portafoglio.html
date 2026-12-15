@@ -179,6 +179,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     --oro: oklch(80% .12 85); --bond2: oklch(85% .07 185);
     --display: "Space Grotesk", "Inter", system-ui, sans-serif; --text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
     --sintesi: 26px; --testo: 14px; --nota: 12px;
+    /* testata: il valore è l'unico numero grande, poi il rendimento sull'investito, poi gli altri */
+    --n-valore: var(--sintesi); --n-primo: calc(var(--sintesi) * .85); --n-altro: calc(var(--sintesi) * .66);
     --pad: clamp(16px, 3vw, 48px); --gap: clamp(20px, 2.2vw, 40px); --r: 12px;
   }
   :root[data-cvd] { --gain: oklch(70% .13 250); --loss: oklch(72% .16 55); }
@@ -305,6 +307,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     & .t .lungo { display: none; }
     & .t:empty { display: none; }
     & .sp { grid-area: sp; width: 60px; height: 26px; overflow: visible; }
+    & .k-b { display: none; }
   }
   @container (width >= 456px) {
     .rend-l { grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 0; }
@@ -539,6 +542,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
       #ana { overflow-x: hidden; scroll-snap-type: none; }
     }
     #s-testata .rend-l .r { align-content: start; grid-template-rows: auto auto auto auto; }
+    #s-testata .rend-l { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); }
+    #s-testata :is(.valore .big, .r .v, .kpi-mini dd.num) { min-height: calc(var(--n-valore) * 1.15); display: flex; align-items: flex-end; }
     #s-testata .r .sp { height: 24px; }
     #s-testata .valore { justify-content: flex-start; }
     #s-testata .kpi-mini dd.num { line-height: 1.15; }
@@ -558,7 +563,25 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     .solo-pc { display: none !important; }
     .compo { padding-bottom: 2px; }
     .cont { overflow: auto; }
-    #s-testata.on { grid-template-columns: 196px 564px 462px; overflow-x: auto; }
+    /* Valore e rendimento sull'investito affiancati, gli altri due rendimenti sotto, più piccoli: tutto visibile senza scorrere. */
+    #s-testata.on { grid-template-columns: minmax(min-content, 1.1fr) minmax(0, 1fr); grid-template-areas: "val prima" "r2 r3"; align-items: stretch; }
+    #s-testata { --div: 14px;
+      & .valore { grid-area: val; padding-right: var(--div); }
+      & :is(.rend, .rend-l) { display: contents; }
+      & #s-kmini { display: none; }  /* gli stessi dati sono nella vista Indicatori */
+      & .r { padding: 0; border: 0; column-gap: 8px; align-content: start; }
+      & .r.prima { grid-area: prima; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "k k" "v sp" "s s" "t t"; padding-left: var(--div); border-left: 1px solid var(--line); }
+      & .r.prima .sp { width: 48px; justify-self: start; margin-left: 4px; }
+      & .r.prima .s { white-space: normal; text-wrap: pretty; }
+      & .r:not(.prima) { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "k k" "v t"; align-items: baseline; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+      & .r:nth-child(2) { grid-area: r2; padding-right: var(--div); }
+      & .r:nth-child(3) { grid-area: r3; padding-left: var(--div); border-left: 1px solid var(--line); }
+      & .r:not(.prima) :is(.s, .sp) { display: none; }
+      & .r .t { text-align: left; }
+      & :is(.valore .big, .r.prima .v) { min-height: calc(var(--n-valore) * 1.15); display: flex; align-items: flex-end; line-height: 1.15; }
+      & .oggi > span { white-space: nowrap; }
+      & .r.prima .v { text-align: left; }
+    }
     .kpi-mini dd:not(.num) { color: var(--muted); }
     .kpi-mini dd:empty { display: none; }
     .cont > .andh { min-height: 245px; }
@@ -603,7 +626,12 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     #aggiorna { width: 44px; padding: 0; }
     #menu-b { width: 44px; padding: 0; }
   }
+  @media screen and (width < 700px) {
+    #s-testata .r .k-l { display: none; }
+    #s-testata .r .k-b { display: inline; }
+  }
   @media screen and (width < 1100px) and (width >= 700px) {
+    #s-testata .r .t .lungo { display: inline; }
     .kpi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .caro-sez .schede { grid-auto-columns: calc((100% - var(--cg)) / 2); }
   }
@@ -614,6 +642,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
 
   /* ---- PC: tutta la larghezza, schede in alto, ogni vista in uno schermo ---- */
   @media screen and (width >= 1100px) {
+    :root { --n-valore: calc(var(--sintesi) * 1.2); --n-primo: var(--sintesi); --n-altro: calc(var(--sintesi) * .76); }
     .solo-tel { display: none !important; }
     .nav-mob { display: none; }
     .barra-su { grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: "id nav stato azioni"; padding-block: 8px; border-bottom: 1px solid var(--line); column-gap: clamp(14px, 1.6vw, 28px);
@@ -711,7 +740,13 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
   @media screen {
     .app { font-size: var(--testo); }
     :where(.app *) { font-size: inherit; }
-    .app :is(.big, .r .v, .kpi .v, .kpi-mini dd.num) { font-size: var(--sintesi); }
+    .app .kpi .v { font-size: var(--sintesi); }
+    .app .big { font-size: var(--n-valore); }
+    .app :is(.r .v, .kpi-mini dd.num) { font-size: var(--n-altro); }
+    .app .r.prima .v { font-size: var(--n-primo); }
+    /* telefono: le etichette della testata stanno su una riga anche a 360px */
+    @media (width < 1100px) { #s-testata :is(.etich, .r .k) { font-size: 13px; } }
+    @media (width < 380px) { #s-testata :is(.etich, .r .k) { font-size: var(--nota); } }
     .app .kpi-mini dt { font-size: var(--testo); }
     @media (1100px <= width < 1450px) {
       #s-testata :is(.r .k, .etich, dt) { font-size: var(--nota); min-height: 2.6em; display: flex; align-items: flex-end; }
@@ -755,6 +790,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     .r { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "k k" "v sp" "s s" "t t"; padding: 0 10px; border-left: 1px solid var(--line); }
     .r + .r { border-top: 0; }
     .r .v { font-size: 18px; text-align: left; } .r .t { text-align: left; }
+    .r .v { font-size: 15px; } .r.prima .v { font-size: 20px; } .valore .big { font-size: 26px; }
     .r .k { white-space: normal; font-size: 12px; } .r .s { white-space: normal; }
     .chart.riempi { flex: none; height: auto; }
     .chart.riempi > svg { position: static; height: auto; }
@@ -1137,7 +1173,8 @@ const eur = (v, d = 0) => nf(v, d) + " €", pct = (v, d = 1) => nf(v * 100, d) 
 const INFO = {
   k_valore: { t: "Valore attuale", d: "Quanto vale oggi quello che possiedi davvero: quote × ultimo prezzo di ciascun titolo.", l: "Confrontalo con «Investito»: la differenza è il risultato non ancora realizzato. Senza acquisti inseriti mostra il valore del piano.", v: "Dipende dal capitale: non esiste un valore «giusto»." },
   k_investito: { t: "Investito", d: "Il capitale ancora investito: costo delle quote che hai, al prezzo medio d'acquisto. Le vendite lo riducono.", l: "Gli acquisti solo pianificati («da investire») non contano qui finché non li esegui.", v: "Serve come base per il risultato in %." },
-  k_risultato: { t: "Risultato", d: "Valore meno costo residuo, più il risultato delle vendite e i proventi lordi stimati alla data di stacco. La percentuale è sul totale degli acquisti, anche per le posizioni chiuse. L’XIRR annualizza i flussi datati, inclusi i proventi stimati. Non tiene conto delle ritenute del broker.", l: "In euro e in percentuale sul totale acquistato. Il rendimento annuo ha senso solo dopo qualche mese.", v: "Su 1–2 anni da −10% a +15% è normale per un portafoglio misto: non giudicare prima di 3–5 anni." },
+  k_risultato: { t: "Risultato", d: "Valore meno costo residuo, più il risultato delle vendite e i proventi lordi stimati alla data di stacco. La percentuale è sull’investito, cioè sui versamenti netti: acquisti meno incassi delle vendite e proventi lordi stimati (la linea tratteggiata del grafico Andamento). L’XIRR annualizza i flussi datati, inclusi i proventi stimati. Non tiene conto delle ritenute del broker.", l: "In euro e in percentuale sui versamenti netti. Il rendimento annuo ha senso solo dopo qualche mese.", v: "Su 1–2 anni da −10% a +15% è normale per un portafoglio misto: non giudicare prima di 3–5 anni." },
+  k_ren: { t: "Rendimento sull’investito", d: "Quanto hai guadagnato o perso rispetto ai soldi che hai messo davvero: valore di oggi meno versamenti netti, diviso i versamenti netti. I versamenti netti sono gli acquisti meno gli incassi delle vendite e i proventi lordi stimati: è la linea tratteggiata «Versamenti netti» del grafico Andamento.", l: "Sotto il numero vedi il risultato in euro e la base. La freccia confronta con un mese fa, in punti percentuali. Se hai ritirato più di quanto hai versato la base è zero o negativa e la percentuale non si calcola (n.d.): conta il risultato in euro.", v: "Non dice quanto in fretta: per confrontare periodi diversi guarda il rendimento annuo (XIRR). Su 1–2 anni da −10% a +15% è normale per un portafoglio misto." },
   k_strategia: { t: "Rendita strategia", d: "Se avessi messo 1 € su ogni titolo ancora aperto il giorno del suo primo acquisto, quanto guadagneresti oggi in media.", l: "Misura la qualità delle scelte dei titoli, non il tempismo né i pesi. Più è alta, meglio sono andati i titoli scelti.", v: "Confrontala con il rendimento storico: se è molto più bassa, hai scelto titoli che sono andati peggio del resto." },
   k_rend: { t: "Rendimento annuo storico", d: "Rendimento composto sugli anni effettivi, con pesi costanti e proventi lordi stimati reinvestiti. Volatilità e Sharpe usano rendimenti a cinque sedute annualizzati su 252 sedute.", l: "È una ricostruzione del passato, non una previsione: più la finestra è corta, più dipende dal periodo.", v: "Azioni mondiali 6–9% l'anno su 10+ anni, obbligazioni 2–4%, oro 3–8%. Sopra il 12% su 3–5 anni è quasi sempre merito del periodo." },
   k_dd: { t: "Perdita massima", d: "La discesa più grande dal massimo precedente al minimo successivo nel periodo osservato (drawdown).", l: "Chiediti: sopporterei di vedere il capitale scendere di questa percentuale senza vendere?", v: "Obbligazionario −5/−10%; misto −10/−20%; azionario −25/−35%; nelle crisi gravi −40/−55%." },
@@ -1772,12 +1809,12 @@ function disegnaMix() {  // composizione: una scheda del carosello per ogni ripa
 /* ---------- riepilogo, posizioni, tabella ---------- */
 function disegnaKpi() {
   const s = statistiche(WCUR), ter = terMedio(WCUR), last = DATES.at(-1), hasPos = ACQ > 0;
-  const { pl, xi, rs } = metricheAl(DATES.length - 1), planVal = sum(F.map((f,i) => f.q0 * POS[i].prezzo));
+  const { pl, xi, rs, inv: vn, ren } = metricheAl(DATES.length - 1), planVal = sum(F.map((f,i) => f.q0 * POS[i].prezzo));
   const sdv = COV.map((r, i) => Math.sqrt(r[i])), vp = Math.sqrt(sum(WCUR.map((x, i) => sum(WCUR.map((y, j) => x * y * COV[i][j]))))), dr = vp ? sum(WCUR.map((x, i) => x * sdv[i])) / vp : 1, neff = 1 / sum(WCUR.map((x) => x * x));
   const storico = "dal " + dataIt(DATES[0]);
   $("#kpi").innerHTML = [[hasPos ? "Valore attuale" : "Valore del piano", hasPos ? eur(VAL) : eur(planVal), hasPos ? "oggi, ai prezzi del " + dataIt(last) : "del piano ai prezzi di oggi · nessun acquisto inserito"],
     ["Investito", hasPos ? eur(INV) : "—", "Costo residuo"],
-    ["Risultato", hasPos ? `<span class="${cls(pl)}">${sgnE(pl)}</span>` : "—", hasPos ? `<span class="${cls(pl)}">${sgn(pl / ACQ, 2)}</span> sugli acquisti` + (PROVENTI ? ` · proventi lordi stimati ${eur(PROVENTI, 2)}` : "") + (REAL !== 0 ? ` · realizzato ${sgnE(REAL)}` : "") + (xi == null ? "" : ` · <span class="${cls(xi)}">${sgn(xi)}</span> annuo (XIRR)`) : "al " + dataIt(last)],
+    ["Risultato", hasPos ? `<span class="${cls(pl)}">${sgnE(pl)}</span>` : "—", hasPos ? (ren == null ? "investito netto " + eur(vn) : `<span class="${cls(pl)}">${sgn(ren, 2)}</span> sull'investito (${eur(vn)})`) + (PROVENTI ? ` · proventi lordi stimati ${eur(PROVENTI, 2)}` : "") + (REAL !== 0 ? ` · realizzato ${sgnE(REAL)}` : "") + (xi == null ? "" : ` · <span class="${cls(xi)}">${sgn(xi)}</span> annuo (XIRR)`) : "al " + dataIt(last)],
     ["Rendita strategia", rs == null ? "—" : `<span class="${cls(rs)}">${sgn(rs)}</span>`, rs == null ? "Nessuna posizione aperta" : "1 € per titolo aperto dal primo acquisto"],
     ["Rendimento storico", pct(s.cagr), storico + " · vol. " + pct(s.vol) + " · Sharpe storico " + nf(s.sharpe, 2)],
     ["Perdita massima", pct(s.dd), "storica: dal " + dataIt(s.da) + " al " + dataIt(s.a)], ["Costo annuo", ter == null ? "—" : pct(ter / 100, 2), hasPos && ter != null ? "TER medio ≈ " + eur(VAL * ter / 100) + " all'anno" : "TER medio dei fondi"], ["Diversificazione", nf(dr, 2), "fondi effettivi " + nf(neff, 1) + " su " + NF]].map((k) => `<div><div class="l">${k[0]}${inf(KINFO[k[0]])}</div><div class="v">${k[1]}</div><div class="n">${k[2]}</div></div>`).join("");
@@ -2841,13 +2878,13 @@ $("#ana").addEventListener("focusin", e => {
 
 /* ---------- panoramica: valore, tre rendimenti con la tendenza, andamento, titoli ---------- */
 function metricheAl(t) {  // gli stessi conti di posizioni() e disegnaKpi(), fermati al giorno t: servono per la tendenza dei tre rendimenti
-  let val = 0, costo = 0, real = 0, acquisti = 0, proventi = 0; const strat = [], fl = [];
+  let val = 0, costo = 0, real = 0, acquisti = 0, incassi = 0, proventi = 0; const strat = [], fl = [];
   F.forEach((f, i) => {
     const ord = POS[i].lots.filter((x) => x && !x.err && x.t <= t).sort((a, b) => (a.dd < b.dd ? -1 : a.dd > b.dd ? 1 : (a.tipo === "a" ? 0 : 1) - (b.tipo === "a" ? 0 : 1)));
     let q = 0, c = 0;
     ord.forEach((x) => {
       if (x.tipo === "a") { q += x.q; c += x.costo; acquisti += x.costo; fl.push({ t: new Date(x.dd).getTime(), v: -x.costo }); return; }
-      fl.push({ t: new Date(x.dd).getTime(), v: (x.qeff ?? x.q) * x.pr });
+      fl.push({ t: new Date(x.dd).getTime(), v: (x.qeff ?? x.q) * x.pr }); incassi += (x.qeff ?? x.q) * x.pr;
       const v = Math.min(x.q, q); if (v > 0) { const med = c / q; c -= v * med; real += v * (x.pr - med); q -= v; } if (q < 1e-9) { q = 0; c = 0; }
     });
     for (const cedola of POS[i].cedole) if (cedola.t <= t) {
@@ -2860,8 +2897,8 @@ function metricheAl(t) {  // gli stessi conti di posizioni() e disegnaKpi(), fer
   fl.sort((a, b) => a.t - b.t); let xi = null; const fine = new Date(DATES[t]).getTime();
   if (val > 0) fl.push({ t: fine, v: val });
   if (fl.length > 1 && fl.at(-1).t - fl[0].t > 30 * 864e5) xi = xirr(fl);
-  const pl = val - costo + real + proventi;
-  return { val, costo, pl, ren: acquisti > 0 ? pl / acquisti : null, rs: strat.length ? sum(strat) / strat.length : null, xi };
+  const pl = val - costo + real + proventi, inv = acquisti - incassi - proventi;  // investito = versamenti netti: acquisti meno incassi delle vendite e proventi; pl = val − inv
+  return { val, costo, pl, inv, ren: acquisti > 0 && inv > 0 ? pl / inv : null, rs: strat.length ? sum(strat) / strat.length : null, xi };
 }
 function tendenze() {  // un punto al mese negli ultimi 12 mesi, più oggi
   const last = DATES.length - 1, out = [];
@@ -2892,14 +2929,15 @@ function disegnaPanoramica() {
   const annuo = hasPos ? { v: ora.xi, s: ora.xi == null ? "XIRR non disponibile" : "XIRR dal " + fMeseA.format(giorno(primo)), serie: T.map(x => x.xi), info: "k_risultato" }
     : { v: s.cagr, s: "Storico dal " + fMeseA.format(giorno(DATES[0])), serie: [], info: "k_rend" };
   const R = [
-    { k: "Rendimento acquisti", v: hasPos ? ora.ren : null, s: hasPos ? `${meno(sgnE(ora.pl))} su ${eur(ACQ)}` : "Nessun acquisto", serie: T.map(x => x.ren), info: "k_risultato" },
+    { k: '<span class="k-l">Rendimento sull’investito</span><span class="k-b">Sull’investito</span>', nome: "Rendimento sull’investito", prima: true, v: hasPos ? ora.ren : null,
+      s: !hasPos ? "Nessun acquisto" : (ora.ren == null ? `${meno(sgnE(ora.pl))}, hai ritirato più di quanto versato` : `${meno(sgnE(ora.pl))} su ${eur(ora.inv)} investiti`).replace(/ €/g, "\u00a0€"), serie: T.map(x => x.ren), info: "k_ren" },
     { k: "Rendita strategia", v: ora.rs, s: ora.rs == null ? "Nessuna posizione" : "1 € per titolo aperto", serie: T.map((x) => x.rs), info: "k_strategia" },
     { k: "Rendimento annuo", ...annuo },
   ];
   $("#h-rend").innerHTML = R.map((r) => {
     const m = r.serie.filter((x) => x != null && isFinite(x)), d = m.length >= 2 && prima && r.serie[r.serie.length - 2] != null ? r.v - r.serie[r.serie.length - 2] : null;
     const fmt = (x) => meno(sgn(x));
-    return `<div class="r"><div class="k">${r.k}${inf(r.info)}</div><div class="v num ${r.v == null ? "muted" : cls(r.v)}">${r.v == null ? "n.d." : fmt(r.v)}</div>${spark(r.serie, r.k, fmt)}<div class="s num">${r.s}</div>
+    return `<div class="r${r.prima ? " prima" : ""}"><div class="k">${r.k}${inf(r.info)}</div><div class="v num ${r.v == null ? "muted" : cls(r.v)}">${r.v == null ? "n.d." : fmt(r.v)}</div>${spark(r.serie, r.nome || r.k, fmt)}<div class="s num">${r.s}</div>
       <div class="t num ${d == null ? "muted" : cls(d)}">${d == null ? "" : `${freccia(d)}${meno((d > 0.00005 ? "+" : "") + nf(d * 100, 1))} pt<span class="lungo muted"> da ${mese}</span>`}</div></div>`;
   }).join("");
   /* altri indicatori in breve: gli stessi del riepilogo */
