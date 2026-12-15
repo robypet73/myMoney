@@ -404,10 +404,12 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
   .cl-n { display: inline-flex; align-items: center; gap: 6px; min-width: 0; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     & i { flex: none; width: 8px; height: 8px; border-radius: 2px; background: var(--c); }
   }
-  /* la torta, prima scheda della composizione: grafico a sinistra, quote ed euro a destra */
+  /* la ciambella, prima scheda della composizione: grafico a sinistra, quote ed euro a destra */
   .torta-c { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(16px, 2.4vw, 40px); padding-block: 6px; }
-  .torta-g { height: 100%; max-height: 200px; aspect-ratio: 1; min-height: 0; display: block; justify-self: center;
-    & :is(path, circle) { vector-effect: non-scaling-stroke; }
+  .torta-g { height: 100%; max-height: 240px; aspect-ratio: 1; min-height: 0; display: block; justify-self: center;
+    & text { font-variant-numeric: tabular-nums; }
+    & .torta-m { font-family: var(--display); font-weight: 600; fill: var(--fg); }
+    & .torta-ml { font-family: var(--text); fill: var(--muted); }
   }
   .torta-leg { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0;
     & li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
@@ -422,6 +424,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
   }
   @container (width < 420px) {
     .torta-c { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; justify-items: center; }
+    .torta-g { max-height: 260px; }
     .torta-leg { width: 100%; }
   }
 
@@ -2896,7 +2899,7 @@ PCQ.addEventListener("change", () => mostraVista(VISTA));
 /* sul telefono le viste che si aprono da «Altro» hanno il ritorno */
 SOTTO_ALTRO.forEach((k) => { const s = $$("#cont > section[data-v]").find((x) => x.dataset.v.split(" ").includes(k)); if (!s) return; const h = s.querySelector(".testa, .sec-head"); if (h && !h.querySelector(".indietro")) h.insertAdjacentHTML("afterbegin", '<button type="button" class="indietro solo-tel" data-vai="altro" aria-label="Torna a Altro"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg>Altro</button>'); });
 
-/* azioni, obbligazioni e altro: barra sotto la testata (telefono e tablet), torta come prima scheda della composizione */
+/* azioni, obbligazioni e altro: barra sotto la testata (telefono e tablet), ciambella come prima scheda della composizione */
 function treClassi(w) {
   const c = perClasse(w), oro = c["Materie prime"], resto = c.Altro;
   const det = oro > 0.0005 && resto > 0.0005 ? "oro e materie prime " + pct(oro, 1) + ", altri fondi " + pct(resto, 1) : oro > 0.0005 ? "oro e materie prime" : resto > 0.0005 ? "altri fondi" : "";
@@ -2913,10 +2916,19 @@ function disegnaClassiHome() {
   const box = $("#p-classi"); if (!box) return;
   box.parentElement.dataset.nota = nota;
   if (!vis.length) { box.innerHTML = '<p class="muted">Nessun dato per questo portafoglio.</p>'; return; }
-  let a = 0; const pt = (t) => `${(Math.sin(t) * 100).toFixed(2)} ${(-Math.cos(t) * 100).toFixed(2)}`;
-  const fette = vis.map((p) => { const t0 = a * 2 * Math.PI, t1 = (a += p.x / sum(vis.map((q) => q.x))) * 2 * Math.PI;
-    return t1 - t0 > 2 * Math.PI - 1e-6 ? `<circle r="100" fill="${p.col}"/>` : `<path d="M0 0L${pt(t0)}A100 100 0 ${t1 - t0 > Math.PI ? 1 : 0} 1 ${pt(t1)}Z" fill="${p.col}"/>`; }).join("");
-  box.innerHTML = `<svg class="torta-g" viewBox="-102 -102 204 204" role="img" aria-label="${esc(sintesi)}"><g stroke="var(--bg)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke">${fette}</g></svg>
+  /* ciambella: corona piena con piccoli spazi di larghezza costante tra le parti; al centro la quota in azioni */
+  const R = 100, r = 66, g = vis.length > 1 ? 4 : 0, tot = sum(vis.map((q) => q.x));
+  const pt = (t, k) => `${(Math.sin(t) * k).toFixed(2)} ${(-Math.cos(t) * k).toFixed(2)}`;
+  let a = 0;
+  const fette = vis.map((p) => { const t0 = a * 2 * Math.PI, t1 = (a += p.x / tot) * 2 * Math.PI;
+    if (t1 - t0 > 2 * Math.PI - 1e-6) return `<path d="M0 ${-R}A${R} ${R} 0 1 1 0 ${R}A${R} ${R} 0 1 1 0 ${-R}ZM0 ${-r}A${r} ${r} 0 1 0 0 ${r}A${r} ${r} 0 1 0 0 ${-r}Z" fill="${p.col}" fill-rule="evenodd"/>`;
+    const o0 = t0 + g / 2 / R, o1 = t1 - g / 2 / R, i0 = t0 + g / 2 / r, i1 = t1 - g / 2 / r;
+    if (i1 <= i0) return "";  // parte troppo piccola per avere uno spessore visibile: resta in legenda
+    return `<path d="M${pt(o0, R)}A${R} ${R} 0 ${o1 - o0 > Math.PI ? 1 : 0} 1 ${pt(o1, R)}L${pt(i1, r)}A${r} ${r} 0 ${i1 - i0 > Math.PI ? 1 : 0} 0 ${pt(i0, r)}Z" fill="${p.col}"/>`; }).join("");
+  const az = parti[0], [ci, cd] = nf(az.x * 100, 1).split(",");
+  box.innerHTML = `<svg class="torta-g" viewBox="-102 -102 204 204" role="img" aria-label="${esc(sintesi)}">${fette}
+    <text class="torta-m" text-anchor="middle" y="6" style="font-size:34px">${ci}<tspan style="font-size:22px">${cd != null ? "," + cd : ""}%</tspan></text>
+    <text class="torta-ml" text-anchor="middle" y="30" style="font-size:14px">in azioni</text></svg>
     <ul class="torta-leg">${parti.map((p) => `<li class="${p.x > 0.0005 ? "" : "zero"}"><span class="cl-n"><i style="--c:${p.col}"></i>${p.n}</span><b class="num">${pct(p.x, 1)}</b><span class="cl-e num">${VAL > 0 ? eur(p.x * VAL) : ""}</span>${p.det ? `<span class="cl-d">${esc(p.det[0].toUpperCase() + p.det.slice(1))}</span>` : ""}</li>`).join("")}</ul>`;
 }
 /* ---------- carosello: schede a scorrimento (scroll-snap) con puntini, frecce e tastiera ---------- */
