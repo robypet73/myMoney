@@ -384,6 +384,47 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     & li.vuoto { display: block; color: var(--muted); max-height: none; }
   }
 
+  /* azioni, obbligazioni e altro: una barra sottile con le quote sotto, allineate come in un estratto */
+  .classi { gap: 0; }
+  .cl-barra { display: flex; gap: 2px; height: 8px; border-radius: 2px; overflow: hidden;
+    & i { flex: 0 1 0; min-width: 2px; background: var(--c); }
+  }
+  .classi { container-type: inline-size; }
+  .cl-leg { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); column-gap: 12px;
+    & li { display: flex; flex-direction: column; gap: 1px; min-width: 0; line-height: 1.2; }
+    & b { padding-left: 14px; }
+    & li + li { padding-left: 12px; border-left: 1px solid var(--line); }
+    & b { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  }
+  /* dal tablet in su nome e quota stanno sulla stessa riga */
+  @container (width >= 520px) {
+    .cl-leg li { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .cl-leg b { padding-left: 0; }
+  }
+  .cl-n { display: inline-flex; align-items: center; gap: 6px; min-width: 0; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    & i { flex: none; width: 8px; height: 8px; border-radius: 2px; background: var(--c); }
+  }
+  /* la torta, prima scheda della composizione: grafico a sinistra, quote ed euro a destra */
+  .torta-c { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(16px, 2.4vw, 40px); padding-block: 6px; }
+  .torta-g { height: 100%; max-height: 200px; aspect-ratio: 1; min-height: 0; display: block; justify-self: center;
+    & :is(path, circle) { vector-effect: non-scaling-stroke; }
+  }
+  .torta-leg { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0;
+    & li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+    & li:last-child { border-bottom: 0; padding-bottom: 0; }
+    & .cl-n { color: var(--fg); }
+    & b { font-family: var(--display); font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    & .cl-e { grid-column: 2; text-align: right; color: var(--muted); white-space: nowrap; }
+    & .cl-e:empty { display: none; }
+    & .cl-d { grid-column: 1; grid-row: 2; color: var(--muted); padding-left: 14px; }
+    & li:has(.cl-d) .cl-e { grid-row: 2; }
+    & li.zero :is(b, .cl-n) { color: var(--muted); }
+  }
+  @container (width < 420px) {
+    .torta-c { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; justify-items: center; }
+    .torta-leg { width: 100%; }
+  }
+
   /* tabella compatta dei titoli */
   .titoli { container-type: inline-size; display: flex; flex-direction: column; gap: 4px; min-height: 0; }
   .tit-scroll, .titoli.tutti { overflow: auto; min-height: 0; scroll-padding-block: 2em; }
@@ -523,7 +564,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     body.vuoto .cont > section:not(#start), body.vuoto .nav-mob, body.vuoto .nav-pc, body.vuoto #btn-analisi { display: none !important; }
     /* le sezioni che riempiono lo spazio */
     .cont > .andh, .cont > .compo, .cont > .titoli, .cont > .front, .cont > .storico, .cont > .comp, .cont > .frontiera, .cont > .caro-sez, .cont > .altro { flex: 1 1 0; }
-    .cont > .testata, .cont > .sez-kpi { flex: none; }
+    .cont > .testata, .cont > .sez-kpi, .cont > .classi { flex: none; }
     .cont > section.caro.on { display: grid; }
     #s-testata.on { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,3.2fr) minmax(0,2.4fr); align-items: start; gap: 0; }
     .kpi-mini dl { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -584,7 +625,19 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     }
     .kpi-mini dd:not(.num) { color: var(--muted); }
     .kpi-mini dd:empty { display: none; }
-    .cont > .andh { min-height: 245px; }
+    .cont > .andh { min-height: 200px; }
+    /* panoramica più compatta: testata più bassa, poi la barra delle classi, poi il grafico */
+    .cont[data-vista="panoramica"] { gap: 10px; }
+    #s-testata {
+      & .valore { gap: 0; }
+      & .r.prima .s { line-height: 1.25; }
+      & .r.prima .t { margin-top: 1px; }
+      & .r:not(.prima) { margin-top: 6px; padding-top: 6px; }
+      & :is(.valore .big, .r.prima .v) { min-height: calc(var(--n-valore) * 1.1); line-height: 1.1; }
+      & :is(.etich, .r .k) { min-height: 20px; }
+    }
+    #s-andh { gap: 6px; }
+    #s-andh .testa { min-height: 24px; }
     .cont > .compo, .cont > .comp { min-height: 210px; }
     .cont > .frontiera { min-height: 360px; }
     .cont > .storico { min-height: 315px; }
@@ -757,6 +810,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
       .testa > .muted, .sec-head > .muted, .r .s, .r .t, .oggi, .kpi .l, .kpi .n,
       .fr-dist, .leg, .nota-lunga, .sub, .isin, th, .years .y, svg text) { font-size: var(--nota); }
     .app :is(.fsub, .cvar, .nota-r, #fr-dati) { font-size: var(--nota); }
+    .app :is(.cl-leg .cl-n, .torta-leg .cl-e, .torta-leg .cl-d) { font-size: var(--nota); }
+    .app .torta-leg b { font-size: var(--n-altro); }
     .app :is(h1, h2, #pfsel) { font-weight: 650; }
     .app :is(.kpi-mini dd, .r .v, .big) { font-variant-numeric: tabular-nums; }
   }
@@ -784,7 +839,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     .cont > .testata { display: grid !important; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 18px; }
     .testata > .rend { min-width: 0; width: 100%; }
     /* sezioni nate solo per lo schermo (riassunti già presenti per intero più avanti nel report) */
-    .cont > #s-andh, #s-kmini, .cont > #s-titoli, .cont > #s-front, .cont > #s-altro { display: none !important; }
+    .cont > #s-andh, .cont > #s-classi, #s-kmini, .cont > #s-titoli, .cont > #s-front, .cont > #s-altro { display: none !important; }
     .cont > section > h2, .fhead, .frhead, .sec-head { break-after: avoid; }
     .rend-l { grid-template-columns: repeat(3, minmax(0, 1fr)); border: 0; }
     .r { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "k k" "v sp" "s s" "t t"; padding: 0 10px; border-left: 1px solid var(--line); }
@@ -798,6 +853,9 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     .scheda > h3 { display: block; margin: 0 0 4px; font-size: 12px; }
     .righe li { display: grid; grid-template-columns: minmax(0, 1fr) 5ch; max-height: none; break-inside: avoid; font-size: 10px; }
     .righe .barra { grid-column: 1 / -1; height: 4px; } .righe .barra i { height: 4px; }
+    .torta-c { grid-template-columns: 90px minmax(0, 1fr); grid-template-rows: auto; justify-items: stretch; gap: 14px; padding: 0; }
+    .torta-g { width: 90px; height: 90px; max-height: none; }
+    .torta-leg { gap: 4px; font-size: 10px; } .torta-leg li { padding-bottom: 3px; } .torta-leg b { font-size: 12px; }
     .compo .sotto { display: none; }
     #ana { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     #fondi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -886,6 +944,10 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
   </div>
   </section>
 
+  <section class="classi solo-schermo" id="s-classi" data-v="panoramica" data-vpc="" aria-label="Azioni, obbligazioni e altro">
+    <div id="h-classi"></div>
+  </section>
+
   <section class="andh solo-schermo" id="s-andh" data-v="panoramica" data-vpc="panoramica" aria-labelledby="t-andh">
     <div class="testa"><h2 id="t-andh">Andamento</h2><span class="muted" id="andh-n"></span></div>
     <div class="seg per-sel" role="group" aria-label="Periodo del grafico"></div>
@@ -942,6 +1004,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     <div class="frecce"><button type="button" data-prec aria-label="Composizione: pagina precedente"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg></button><button type="button" data-succ aria-label="Composizione: pagina successiva"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button></div>
     <div class="sotto" aria-live="polite"><span class="nome" id="compo-nome"></span><span class="nota" id="compo-nota"></span></div>
     <div class="schede" id="schede" tabindex="0" aria-label="Ripartizioni del portafoglio: usa le frecce sinistra e destra per cambiare scheda">
+      <div class="scheda torta" role="group" aria-roledescription="scheda" data-nome="Azioni, obbligazioni e altro" data-i="c_ripart"><h3>Azioni, obbligazioni e altro</h3><div class="torta-c" id="p-classi"></div></div>
       <div class="scheda" role="group" aria-roledescription="scheda" data-nome="Tipo di investimento" data-i="c_tipo"><h3>Tipo di investimento</h3><ul class="righe" id="p-tipo"></ul></div>
       <div class="scheda" role="group" aria-roledescription="scheda" data-nome="Area geografica" data-i="c_aree"><h3>Area geografica</h3><ul class="righe" id="p-aree"></ul></div>
       <div class="scheda" role="group" aria-roledescription="scheda" data-nome="Paesi principali" data-i="c_paesi"><h3>Paesi principali</h3><ul class="righe" id="e-paesi"></ul></div>
@@ -1204,6 +1267,7 @@ const INFO = {
   g_gm: { t: "Guadagno rispetto al minimo precedente", d: "Quanto il valore è salito dal minimo toccato fino a quel giorno.", l: "Mostra la forza delle risalite dopo i cali.", v: "Dopo una crisi gravi le risalite possono superare il +50%." },
   c_classi: { t: "Composizione", d: "Come è ripartito il capitale tra azioni, obbligazioni, materie prime (oro) e altro, e i titoli con quote, costo e rendita.", l: "La barra in alto mostra le classi; la tabella i singoli titoli.", v: "Prudente 20–30% azioni; bilanciato 40–60%; dinamico 70–90%." },
   c_dentro: { t: "Dentro il portafoglio", d: "Cosa c'è davvero dentro i fondi: tipi, aree geografiche, settori, valute e titoli principali.", l: "Due fondi diversi possono contenere gli stessi titoli: qui lo vedi sommando tutto.", v: "Confronta con il mondo azionario: USA 62–65%, Europa 15%, Giappone 5–6%, emergenti 10–11%." },
+  c_ripart: { t: "Azioni, obbligazioni e altro", d: "Quota del portafoglio nei fondi azionari, in quelli obbligazionari e nel resto (oro, materie prime e altri fondi), calcolata sui pesi attuali o sul piano se non hai inserito acquisti.", l: "È la stessa ripartizione della barra nella vista Pesi; le schede seguenti guardano dentro ai fondi.", v: "Prudente 20–30% azioni; bilanciato 40–60%; dinamico 70–90%." },
   c_tipo: { t: "Tipo di investimento", d: "Ripartizione per tipo di fondo: azioni, obbligazioni (Stato, aziende), oro.", l: "Il numero al centro è la quota azionaria.", v: "Dinamico 70–90% azioni." },
   c_aree: { t: "Area geografica", d: "Dove sono le attività che possiedi, vedendo dentro i fondi.", l: "Non è dove ha sede il fondo ma dove operano le società.", v: "Mondo azionario: USA 62–65%, Europa 15%, Giappone 5–6%, emergenti 10–11%." },
   c_settori: { t: "Settori", d: "Ripartizione della parte azionaria per settore economico.", l: "Aiuta a vedere concentrazioni nascoste, per esempio la tecnologia negli ETF mondiali.", v: "Nel mondo: tecnologia ~25%, finanza ~16%, industria ~11%, salute ~10%." },
@@ -2235,7 +2299,7 @@ $("#blocchi").addEventListener("input", (e) => {  // slider min-max di una class
 $("#prud").onchange = (e) => { ST.prud = e.target.checked; salva(); richiediFrontiera(); };
 
 /* ---------- eventi dell'interfaccia ---------- */
-let tg = null; const aggiornaSubito = () => { calcolaPos(); disegnaKpi(); disegnaValutazione(); disegnaBarraClassi(); disegnaTabella(); disegnaMix(); disegnaStorici(); if (FRONT && !FRONT.err) disegnaFrontiera(); aggiornaRib(); disegnaPanoramica(); };
+let tg = null; const aggiornaSubito = () => { calcolaPos(); disegnaKpi(); disegnaValutazione(); disegnaBarraClassi(); disegnaTabella(); disegnaMix(); disegnaClassiHome(); disegnaStorici(); if (FRONT && !FRONT.err) disegnaFrontiera(); aggiornaRib(); disegnaPanoramica(); };
 const aggiorna = () => { clearTimeout(tg); aggiornaSubito(); };
 const aggiornaRitardo = () => { clearTimeout(tg); tg = setTimeout(aggiornaSubito, 250); };
 $("#rb-t").onchange = (e) => { ST.rib.t = e.target.value; if (ST.rib.t === "sharpe") SEL = "sharpe"; else if (ST.rib.t === "minvar") SEL = 0; else if (ST.rib.t === "analisi") { const A = analisiFrontiera(); if (A && A.best >= 0) SEL = A.best; } else if (ST.rib.t === "obiettivo") SEL = "obiettivo"; salva(); disegnaFrontiera(); aggiornaRib(); }; $("#rb-tot").oninput = (e) => { ST.rib.tot = +e.target.value > 0 ? +e.target.value : 0; salva(); aggiornaRib(); }; $("#rb-crea").onclick = creaDaRib; $("#rb-a").onchange = (e) => { ST.rib.a = e.target.checked; salva(); aggiornaRib(); }; $("#rb-v").onchange = (e) => { ST.rib.v = e.target.checked; salva(); aggiornaRib(); };
@@ -2832,6 +2896,29 @@ PCQ.addEventListener("change", () => mostraVista(VISTA));
 /* sul telefono le viste che si aprono da «Altro» hanno il ritorno */
 SOTTO_ALTRO.forEach((k) => { const s = $$("#cont > section[data-v]").find((x) => x.dataset.v.split(" ").includes(k)); if (!s) return; const h = s.querySelector(".testa, .sec-head"); if (h && !h.querySelector(".indietro")) h.insertAdjacentHTML("afterbegin", '<button type="button" class="indietro solo-tel" data-vai="altro" aria-label="Torna a Altro"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg>Altro</button>'); });
 
+/* azioni, obbligazioni e altro: barra sotto la testata (telefono e tablet), torta come prima scheda della composizione */
+function treClassi(w) {
+  const c = perClasse(w), oro = c["Materie prime"], resto = c.Altro;
+  const det = oro > 0.0005 && resto > 0.0005 ? "oro e materie prime " + pct(oro, 1) + ", altri fondi " + pct(resto, 1) : oro > 0.0005 ? "oro e materie prime" : resto > 0.0005 ? "altri fondi" : "";
+  return [{ n: "Azioni", x: c.Azionario, col: "var(--c1)" }, { n: "Obbligazioni", x: c.Obbligazionario, col: "var(--c3)" }, { n: "Altro", x: oro + resto, col: "var(--oro)", det }];
+}
+function disegnaClassiHome() {
+  if (VUOTO) return;
+  const parti = treClassi(WCUR), vis = parti.filter((p) => p.x > 0.0005), nota = VAL > 0 ? "Sui tuoi pesi attuali" : "Sul piano di partenza";
+  const sintesi = "Ripartizione: " + parti.map((p) => p.n + " " + pct(p.x, 1)).join(", ");
+  const tit = (p) => esc(p.n + " " + pct(p.x, 1) + (p.det ? " (" + p.det + ")" : ""));
+  const bar = $("#h-classi");
+  if (bar) bar.innerHTML = `<div class="cl-barra" role="img" aria-label="${esc(sintesi)}">${vis.map((p) => `<i style="flex-grow:${(p.x * 1000).toFixed(1)};--c:${p.col}" title="${tit(p)}"></i>`).join("")}</div>
+    <ul class="cl-leg" style="--n:${vis.length || 1}">${vis.map((p) => `<li title="${tit(p)}"><span class="cl-n"><i style="--c:${p.col}"></i>${p.n}</span><b class="num">${pct(p.x, 1)}</b></li>`).join("")}</ul>`;
+  const box = $("#p-classi"); if (!box) return;
+  box.parentElement.dataset.nota = nota;
+  if (!vis.length) { box.innerHTML = '<p class="muted">Nessun dato per questo portafoglio.</p>'; return; }
+  let a = 0; const pt = (t) => `${(Math.sin(t) * 100).toFixed(2)} ${(-Math.cos(t) * 100).toFixed(2)}`;
+  const fette = vis.map((p) => { const t0 = a * 2 * Math.PI, t1 = (a += p.x / sum(vis.map((q) => q.x))) * 2 * Math.PI;
+    return t1 - t0 > 2 * Math.PI - 1e-6 ? `<circle r="100" fill="${p.col}"/>` : `<path d="M0 0L${pt(t0)}A100 100 0 ${t1 - t0 > Math.PI ? 1 : 0} 1 ${pt(t1)}Z" fill="${p.col}"/>`; }).join("");
+  box.innerHTML = `<svg class="torta-g" viewBox="-102 -102 204 204" role="img" aria-label="${esc(sintesi)}"><g stroke="var(--bg)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke">${fette}</g></svg>
+    <ul class="torta-leg">${parti.map((p) => `<li class="${p.x > 0.0005 ? "" : "zero"}"><span class="cl-n"><i style="--c:${p.col}"></i>${p.n}</span><b class="num">${pct(p.x, 1)}</b><span class="cl-e num">${VAL > 0 ? eur(p.x * VAL) : ""}</span>${p.det ? `<span class="cl-d">${esc(p.det[0].toUpperCase() + p.det.slice(1))}</span>` : ""}</li>`).join("")}</ul>`;
+}
 /* ---------- carosello: schede a scorrimento (scroll-snap) con puntini, frecce e tastiera ---------- */
 const CARO = {};
 function carosello(sez, onPagina) {
