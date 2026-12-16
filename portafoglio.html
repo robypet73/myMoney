@@ -472,6 +472,40 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
       & .c-rp { grid-area: rp; font-size: 13px; }
     }
   }
+  /* telefono: ogni titolo è una scheda; sotto nome, valore e risultato, una riga con prezzo, peso e risultato in euro */
+  @media screen and (width < 700px) { @container (width < 560px) {
+    .tab {
+      & tr { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto 1fr auto; grid-template-areas: "nome nome val" "nome nome rp" "prz peso rpe"; row-gap: 2px; padding: 10px 0; }
+      & .c-rp { align-self: start; }
+      & td.nome .flink { white-space: normal; overflow: visible; text-wrap: pretty; }
+      & td:nth-child(4) { grid-area: prz; } & td:nth-child(6) { grid-area: peso; } & td:nth-child(7) { grid-area: rpe; }
+      & td:is(:nth-child(4), :nth-child(6), :nth-child(7)) { display: block; margin-top: 6px; text-align: left; font-size: 13px; }
+      & td:is(:nth-child(4), :nth-child(6), :nth-child(7)):empty { display: none; }
+      & td:nth-child(4)::before { content: "Prezzo"; } & td:nth-child(6)::before { content: "Peso"; } & td:nth-child(7)::before { content: "Risultato"; }
+      & td:is(:nth-child(4), :nth-child(6), :nth-child(7))::before { display: block; color: var(--muted); font-size: var(--nota); font-weight: 400; }
+      & td:nth-child(7) { text-align: right; }
+    }
+  } }
+  /* tabelle larghe (Operazioni, finestre): sotto i 560px ogni riga diventa una scheda con coppie etichetta-valore
+     su due colonne; le etichette vengono dalle intestazioni (data-l, vedi etichettaTabelle). Si scorre solo in verticale. */
+  @media screen and (width < 700px) {
+    .scroll:has(> table[data-carte]) { container: tabella / inline-size; }
+    @container tabella (width < 560px) {
+      table[data-carte] { display: block;
+        & thead { display: none; }
+        & :is(tbody, tfoot) { display: block; }
+        & tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+        & tbody tr:last-child { border-bottom: 0; }
+        & tfoot tr { border-top: 1px solid var(--line); border-bottom: 0; background: var(--surface); }
+        & td, & td:first-child { display: block; min-width: 0; padding: 0; border: 0; text-align: left; white-space: normal; overflow-wrap: break-word; background: none; }
+        & td:first-child { grid-column: 1 / -1; font-size: 15px; }
+        & td:first-child > div:first-child:has(> .dot) { display: flex; align-items: baseline; }
+        & td:first-child .dot { flex: none; }
+        & td:not(:first-child):empty { display: none; }
+        & td[data-l]:not(:first-child)::before { content: attr(data-l); display: block; color: var(--muted); font-size: var(--nota); font-weight: 400; line-height: 1.4; }
+      }
+    }
+  }
 
   /* frontiera nella panoramica */
   .front { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
@@ -662,11 +696,12 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     }
     @container (width < 172px) { #tst .r .s .inv-l { display: none; } }
     @container (width < 240px) { #tst .r .s .pieno { display: none; } #tst .r .s .corto { display: inline; } }  /* milioni: «−2,44 mln € su 5,81 mln €» */  /* «su 8.295 €»: «investiti» solo se c'è posto */
-    #tst-p { display: flex; justify-content: center; gap: 8px; min-height: 10px;
-      & button { width: 44px; height: 10px; }
-      & button::after { inset: -17px 0; }
-      & i { width: 5px; height: 5px; border-radius: 3px; }
-      & button[aria-current="true"] i { width: 14px; }
+    /* puntini delle schede: ben visibili sotto la griglia, attivo a pillola nel colore d'azione; area di tocco 44 × 44 */
+    #tst-p { display: flex; justify-content: center; align-items: center; gap: 0; min-height: 14px; margin-top: 4px;
+      & button { width: 44px; height: 14px; }
+      & button::after { inset: -15px 0; }
+      & i { width: 7px; height: 7px; border-radius: 4px; background: var(--muted); opacity: .7; }
+      & button[aria-current="true"] i { width: 20px; background: var(--accent); opacity: 1; }
     }
     /* tablet: le quattro caselle di una scheda in una riga */
     @media (width >= 700px) {
@@ -758,6 +793,11 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
   @media screen and (width < 700px) {
     #s-testata .r .k-l { display: none; }
     #s-testata .r .k-b { display: inline; }
+    /* Operazioni e Titoli: le schede delle righe scorrono con la vista, solo in verticale (unica eccezione al «tutto in uno schermo») */
+    .cont:is([data-vista="posizioni"], [data-vista="titoli"]) {
+      & > :is(.comp, .titoli) { flex: none; overflow: visible; }
+      & :is(.comp .scroll, .tit-scroll) { flex: none; overflow: clip; }
+    }
   }
   @media screen and (width < 1100px) and (width >= 700px) {
     #s-testata .r .t .lungo { display: inline; }
@@ -878,7 +918,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
       #s-testata :is(.etich, .r .k, .ic .k) { font-size: 13px; }
       /* caselle uguali: i rendimenti e gli indicatori allo stesso gradino, il valore un poco più grande e sempre su una riga */
       #s-testata #tst :is(.r .v, .ic .v) { font-size: min(var(--n-primo), 14.5cqi); }
-      #s-testata #tst .big { font-size: min(var(--n-valore), 16cqi); }
+      #s-testata #tst .big { font-size: min(var(--n-primo), 14.5cqi); }  /* quattro caselle di pari peso: il valore si distingue per posizione e colore, non per misura */
       #s-testata #tst :is(.ic .t, .ic .s) { font-size: var(--nota); }
     }
     @media (width < 1100px) { .app #frper-mini :is(button, .breve) { font-size: 11px; } }  /* selettore della frontiera: un gradino sotto il titolo */
@@ -1157,7 +1197,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
   <button type="button" data-vai="panoramica"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 17l5-5 4 3 8-8"/><path d="M3 21h18"/></svg>Panoramica</button>
   <button type="button" data-vai="titoli"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Titoli</button>
   <button type="button" data-vai="pesi" aria-label="Struttura del portafoglio"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5H12z"/><path d="M15 3.9A8.5 8.5 0 0 1 20.1 9H15z"/></svg>Struttura</button>
-  <button type="button" data-vai="posizioni" aria-label="Operazioni: tabella completa, acquisti e vendite"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 8h15M15.5 4.5L19 8l-3.5 3.5"/><path d="M20 16H5M8.5 12.5L5 16l3.5 3.5"/></svg>Ops</button>
+  <button type="button" data-vai="posizioni" aria-label="Operazioni: tabella completa, acquisti e vendite"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 8h15M15.5 4.5L19 8l-3.5 3.5"/><path d="M20 16H5M8.5 12.5L5 16l3.5 3.5"/></svg>Operazioni</button>
   <button type="button" data-vai="altro"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>Altro</button>
 </nav>
 </div>
@@ -3132,6 +3172,18 @@ CARO.compo = carosello($("#s-compo"), (i) => {  // nome e nota della ripartizion
 });
 CARO.ana = carosello($("#s-ana")); CARO.fondi = carosello($("#s-fondi"));
 CARO.testata = carosello($("#s-testata"));  // telefono e tablet: valore e rendimenti, poi gli altri indicatori
+
+/* Tabelle larghe sul telefono: ogni cella riceve l'etichetta della sua colonna (data-l), così il CSS può
+   mostrare ogni riga come scheda con coppie etichetta-valore e la pagina scorre solo in verticale. Solo presentazione. */
+function etichettaTabelle(root = document) {
+  root.querySelectorAll(".scroll > table").forEach((t) => {
+    const hr = t.tHead?.rows[t.tHead.rows.length - 1]; if (!hr) return;
+    const nomi = []; [...hr.cells].forEach((c) => { const x = c.cloneNode(true); x.querySelectorAll(".info, button").forEach((b) => b.remove()); for (let k = 0; k < (c.colSpan || 1); k++) nomi.push(x.textContent.trim()); });
+    [...t.tBodies, ...(t.tFoot ? [t.tFoot] : [])].forEach((g) => [...g.rows].forEach((r) => { let k = 0; [...r.cells].forEach((c) => { if (nomi[k] && c.dataset.l !== nomi[k]) c.dataset.l = nomi[k]; k += c.colSpan || 1; }); }));
+    if (!t.hasAttribute("data-carte")) t.setAttribute("data-carte", "");
+  });
+}
+{ let st = 0; new MutationObserver(() => { if (!st) st = requestAnimationFrame(() => { st = 0; etichettaTabelle(); }); }).observe(document.body, { childList: true, subtree: true }); etichettaTabelle(); }
 $("#ana").addEventListener("focusin", e => {
   if (!PCQ.matches) return;
   const panel = e.target.closest(".panel");
