@@ -336,9 +336,12 @@ public class MyMoneyWidget extends AppWidgetProvider {
     }
 
     /** Ricalcola valore e rendita con i prezzi attuali delle posizioni salvate dalla pagina (anche con l'app chiusa). */
+    /** Lucchetto comune: il plugin (dati dall'app) e l'aggiornamento in background non devono sovrascriversi a vicenda. */
+    static final Object LOCK = new Object();
+
     static void refreshData(Context c) throws Exception {
         android.content.SharedPreferences sp = c.getSharedPreferences(PREFS, 0);
-        android.content.SharedPreferences.Editor ed = sp.edit();
+        java.util.HashMap<String, String> letti = new java.util.HashMap<String, String>(), nuovi = new java.util.HashMap<String, String>();
         java.util.HashMap<String, Double> prezzi = new java.util.HashMap<String, Double>();
         boolean cambiato = false;
         String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
@@ -357,6 +360,7 @@ public class MyMoneyWidget extends AppWidgetProvider {
         for (String f : portafogli(c)) {
             String raw = sp.getString(chiave(f), null);
             if (raw == null) continue;
+            letti.put(f, raw);
             JSONObject d = new JSONObject(raw);
             JSONArray pos = d.optJSONArray("pos");
             if (pos == null || pos.length() == 0) continue;
@@ -392,10 +396,20 @@ public class MyMoneyWidget extends AppWidgetProvider {
                 }
             }
             d.put("at", System.currentTimeMillis());
-            ed.putString(chiave(f), d.toString());
+            nuovi.put(f, d.toString());
             cambiato = true;
         }
-        if (cambiato) ed.apply();
+        if (!cambiato) return;
+        // Lo scarico dei prezzi richiede secondi: nel frattempo l'app può aver tolto portafogli (cancellati da Drive o dall'app)
+        // o averne passati di nuovi. Si scrive solo dove la voce è ancora quella letta, altrimenti i portafogli vecchi tornerebbero sul widget.
+        synchronized (LOCK) {
+            android.content.SharedPreferences.Editor ed = sp.edit();
+            for (Map.Entry<String, String> e : nuovi.entrySet()) {
+                String ora = sp.getString(chiave(e.getKey()), null);
+                if (ora != null && ora.equals(letti.get(e.getKey()))) ed.putString(chiave(e.getKey()), e.getValue());
+            }
+            ed.apply();
+        }
     }
 
     @Override

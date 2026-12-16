@@ -90,15 +90,24 @@
     if (!nella.length) {  // cartella vuota: riceve i portafogli dell'app (quelli cancellati dalla cartella sono già stati tolti)
       const tutti = files();
       try { await F.apply({ write: [...tutti.map(scriviFile), { name: "schema.json", text: SEED.schema || "{}" }] }); segnaVisti(tutti); } catch (e) { segnaVisti([]); }
+      elencoWidget([]);
       return;
     }
     if (opz.cambio) files().filter((f) => !inCartella.has(f)).forEach((f) => LS.removeItem("mm:pf:" + f));  // da una cartella a un'altra: una sola cartella, quelli della precedente non si mescolano
     const soloApp = files().filter((f) => !inCartella.has(f));  // creati nell'app e non ancora arrivati nella cartella: non vanno persi
-    files().filter((f) => inCartella.has(f)).forEach((f) => LS.removeItem("mm:pf:" + f));
-    nella.forEach((f) => { try { const d = JSON.parse(f.text); if (d && Array.isArray(d.titoli)) { delete d.$schema; scriviLS("mm:pf:" + f.name, d); } } catch (e) {} });
+    const primaDi = {};  // com'era ogni portafoglio nell'app: se nella cartella è cambiato (modificato sul PC), il widget ha numeri vecchi
+    files().filter((f) => inCartella.has(f)).forEach((f) => { primaDi[f] = LS.getItem("mm:pf:" + f); LS.removeItem("mm:pf:" + f); });
+    const cambiati = [];
+    nella.forEach((f) => { try { const d = JSON.parse(f.text); if (d && Array.isArray(d.titoli)) { delete d.$schema; scriviLS("mm:pf:" + f.name, d); if (!uguali(primaDi[f.name], d)) cambiati.push(f.name); } } catch (e) {} });
     const ora = new Set(inCartella);
     if (soloApp.length) { try { await F.apply({ write: soloApp.map(scriviFile) }); soloApp.forEach((f) => ora.add(f)); } catch (e) { console.error("portafogli non scritti nella cartella:", e && e.message); } }
     segnaVisti(ora);
+    elencoWidget(cambiati);
+  }
+  const uguali = (testo, d) => { try { return testo != null && JSON.stringify(JSON.parse(testo)) === JSON.stringify(d); } catch (e) { return false; } };
+  function elencoWidget(cambiati) {  // il widget segue l'elenco dell'app: escono i portafogli che l'app non ha più e quelli cambiati nella cartella (tornano aggiornati quando li apri)
+    const W = plug("MyMoneyWidget"); if (!W || !W.elenco) return;
+    try { W.elenco({ files: files(), cambiati: cambiati || [] }).catch(() => {}); } catch (e) {}
   }
   async function cartellaApi(r) {  // risposta di /api/cartella
     const F = plug("MyMoneyFolder"); if (!F) return null;
