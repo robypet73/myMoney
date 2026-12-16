@@ -177,6 +177,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     --c1: oklch(74.4% .135 253); --c2: oklch(72% .14 300); --c3: oklch(74% .11 185); --c4: oklch(72% .14 40);
     --c5: oklch(80% .13 150); --c6: oklch(74% .13 345); --c7: oklch(83% .13 115); --c8: oklch(68.6% .034 260);
     --oro: oklch(80% .12 85); --bond2: oklch(85% .07 185);
+    --resto: color-mix(in oklch, var(--muted) 26%, var(--bg));  /* la parte che una scheda non elenca, nella torta */
     --display: "Space Grotesk", "Inter", system-ui, sans-serif; --text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
     --sintesi: 26px; --testo: 14px; --nota: 12px;
     /* testata: il valore è l'unico numero grande, poi il rendimento sull'investito, poi gli altri */
@@ -428,6 +429,12 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     .torta-leg { width: 100%; }
   }
 
+  /* torta della scheda attiva, sotto la lista (telefono e tablet) */
+  .compo-torta { grid-area: t; display: grid; place-items: center; min-height: 0; border-top: 1px solid var(--line); padding-top: 10px;
+    & .torta-g { height: 100%; max-height: 260px; max-width: 100%; }
+  }
+  .t-tel, #frper-mini .breve { display: none; }
+
   /* tabella compatta dei titoli */
   .titoli { container-type: inline-size; display: flex; flex-direction: column; gap: 4px; min-height: 0; }
   .tit-scroll, .titoli.tutti { overflow: auto; min-height: 0; scroll-padding-block: 2em; }
@@ -483,13 +490,13 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
   }
 
   /* barra di navigazione in basso (telefono e tablet) */
-  .nav-mob { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: center;
+  /* colonne larghe quanto l'etichetta: lo spazio che avanza si divide in parti uguali, così le parole lunghe non si toccano */
+  .nav-mob { display: grid; grid-auto-flow: column; grid-auto-columns: auto; column-gap: 4px; align-items: center;
     padding: 4px max(6px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
     background: var(--surface); border-top: 1px solid var(--line);
-    & button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; padding: 0; background: none; border: 0; color: var(--muted); font-size: 11px; cursor: pointer; }
+    & button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; min-width: 44px; padding: 0; background: none; border: 0; color: var(--muted); font-size: 11px; cursor: pointer; white-space: nowrap; }
     & button[aria-current] { color: var(--fg); }
     & button[hidden] { display: none; }
-    & .piu { display: grid; place-items: center; width: 50px; height: 48px; border-radius: 15px; background: var(--accent); color: var(--bg); }
   }
 
   /* vista «Altro» del telefono */
@@ -641,6 +648,26 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     }
     #s-andh { gap: 6px; }
     #s-andh .testa { min-height: 24px; }
+    /* andamento e frontiera si dividono lo schermo; un tocco sulla frontiera apre la sua vista */
+    .cont[data-vista="panoramica"] > .front { min-height: 170px; gap: 4px; }
+    #frper-mini button { min-width: 44px; }
+    #s-front .testa { flex-wrap: nowrap; min-height: 0; }
+    #s-front h2 { min-width: 0; white-space: nowrap; }
+    #frper-mini .esteso { display: none; }
+    #frper-mini .breve { display: inline; }
+    #front-mini { cursor: pointer; }
+    #s-front .fr-dist { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    @media (max-height: 800px) { #s-front .fr-dist { display: none; } }
+    /* composizione: la lista sopra, la torta della scheda sotto, con gli stessi colori */
+    #s-compo { grid-template-areas: "h f" "s s" "c c" "t t"; grid-template-rows: auto auto minmax(0, 1fr) auto; }
+    #s-compo .compo-torta { height: clamp(118px, 26dvh, 210px); }
+    #s-compo .righe li { flex: 1 1 auto; min-height: 28px; max-height: 44px; }
+    #s-compo .righe .barra i { background: var(--cp, var(--c, var(--c1))); }
+    #p-classi .torta-g { display: none; }
+    #p-classi { grid-template-rows: auto; align-content: start; }
+    /* il titolo della tabella completa, che sul telefono si apre da «Operazioni» */
+    .t-pc { display: none; }
+    .t-tel { display: inline; }
     .cont > .compo, .cont > .comp { min-height: 210px; }
     .cont > .frontiera { min-height: 360px; }
     .cont > .storico { min-height: 315px; }
@@ -803,6 +830,9 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     /* telefono: le etichette della testata stanno su una riga anche a 360px */
     @media (width < 1100px) { #s-testata :is(.etich, .r .k) { font-size: 13px; } }
     @media (width < 380px) { #s-testata :is(.etich, .r .k) { font-size: var(--nota); } }
+    @media (width < 380px) {
+      .app .nav-mob { letter-spacing: -.012em; padding-inline: max(4px, env(safe-area-inset-left)) max(4px, env(safe-area-inset-right)); }
+    }
     .app .kpi-mini dt { font-size: var(--testo); }
     @media (1100px <= width < 1450px) {
       #s-testata :is(.r .k, .etich, dt) { font-size: var(--nota); min-height: 2.6em; display: flex; align-items: flex-end; }
@@ -824,7 +854,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   }
   @media (forced-colors: active) {
-    .righe .barra i, .seg button[aria-pressed="true"], .puntini i, .nav-mob .piu { forced-color-adjust: none; background: CanvasText; color: Canvas; }
+    .righe .barra i, .seg button[aria-pressed="true"], .puntini i { forced-color-adjust: none; background: CanvasText; color: Canvas; }
     .puntini button[aria-current="true"] i { background: Highlight; }
     .righe .barra { border: 1px solid CanvasText; }
   }
@@ -960,14 +990,14 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
 
 
   <section class="titoli solo-schermo" id="s-titoli" data-v="titoli" data-vpc="panoramica" aria-labelledby="t-tit">
-    <div class="testa"><h2 id="t-tit">Titoli</h2><span class="nota-t" id="tit-nota"></span><button class="link" id="tit-tutti" type="button" hidden></button><button class="link solo-tel" type="button" data-vai="posizioni">Tabella completa e operazioni</button></div>
+    <div class="testa"><h2 id="t-tit">Titoli</h2><span class="nota-t" id="tit-nota"></span><button class="link" id="tit-tutti" type="button" hidden></button></div>
     <div class="tit-scroll" tabindex="0" role="region" aria-labelledby="t-tit">
     <table class="tab" id="tit"><thead><tr><th scope="col">Titolo</th><th scope="col" class="col-x c-isin" style="text-align:left">ISIN</th><th scope="col" class="col-x">Quote</th><th scope="col" class="col-x">Prezzo</th><th scope="col">Valore</th><th scope="col" class="col-x">Peso</th><th scope="col" class="col-x">Risultato €</th><th scope="col">Risultato %</th></tr></thead><tbody id="tit-righe"></tbody><tfoot id="tit-tot"></tfoot></table>
     </div>
   </section>
 
-  <section class="front solo-schermo" id="s-front" data-v="" data-vpc="panoramica" aria-labelledby="t-front">
-    <div class="testa"><h2 id="t-front">Frontiera efficiente<button type="button" class="info" data-i="f_front" aria-label="Spiegazione">i</button></h2><div class="seg" id="frper-mini" role="group" aria-label="Anni di storico usati per la frontiera"><button type="button" data-p="1">1 anno</button><button type="button" data-p="3">3 anni</button><button type="button" data-p="5">5 anni</button></div></div>
+  <section class="front solo-schermo" id="s-front" data-v="panoramica" data-vpc="panoramica" aria-labelledby="t-front">
+    <div class="testa"><h2 id="t-front">Frontiera efficiente<button type="button" class="info" data-i="f_front" aria-label="Spiegazione">i</button></h2><div class="seg" id="frper-mini" role="group" aria-label="Anni di storico usati per la frontiera"><button type="button" data-p="1" aria-label="1 anno"><span class="esteso">1 anno</span><span class="breve">1A</span></button><button type="button" data-p="3" aria-label="3 anni"><span class="esteso">3 anni</span><span class="breve">3A</span></button><button type="button" data-p="5" aria-label="5 anni"><span class="esteso">5 anni</span><span class="breve">5A</span></button></div></div>
     <div class="chart riempi" id="front-mini" aria-label="Frontiera efficiente: un clic su un punto apre il Ribilanciamento"></div>
     <p class="fr-dist num"></p>
   </section>
@@ -991,7 +1021,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
   </section>
 
   <section class="comp" id="s-comp" data-v="posizioni" data-vpc="titoli">
-    <div class="sec-head"><h2>Composizione<button type="button" class="info" data-i="c_classi" aria-label="Spiegazione">i</button></h2><div class="azioni" id="comp-azioni" style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn small" id="imp-modtit" type="button" hidden title="Togli titoli, cambia i pesi o aggiungine con l'ISIN; poi salva come nuova versione o come nuovo portafoglio">Modifica portafoglio…</button><button class="btn sec small" id="imp-annprop" type="button" hidden disabled title="Nessuna proposta attiva">Annulla proposte</button><button class="btn small" id="imp-ordini" type="button" hidden title="Quante quote comprare di ogni titolo, al prezzo di oggi, per il totale che vuoi investire">Quante quote comprare…</button></div><span class="muted" id="prezzial"></span></div>
+    <div class="sec-head"><h2><span class="t-pc">Composizione</span><span class="t-tel">Operazioni</span><button type="button" class="info" data-i="c_classi" aria-label="Spiegazione">i</button></h2><div class="azioni" id="comp-azioni" style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn small" id="imp-modtit" type="button" hidden title="Togli titoli, cambia i pesi o aggiungine con l'ISIN; poi salva come nuova versione o come nuovo portafoglio">Modifica portafoglio…</button><button class="btn sec small" id="imp-annprop" type="button" hidden disabled title="Nessuna proposta attiva">Annulla proposte</button><button class="btn small" id="imp-ordini" type="button" hidden title="Quante quote comprare di ogni titolo, al prezzo di oggi, per il totale che vuoi investire">Quante quote comprare…</button></div><span class="muted" id="prezzial"></span></div>
     <div class="panel" id="invest" style="display:none" hidden>
       <label>Valore totale dell'investimento (€)<input type="number" id="imp" min="0" step="100" inputmode="decimal"></label>
       <p class="muted" id="imp-n"></p>
@@ -1018,6 +1048,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
       <div class="scheda" role="group" aria-roledescription="scheda" data-nome="Peso dei titoli" data-i="t_peso"><h3>Peso dei titoli</h3><ul class="righe" id="e-pesi"></ul></div>
     </div>
     <div class="puntini" aria-label="Schede della composizione"></div>
+    <div class="compo-torta solo-tel" id="compo-torta"></div>
     <p class="muted solo-stampa" style="max-width:80ch" id="nota-comp">Ogni valore è una quota del portafoglio intero, calcolata sui pesi attuali (o sul piano, se non hai inserito acquisti) guardando dentro ai fondi, con le composizioni pubblicate. Per i titoli sono considerati i primi dieci di ogni fondo.</p>
   </section>
 
@@ -1053,9 +1084,9 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
   <section class="altro solo-schermo" id="s-altro" data-v="altro" data-vpc="" aria-labelledby="t-altro">
     <div class="testa"><h2 id="t-altro">Altro</h2></div>
     <ul class="lista-v">
+      <li><button type="button" data-vai="frontiera">Frontiera efficiente<small>Rischio e rendimento atteso, distanza dalla curva</small></button></li>
       <li><button type="button" data-vai="indicatori">Indicatori<small>Risultato, rendimento storico, costo, diversificazione</small></button></li>
       <li><button type="button" data-vai="storico">Storico del portafoglio<small>Valore, perdite dal massimo, anni</small></button></li>
-      <li><button type="button" data-vai="posizioni">Tabella completa e operazioni<small>Investito, valore, rendita di ogni titolo</small></button></li>
       <li><button type="button" data-vai="anagrafica">Anagrafica dei fondi<small>Emittente, costo, patrimonio, replica</small></button></li>
       <li><button type="button" data-vai="storico-titoli">Storico di ciascun titolo<small>Prezzo di ogni fondo nel periodo</small></button></li>
     </ul>
@@ -1066,9 +1097,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
 <nav class="nav-mob" aria-label="Viste">
   <button type="button" data-vai="panoramica"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 17l5-5 4 3 8-8"/><path d="M3 21h18"/></svg>Panoramica</button>
   <button type="button" data-vai="titoli"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Titoli</button>
-  <button type="button" id="op-mob" hidden aria-label="Operazioni: acquisti, vendite e titoli"><span class="piu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button>
-  <button type="button" data-vai="frontiera"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 20V4M4 20h16"/><path d="M7 17c2-7 6-10 12-11"/><circle cx="13" cy="14" r="1.6"/></svg>Frontiera</button>
-  <button type="button" data-vai="pesi" aria-label="Pesi e composizione"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h6"/></svg>Pesi</button>
+  <button type="button" data-vai="pesi" aria-label="Composizione"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5H12z"/><path d="M15 3.9A8.5 8.5 0 0 1 20.1 9H15z"/></svg>Composizione</button>
+  <button type="button" data-vai="posizioni" aria-label="Operazioni: tabella completa, acquisti e vendite"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 8h15M15.5 4.5L19 8l-3.5 3.5"/><path d="M20 16H5M8.5 12.5L5 16l3.5 3.5"/></svg>Operazioni</button>
   <button type="button" data-vai="altro"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>Altro</button>
 </nav>
 </div>
@@ -1270,7 +1300,7 @@ const INFO = {
   g_gm: { t: "Guadagno rispetto al minimo precedente", d: "Quanto il valore è salito dal minimo toccato fino a quel giorno.", l: "Mostra la forza delle risalite dopo i cali.", v: "Dopo una crisi gravi le risalite possono superare il +50%." },
   c_classi: { t: "Composizione", d: "Come è ripartito il capitale tra azioni, obbligazioni, materie prime (oro) e altro, e i titoli con quote, costo e rendita.", l: "La barra in alto mostra le classi; la tabella i singoli titoli.", v: "Prudente 20–30% azioni; bilanciato 40–60%; dinamico 70–90%." },
   c_dentro: { t: "Dentro il portafoglio", d: "Cosa c'è davvero dentro i fondi: tipi, aree geografiche, settori, valute e titoli principali.", l: "Due fondi diversi possono contenere gli stessi titoli: qui lo vedi sommando tutto.", v: "Confronta con il mondo azionario: USA 62–65%, Europa 15%, Giappone 5–6%, emergenti 10–11%." },
-  c_ripart: { t: "Azioni, obbligazioni e altro", d: "Quota del portafoglio nei fondi azionari, in quelli obbligazionari e nel resto (oro, materie prime e altri fondi), calcolata sui pesi attuali o sul piano se non hai inserito acquisti.", l: "È la stessa ripartizione della barra nella vista Pesi; le schede seguenti guardano dentro ai fondi.", v: "Prudente 20–30% azioni; bilanciato 40–60%; dinamico 70–90%." },
+  c_ripart: { t: "Azioni, obbligazioni e altro", d: "Quota del portafoglio nei fondi azionari, in quelli obbligazionari e nel resto (oro, materie prime e altri fondi), calcolata sui pesi attuali o sul piano se non hai inserito acquisti.", l: "Sul telefono è anche la barra sotto il valore, in Panoramica; le schede seguenti guardano dentro ai fondi.", v: "Prudente 20–30% azioni; bilanciato 40–60%; dinamico 70–90%." },
   c_tipo: { t: "Tipo di investimento", d: "Ripartizione per tipo di fondo: azioni, obbligazioni (Stato, aziende), oro.", l: "Il numero al centro è la quota azionaria.", v: "Dinamico 70–90% azioni." },
   c_aree: { t: "Area geografica", d: "Dove sono le attività che possiedi, vedendo dentro i fondi.", l: "Non è dove ha sede il fondo ma dove operano le società.", v: "Mondo azionario: USA 62–65%, Europa 15%, Giappone 5–6%, emergenti 10–11%." },
   c_settori: { t: "Settori", d: "Ripartizione della parte azionaria per settore economico.", l: "Aiuta a vedere concentrazioni nascoste, per esempio la tecnologia negli ETF mondiali.", v: "Nel mondo: tecnologia ~25%, finanza ~16%, industria ~11%, salute ~10%." },
@@ -1861,7 +1891,9 @@ function disegnaMix() {  // composizione: una scheda del carosello per ogni ripa
     const ul = $(id), box = ul.parentElement; box.dataset.nota = nota; rows = rows.filter((r) => r[1] >= 0.0005);
     if (!rows.length) { ul.innerHTML = '<li class="vuoto">Nessun dato per questo portafoglio.</li>'; return; }
     const mx = Math.max(...rows.map((r) => r[1]));
-    ul.innerHTML = rows.map(([n, v, c]) => `<li><span title="${esc(n)}">${esc(n)}</span><span>${pct(v)}</span><div class="barra" aria-hidden="true"><i style="width:${Math.max((v / mx) * 100, 0.8).toFixed(1)}%;--c:${c || (String(n).startsWith("Oro") ? "var(--oro)" : col)}"></i></div></li>`).join("");
+    const cp = coloriTorta(rows.map(([n, , c]) => [n, c || (String(n).startsWith("Oro") ? "var(--oro)" : null)]));
+    ul.innerHTML = rows.map(([n, v, c], j) => `<li><span title="${esc(n)}">${esc(n)}</span><span>${pct(v)}</span><div class="barra" aria-hidden="true"><i style="width:${Math.max((v / mx) * 100, 0.8).toFixed(1)}%;--c:${c || (String(n).startsWith("Oro") ? "var(--oro)" : col)};--cp:${cp[j]}"></i></div></li>`).join("");
+    ul.torta = { parti: rows.map(([n, v], j) => ({ n, x: v, col: cp[j] })) };
   };
   scheda("#p-tipo", norm(ord(M.tipo).map(([k, v]) => [k, v, TIPO_COL[k]])), base, "var(--c1)");
   scheda("#p-aree", norm(ord(M.aree).map(([k, v]) => [k, v, AREA_COL[k]])), base, "var(--c1)");
@@ -1872,6 +1904,7 @@ function disegnaMix() {  // composizione: una scheda del carosello per ogni ripa
   scheda("#e-obbl", M.obb, pct(M.obq, 0) + " del portafoglio", "var(--c3)");
   scheda("#e-pesi", F.map((f, i) => [f.name, WCUR[i], COLR[f.ruolo]]).sort((a, b) => b[1] - a[1]), VAL > 0 ? "Sul valore attuale" : "Pesi del piano", "var(--c1)");
   if (CARO.compo) CARO.compo.aggiorna();
+  if (typeof disegnaTortaCompo === "function") disegnaTortaCompo();
 }
 
 /* ---------- riepilogo, posizioni, tabella ---------- */
@@ -2872,7 +2905,7 @@ const PCQ = matchMedia("(min-width: 1100px)"), RIDOTTO = matchMedia("(prefers-re
 const VISTE_PC = ["panoramica", "titoli", "storico", "frontiera", "fondi"];
 const VERSO_PC = { pesi: "panoramica", altro: "panoramica", indicatori: "storico", posizioni: "titoli", anagrafica: "fondi", "storico-titoli": "fondi" };  // una vista del telefono, sul PC
 const VERSO_TEL = { fondi: "anagrafica" };
-const SOTTO_ALTRO = ["indicatori", "storico", "posizioni", "anagrafica", "storico-titoli"];  // sul telefono si aprono dalla vista «Altro»
+const SOTTO_ALTRO = ["indicatori", "storico", "frontiera", "anagrafica", "storico-titoli"];  // sul telefono si aprono dalla vista «Altro» (la frontiera anche dal grafico in panoramica)
 let VISTA = "panoramica"; try { VISTA = sessionStorage.getItem("mm:vista") || VISTA; } catch (e) {}
 const meno = (s) => String(s).replace(/-/g, "−");  // vero segno meno nei numeri nuovi
 const freccia = (v) => (v > 0.00005 ? "▲ " : v < -0.00005 ? "▼ " : "");
@@ -2897,9 +2930,59 @@ document.addEventListener("click", (e) => {
   const c = e.target.closest("[data-click]"); if (c) { const b = $(c.dataset.click); if (b) b.click(); }
 });
 PCQ.addEventListener("change", () => mostraVista(VISTA));
+new MutationObserver(() => {
+  if (PCQ.matches) return; const t = $("#front-mini text[transform]"), box = $("#front-mini");
+  if (t && box.clientHeight < 230) t.textContent = box.clientHeight < 175 ? "Rendimento" : "Rendimento atteso";
+}).observe($("#front-mini"), { childList: true });
+$("#front-mini").addEventListener("click", (e) => { if (PCQ.matches) return; e.stopPropagation(); transizione(() => mostraVista("frontiera")); }, true);
 /* sul telefono le viste che si aprono da «Altro» hanno il ritorno */
 SOTTO_ALTRO.forEach((k) => { const s = $$("#cont > section[data-v]").find((x) => x.dataset.v.split(" ").includes(k)); if (!s) return; const h = s.querySelector(".testa, .sec-head"); if (h && !h.querySelector(".indietro")) h.insertAdjacentHTML("afterbegin", '<button type="button" class="indietro solo-tel" data-vai="altro" aria-label="Torna a Altro"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg>Altro</button>'); });
 
+/* ciambella: corona piena con piccoli spazi di larghezza costante tra le parti (i valori delle parti sono relativi al loro totale) */
+function fetteCiambella(vis, R = 100, r = 66) {
+  const g = vis.length > 1 ? 4 : 0, tot = sum(vis.map((q) => q.x));
+  const pt = (t, k) => `${(Math.sin(t) * k).toFixed(2)} ${(-Math.cos(t) * k).toFixed(2)}`;
+  let a = 0;
+  return vis.map((p) => { const t0 = a * 2 * Math.PI, t1 = (a += p.x / tot) * 2 * Math.PI;
+    if (t1 - t0 > 2 * Math.PI - 1e-6) return `<path d="M0 ${-R}A${R} ${R} 0 1 1 0 ${R}A${R} ${R} 0 1 1 0 ${-R}ZM0 ${-r}A${r} ${r} 0 1 0 0 ${r}A${r} ${r} 0 1 0 0 ${-r}Z" fill="${p.col}" fill-rule="evenodd"/>`;
+    const o0 = t0 + g / 2 / R, o1 = t1 - g / 2 / R, i0 = t0 + g / 2 / r, i1 = t1 - g / 2 / r;
+    if (i1 <= i0) return "";  // parte troppo piccola per avere uno spessore visibile: resta in legenda
+    return `<path d="M${pt(o0, R)}A${R} ${R} 0 ${o1 - o0 > Math.PI ? 1 : 0} 1 ${pt(o1, R)}L${pt(i1, r)}A${r} ${r} 0 ${i1 - i0 > Math.PI ? 1 : 0} 0 ${pt(i0, r)}Z" fill="${p.col}"/>`; }).join("");
+}
+/* colori della torta di una scheda: quello della voce se è libero, altrimenti il primo libero di --c1…--c7; «Altro», «Altri…» e le voci oltre la settima in --c8 */
+function coloriTorta(voci) {
+  const serie = [1, 2, 3, 4, 5, 6, 7].map((k) => `var(--c${k})`), usati = new Set();
+  const resto = (n) => /^(Altr[oie]|Non disponibile)\b/.test(String(n));
+  return voci.map(([n, c]) => {
+    if (resto(n) && (!c || c === "var(--c8)")) return "var(--c8)";
+    if (c && c !== "var(--c8)" && !usati.has(c)) { usati.add(c); return c; }
+    const lib = serie.find((x) => !usati.has(x)); if (!lib) return "var(--c8)";
+    usati.add(lib); return lib;
+  });
+}
+/* telefono e tablet: sotto la scheda attiva della composizione, la sua torta (stessi colori delle barre); sul PC non c'è */
+function disegnaTortaCompo(i) {
+  const box = $("#compo-torta"); if (!box) return;
+  if (PCQ.matches || VUOTO) { box.innerHTML = ""; return; }
+  const schede = $$("#schede > .scheda"), s = schede[i ?? +(box.dataset.k || 0)]; if (!s) return;
+  box.dataset.k = schede.indexOf(s);
+  const d = (s.querySelector(".righe, .torta-c") || {}).torta, vis = d ? d.parti.filter((p) => p.x > 0.0005) : [];
+  if (!vis.length) { box.innerHTML = ""; box.hidden = true; return; }
+  /* la torta sta nello spazio che la lista della scheda lascia libero (righe di almeno 38px), almeno 118px; il disegno resta entro 260px */
+  const track = $("#schede"), libero = track.clientHeight + (box.hidden ? 0 : box.offsetHeight), voci = s.querySelectorAll(".righe > li, .torta-leg > li").length;
+  box.hidden = false;
+  const leg = s.querySelector(".torta-leg"), serve = Math.max(voci * 38, leg ? leg.offsetHeight + 16 : 0);
+  if (libero > 0) box.style.height = Math.round(Math.max(118, libero - serve - 12)) + "px";
+  const tot = sum(vis.map((p) => p.x)), parziale = !d.centro && tot < 0.995;  // voci che non fanno il 100%: il resto del portafoglio è una fetta neutra
+  const parti = parziale ? vis.concat([{ n: "Resto del portafoglio", x: 1 - tot, col: "var(--resto)" }]) : vis;
+  const corto = (t) => (t.length > 17 ? t.slice(0, 16).trimEnd() + "…" : t);
+  const [x, et] = d.centro || (parziale ? [tot, "del portafoglio"] : [vis[0].x, corto(vis[0].n)]);
+  const [ci, cd] = nf(x * 100, 1).split(",");
+  const sintesi = s.dataset.nome + ": " + vis.map((p) => p.n + " " + pct(p.x, 1)).join(", ") + (parziale ? ", resto del portafoglio " + pct(1 - tot, 1) : "");
+  box.innerHTML = `<svg class="torta-g" viewBox="-102 -102 204 204" role="img" aria-label="${esc(sintesi)}">${fetteCiambella(parti)}
+    <text class="torta-m" text-anchor="middle" y="6" style="font-size:34px">${ci}<tspan style="font-size:22px">${cd != null ? "," + cd : ""}%</tspan></text>
+    <text class="torta-ml" text-anchor="middle" y="30" style="font-size:14px">${esc(et)}</text></svg>`;
+}
 /* azioni, obbligazioni e altro: barra sotto la testata (telefono e tablet), ciambella come prima scheda della composizione */
 function treClassi(w) {
   const c = perClasse(w), oro = c["Materie prime"], resto = c.Altro;
@@ -2916,21 +2999,15 @@ function disegnaClassiHome() {
     <ul class="cl-leg" style="--n:${vis.length || 1}">${vis.map((p) => `<li title="${tit(p)}"><span class="cl-n"><i style="--c:${p.col}"></i>${p.n}</span><b class="num">${pct(p.x, 1)}</b></li>`).join("")}</ul>`;
   const box = $("#p-classi"); if (!box) return;
   box.parentElement.dataset.nota = nota;
-  if (!vis.length) { box.innerHTML = '<p class="muted">Nessun dato per questo portafoglio.</p>'; return; }
-  /* ciambella: corona piena con piccoli spazi di larghezza costante tra le parti; al centro la quota in azioni */
-  const R = 100, r = 66, g = vis.length > 1 ? 4 : 0, tot = sum(vis.map((q) => q.x));
-  const pt = (t, k) => `${(Math.sin(t) * k).toFixed(2)} ${(-Math.cos(t) * k).toFixed(2)}`;
-  let a = 0;
-  const fette = vis.map((p) => { const t0 = a * 2 * Math.PI, t1 = (a += p.x / tot) * 2 * Math.PI;
-    if (t1 - t0 > 2 * Math.PI - 1e-6) return `<path d="M0 ${-R}A${R} ${R} 0 1 1 0 ${R}A${R} ${R} 0 1 1 0 ${-R}ZM0 ${-r}A${r} ${r} 0 1 0 0 ${r}A${r} ${r} 0 1 0 0 ${-r}Z" fill="${p.col}" fill-rule="evenodd"/>`;
-    const o0 = t0 + g / 2 / R, o1 = t1 - g / 2 / R, i0 = t0 + g / 2 / r, i1 = t1 - g / 2 / r;
-    if (i1 <= i0) return "";  // parte troppo piccola per avere uno spessore visibile: resta in legenda
-    return `<path d="M${pt(o0, R)}A${R} ${R} 0 ${o1 - o0 > Math.PI ? 1 : 0} 1 ${pt(o1, R)}L${pt(i1, r)}A${r} ${r} 0 ${i1 - i0 > Math.PI ? 1 : 0} 0 ${pt(i0, r)}Z" fill="${p.col}"/>`; }).join("");
+  if (!vis.length) { box.innerHTML = '<p class="muted">Nessun dato per questo portafoglio.</p>'; box.torta = null; disegnaTortaCompo(); return; }
+  const fette = fetteCiambella(vis);
   const az = parti[0], [ci, cd] = nf(az.x * 100, 1).split(",");
+  box.torta = { parti: vis, centro: [az.x, "in azioni"] };
   box.innerHTML = `<svg class="torta-g" viewBox="-102 -102 204 204" role="img" aria-label="${esc(sintesi)}">${fette}
     <text class="torta-m" text-anchor="middle" y="6" style="font-size:34px">${ci}<tspan style="font-size:22px">${cd != null ? "," + cd : ""}%</tspan></text>
     <text class="torta-ml" text-anchor="middle" y="30" style="font-size:14px">in azioni</text></svg>
     <ul class="torta-leg">${parti.map((p) => `<li class="${p.x > 0.0005 ? "" : "zero"}"><span class="cl-n"><i style="--c:${p.col}"></i>${p.n}</span><b class="num">${pct(p.x, 1)}</b><span class="cl-e num">${VAL > 0 ? eur(p.x * VAL) : ""}</span>${p.det ? `<span class="cl-d">${esc(p.det[0].toUpperCase() + p.det.slice(1))}</span>` : ""}</li>`).join("")}</ul>`;
+  disegnaTortaCompo();
 }
 /* ---------- carosello: schede a scorrimento (scroll-snap) con puntini, frecce e tastiera ---------- */
 const CARO = {};
@@ -2968,6 +3045,7 @@ function carosello(sez, onPagina) {
 CARO.compo = carosello($("#s-compo"), (i) => {  // nome e nota della ripartizione nell'intestazione, con la sua spiegazione
   const s = $$("#schede > .scheda")[i]; if (!s) return;
   $("#compo-nome").innerHTML = esc(s.dataset.nome) + inf(s.dataset.i); $("#compo-nota").textContent = s.dataset.nota || "";
+  disegnaTortaCompo(i);
 });
 CARO.ana = carosello($("#s-ana")); CARO.fondi = carosello($("#s-fondi"));
 $("#ana").addEventListener("focusin", e => {
@@ -3133,8 +3211,8 @@ function mirinoAH(i) {
 { const m = $("#menu"), b = $("#menu-b");
   if (!("popover" in HTMLElement.prototype)) { m.removeAttribute("popover"); b.addEventListener("click", (e) => { e.stopPropagation(); m.classList.toggle("aperto"); }); document.addEventListener("click", (e) => { if (!m.contains(e.target)) m.classList.remove("aperto"); }); }
   m.addEventListener("click", (e) => { if (e.target.closest("button")) { if (m.hidePopover && m.matches(":popover-open")) m.hidePopover(); m.classList.remove("aperto"); } }); }
-{ const op = () => $("#imp-modtit").click(), sinc = () => { const no = $("#imp-modtit").hidden; $("#op-pc").hidden = $("#op-mob").hidden = no; };
-  $("#op-pc").onclick = $("#op-mob").onclick = op; new MutationObserver(sinc).observe($("#imp-modtit"), { attributes: true, attributeFilter: ["hidden"] }); sinc(); }
+{ const op = () => $("#imp-modtit").click(), sinc = () => { const no = $("#imp-modtit").hidden; $("#op-pc").hidden = no; };
+  $("#op-pc").onclick = op; new MutationObserver(sinc).observe($("#imp-modtit"), { attributes: true, attributeFilter: ["hidden"] }); sinc(); }
 { const c = $("#cvd"); let on = false; try { on = localStorage.getItem("mm:cvd") === "1"; } catch (e) {}
   const metti = (v) => { document.documentElement.toggleAttribute("data-cvd", v); c.checked = v; }; metti(on);
   c.addEventListener("change", () => { metti(c.checked); try { localStorage.setItem("mm:cvd", c.checked ? "1" : "0"); } catch (e) {} }); }
