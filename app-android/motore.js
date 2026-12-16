@@ -53,9 +53,22 @@
     return "{\n" + r.join(",\n") + "\n}\n";
   }
   let ultimoSpecchio = null;
+  // «mm:visti»: i portafogli che l'app sa essere nella cartella. Se uno di questi sparisce dalla cartella, l'hai cancellato tu (per esempio da Google Drive)
+  // e va tolto anche dall'app e dal widget; quelli mai arrivati nella cartella invece ci vengono scritti.
+  const visti = () => { const v = leggiLS("mm:visti"); return Array.isArray(v) ? new Set(v) : null; };
+  const segnaVisti = (s) => scriviLS("mm:visti", [...s].filter((f) => FILE_PF.test(f)).sort());
+  function aggiornaVisti(op) {
+    const v = visti() || new Set();
+    (op.write || []).forEach((w) => v.add(w.name)); (op.trash || []).forEach((n) => v.delete(n)); (op.remove || []).forEach((n) => v.delete(n));
+    segnaVisti(v);
+  }
   function rispecchia(op) {  // ciò che cambia nella memoria dell'app si riflette nella cartella scelta
     const F = cartellaAttiva() && plug("MyMoneyFolder"); if (!F) return;
-    ultimoSpecchio = F.apply(op).then(() => null, (e) => e || new Error("errore sconosciuto"));
+    ultimoSpecchio = F.apply(op).then(() => { aggiornaVisti(op); return null; }, (e) => e || new Error("errore sconosciuto"));
+  }
+  function togliDallApp(f) {  // cancellato fuori dall'app: esce dall'elenco e dal widget, ma una copia resta in «mm:tolto:» per sicurezza
+    const d = LS.getItem("mm:pf:" + f); if (d) LS.setItem("mm:tolto:" + f, d);
+    LS.removeItem("mm:pf:" + f);
   }
   async function specchioOk() {  // attende la scrittura nella cartella; se non riesce lo dice (il portafoglio resta nell'app e al prossimo avvio viene riportato nella cartella)
     const p = ultimoSpecchio; ultimoSpecchio = null; if (!p) return;
@@ -67,22 +80,30 @@
   async function sincronizza(opz) {  // all'avvio: i portafogli della cartella diventano quelli dell'app; una cartella vuota riceve quelli dell'app. opz: {drive, cambio} quando la cartella è appena stata scelta
     const F = plug("MyMoneyFolder"); if (!F) return; opz = opz || {};
     let i; try { i = await F.info(); } catch (e) { return; }
-    if (!i || !i.uri) { LS.removeItem("mm:cartella"); return; }
+    if (!i || !i.uri) { LS.removeItem("mm:cartella"); LS.removeItem("mm:visti"); return; }
     const prima = cartellaAttiva(); scriviLS("mm:cartella", { label: i.label || "cartella", drive: opz.drive != null ? !!opz.drive : !!(prima && prima.drive) });
     let l; try { l = await F.list(); } catch (e) { return; }  // cartella non raggiungibile: restano i portafogli già nell'app
     const nella = (l.files || []).filter((f) => FILE_PF.test(f.name));
-    if (!nella.length) { try { await F.apply({ write: [...files().map(scriviFile), { name: "schema.json", text: SEED.schema || "{}" }] }); } catch (e) {} return; }
     const inCartella = new Set(nella.map((f) => f.name));
+    const giaVisti = opz.cambio ? null : visti();  // cartella appena scelta, o prima volta con questa versione: nessuna cancellazione da riconoscere
+    if (giaVisti) files().filter((f) => giaVisti.has(f) && !inCartella.has(f)).forEach(togliDallApp);  // erano nella cartella e non ci sono più: cancellati da te
+    if (!nella.length) {  // cartella vuota: riceve i portafogli dell'app (quelli cancellati dalla cartella sono già stati tolti)
+      const tutti = files();
+      try { await F.apply({ write: [...tutti.map(scriviFile), { name: "schema.json", text: SEED.schema || "{}" }] }); segnaVisti(tutti); } catch (e) { segnaVisti([]); }
+      return;
+    }
     if (opz.cambio) files().filter((f) => !inCartella.has(f)).forEach((f) => LS.removeItem("mm:pf:" + f));  // da una cartella a un'altra: una sola cartella, quelli della precedente non si mescolano
     const soloApp = files().filter((f) => !inCartella.has(f));  // creati nell'app e non ancora arrivati nella cartella: non vanno persi
     files().filter((f) => inCartella.has(f)).forEach((f) => LS.removeItem("mm:pf:" + f));
     nella.forEach((f) => { try { const d = JSON.parse(f.text); if (d && Array.isArray(d.titoli)) { delete d.$schema; scriviLS("mm:pf:" + f.name, d); } } catch (e) {} });
-    if (soloApp.length) { try { await F.apply({ write: soloApp.map(scriviFile) }); } catch (e) { console.error("portafogli non scritti nella cartella:", e && e.message); } }
+    const ora = new Set(inCartella);
+    if (soloApp.length) { try { await F.apply({ write: soloApp.map(scriviFile) }); soloApp.forEach((f) => ora.add(f)); } catch (e) { console.error("portafogli non scritti nella cartella:", e && e.message); } }
+    segnaVisti(ora);
   }
   async function cartellaApi(r) {  // risposta di /api/cartella
     const F = plug("MyMoneyFolder"); if (!F) return null;
     if (r && r.azione) {
-      if (r.azione === "reset") { try { await F.forget(); } catch (e) {} LS.removeItem("mm:cartella"); }
+      if (r.azione === "reset") { try { await F.forget(); } catch (e) {} LS.removeItem("mm:cartella"); LS.removeItem("mm:visti"); }
       else { const cambio = !!cartellaAttiva(); let i = {}; try { i = await F.pick({ drive: r.azione === "drive" }); } catch (e) { throw Err("Selezione della cartella non riuscita: " + (e && e.message)); } if (i && i.uri) await sincronizza({ drive: r.azione === "drive", cambio }); }
     }
     const c = cartellaAttiva();
