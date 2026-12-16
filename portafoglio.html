@@ -1238,9 +1238,9 @@ const eur = (v, d = 0) => nf(v, d) + " €", pct = (v, d = 1) => nf(v * 100, d) 
 /* ---------- «i»: spiegazione di ogni dato importante (descrizione, come si legge, valori tipici) ---------- */
 const INFO = {
   k_valore: { t: "Valore attuale", d: "Quanto vale oggi quello che possiedi davvero: quote × ultimo prezzo di ciascun titolo.", l: "Confrontalo con «Investito»: la differenza è il risultato non ancora realizzato. Senza acquisti inseriti mostra il valore del piano.", v: "Dipende dal capitale: non esiste un valore «giusto»." },
-  k_investito: { t: "Investito", d: "Il capitale ancora investito: costo delle quote che hai, al prezzo medio d'acquisto. Le vendite lo riducono.", l: "Gli acquisti solo pianificati («da investire») non contano qui finché non li esegui.", v: "Serve come base per il risultato in %." },
-  k_risultato: { t: "Risultato", d: "Valore meno costo residuo, più il risultato delle vendite e i proventi lordi stimati alla data di stacco. La percentuale è sull’investito, cioè sui versamenti netti: acquisti meno incassi delle vendite e proventi lordi stimati (la linea tratteggiata del grafico Andamento). L’XIRR annualizza i flussi datati, inclusi i proventi stimati. Non tiene conto delle ritenute del broker.", l: "In euro e in percentuale sui versamenti netti. Il rendimento annuo ha senso solo dopo qualche mese.", v: "Su 1–2 anni da −10% a +15% è normale per un portafoglio misto: non giudicare prima di 3–5 anni." },
-  k_ren: { t: "Rendimento sull’investito", d: "Quanto hai guadagnato o perso rispetto ai soldi che hai messo davvero: valore di oggi meno versamenti netti, diviso i versamenti netti. I versamenti netti sono gli acquisti meno gli incassi delle vendite e i proventi lordi stimati: è la linea tratteggiata «Versamenti netti» del grafico Andamento.", l: "Sotto il numero vedi il risultato in euro e la base. La freccia confronta con un mese fa, in punti percentuali. Se hai ritirato più di quanto hai versato la base è zero o negativa e la percentuale non si calcola (n.d.): conta il risultato in euro.", v: "Non dice quanto in fretta: per confrontare periodi diversi guarda il rendimento annuo (XIRR). Su 1–2 anni da −10% a +15% è normale per un portafoglio misto." },
+  k_investito: { t: "Costo residuo", d: "Quanto sono costate le quote che hai ancora, al prezzo medio d'acquisto. Le vendite lo riducono del costo delle quote vendute, non dell'incasso. Non è l'investito della panoramica: quello sono i versamenti netti (acquisti meno incassi delle vendite). Se hai venduto in guadagno, il costo residuo è più alto dei versamenti netti.", l: "Gli acquisti solo pianificati («da investire») non contano qui finché non li esegui.", v: "Serve come base per il risultato dei singoli titoli nella tabella Titoli." },
+  k_risultato: { t: "Risultato", d: "Valore meno versamenti netti, più i proventi lordi stimati alla data di stacco. I versamenti netti sono gli acquisti meno gli incassi delle vendite (la linea tratteggiata del grafico Andamento): i proventi non li riducono, sono contati nel guadagno. La percentuale è su questa base, l’investito. L’XIRR annualizza i flussi datati, inclusi i proventi stimati. Non tiene conto delle ritenute del broker.", l: "In euro e in percentuale sui versamenti netti. Il rendimento annuo ha senso solo dopo qualche mese.", v: "Su 1–2 anni da −10% a +15% è normale per un portafoglio misto: non giudicare prima di 3–5 anni." },
+  k_ren: { t: "Rendimento sull’investito", d: "Quanto hai guadagnato o perso rispetto ai soldi che hai messo davvero: valore di oggi più proventi lordi stimati, meno versamenti netti, diviso i versamenti netti. I versamenti netti sono gli acquisti meno gli incassi delle vendite: è la linea tratteggiata «Versamenti netti» del grafico Andamento e la casella «Investito». I proventi lordi stimati non riducono la base: sono contati nel guadagno.", l: "Sotto il numero vedi il risultato in euro e la base. La freccia confronta con un mese fa, in punti percentuali. Se hai ritirato più di quanto hai versato la base è zero o negativa e la percentuale non si calcola (n.d.): conta il risultato in euro.", v: "Non dice quanto in fretta: per confrontare periodi diversi guarda il rendimento annuo (XIRR). Su 1–2 anni da −10% a +15% è normale per un portafoglio misto." },
   k_strategia: { t: "Rendita strategia", d: "Se avessi messo 1 € su ogni titolo ancora aperto il giorno del suo primo acquisto, quanto guadagneresti oggi in media.", l: "Misura la qualità delle scelte dei titoli, non il tempismo né i pesi. Più è alta, meglio sono andati i titoli scelti.", v: "Confrontala con il rendimento storico: se è molto più bassa, hai scelto titoli che sono andati peggio del resto." },
   k_rend: { t: "Rendimento annuo storico", d: "Rendimento composto sugli anni effettivi, con pesi costanti e proventi lordi stimati reinvestiti. Volatilità e Sharpe usano rendimenti a cinque sedute annualizzati su 252 sedute.", l: "È una ricostruzione del passato, non una previsione: più la finestra è corta, più dipende dal periodo.", v: "Azioni mondiali 6–9% l'anno su 10+ anni, obbligazioni 2–4%, oro 3–8%. Sopra il 12% su 3–5 anni è quasi sempre merito del periodo." },
   k_dd: { t: "Perdita massima", d: "La discesa più grande dal massimo precedente al minimo successivo nel periodo osservato (drawdown).", l: "Chiediti: sopporterei di vedere il capitale scendere di questa percentuale senza vendere?", v: "Obbligazionario −5/−10%; misto −10/−20%; azionario −25/−35%; nelle crisi gravi −40/−55%." },
@@ -1301,7 +1301,7 @@ const INFO = {
   q_emittente: { t: "Emittente e rating", d: "Chi gestisce il fondo e dove è domiciliato. Il rating dell'emittente non è nei dati dell'app.", l: "Per un ETF UCITS fisico le attività sono separate dal patrimonio dell'emittente, quindi il suo rating conta poco. Conta per gli ETF sintetici (banca dello swap) e per gli ETC (l'emittente risponde del titolo).", v: "Emittenti come Amundi, iShares, Xtrackers, Vanguard sono grandi gruppi; per ETC e sintetici guarda la solidità della controparte." },
   f_curva: { t: "Frontiera", d: "La curva dei portafogli efficienti: massimo rendimento per ogni livello di rischio.", l: "Più in alto a sinistra è meglio.", v: "—" },
 };
-const KINFO = { "Valore del piano": "k_valore", "Valore attuale": "k_valore", Investito: "k_investito", Risultato: "k_risultato", "Rendita strategia": "k_strategia", "Rendimento storico": "k_rend", "Perdita massima": "k_dd", "Costo annuo": "k_costo", Diversificazione: "k_divers" };
+const KINFO = { "Valore del piano": "k_valore", "Valore attuale": "k_valore", "Costo residuo": "k_investito", Risultato: "k_risultato", "Rendita strategia": "k_strategia", "Rendimento storico": "k_rend", "Perdita massima": "k_dd", "Costo annuo": "k_costo", Diversificazione: "k_divers" };
 const inf = (k) => (INFO[k] ? `<button type="button" class="info" data-i="${k}" aria-label="Spiegazione: ${esc(INFO[k].t)}">i</button>` : "");
 let INFOB = null;
 function chiudiInfo() { const p = document.getElementById("infopop"); if (p) p.hidden = true; INFOB = null; }
@@ -1598,20 +1598,21 @@ function serieUtente() {
     variazioni[x.i][x.t] += q;
     flussi[x.t] += q * x.pr;
   }
-  for (const p of POS) for (const c of p.cedole) flussi[c.t] -= c.v;
-  const quote = F.map(() => 0);
+  const cedole = Array(DATES.length).fill(0);  // i proventi non toccano i versamenti: servono solo alla variazione del giorno
+  for (const p of POS) for (const c of p.cedole) cedole[c.t] += c.v;
+  const quote = F.map(() => 0), ced = [];
   let netto = 0;
   for (let t = i0; t < DATES.length; t++) {
     netto += flussi[t];
-    inv.push(netto);
+    inv.push(netto); ced.push(cedole[t]);
     val.push(sum(quote.map((q,i) => (quote[i] += variazioni[i][t]) * PX[i][t])));
   }
-  return { i0, val, inv };
+  return { i0, val, inv, ced };
 }
 function variazioneOggi(su) {
   if (!su) return null;
   const v = su.val.at(-1), prima = su.val.at(-2) || 0;
-  const flusso = su.inv.at(-1) - (su.inv.at(-2) || 0);
+  const flusso = su.inv.at(-1) - (su.inv.at(-2) || 0) - (su.ced.at(-1) || 0);  // un provento incassato oggi è guadagno
   const utile = v - prima - flusso, base = prima + Math.max(0, flusso);
   return { utile, rendimento: base > 0 ? utile / base : null };
 }
@@ -1880,7 +1881,7 @@ function disegnaKpi() {
   const sdv = COV.map((r, i) => Math.sqrt(r[i])), vp = Math.sqrt(sum(WCUR.map((x, i) => sum(WCUR.map((y, j) => x * y * COV[i][j]))))), dr = vp ? sum(WCUR.map((x, i) => x * sdv[i])) / vp : 1, neff = 1 / sum(WCUR.map((x) => x * x));
   const storico = "dal " + dataIt(DATES[0]);
   $("#kpi").innerHTML = [[hasPos ? "Valore attuale" : "Valore del piano", hasPos ? eur(VAL) : eur(planVal), hasPos ? "oggi, ai prezzi del " + dataIt(last) : "del piano ai prezzi di oggi · nessun acquisto inserito"],
-    ["Investito", hasPos ? eur(INV) : "—", "Costo residuo"],
+    ["Costo residuo", hasPos ? eur(INV) : "—", "quote in portafoglio al prezzo medio"],
     ["Risultato", hasPos ? `<span class="${cls(pl)}">${sgnE(pl)}</span>` : "—", hasPos ? (ren == null ? "investito netto " + eur(vn) : `<span class="${cls(pl)}">${sgn(ren, 2)}</span> sull'investito (${eur(vn)})`) + (PROVENTI ? ` · proventi lordi stimati ${eur(PROVENTI, 2)}` : "") + (REAL !== 0 ? ` · realizzato ${sgnE(REAL)}` : "") + (xi == null ? "" : ` · <span class="${cls(xi)}">${sgn(xi)}</span> annuo (XIRR)`) : "al " + dataIt(last)],
     ["Rendita strategia", rs == null ? "—" : `<span class="${cls(rs)}">${sgn(rs)}</span>`, rs == null ? "Nessuna posizione aperta" : "1 € per titolo aperto dal primo acquisto"],
     ["Rendimento storico", pct(s.cagr), storico + " · vol. " + pct(s.vol) + " · Sharpe storico " + nf(s.sharpe, 2)],
@@ -2996,7 +2997,7 @@ function metricheAl(t) {  // gli stessi conti di posizioni() e disegnaKpi(), fer
   fl.sort((a, b) => a.t - b.t); let xi = null; const fine = new Date(DATES[t]).getTime();
   if (val > 0) fl.push({ t: fine, v: val });
   if (fl.length > 1 && fl.at(-1).t - fl[0].t > 30 * 864e5) xi = xirr(fl);
-  const pl = val - costo + real + proventi, inv = acquisti - incassi - proventi;  // investito = versamenti netti: acquisti meno incassi delle vendite e proventi; pl = val − inv
+  const pl = val - costo + real + proventi, inv = acquisti - incassi;  // investito = versamenti netti: acquisti meno incassi delle vendite; i proventi sono guadagno, non riducono l'investito; pl = val − inv + proventi
   return { val, costo, pl, inv, ren: acquisti > 0 && inv > 0 ? pl / inv : null, rs: strat.length ? sum(strat) / strat.length : null, xi };
 }
 function tendenze() {  // un punto al mese negli ultimi 12 mesi, più oggi
@@ -3040,8 +3041,8 @@ function disegnaPanoramica() {
       <div class="t num ${d == null ? "muted" : cls(d)}">${d == null ? "" : `${freccia(d)}${meno((d > 0.00005 ? "+" : "") + nf(d * 100, 1))} pt<span class="lungo muted"> da ${mese}</span>`}</div></div>`;
   }).join("");
   /* altri indicatori in breve: gli stessi del riepilogo */
-  $("#km-inv").textContent = eur(INV);
-  $("#km-budget").textContent = hasPos ? (PROVENTI ? "Proventi lordi stim. " + eur(PROVENTI,2) : "Costo residuo") : "Budget " + eur(IMPORTO());
+  $("#km-inv").textContent = eur(hasPos ? ora.inv : INV);  // stessa base del rendimento e della linea «Versamenti netti»
+  $("#km-budget").textContent = hasPos ? "Versamenti netti" : "Budget " + eur(IMPORTO());
   $("#km-resto").textContent = hasPos ? "" : (IMPORTO() >= v1 ? "Residuo " : "Oltre budget ") + eur(Math.abs(IMPORTO() - v1),2);
   $$(".km-dal").forEach(e => e.textContent = "Storico dal " + dataIt(DATES[0])); $("#km-inv").classList.toggle("muted", !hasPos);
   $("#km-vol").textContent = hasPos && !VAL ? "—" : pct(s.vol); $("#km-dd").innerHTML = hasPos && !VAL ? "—" : `<span class="loss">${freccia(s.dd)}${meno(pct(s.dd))}</span>`;
