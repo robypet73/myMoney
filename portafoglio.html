@@ -490,8 +490,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
   }
 
   /* barra di navigazione in basso (telefono e tablet) */
-  /* colonne larghe quanto l'etichetta: lo spazio che avanza si divide in parti uguali, così le parole lunghe non si toccano */
-  .nav-mob { display: grid; grid-auto-flow: column; grid-auto-columns: auto; column-gap: 4px; align-items: center;
+  /* cinque colonne uguali: icone equidistanti, etichette brevi che stanno nella colonna anche a 360px */
+  .nav-mob { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 4px; align-items: center;
     padding: 4px max(6px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
     background: var(--surface); border-top: 1px solid var(--line);
     & button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; min-width: 44px; padding: 0; background: none; border: 0; color: var(--muted); font-size: 11px; cursor: pointer; white-space: nowrap; }
@@ -651,6 +651,11 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     /* andamento e frontiera si dividono lo schermo; un tocco sulla frontiera apre la sua vista */
     .cont[data-vista="panoramica"] > .front { min-height: 170px; gap: 4px; }
     #frper-mini button { min-width: 44px; }
+    /* selettori di periodo in panoramica: bassi alla vista, area di tocco estesa a 44px in verticale; lo spazio va ai grafici */
+    :is(#s-andh .per-sel, #frper-mini) { overflow: visible; padding: 1px; gap: 1px; border-radius: 7px; }
+    :is(#s-andh .per-sel, #frper-mini) button { position: relative; z-index: 1; min-height: 0; height: 22px; padding-block: 0; border-radius: 6px; font-size: 12px; line-height: 1; }
+    :is(#s-andh .per-sel, #frper-mini) :is(.breve, .esteso) { font-size: 12px; }
+    :is(#s-andh .per-sel, #frper-mini) button::after { content: ""; position: absolute; inset: -10px -1px; }  /* 22 + 2 × 10 = 42px di area di tocco */
     #s-front .testa { flex-wrap: nowrap; min-height: 0; }
     #s-front h2 { min-width: 0; white-space: nowrap; }
     #frper-mini .esteso { display: none; }
@@ -1097,8 +1102,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
 <nav class="nav-mob" aria-label="Viste">
   <button type="button" data-vai="panoramica"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 17l5-5 4 3 8-8"/><path d="M3 21h18"/></svg>Panoramica</button>
   <button type="button" data-vai="titoli"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Titoli</button>
-  <button type="button" data-vai="pesi" aria-label="Composizione"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5H12z"/><path d="M15 3.9A8.5 8.5 0 0 1 20.1 9H15z"/></svg>Composizione</button>
-  <button type="button" data-vai="posizioni" aria-label="Operazioni: tabella completa, acquisti e vendite"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 8h15M15.5 4.5L19 8l-3.5 3.5"/><path d="M20 16H5M8.5 12.5L5 16l3.5 3.5"/></svg>Operazioni</button>
+  <button type="button" data-vai="pesi" aria-label="Struttura del portafoglio"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5H12z"/><path d="M15 3.9A8.5 8.5 0 0 1 20.1 9H15z"/></svg>Struttura</button>
+  <button type="button" data-vai="posizioni" aria-label="Operazioni: tabella completa, acquisti e vendite"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 8h15M15.5 4.5L19 8l-3.5 3.5"/><path d="M20 16H5M8.5 12.5L5 16l3.5 3.5"/></svg>Ops</button>
   <button type="button" data-vai="altro"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>Altro</button>
 </nav>
 </div>
