@@ -306,6 +306,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     & .s { grid-area: s; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     & .t { grid-area: t; font-size: 12px; text-align: right; white-space: nowrap; }
     & .t .lungo { display: none; }
+    & .s .corto { display: none; }
     & .t:empty { display: none; }
     & .sp { grid-area: sp; width: 60px; height: 26px; overflow: visible; }
     & .k-b { display: none; }
@@ -328,6 +329,9 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
   .kpi-mini dl > div:last-child { border-bottom: 0; }
   .kpi-mini dt { color: var(--muted); }
   .kpi-mini dd { margin: 0; font-size: 15px; white-space: nowrap; text-align: right; }
+  /* testata a schede: sul PC e in stampa c'è solo la prima, i cui pezzi restano figli diretti della griglia della testata */
+  #tst, .tst-1 { display: contents; }
+  .tst-k, #tst-p { display: none; }
 
   /* grafico dell'andamento (panoramica) */
   .gbox { position: relative; flex: 1 1 0; min-height: 0; touch-action: pan-y;
@@ -615,7 +619,6 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     .compo { padding-bottom: 2px; }
     .cont { overflow: auto; }
     /* Valore e rendimento sull'investito affiancati, gli altri due rendimenti sotto, più piccoli: tutto visibile senza scorrere. */
-    #s-testata.on { grid-template-columns: minmax(min-content, 1.1fr) minmax(0, 1fr); grid-template-areas: "val prima" "r2 r3"; align-items: stretch; }
     /* divisori sottilissimi: un solo filo per la panoramica, tra le sezioni e dentro la griglia degli indicatori */
     .app { --filo-w: 1px; --filo: color-mix(in oklch, var(--line) 72%, transparent); --sez: 10px; }
     @media (resolution >= 2dppx) { .app { --filo-w: .5px; } }
@@ -623,35 +626,63 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     .cont[data-vista="panoramica"] { gap: var(--sez); }
     .cont[data-vista="panoramica"] > section.on ~ section.on { padding-top: var(--sez); border-top: var(--filo-w) solid var(--filo); }
     .cl-leg li + li { border-left: var(--filo-w) solid var(--filo); }
-    #s-testata { --div: 14px;
-      & .valore { grid-area: val; padding-right: var(--div); }
-      & :is(.rend, .rend-l) { display: contents; }
-      & #s-kmini { display: none; }  /* gli stessi dati sono nella vista Indicatori */
-      & .r { padding: 0; border: 0; column-gap: 8px; align-content: start; }
-      & .r.prima { grid-area: prima; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "k k" "v sp" "s s" "t t"; padding-left: var(--div); border-left: var(--filo-w) solid var(--filo); }
-      & .r.prima .sp { width: 48px; justify-self: start; margin-left: 4px; }
-      & .r.prima .s { white-space: normal; text-wrap: pretty; }
-      & .r:not(.prima) { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "k k" "v t"; align-items: baseline; margin-top: 10px; padding-top: 8px; border-top: var(--filo-w) solid var(--filo); }
-      & .r:nth-child(2) { grid-area: r2; padding-right: var(--div); }
-      & .r:nth-child(3) { grid-area: r3; padding-left: var(--div); border-left: var(--filo-w) solid var(--filo); }
-      & .r:not(.prima) :is(.s, .sp) { display: none; }
-      & .r .t { text-align: left; }
-      & :is(.valore .big, .r.prima .v) { min-height: calc(var(--n-valore) * 1.15); display: flex; align-items: flex-end; line-height: 1.15; }
-      & .oggi > span { white-space: nowrap; }
-      & .r.prima .v { text-align: left; }
+    /* testata a schede: ogni scheda è una griglia 2 × 2 di caselle identiche (etichetta, numero, variazione, contesto),
+       divise da una croce di filo centrata; le schede dopo la prima sono gli indicatori della vecchia vista «Indicatori» */
+    #s-testata.on { display: flex; flex-direction: column; align-items: stretch; gap: 2px; }
+    #s-testata { --div: 12px; --dv: 6px; --rk: 18px; --rv: calc(var(--n-valore) * 1.12); --rt: 15px;
+      & #s-kmini { display: none; }
+      & #tst { display: grid; --cg: 24px; overscroll-behavior-x: contain; scrollbar-width: none; border-radius: 0; }
+      & #tst::-webkit-scrollbar { display: none; }
+      & #tst .tst-p { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); grid-template-areas: "a b" "c d"; }
+      & #tst .tst-p::before, & #tst .tst-p::after { content: ""; position: absolute; background: var(--filo); pointer-events: none; }
+      & #tst .tst-p::before { inset-block: 0; left: 50%; width: var(--filo-w); translate: -50% 0; }
+      & #tst .tst-p::after { inset-inline: 0; top: 50%; height: var(--filo-w); translate: 0 -50%; }
+      & #tst :is(.rend, .rend-l, .oggi) { display: contents; }
+      & #tst :is(.valore, .r, .ic) { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: var(--rk) var(--rv) var(--rt) var(--rt);
+        grid-template-areas: "k k" "v sp" "t t" "s s"; gap: 0 6px; align-content: center; min-width: 0; padding: 0; border: 0; }
+      & #tst :is(.valore, .ic:nth-child(1)) { grid-area: a; }
+      & #tst :is(.r:nth-child(1), .ic:nth-child(2)) { grid-area: b; }
+      & #tst :is(.r:nth-child(2), .ic:nth-child(3)) { grid-area: c; }
+      & #tst :is(.r:nth-child(3), .ic:nth-child(4)) { grid-area: d; }
+      & #tst :is(.valore, .r:nth-child(2), .ic:nth-child(odd)) { padding-right: var(--div); }
+      & #tst :is(.r:nth-child(odd), .ic:nth-child(even)) { padding-left: var(--div); }
+      & #tst :is(.valore, .r:nth-child(1), .ic:nth-child(-n + 2)) { padding-bottom: var(--dv); }
+      & #tst :is(.r:nth-child(n + 2), .ic:nth-child(n + 3)) { padding-top: var(--dv); }
+      & #tst :is(.etich, .k) { grid-area: k; display: flex; align-items: center; min-width: 0; min-height: 0; color: var(--muted); white-space: nowrap; overflow: hidden; }
+      & #tst :is(.etich, .k) > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+      & #tst .info { flex: none; }
+      & #tst :is(.big, .v) { grid-area: v; align-self: end; min-height: 0; display: block; text-align: left; line-height: 1.1; white-space: nowrap; font-family: var(--display); font-weight: 600; }
+      & #tst .sp { grid-area: sp; align-self: end; width: 40px; height: 18px; margin: 0 0 4px; }
+      & #tst :is(.oggi > span:first-child, .r .t, .ic .t) { grid-area: t; }
+      & #tst :is(.oggi > span:last-child, .r .s, .ic .s) { grid-area: s; color: var(--muted); }
+      & #tst :is(.oggi > span, .r .t, .r .s, .ic .t, .ic .s) { display: block; min-width: 0; line-height: var(--rt); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+      & #tst .r .t .lungo { display: inline; }
+      & #tst .ic .t { color: var(--muted); }
+      & #tst .r :is(.k-l, .k-b) { display: none; } & #tst .r .k-b { display: inline; }  /* etichetta breve anche sul tablet: la casella è stretta */
+    }
+    @container (width < 172px) { #tst .r .s .inv-l { display: none; } }
+    @container (width < 240px) { #tst .r .s .pieno { display: none; } #tst .r .s .corto { display: inline; } }  /* milioni: «−2,44 mln € su 5,81 mln €» */  /* «su 8.295 €»: «investiti» solo se c'è posto */
+    #tst-p { display: flex; justify-content: center; gap: 8px; min-height: 10px;
+      & button { width: 44px; height: 10px; }
+      & button::after { inset: -17px 0; }
+      & i { width: 5px; height: 5px; border-radius: 3px; }
+      & button[aria-current="true"] i { width: 14px; }
+    }
+    /* tablet: le quattro caselle di una scheda in una riga */
+    @media (width >= 700px) {
+      #s-testata {
+        & #tst .tst-p { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); grid-template-areas: "a b c d"; }
+        & #tst .tst-p::after { display: none; }
+        & #tst .tst-p::before { display: none; }
+        & #tst :is(.valore, .r:nth-child(n), .ic:nth-child(n)) { padding: 0 var(--div); }
+        & #tst :is(.valore, .ic:first-child) { padding-left: 0; }
+        & #tst :is(.r:nth-child(3), .ic:nth-child(4)) { padding-right: 0; }
+        & #tst :is(.r, .ic:not(:first-child)) { border-left: var(--filo-w) solid var(--filo); }
+      }
     }
     .kpi-mini dd:not(.num) { color: var(--muted); }
     .kpi-mini dd:empty { display: none; }
     .cont > .andh { min-height: 200px; }
-    /* panoramica più compatta: testata più bassa, poi la barra delle classi, poi il grafico */
-    #s-testata {
-      & .valore { gap: 0; }
-      & .r.prima .s { line-height: 1.25; }
-      & .r.prima .t { margin-top: 1px; }
-      & .r:not(.prima) { margin-top: 6px; padding-top: 6px; }
-      & :is(.valore .big, .r.prima .v) { min-height: calc(var(--n-valore) * 1.1); line-height: 1.1; }
-      & :is(.etich, .r .k) { min-height: 20px; }
-    }
     #s-andh { gap: 6px; }
     #s-andh .testa { min-height: 24px; }
     /* andamento e frontiera si dividono lo schermo; un tocco sulla frontiera apre la sua vista */
@@ -843,9 +874,15 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     .app :is(.r .v, .kpi-mini dd.num) { font-size: var(--n-altro); }
     .app .r.prima .v { font-size: var(--n-primo); }
     /* telefono: le etichette della testata stanno su una riga anche a 360px */
-    @media (width < 1100px) { #s-testata :is(.etich, .r .k) { font-size: 13px; } }
+    @media (width < 1100px) {
+      #s-testata :is(.etich, .r .k, .ic .k) { font-size: 13px; }
+      /* caselle uguali: i rendimenti e gli indicatori allo stesso gradino, il valore un poco più grande e sempre su una riga */
+      #s-testata #tst :is(.r .v, .ic .v) { font-size: min(var(--n-primo), 14.5cqi); }
+      #s-testata #tst .big { font-size: min(var(--n-valore), 16cqi); }
+      #s-testata #tst :is(.ic .t, .ic .s) { font-size: var(--nota); }
+    }
     @media (width < 1100px) { .app #frper-mini :is(button, .breve) { font-size: 11px; } }  /* selettore della frontiera: un gradino sotto il titolo */
-    @media (width < 380px) { #s-testata :is(.etich, .r .k) { font-size: var(--nota); } }
+    @media (width < 380px) { #s-testata :is(.etich, .r .k, .ic .k) { font-size: var(--nota); } }
     @media (width < 380px) {
       .app .nav-mob { letter-spacing: -.012em; padding-inline: max(4px, env(safe-area-inset-left)) max(4px, env(safe-area-inset-right)); }
     }
@@ -981,16 +1018,23 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     </details>
   </section>
 
-  <section class="testata" id="s-testata" data-v="panoramica" data-vpc="panoramica" aria-label="Valore e rendimenti">
+  <section class="testata" id="s-testata" data-v="panoramica" data-vpc="panoramica" aria-label="Valore, rendimenti e indicatori" aria-roledescription="carosello">
+    <div class="schede" id="tst" tabindex="0" aria-label="Indicatori del portafoglio: usa le frecce sinistra e destra per cambiare scheda">
+    <div class="tst-p tst-1" role="group" aria-label="Valore e rendimenti">
     <div class="valore">
       <div class="etich"><span id="h-val-t">Valore del portafoglio</span><button type="button" class="info" data-i="k_valore" aria-label="Spiegazione">i</button></div>
       <div class="big num" id="h-val"></div>
       <div class="oggi num" id="h-oggi"></div>
     </div>
     <div class="rend"><div class="rend-l" id="h-rend"></div></div>
+    </div>
+    <div class="tst-p tst-k" id="tst-2" role="group" aria-label="Risultato e rischio"></div>
+    <div class="tst-p tst-k" id="tst-3" role="group" aria-label="Efficienza e costi"></div>
+    </div>
   <div class="kpi-mini solo-schermo" id="s-kmini" aria-label="Altri indicatori">
     <dl><div><dt>Investito</dt><dd class="num" id="km-inv"></dd><dd id="km-budget"></dd><dd id="km-resto"></dd></div><div><dt>Volatilità annua</dt><dd class="num" id="km-vol"></dd><dd class="km-dal"></dd></div><div><dt>Perdita massima</dt><dd class="num" id="km-dd"></dd><dd class="km-dal"></dd></div></dl>
   </div>
+  <div class="puntini solo-schermo" id="tst-p"></div>
   </section>
 
   <section class="classi solo-schermo" id="s-classi" data-v="panoramica" data-vpc="" aria-label="Azioni, obbligazioni e altro">
@@ -1101,7 +1145,6 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     <div class="testa"><h2 id="t-altro">Altro</h2></div>
     <ul class="lista-v">
       <li><button type="button" data-vai="frontiera">Frontiera efficiente<small>Rischio e rendimento atteso, distanza dalla curva</small></button></li>
-      <li><button type="button" data-vai="indicatori">Indicatori<small>Risultato, rendimento storico, costo, diversificazione</small></button></li>
       <li><button type="button" data-vai="storico">Storico del portafoglio<small>Valore, perdite dal massimo, anni</small></button></li>
       <li><button type="button" data-vai="anagrafica">Anagrafica dei fondi<small>Emittente, costo, patrimonio, replica</small></button></li>
       <li><button type="button" data-vai="storico-titoli">Storico di ciascun titolo<small>Prezzo di ogni fondo nel periodo</small></button></li>
@@ -1937,6 +1980,30 @@ function disegnaKpi() {
     ["Perdita massima", pct(s.dd), "storica: dal " + dataIt(s.da) + " al " + dataIt(s.a)], ["Costo annuo", ter == null ? "—" : pct(ter / 100, 2), hasPos && ter != null ? "TER medio ≈ " + eur(VAL * ter / 100) + " all'anno" : "TER medio dei fondi"], ["Diversificazione", nf(dr, 2), "fondi effettivi " + nf(neff, 1) + " su " + NF]].map((k) => `<div><div class="l">${k[0]}${inf(KINFO[k[0]])}</div><div class="v">${k[1]}</div><div class="n">${k[2]}</div></div>`).join("");
   $("#banner").innerHTML = ST.esempio ? `<div class="banner"><span>Valori di esempio: il piano di acquisto da ${eur(AMT)} ai prezzi del ${dataIt(BASE)}. Sostituiscili con i tuoi acquisti.</span><button class="btn sec small" id="azzera" type="button">Inserisci i miei acquisti</button></div>` : "";
   const az = $("#azzera"); if (az) az.onclick = () => apriModTit();  // gli acquisti si inseriscono in «Modifica portafoglio»
+  KPI_D = { s, ter, pl, rs, vn, ren, dr, neff, hasPos }; disegnaIndTel();
+}
+/* telefono e tablet: gli indicatori del riepilogo come schede 2 × 2 della testata, dopo valore e rendimenti (stessi dati di disegnaKpi) */
+let KPI_D = null;
+function disegnaIndTel() {
+  const b2 = $("#tst-2"), b3 = $("#tst-3"); if (!b2 || !b3 || !KPI_D || VUOTO) return;
+  const { s, ter, pl, ren, vn, dr, neff, hasPos } = KPI_D, last = DATES.at(-1), nd = '<span class="muted">n.d.</span>';
+  const dal = "dal " + fData.format(giorno(DATES[0])), segno = (v, t, d = 1) => (v == null || !isFinite(v) ? nd : Math.abs(v) < 0.5 * 10 ** -(d + 2) ? pct(0, d) : `<span class="${cls(v)}">${meno(t)}</span>`);  // lo zero arrotondato è neutro
+  const gap = FRONT && !FRONT.err && FRONT.pts ? valDati(WCUR).gap : null, anni = ST.frper || 3;
+  const casella = (k, i, v, t, ss) => `<div class="ic" title="${esc((k + ": " + [t, ss].filter(Boolean).join(", ")).replace(/<[^>]+>/g, ""))}"><div class="k"><span>${k}</span>${inf(i)}</div><div class="v num">${v}</div><div class="t num">${t || ""}</div><div class="s num">${ss || ""}</div></div>`;
+  b2.innerHTML = [
+    casella("Risultato", "k_risultato", hasPos ? (Math.abs(pl) < 0.5 ? eur(0) : segno(pl, sgnE(pl))) : nd, hasPos ? (ren == null ? "Posizioni chiuse" : "su " + eur(vn) + " investiti") : "Nessun acquisto",
+      hasPos ? (REAL !== 0 ? "realizzato " + meno(sgnE(REAL)) : PROVENTI ? "proventi stim. " + eur(PROVENTI) : "ai prezzi del " + fGiorno.format(giorno(last))) : ""),
+    casella("Rendimento storico", "k_rend", segno(s.cagr, sgn(s.cagr)), "annuo con i pesi attuali", dal),
+    casella("Perdita massima", "k_dd", s.dd == null ? nd : `<span class="${cls(s.dd)}">${meno(pct(s.dd))}</span>`, "dal massimo al minimo", s.da ? fMeseA.format(giorno(s.da)) + " – " + fMeseA.format(giorno(s.a)) : ""),
+    casella("Volatilità annua", "v_vol", s.vol == null ? nd : pct(s.vol), "oscillazione in un anno", dal),
+  ].join("");
+  b3.innerHTML = [
+    casella("Sharpe storico", "v_sharpe", s.sharpe == null || !isFinite(s.sharpe) ? nd : meno(nf(s.sharpe, 2)), "rendimento per rischio", dal),
+    casella("Sotto la frontiera", "v_gap", gap == null ? nd : meno(nf(gap, 1)) + '<span class="u">pt</span>', gap == null ? (!FRONT ? "Frontiera in calcolo" : FRONT.err ? "Frontiera non calcolabile" : "rischio fuori dalla curva") : "in meno a pari rischio", "frontiera a " + anni + (anni == 1 ? " anno" : " anni")),
+    casella("Costo annuo", "k_costo", ter == null ? nd : pct(ter / 100, 2), "TER medio dei fondi", hasPos && ter != null ? "≈ " + eur(VAL * ter / 100) + " all’anno" : "pesato sul piano"),
+    casella("Diversificazione", "k_divers", nf(dr, 2), "fondi effettivi " + nf(neff, 1) + " su " + NF, "1,00 = nessun beneficio"),
+  ].join("");
+  if (CARO.testata) CARO.testata.aggiorna();
 }
 function rigaTitolo(f, i) {
   const p = POS[i];
@@ -1963,7 +2030,7 @@ function disegnaTabella() {
 /* ---------- frontiera: disegno e dettaglio ---------- */
 let SEL = "tuo";
 function disegnaFrontiera(dalCursore) {
-  setTimeout(disegnaValutazione, 0);  // la distanza dalla frontiera si aggiorna con la curva
+  setTimeout(disegnaValutazione, 0); setTimeout(disegnaIndTel, 0);  // la distanza dalla frontiera si aggiorna con la curva
   const box = $("#front"), hbox = $("#front-home");
   if (!FRONT) return;
   $$("#rischio [data-rs]").forEach(b => { b.disabled = !!FRONT.err; });
@@ -3064,6 +3131,7 @@ CARO.compo = carosello($("#s-compo"), (i) => {  // nome e nota della ripartizion
   disegnaTortaCompo(i);
 });
 CARO.ana = carosello($("#s-ana")); CARO.fondi = carosello($("#s-fondi"));
+CARO.testata = carosello($("#s-testata"));  // telefono e tablet: valore e rendimenti, poi gli altri indicatori
 $("#ana").addEventListener("focusin", e => {
   if (!PCQ.matches) return;
   const panel = e.target.closest(".panel");
@@ -3105,6 +3173,7 @@ function spark(serie, nome, fmt) {  // la tendenza dell'ultimo anno: unica eccez
   const pts = m.map((x, i) => [(i / (m.length - 1)) * W, 3 + (1 - (x - lo) / (hi - lo || 1)) * (H - 6)]), [lx, ly] = pts[pts.length - 1];
   return `<svg class="sp" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(nome)}: da ${fmt(m[0])} a ${fmt(m[m.length - 1])} nell'ultimo anno"><path d="${pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ")}" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="2.6" fill="var(${d >= 0 ? "--gain" : "--loss"})"/></svg>`;
 }
+const mln = (v) => (Math.abs(v) >= 1e6 ? meno(nf(v / 1e6, 2)) + " mln €" : meno(eur(v)));  // solo dove manca spazio; il valore pieno resta nel dettaglio
 function disegnaPanoramica() {
   if (VUOTO) return;
   const last = DATES.length - 1, hasPos = ACQ > 0;
@@ -3124,7 +3193,7 @@ function disegnaPanoramica() {
     : { v: s.cagr, s: "Storico dal " + fMeseA.format(giorno(DATES[0])), serie: [], info: "k_rend" };
   const R = [
     { k: '<span class="k-l">Rendimento sull’investito</span><span class="k-b">Sull’investito</span>', nome: "Rendimento sull’investito", prima: true, v: hasPos ? ora.ren : null,
-      s: !hasPos ? "Nessun acquisto" : (ora.ren == null ? "Posizioni chiuse" : `${meno(sgnE(ora.pl))} su ${eur(ora.inv)} investiti`).replace(/ €/g, "\u00a0€"), serie: T.map(x => x.ren), info: "k_ren" },
+      s: !hasPos ? "Nessun acquisto" : (ora.ren == null ? "Posizioni chiuse" : (Math.max(Math.abs(ora.pl), ora.inv) >= 1e6 ? `<span class="pieno">${meno(sgnE(ora.pl))} su ${eur(ora.inv)}</span><span class="corto">${(ora.pl > 0.5 ? "+" : "") + mln(ora.pl)} su ${mln(ora.inv)}</span>` : `${meno(sgnE(ora.pl))} su ${eur(ora.inv)}`) + '<span class="inv-l"> investiti</span>').replace(/ €/g, "\u00a0€"), serie: T.map(x => x.ren), info: "k_ren" },
     { k: "Rendita strategia", v: ora.rs, s: ora.rs == null ? "Nessuna posizione" : "1 € per titolo aperto", serie: T.map((x) => x.rs), info: "k_strategia" },
     { k: "Rendimento annuo", ...annuo },
   ];
