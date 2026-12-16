@@ -616,17 +616,24 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     .cont { overflow: auto; }
     /* Valore e rendimento sull'investito affiancati, gli altri due rendimenti sotto, più piccoli: tutto visibile senza scorrere. */
     #s-testata.on { grid-template-columns: minmax(min-content, 1.1fr) minmax(0, 1fr); grid-template-areas: "val prima" "r2 r3"; align-items: stretch; }
+    /* divisori sottilissimi: un solo filo per la panoramica, tra le sezioni e dentro la griglia degli indicatori */
+    .app { --filo-w: 1px; --filo: color-mix(in oklch, var(--line) 72%, transparent); --sez: 10px; }
+    @media (resolution >= 2dppx) { .app { --filo-w: .5px; } }
+    @media (prefers-contrast: more) { .app { --filo-w: 1px; --filo: var(--line); } }
+    .cont[data-vista="panoramica"] { gap: var(--sez); }
+    .cont[data-vista="panoramica"] > section.on ~ section.on { padding-top: var(--sez); border-top: var(--filo-w) solid var(--filo); }
+    .cl-leg li + li { border-left: var(--filo-w) solid var(--filo); }
     #s-testata { --div: 14px;
       & .valore { grid-area: val; padding-right: var(--div); }
       & :is(.rend, .rend-l) { display: contents; }
       & #s-kmini { display: none; }  /* gli stessi dati sono nella vista Indicatori */
       & .r { padding: 0; border: 0; column-gap: 8px; align-content: start; }
-      & .r.prima { grid-area: prima; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "k k" "v sp" "s s" "t t"; padding-left: var(--div); border-left: 1px solid var(--line); }
+      & .r.prima { grid-area: prima; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "k k" "v sp" "s s" "t t"; padding-left: var(--div); border-left: var(--filo-w) solid var(--filo); }
       & .r.prima .sp { width: 48px; justify-self: start; margin-left: 4px; }
       & .r.prima .s { white-space: normal; text-wrap: pretty; }
-      & .r:not(.prima) { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "k k" "v t"; align-items: baseline; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+      & .r:not(.prima) { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "k k" "v t"; align-items: baseline; margin-top: 10px; padding-top: 8px; border-top: var(--filo-w) solid var(--filo); }
       & .r:nth-child(2) { grid-area: r2; padding-right: var(--div); }
-      & .r:nth-child(3) { grid-area: r3; padding-left: var(--div); border-left: 1px solid var(--line); }
+      & .r:nth-child(3) { grid-area: r3; padding-left: var(--div); border-left: var(--filo-w) solid var(--filo); }
       & .r:not(.prima) :is(.s, .sp) { display: none; }
       & .r .t { text-align: left; }
       & :is(.valore .big, .r.prima .v) { min-height: calc(var(--n-valore) * 1.15); display: flex; align-items: flex-end; line-height: 1.15; }
@@ -637,7 +644,6 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     .kpi-mini dd:empty { display: none; }
     .cont > .andh { min-height: 200px; }
     /* panoramica più compatta: testata più bassa, poi la barra delle classi, poi il grafico */
-    .cont[data-vista="panoramica"] { gap: 10px; }
     #s-testata {
       & .valore { gap: 0; }
       & .r.prima .s { line-height: 1.25; }
