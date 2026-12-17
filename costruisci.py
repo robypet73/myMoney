@@ -548,12 +548,16 @@ def leggi_versione():
 
 
 def incrementa(v, parte):
-    x, y, z = (int(n) for n in RE_VERSIONE.match(v).groups())
+    """Nuova versione; tiene gli zeri iniziali di ogni parte (02.00.000 -> 02.00.001, 1.0.18 -> 1.0.19)."""
+    a, b, c = RE_VERSIONE.match(v).groups()
+    x, y, z = int(a), int(b), int(c)
     if parte == "major":
-        return f"{x + 1}.0.0"
-    if parte == "minor":
-        return f"{x}.{y + 1}.0"
-    return f"{x}.{y}.{z + 1}"
+        x, y, z = x + 1, 0, 0
+    elif parte == "minor":
+        y, z = y + 1, 0
+    else:
+        z += 1
+    return f"{str(x).zfill(len(a))}.{str(y).zfill(len(b))}.{str(z).zfill(len(c))}"
 
 
 def scrivi_versione(v):
