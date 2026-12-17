@@ -74,25 +74,26 @@ function analisi(lots, prezzi = [100, 110], dividendi = []) {
 
 const acquisto = {q:10, p:100, d:"2026-03-02", t:"a"};
 
-test("rendimento sull'investito: guadagno sui versamenti netti", () => {
+test("rendimento sull’investito: guadagno sul costo medio delle quote", () => {
   const c = analisi([acquisto, {...acquisto, q:5, p:110, d:"2026-03-03"}], [100, 120]);
   const m = c.metricheAl(1);
   assert.equal(m.inv, 1550);
   assert.equal(m.pl, 1800 - 1550);
   assert.ok(Math.abs(m.ren - 250 / 1550) < 1e-12);
   const v = analisi([acquisto, {q:5, p:110, d:"2026-03-03", t:"v"}], [100, 120]).metricheAl(1);
-  assert.equal(v.inv, 1000 - 550);
-  assert.equal(v.pl, 600 - 450);
-  assert.ok(Math.abs(v.ren - 150 / 450) < 1e-12);
+  // dal 16/12/2026 investito = costo delle quote rimaste al prezzo medio (5 × 100), senza il realizzato
+  assert.equal(v.inv, 500);
+  assert.equal(v.pl, 600 - 500);
+  assert.ok(Math.abs(v.ren - 100 / 500) < 1e-12);
 });
 
-test("vendita parziale e totale mantengono lo stesso risultato", () => {
+test("vendita parziale e totale: il rendimento guarda solo le quote rimaste", () => {
   for (const q of [9,10]) {
     const c = analisi([acquisto, {q, p:110, d:"2026-03-03", t:"v"}]);
     const m = c.metricheAl(1);
-    assert.equal(m.pl, 100);
-    assert.equal(m.inv, 1000 - q * 110);
-    assert.equal(m.ren, q === 10 ? null : 100 / (1000 - q * 110));
+    assert.equal(m.inv, (10 - q) * 100);  // costo medio delle quote rimaste
+    assert.ok(Math.abs(m.pl - (10 - q) * 10) < 1e-9);
+    if (q === 10) { assert.equal(m.ren, null); assert.equal(m.chiuso, true); } else assert.ok(Math.abs(m.ren - 0.1) < 1e-12);
     assert.equal(m.val, (10-q)*110);
     assert.equal(c.variazioneOggi(c.serieUtente()).utile, 100);
   }
@@ -107,7 +108,7 @@ test("primo acquisto alla chiusura e flussi successivi", () => {
 test("prezzo ex dividendo distinto dal rendimento, accredito solo sulle quote precedenti", () => {
   const c = analisi([acquisto, {...acquisto, d:"2026-03-03", p:98}], [100,98], [["2026-03-03",2]]);
   assert.equal(c.metricheAl(1).val, 1960);
-  assert.equal(c.metricheAl(1).pl, 0);
+  assert.equal(c.metricheAl(1).pl, 1960 - 1980);  // il provento non entra nel guadagno: resta in PROVENTI
   assert.equal(c.variazioneOggi(c.serieUtente()).utile, 0);
   assert.equal(vm.runInContext("TR[0][1]",c), 100);
   assert.equal(vm.runInContext("PROVENTI",c), 20);
