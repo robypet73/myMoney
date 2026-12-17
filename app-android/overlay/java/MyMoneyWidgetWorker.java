@@ -14,12 +14,18 @@ public class MyMoneyWidgetWorker extends Worker {
     @NonNull
     @Override
     public Result doWork() {
+        Context c = getApplicationContext();
+        boolean manuale = getInputData().getBoolean("manuale", false);  // chiesto con la freccia del widget
+        boolean ok = false;
         try {
-            MyMoneyWidget.refreshData(getApplicationContext());
-            MyMoneyWidget.refreshAll(getApplicationContext());
+            ok = MyMoneyWidget.refreshData(c);
+            if (!manuale) MyMoneyWidget.refreshAll(c);
             return Result.success();
         } catch (Exception e) {
-            return Result.retry();
+            // con la freccia niente nuovi tentativi: il widget dice che non è riuscito e si può ritoccare
+            return manuale ? Result.success() : Result.retry();
+        } finally {
+            if (manuale) MyMoneyWidget.fineAggiornaOra(c, ok);
         }
     }
 }

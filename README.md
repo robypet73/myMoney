@@ -78,6 +78,7 @@ Il widget (dalla dashboard: menu **Altro → Widget sul desktop**, visibile solo
 
 - **Port. ›**: passa al portafoglio successivo, in cerchio.
 - **Periodo ›** (accanto a «Port. ›», per esempio «1 anno ›»): un tocco passa al periodo successivo del grafico (1 mese, 3 mesi, 6 mesi, 1 anno, 3 anni, 5 anni, YTD, Tutto), in cerchio; vale sia per il widget Android sia per quello Windows.
+- **Freccia circolare** (tra «Port. ›» e la rotellina, nel widget Android e in quello Windows): un tocco riscarica subito i prezzi del portafoglio mostrato e ricalcola. Mentre aggiorna, su Android compare al suo posto una piccola rotellina di attesa, su Windows la freccia gira; in entrambi in basso si legge «aggiorno…». Se l'aggiornamento non riesce restano i valori di prima, con «non aggiornato» accanto all'ora in basso e un puntino rosso al centro della freccia per 10 minuti.
 - **⚙** (o tasto destro): periodo del grafico, frequenza di aggiornamento (15 minuti… 6 ore), dimensione (piccolo, medio, grande), «Avvia con Windows», «Aggiorna ora», «Chiudi il widget».
 - Si sposta trascinandolo con il mouse (la posizione è ricordata); il doppio clic aggiorna subito.
 - **Posizione rispetto alle altre finestre** (nelle impostazioni): «Dietro le finestre» (predefinita: se ci passi sopra con un'altra finestra il widget resta sotto, come un widget sul desktop), «Normale» o «Sempre in primo piano».
