@@ -134,6 +134,71 @@ def justetf(isin, fondo=None):
     return fonti.serie(isin, fondo=fondo, dal=(datetime.date.today() - datetime.timedelta(days=12)).isoformat())
 
 
+# ---- quotazioni gettex in comune tra il programma (pagina) e il widget: chi scarica per ultimo le scrive, l'altro le legge,
+# così pagina e widget mostrano gli stessi prezzi anche se si aggiornano in momenti diversi
+FILE_GETTEX = "gettex.json"
+_lock_gettex = threading.Lock()
+
+
+def gettex_comune(dati):
+    """Le ultime quotazioni gettex scaricate dal programma o dal widget: {isin: {p, bid, ask, t, d, at}} (at = secondi dell'ora dello scarico)."""
+    try:
+        with open(os.path.join(dati, FILE_GETTEX), encoding="utf-8") as fh:
+            d = json.load(fh)
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(d, dict):
+        return {}
+    out = {}
+    for isin, x in d.items():
+        try:
+            if isinstance(x, dict) and float(x.get("p") or 0) > 0 and float(x.get("at") or 0) > 0 and x.get("d"):
+                out[isin] = x
+        except (TypeError, ValueError):
+            pass
+    return out
+
+
+def salva_gettex_comune(dati, quote, at=None):
+    """Aggiunge le quotazioni appena scaricate ({isin: {p, bid, ask, t, d}}) a quelle in comune, se più recenti; ritorna tutte quelle in comune."""
+    at = time.time() if at is None else at
+    with _lock_gettex:
+        tutte = gettex_comune(dati)
+        cambiate = False
+        for isin, x in (quote or {}).items():
+            try:
+                ok = float(x.get("p") or 0) > 0 and x.get("d")
+            except (TypeError, ValueError):
+                ok = False
+            if ok and at >= float((tutte.get(isin) or {}).get("at") or 0):
+                tutte[isin] = dict(x, at=at)
+                cambiate = True
+        if cambiate:
+            tmp = os.path.join(dati, f"{FILE_GETTEX}.{os.getpid()}.tmp")
+            try:
+                os.makedirs(dati, exist_ok=True)
+                with open(tmp, "w", encoding="utf-8") as fh:
+                    json.dump(tutte, fh, ensure_ascii=False)
+                os.replace(tmp, os.path.join(dati, FILE_GETTEX))
+            except OSError:  # file occupato dall'altro programma: si riprova al prossimo scarico
+                try:
+                    os.remove(tmp)
+                except OSError:
+                    pass
+    return tutte
+
+
+def _iso(sec):
+    return datetime.datetime.fromtimestamp(sec, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _secondi(iso):
+    try:
+        return datetime.datetime.strptime(str(iso), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc).timestamp()
+    except (TypeError, ValueError):
+        return 0.0
+
+
 class Prezzi:
     """Ultimo scarico dei prezzi: documento {at, fonte, prezzi, storico, avvisi, risposte} che la pagina legge da /api/prezzi."""
 
@@ -160,7 +225,41 @@ class Prezzi:
 
     def leggi(self):
         with self.lock:
-            return json.loads(json.dumps(self.dati))
+            d = json.loads(json.dumps(self.dati))
+        return self.con_gettex_comune(d)
+
+    def con_gettex_comune(self, d):
+        """Le quotazioni gettex scaricate dopo dal widget sostituiscono le nostre: la pagina (che rilegge ogni 15 secondi) mostra gli stessi prezzi del widget.
+        «at» del documento avanza, così la pagina se ne accorge e ricalcola."""
+        comune = gettex_comune(os.path.dirname(self.file) or ".")
+        if not comune:
+            return d
+        live, prezzi = dict(d.get("live") or {}), d.get("prezzi") or {}
+        base_at = _secondi(d.get("at"))
+        piu_recente = 0.0
+        for sigla, t in list(self.titoli.items()):
+            x = comune.get(t.get("isin"))
+            if not x:
+                continue
+            mio = live.get(sigla) or {}
+            if float(x["at"]) <= float(mio.get("at") or (base_at if mio else 0)):
+                continue
+            prec = (prezzi.get(sigla) or {}).get("p") or t.get("p0") or 0
+            p = float(x["p"])
+            if prec and not 0.6 < p / prec < 1.6:
+                continue
+            e = {"p": p, "t": x.get("t") or _iso(float(x["at"])), "d": x["d"], "at": float(x["at"])}
+            try:
+                if x.get("bid") and x.get("ask") and float(x["ask"]) >= float(x["bid"]) > 0:
+                    e["b"], e["a"] = float(x["bid"]), float(x["ask"])
+            except (TypeError, ValueError):
+                pass
+            live[sigla] = e
+            piu_recente = max(piu_recente, float(x["at"]))
+        if piu_recente:
+            d["live"] = live
+            d["at"] = _iso(max(piu_recente, base_at + 1))
+        return d
 
     def aggiorna(self, avanza=None):
         """Un giro di scarico. Ritorna il documento aggiornato.
@@ -213,13 +312,15 @@ class Prezzi:
                 q = fonti.gettex([t["isin"] for t in self.titoli.values()])
             except Exception:
                 q = {}
+            ora_gettex = time.time()
+            salva_gettex_comune(os.path.dirname(self.file) or ".", q, ora_gettex)  # anche il widget userà questi prezzi
             for sigla, t in self.titoli.items():
                 x = q.get(t["isin"])
                 if not x:
                     continue
                 prec = (prezzi.get(sigla) or {}).get("p") or t["p0"]
                 if 0.6 < x["p"] / prec < 1.6:
-                    live[sigla] = {"p": x["p"], "t": x["t"], "d": x["d"]}
+                    live[sigla] = {"p": x["p"], "t": x["t"], "d": x["d"], "at": ora_gettex}
                     try:  # denaro e lettera: servono per lo spread (liquidità) nell'Analisi
                         if x.get("bid") and x.get("ask") and float(x["ask"]) >= float(x["bid"]) > 0:
                             live[sigla]["b"], live[sigla]["a"] = float(x["bid"]), float(x["ask"])

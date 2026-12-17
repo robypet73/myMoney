@@ -50,6 +50,36 @@ public class MyMoneyWidgetPlugin extends Plugin {
     }
 
     /**
+     * Prezzi in comune: l'app passa le sue quotazioni gettex ({isin: {p, d, at}}); quelle più recenti entrano nel widget, che ricalcola
+     * subito i portafogli in cache con quei prezzi (senza scaricare). Risponde con tutte le quotazioni in comune («gx»), comprese quelle
+     * scaricate dal widget dopo l'ultimo aggiornamento dell'app: l'app le usa a sua volta, così app e widget mostrano gli stessi prezzi.
+     */
+    @PluginMethod
+    public void prezzi(PluginCall call) {
+        final android.content.Context c = getContext();
+        boolean cambiate = MyMoneyWidget.salvaGx(c, call.getObject("q"));
+        if (cambiate) {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        if (MyMoneyWidget.refreshData(c, false)) MyMoneyWidget.refreshAll(c);
+                    } catch (Exception e) {
+                        // restano i numeri di prima
+                    }
+                }
+            }).start();
+        }
+        JSObject r = new JSObject();
+        try {
+            r.put("gx", new JSObject(MyMoneyWidget.gx(c).toString()));
+        } catch (Exception e) {
+            r.put("gx", new JSObject());
+        }
+        call.resolve(r);
+    }
+
+    /**
      * L'elenco dei portafogli dell'app dopo la sincronizzazione con la cartella (Google Drive): escono dal widget quelli
      * che l'app non ha più e quelli cambiati nella cartella, i cui numeri sul widget sarebbero vecchi (tornano appena li apri nell'app).
      */

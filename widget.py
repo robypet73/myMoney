@@ -268,6 +268,9 @@ class Widget:
         self.msg = "Carico…"
         self.lock = threading.Lock()
         self.in_corso = set()
+        self.basi = {}  # file -> (documento prima delle quotazioni gettex, definizione, isin tenuti): si ricalcola con i prezzi in comune senza riscaricare
+        self.dir_dati = programma.cartella_dati()
+        self.gettex_mtime = None
         self.fallito = {}  # file -> ora dell'ultimo aggiornamento non riuscito (si mostra per qualche minuto)
         self.da_ridisegnare = False
         self.diag = ""
@@ -452,11 +455,14 @@ class Widget:
                 live = fonti.gettex([fo["isin"] for fo in doc["funds"] if fo["isin"] in tenuti])
             except Exception:
                 pass
-            applica_live(doc, live)
-            w = dati_widget(doc, d)
+            # le quotazioni vanno in comune con la pagina; si usano le più recenti tra le nostre e quelle che ha scaricato la pagina
+            comune = programma.salva_gettex_comune(self.dir_dati, live)
+            base = json.loads(json.dumps(doc))
+            w, at, conlive = self._calcola(base, d, tenuti, comune)
             self.fallito.pop(f, None)
             with self.lock:
-                self.dati[f] = {"w": w, "nome": f"{doc['meta']['nome']} {doc['meta']['versione']}", "at": time.time(), "gettex": bool(live)}
+                self.basi[f] = (base, d, tenuti)
+                self.dati[f] = {"w": w, "nome": f"{doc['meta']['nome']} {doc['meta']['versione']}", "at": at or time.time(), "gettex": conlive}
             self.msg = ""
         except Exception as e:  # rete assente o dati non disponibili: restano quelli già mostrati
             self.fallito[f] = time.time()
@@ -464,6 +470,42 @@ class Widget:
         finally:
             self.in_corso.discard(f)
             self.da_ridisegnare = True  # il disegno lo fa il thread principale (Tkinter non è sicuro tra thread)
+
+    @staticmethod
+    def _calcola(base, definizione, tenuti, comune):
+        """Valori del widget dal documento di base con le quotazioni gettex in comune; ritorna (w, ora delle quotazioni usate, True se ce ne sono)."""
+        doc = json.loads(json.dumps(base))
+        live = {i: x for i, x in comune.items() if i in tenuti}
+        applica_live(doc, live)
+        usate = [float(x["at"]) for x in live.values() if x.get("d") == doc["dates"][-1]]
+        return dati_widget(doc, definizione), (max(usate) if usate else None), bool(usate)
+
+    def _segui_gettex(self):
+        """Se la pagina (il programma) ha scaricato quotazioni gettex nuove, il widget ricalcola con quelle: stessi prezzi, senza riscaricare."""
+        try:
+            m = os.path.getmtime(os.path.join(self.dir_dati, programma.FILE_GETTEX))
+        except OSError:
+            return
+        if m == self.gettex_mtime:
+            return
+        self.gettex_mtime = m
+        comune = programma.gettex_comune(self.dir_dati)
+        cambiato = False
+        for f, (base, d, tenuti) in list(self.basi.items()):
+            vecchio = self.dati.get(f)
+            if f in self.in_corso or not vecchio:
+                continue
+            try:
+                w, at, conlive = self._calcola(base, d, tenuti, comune)
+            except Exception:
+                continue
+            if at and at > vecchio["at"]:
+                with self.lock:
+                    self.dati[f] = dict(vecchio, w=w, at=at, gettex=conlive)
+                self.fallito.pop(f, None)
+                cambiato = True
+        if cambiato:
+            self.disegna()
 
     def aggiorna_ora(self):
         """Freccia circolare: riscarica subito i prezzi del portafoglio mostrato e ricalcola (un clic mentre aggiorna non ne avvia un altro)."""
@@ -481,6 +523,8 @@ class Widget:
             self.da_ridisegnare = False
             self.disegna()
         self.giro = getattr(self, "giro", 0) + 1
+        if self.giro % 10 == 0:  # ogni 3 secondi circa: prezzi nuovi scaricati dalla pagina?
+            self._segui_gettex()
         if self.imp.d.get("livello", "sfondo") == "sfondo" and self.giro % 3 == 0:
             self.manda_dietro()  # circa una volta al secondo: resta dietro anche se un'altra finestra viene aperta o spostata
         self.r.after(300, self._poll)

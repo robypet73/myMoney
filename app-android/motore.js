@@ -500,13 +500,37 @@
       const ultime = s.filter((x) => x[0] > base); if (ok && ultime.length) prezzi[sigla] = { p: ultime[ultime.length - 1][1], d: ultime[ultime.length - 1][0] };
       await sleep(300);
     }
-    const q = await gettex(Object.values(titoli).map((t) => t.isin)), live = {};  // prezzo gettex (come justETF): sostituisce l'ultimo prezzo XETRA del grafico
+    const q = await gettex(Object.values(titoli).map((t) => t.isin)), live = {}, oraGettex = Date.now();
+    Object.values(q).forEach((x) => { x.at = oraGettex; });  // ora dello scarico: tra app e widget vale la quotazione più recente  // prezzo gettex (come justETF): sostituisce l'ultimo prezzo XETRA del grafico
     for (const [sigla, t] of Object.entries(titoli)) { const x = q[t.isin]; if (!x) continue; const prec = (prezzi[sigla] && prezzi[sigla].p) || t.p0; if (x.p / prec > 0.6 && x.p / prec < 1.6) live[sigla] = x; else avvisi.push(sigla + ": prezzo gettex anomalo (" + x.p + "), ignorato"); }
     if (nt && !Object.keys(live).length) avvisi.push("gettex non raggiunto: restano i prezzi XETRA di justETF");
     say({ t: "testo", testo: "gettex: " + Object.keys(live).length + " prezzi in tempo reale" });
     const nuovo = { at: new Date().toISOString().replace(/\.\d+Z$/, "Z"), fonte: risposte ? FONTE : vecchi.fonte || "", prezzi, storico, avvisi, risposte, live, stacchi };
     scriviLS("mm:prezzi", nuovo); ultimoTentativo = Date.now(); say({ t: "salvato", n: Object.keys(prezzi).length });
+    if (!NASCOSTA) condividiPrezzi();  // il widget ricalcola con questi prezzi
     return nuovo;
+  }
+  // Prezzi in comune con il widget: l'app gli passa le sue quotazioni gettex e riceve quelle che il widget ha scaricato dopo
+  // (con la freccia o da solo, ad app chiusa). Vale la più recente: la pagina, che rilegge i prezzi ogni 15 secondi, ricalcola con quelle.
+  let condividendo = false;
+  async function condividiPrezzi() {
+    const W = plug("MyMoneyWidget"); if (!W || !W.prezzi || NASCOSTA || condividendo) return;
+    condividendo = true;
+    try {
+      const pz = leggiPrezzi(), { titoli } = titoliNoti(), base = Date.parse(pz.at) || 0, q = {};
+      for (const [s, x] of Object.entries(pz.live || {})) { const t = titoli[s]; if (t && x && x.p > 0 && x.d) q[t.isin] = { p: x.p, d: x.d, at: x.at || base }; }
+      let r = null; try { r = await W.prezzi({ q }); } catch (e) { return; }
+      const gx = (r && r.gx) || {}, ora = leggiPrezzi(), live = { ...(ora.live || {}) }, base2 = Date.parse(ora.at) || 0;
+      let recente = 0;
+      for (const [s, t] of Object.entries(titoli)) {
+        const x = gx[t.isin]; if (!x || !(x.p > 0) || !x.d || !(x.at > 0)) continue;
+        const mio = live[s]; if (mio && x.at <= (mio.at || base2)) continue;
+        const prec = (ora.prezzi && ora.prezzi[s] && ora.prezzi[s].p) || t.p0; if (prec && !(x.p / prec > 0.6 && x.p / prec < 1.6)) continue;
+        live[s] = { p: x.p, t: new Date(x.at).toISOString(), d: x.d, at: x.at, ...(mio && mio.b && mio.a ? { b: mio.b, a: mio.a } : {}) };
+        recente = Math.max(recente, x.at);
+      }
+      if (recente) { ora.live = live; ora.at = new Date(Math.max(recente, base2 + 1000)).toISOString().replace(/\.\d+Z$/, "Z"); scriviLS("mm:prezzi", ora); }
+    } finally { condividendo = false; }
   }
 
   // ---- le risposte alle chiamate /api della pagina
@@ -639,7 +663,8 @@
     // quando si torna nell'app (o ogni 5 minuti se resta aperta) i prezzi si riscaricano da justETF: non restano quelli di quando l'hai aperta
     let ultimoAuto = Date.now();
     const rinfresca = () => { if (typeof scaricaAuto === "function" && typeof SC !== "undefined" && !SC.aperta && Date.now() - ultimoAuto > 120000) { ultimoAuto = Date.now(); scaricaAuto(); } };
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) rinfresca(); });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) { rinfresca(); condividiPrezzi(); } });
+    setTimeout(condividiPrezzi, 2000);  // all'apertura: i prezzi scaricati dal widget mentre l'app era chiusa
     setInterval(() => { if (!document.hidden) rinfresca(); }, 300000);
   }
   window.MOTORE = { doc, app: true, sincronizza, daNascosta };
