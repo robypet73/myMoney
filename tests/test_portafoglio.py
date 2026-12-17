@@ -89,3 +89,26 @@ class PortafoglioTest(unittest.TestCase):
         for t, div in (([acq],20),([dict(acq,pianificata="Y")],0),([dict(acq,data=d2,prezzo=98)],0)):
             w = widget.dati_widget(doc,dict(transazioni=t))
             self.assertEqual((w["val"],w["proventi"],w["day"]),(980,div,0))
+
+    def test_gettex_in_comune_tra_pagina_e_widget(self):
+        isin, d1, d2 = "IE00B4L5Y983", "2026-03-02", "2026-03-03"
+        with tempfile.TemporaryDirectory() as dati:
+            pz = app.Prezzi({"A": dict(isin=isin, p0=100)}, d1, str(Path(dati) / "prezzi.json"))
+            pz.dati.update(at="2026-03-03T10:00:00Z", prezzi={"A": dict(p=100, d=d2)},
+                           live={"A": dict(p=101, t="", d=d2, at=app._secondi("2026-03-03T10:00:00Z") - 1)})
+            # nessuna quotazione in comune: la pagina vede le sue
+            self.assertEqual(pz.leggi()["live"]["A"]["p"], 101)
+            # il widget scarica dopo: la pagina vede il suo prezzo e «at» avanza
+            dopo = app._secondi("2026-03-03T10:05:00Z")
+            app.salva_gettex_comune(dati, {isin: dict(p=102, bid=101.9, ask=102.1, t="", d=d2)}, dopo)
+            d = pz.leggi()
+            self.assertEqual((d["live"]["A"]["p"], d["at"]), (102, "2026-03-03T10:05:00Z"))
+            # una quotazione più vecchia non sostituisce quella in comune
+            app.salva_gettex_comune(dati, {isin: dict(p=99, t="", d=d2)}, dopo - 60)
+            self.assertEqual(app.gettex_comune(dati)[isin]["p"], 102)
+            # il widget calcola con le stesse quotazioni in comune
+            doc = dict(meta={}, funds=[dict(isin=isin, s="A", q0=10)], dates=[d1, d2], px={"A": [100, 100]})
+            acq = dict(isin=isin, data=d1, tipo="acquisto", quote=10, prezzo=100)
+            w, at, conlive = widget.Widget._calcola(doc, dict(transazioni=[acq]), {isin}, app.gettex_comune(dati))
+            self.assertEqual((w["val"], at, conlive), (1020, dopo, True))
+            self.assertEqual(doc["px"]["A"][-1], 100)  # il documento di base resta com'era

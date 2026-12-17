@@ -301,6 +301,11 @@ public class MyMoneyWidget extends AppWidgetProvider {
     /** Prezzi in tempo reale di gettex (media tra denaro e lettera, come mostra justETF), dal canale che usa la pagina di justETF: si sottoscrivono
      *  tutti gli ISIN, si legge la prima quotazione di ciascuno e si chiude (al massimo 8 secondi). Mappa vuota se il canale non è raggiungibile. */
     static Map<String, Double> gettex(java.util.Collection<String> isins) {
+        return gettex(isins, null);
+    }
+
+    /** giorni: se non è null riceve il giorno (AAAA-MM-GG) di ogni quotazione, dal suo orario. */
+    static Map<String, Double> gettex(java.util.Collection<String> isins, Map<String, String> giorni) {
         Map<String, Double> out = new HashMap<String, Double>();
         java.util.ArrayList<String> lista = new java.util.ArrayList<String>(new java.util.LinkedHashSet<String>(isins));
         if (lista.isEmpty()) return out;
@@ -357,7 +362,11 @@ public class MyMoneyWidget extends AppWidgetProvider {
                         JSONObject j = new JSONObject(testo);
                         String isin = j.optString("isin", "");
                         JSONObject mid = j.optJSONObject("mid");
-                        if (mid != null && mid.optDouble("raw", 0) > 0 && lista.contains(isin) && !out.containsKey(isin)) out.put(isin, mid.getDouble("raw"));
+                        if (mid != null && mid.optDouble("raw", 0) > 0 && lista.contains(isin) && !out.containsKey(isin)) {
+                            out.put(isin, mid.getDouble("raw"));
+                            String ts = j.optString("timestamp", "");
+                            if (giorni != null && ts.length() >= 10) giorni.put(isin, ts.substring(0, 10));
+                        }
                     } catch (Exception e) {
                         // messaggio non valido: si ignora
                     }
@@ -381,8 +390,49 @@ public class MyMoneyWidget extends AppWidgetProvider {
     /** Lucchetto comune: il plugin (dati dall'app) e l'aggiornamento in background non devono sovrascriversi a vicenda. */
     static final Object LOCK = new Object();
 
-    /** Ricalcola con i prezzi scaricati ora; true se almeno un portafoglio ha avuto prezzi nuovi. */
+    /** Quotazioni gettex in comune tra l'app e il widget (voce «gx»): {isin: {p, d, at}}, at = millisecondi dello scarico.
+     *  Chi scarica per ultimo le scrive; l'altro le usa, così app e widget mostrano gli stessi prezzi. */
+    static JSONObject gx(Context c) {
+        try {
+            return new JSONObject(c.getSharedPreferences(PREFS, 0).getString("gx", "{}"));
+        } catch (Exception e) {
+            return new JSONObject();
+        }
+    }
+
+    /** Aggiunge alle quotazioni in comune quelle più recenti di q ({isin: {p, d, at}}); true se qualcuna è cambiata. */
+    static boolean salvaGx(Context c, JSONObject q) {
+        if (q == null || q.length() == 0) return false;
+        synchronized (LOCK) {
+            JSONObject tutte = gx(c);
+            boolean cambiate = false;
+            java.util.Iterator<String> it = q.keys();
+            while (it.hasNext()) {
+                String isin = it.next();
+                JSONObject x = q.optJSONObject(isin);
+                if (x == null || x.optDouble("p", 0) <= 0 || x.optString("d", "").length() != 10 || x.optLong("at", 0) <= 0) continue;
+                JSONObject ora = tutte.optJSONObject(isin);
+                if (ora != null && ora.optLong("at", 0) >= x.optLong("at", 0)) continue;
+                try {
+                    tutte.put(isin, new JSONObject().put("p", x.optDouble("p")).put("d", x.optString("d")).put("at", x.optLong("at")));
+                    cambiate = true;
+                } catch (Exception e) {
+                    // quotazione non valida: si ignora
+                }
+            }
+            if (cambiate) c.getSharedPreferences(PREFS, 0).edit().putString("gx", tutte.toString()).apply();
+            return cambiate;
+        }
+    }
+
+    /** Ricalcola valore, rendita e grafico dei portafogli in cache. scarica = true: prima riscarica i prezzi (gettex, poi justETF);
+     *  false: usa solo le quotazioni in comune più recenti dei numeri in cache (per esempio appena scaricate dall'app).
+     *  true se almeno un portafoglio ha avuto prezzi nuovi. */
     static boolean refreshData(Context c) throws Exception {
+        return refreshData(c, true);
+    }
+
+    static boolean refreshData(Context c, boolean scarica) throws Exception {
         android.content.SharedPreferences sp = c.getSharedPreferences(PREFS, 0);
         java.util.HashMap<String, String> letti = new java.util.HashMap<String, String>(), nuovi = new java.util.HashMap<String, String>();
         java.util.HashMap<String, Double> prezzi = new java.util.HashMap<String, Double>();
@@ -399,7 +449,16 @@ public class MyMoneyWidget extends AppWidgetProvider {
                 if (!is0.isEmpty()) tutti.add(is0);
             }
         }
-        Map<String, Double> gx = gettex(tutti);
+        if (scarica) {
+            Map<String, String> giorni = new HashMap<String, String>();
+            Map<String, Double> scaricati = gettex(tutti, giorni);
+            long ora = System.currentTimeMillis();
+            JSONObject q = new JSONObject();
+            for (Map.Entry<String, Double> e : scaricati.entrySet())
+                q.put(e.getKey(), new JSONObject().put("p", e.getValue()).put("d", giorni.containsKey(e.getKey()) ? giorni.get(e.getKey()) : today).put("at", ora));
+            salvaGx(c, q);  // anche l'app userà questi prezzi
+        }
+        JSONObject comune = gx(c);
         for (String f : portafogli(c)) {
             String raw = sp.getString(chiave(f), null);
             if (raw == null) continue;
@@ -407,6 +466,7 @@ public class MyMoneyWidget extends AppWidgetProvider {
             JSONObject d = new JSONObject(raw);
             JSONArray pos = d.optJSONArray("pos");
             if (pos == null || pos.length() == 0) continue;
+            long finora = d.optLong("at", 0), usate = 0;
             double val = 0;
             boolean any = false;
             for (int i = 0; i < pos.length(); i++) {
@@ -414,8 +474,16 @@ public class MyMoneyWidget extends AppWidgetProvider {
                 double price = p.optDouble("p", 0);
                 String isin = p.optString("isin", "");
                 if (!isin.isEmpty()) {
-                    if (!prezzi.containsKey(isin)) prezzi.put(isin, gx.containsKey(isin) ? gx.get(isin) : eurPrice(isin));
-                    Double e = prezzi.get(isin);
+                    // la quotazione in comune (dell'app o del widget) vale se è più recente dei numeri in cache; altrimenti, scaricando, l'ultimo prezzo di justETF
+                    JSONObject x = comune.optJSONObject(isin);
+                    Double e = null;
+                    if (x != null && x.optLong("at", 0) > finora && x.optDouble("p", 0) > 0) {
+                        e = x.optDouble("p");
+                        usate = Math.max(usate, x.optLong("at", 0));
+                    } else if (scarica) {
+                        if (!prezzi.containsKey(isin)) prezzi.put(isin, eurPrice(isin));
+                        e = prezzi.get(isin);
+                    }
                     if (e != null) {
                         price = e;
                         p.put("p", e);
@@ -439,7 +507,7 @@ public class MyMoneyWidget extends AppWidgetProvider {
                     vs.put(vs.length() - 1, val);
                 }
             }
-            d.put("at", System.currentTimeMillis());
+            d.put("at", scarica || usate == 0 ? System.currentTimeMillis() : usate);
             nuovi.put(f, d.toString());
             cambiato = true;
         }
