@@ -597,18 +597,18 @@ class Widget:
         attivo = f in self.in_corso
         col = TESTO if attivo else TENUE
         a0 = 50 - giro  # gradi antiorari da ore 3 (Tk): arco da 50° per 280°, spicchio aperto in alto a destra
-        c.create_arc(cx - r, cy - r, cx + r, cy + r, start=a0, extent=280, style="arc", outline=col, width=max(1, round(1.6 * s)), tags=("agg_btn", "agg_ic"))
+        w = max(1, round(1 * s))  # tratto sottile, ~1px a scala 1
+        c.create_arc(cx - r, cy - r, cx + r, cy + r, start=a0, extent=280, style="arc", outline=col, width=w, tags=("agg_btn", "agg_ic"))
         t = math.radians(a0)
         px, py = cx + r * math.cos(t), cy - r * math.sin(t)
         dx, dy = math.sin(t), math.cos(t)    # direzione di marcia (oraria) sullo schermo
         nx, ny = math.cos(t), -math.sin(t)   # verso l'esterno del cerchio
-        L = 4.2 * s
-        c.create_polygon(px + dx * L * .6, py + dy * L * .6,
-                         px - dx * L * .35 + nx * L * .55, py - dy * L * .35 + ny * L * .55,
-                         px - dx * L * .35 - nx * L * .55, py - dy * L * .35 - ny * L * .55,
-                         fill=col, outline=col, tags=("agg_btn", "agg_ic"))
+        L = 3.2 * s  # punta a «V»: due tratti sottili che tornano indietro dalla fine dell'arco, aperti di ~40°
+        c.create_line(px - dx * L * .77 + nx * L * .64, py - dy * L * .77 + ny * L * .64, px, py,
+                      px - dx * L * .77 - nx * L * .64, py - dy * L * .77 - ny * L * .64,
+                      fill=col, width=w, capstyle="round", joinstyle="round", tags=("agg_btn", "agg_ic"))
         if not attivo and f and self.aggiornamento_fallito(f):  # ultimo aggiornamento non riuscito: un punto piccolo al centro
-            d = 1.6 * s
+            d = 1.5 * s
             c.create_oval(cx - d, cy - d, cx + d, cy + d, fill=GIU, outline="", tags=("agg_btn", "agg_ic"))
 
     def _gira(self, giro):

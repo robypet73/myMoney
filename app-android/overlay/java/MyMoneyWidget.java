@@ -519,35 +519,37 @@ public class MyMoneyWidget extends AppWidgetProvider {
         return b;
     }
 
-    /** Freccia circolare «aggiorna ora», disegnata a mano come la rotellina: arco in senso orario con la punta in alto a destra.
-     *  Con {@code punto} diverso da 0 un piccolo punto al centro segnala, con discrezione, che l'ultimo aggiornamento non è riuscito. */
+    /** Freccia circolare «aggiorna ora», disegnata a mano come la rotellina: arco sottile in senso orario con una piccola punta
+     *  a «V» in alto a destra. Con {@code punto} diverso da 0 un piccolo punto al centro segnala, con discrezione, che l'ultimo
+     *  aggiornamento non è riuscito. */
     static Bitmap freccia(int size, int col, int punto) {
         Bitmap b = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(b);
-        float cx = size / 2f, r = size * 0.30f, len = size * 0.30f;
+        float cx = size / 2f, r = size * 0.30f, len = size * 0.17f;
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setColor(col);
         p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(size * 0.11f);
+        p.setStrokeWidth(Math.max(1f, size * 0.065f));   // circa 1,2dp a 18dp: tratto sottile
         p.setStrokeCap(Paint.Cap.ROUND);
+        p.setStrokeJoin(Paint.Join.ROUND);
         // angoli in senso orario da ore 3: l'arco va da 30° a 310°, lascia aperto lo spicchio in alto a destra
         cv.drawArc(new android.graphics.RectF(cx - r, cx - r, cx + r, cx + r), 30f, 280f, false, p);
         double a = Math.toRadians(310);
         float px = cx + r * (float) Math.cos(a), py = cx + r * (float) Math.sin(a);
         float dx = -(float) Math.sin(a), dy = (float) Math.cos(a);   // direzione di marcia (oraria)
         float nx = (float) Math.cos(a), ny = (float) Math.sin(a);    // verso l'esterno del cerchio
+        // punta a «V»: due tratti sottili che partono dalla fine dell'arco e tornano indietro aprendosi di ~40°
+        float ba = len * 0.77f, la = len * 0.64f;
         Path t = new Path();
-        t.moveTo(px + dx * len * 0.6f, py + dy * len * 0.6f);
-        t.lineTo(px - dx * len * 0.35f + nx * len * 0.55f, py - dy * len * 0.35f + ny * len * 0.55f);
-        t.lineTo(px - dx * len * 0.35f - nx * len * 0.55f, py - dy * len * 0.35f - ny * len * 0.55f);
-        t.close();
-        Paint f = new Paint(Paint.ANTI_ALIAS_FLAG);
-        f.setColor(col);
-        f.setStyle(Paint.Style.FILL);
-        cv.drawPath(t, f);
+        t.moveTo(px - dx * ba + nx * la, py - dy * ba + ny * la);
+        t.lineTo(px, py);
+        t.lineTo(px - dx * ba - nx * la, py - dy * ba - ny * la);
+        cv.drawPath(t, p);
         if (punto != 0) {
+            Paint f = new Paint(Paint.ANTI_ALIAS_FLAG);
             f.setColor(punto);
-            cv.drawCircle(cx, cx, size * 0.09f, f);
+            f.setStyle(Paint.Style.FILL);
+            cv.drawCircle(cx, cx, size * 0.06f, f);
         }
         return b;
     }
