@@ -74,7 +74,7 @@ Copia sul telefono `dist\v<versione>\myMoney-<versione>.apk` (costruito con `cos
 
 ## Widget per il desktop
 
-Il widget (myMoney widget dal menu Start, oppure `python widget.py`) apre una piccola finestra sempre in primo piano, come il widget Android: valore del portafoglio, rendita sull'investito, **rendimento nel periodo del grafico** (1 mese… YTD, Tutto) e variazione di oggi, grafico con gli assi e l'ora dell'ultimo aggiornamento. Usa gli stessi portafogli e la stessa cartella scelta nel programma (anche Google Drive) e scarica da justETF i prezzi aggiornati, da solo (ogni ora, scelta dalle impostazioni). Serve solo Python con Tkinter, già incluso nell'installazione normale di Python per Windows.
+Il widget (dalla dashboard: menu **Altro → Widget sul desktop**, visibile solo con myMoney sul PC Windows; oppure myMoney widget dal menu Start, o `python widget.py`) apre una piccola finestra sempre in primo piano, come il widget Android: valore del portafoglio, rendita sull'investito, **rendimento nel periodo del grafico** (1 mese… YTD, Tutto) e variazione di oggi, grafico con gli assi e l'ora dell'ultimo aggiornamento. Usa gli stessi portafogli e la stessa cartella scelta nel programma (anche Google Drive) e scarica da justETF i prezzi aggiornati, da solo (ogni ora, scelta dalle impostazioni). Serve solo Python con Tkinter, già incluso nell'installazione normale di Python per Windows.
 
 - **Port. ›**: passa al portafoglio successivo, in cerchio.
 - **Periodo ›** (accanto a «Port. ›», per esempio «1 anno ›»): un tocco passa al periodo successivo del grafico (1 mese, 3 mesi, 6 mesi, 1 anno, 3 anni, 5 anni, YTD, Tutto), in cerchio; vale sia per il widget Android sia per quello Windows.

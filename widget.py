@@ -653,6 +653,21 @@ class Widget:
         tk.Button(riga, text="Chiudi il widget", command=self.r.destroy, bg=SFONDO, fg=GIU, relief="flat", padx=10).pack(side="right", padx=6)
 
 
+def una_sola_istanza():
+    """Su Windows tiene un mutex con nome finché il widget resta aperto (la pagina lo usa per sapere se è già aperto).
+    False se un altro widget c'è già: questo allora non si apre, così il pulsante della pagina non ne apre due."""
+    if os.name != "nt":
+        return True
+    try:
+        import ctypes
+        k = ctypes.windll.kernel32
+        k.CreateMutexW.restype = ctypes.c_void_p
+        globals()["_MUTEX"] = k.CreateMutexW(None, False, programma.MUTEX_WIDGET)  # resta aperto fino all'uscita del processo
+        return k.GetLastError() != 183  # ERROR_ALREADY_EXISTS
+    except (OSError, AttributeError):
+        return True
+
+
 def avvia():
     import argparse
     ap = argparse.ArgumentParser(prog="widget", description="Widget myMoney per il desktop.")
@@ -678,6 +693,8 @@ def avvia():
             rp = rendimento_periodo(vs, iv)
             ri = rendita_investito(w)
             print(i["file"], eur(w["val"]), "investito", eur(w["cost"]), "sull'investito", "—" if not ri else pct(ri[0]) + " " + eur(ri[1]), "oggi", None if w["day"] is None else pct(w["day"]), imp.d["periodo"], None if rp is None else pct(rp))
+        return
+    if not una_sola_istanza():
         return
     try:
         import tkinter as tk
