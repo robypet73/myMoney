@@ -241,7 +241,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     & #sub { display: none; margin: 0; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     & .azioni-su { grid-area: azioni; display: flex; align-items: center; gap: 8px; }
     & #stato { grid-area: stato; margin: 0; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    & #stato.err { color: var(--warn); }
+    & #stato.err { color: var(--warn); white-space: normal; text-wrap: pretty; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }  /* un errore dice cosa fare: va letto per intero, al massimo su due righe */
   }
   /* il menu dei portafogli prende il posto del titolo */
   .barra-su:has(#pfsel-w:not([hidden])) h1 { display: none; }
