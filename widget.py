@@ -11,6 +11,7 @@ di aggiornamento, dimensione, avvio con Windows) · si sposta trascinandolo con 
 import bisect
 import datetime
 import json
+import math
 import os
 import sys
 import threading
@@ -267,6 +268,7 @@ class Widget:
         self.msg = "Carico…"
         self.lock = threading.Lock()
         self.in_corso = set()
+        self.fallito = {}  # file -> ora dell'ultimo aggiornamento non riuscito (si mostra per qualche minuto)
         self.da_ridisegnare = False
         self.diag = ""
         self.sposta = None
@@ -452,14 +454,27 @@ class Widget:
                 pass
             applica_live(doc, live)
             w = dati_widget(doc, d)
+            self.fallito.pop(f, None)
             with self.lock:
                 self.dati[f] = {"w": w, "nome": f"{doc['meta']['nome']} {doc['meta']['versione']}", "at": time.time(), "gettex": bool(live)}
             self.msg = ""
         except Exception as e:  # rete assente o dati non disponibili: restano quelli già mostrati
+            self.fallito[f] = time.time()
             self.msg = "" if f in self.dati else "Dati non disponibili: " + str(e)[:60]
         finally:
             self.in_corso.discard(f)
             self.da_ridisegnare = True  # il disegno lo fa il thread principale (Tkinter non è sicuro tra thread)
+
+    def aggiorna_ora(self):
+        """Freccia circolare: riscarica subito i prezzi del portafoglio mostrato e ricalcola (un clic mentre aggiorna non ne avvia un altro)."""
+        self.fallito.pop(self.corrente(), None)
+        self.aggiorna(True)
+        self.disegna()
+
+    def aggiornamento_fallito(self, f):
+        """True per 10 minuti dopo un aggiornamento non riuscito."""
+        t = self.fallito.get(f)
+        return t is not None and time.time() - t < 600
 
     def _poll(self):
         if self.da_ridisegnare:
@@ -529,7 +544,7 @@ class Widget:
         top, bot, left = 92 * s, H - 30 * s, 40 * s
         self._grafico(ds, vs, left, top, x1, bot, s, fo)
         agg = time.strftime("%H:%M", time.localtime(e["at"]))
-        c.create_text(x1, H - 9 * s, text="agg. " + agg + (" · gettex" if e.get("gettex") else "") + ("  ·  aggiorno…" if f in self.in_corso else ""), anchor="e", fill=TENUE, font=fo(7))
+        c.create_text(x1, H - 9 * s, text="agg. " + agg + (" · gettex" if e.get("gettex") else "") + ("  ·  aggiorno…" if f in self.in_corso else "  ·  non aggiornato" if self.aggiornamento_fallito(f) else ""), anchor="e", fill=TENUE, font=fo(7))
 
     def periodo_succ(self):
         """«Per. ›»: passa al periodo successivo del grafico, in cerchio."""
@@ -545,6 +560,18 @@ class Widget:
         c.tag_bind(g, "<Button-1>", lambda e: self.impostazioni())
         c.tag_bind(g, "<Enter>", lambda e: c.config(cursor="hand2")); c.tag_bind(g, "<Leave>", lambda e: c.config(cursor=""))
         sinistra = c.bbox(g)[0]
+        # freccia circolare: un clic aggiorna subito i prezzi del portafoglio mostrato; mentre aggiorna gira (colore pieno)
+        r = 5.5 * s
+        cx = sinistra - 8 * s - r
+        self._agg_pos = (cx, y, r, s)
+        hit = c.create_rectangle(cx - 11 * s, y - 11 * s, cx + 11 * s, y + 11 * s, fill=SFONDO, outline="", tags=("agg_btn",))
+        c.tag_bind("agg_btn", "<Button-1>", lambda e: self.aggiorna_ora())
+        c.tag_bind("agg_btn", "<Enter>", lambda e: c.config(cursor="hand2")); c.tag_bind("agg_btn", "<Leave>", lambda e: c.config(cursor=""))
+        self._freccia(0)
+        if self.corrente() in self.in_corso and not getattr(self, "_gira_attivo", False):
+            self._gira_attivo = True
+            self.r.after(120, self._gira, 30)
+        sinistra = c.bbox(hit)[0] + 3 * s
         if molti:
             xp = sinistra - 12 * s
             fr = c.create_text(xp, y, text="›", anchor="e", fill=TENUE, font=fo(15))
@@ -560,6 +587,37 @@ class Widget:
         for t in (fr2, pe):
             c.tag_bind(t, "<Button-1>", lambda e: self.periodo_succ())
             c.tag_bind(t, "<Enter>", lambda e: c.config(cursor="hand2")); c.tag_bind(t, "<Leave>", lambda e: c.config(cursor=""))
+
+    def _freccia(self, giro):
+        """Disegna la freccia circolare (arco e punta, senza caratteri di font) ruotata di «giro» gradi in senso orario."""
+        c = self.c
+        c.delete("agg_ic")
+        cx, cy, r, s = self._agg_pos
+        f = self.corrente()
+        attivo = f in self.in_corso
+        col = TESTO if attivo else TENUE
+        a0 = 50 - giro  # gradi antiorari da ore 3 (Tk): arco da 50° per 280°, spicchio aperto in alto a destra
+        c.create_arc(cx - r, cy - r, cx + r, cy + r, start=a0, extent=280, style="arc", outline=col, width=max(1, round(1.6 * s)), tags=("agg_btn", "agg_ic"))
+        t = math.radians(a0)
+        px, py = cx + r * math.cos(t), cy - r * math.sin(t)
+        dx, dy = math.sin(t), math.cos(t)    # direzione di marcia (oraria) sullo schermo
+        nx, ny = math.cos(t), -math.sin(t)   # verso l'esterno del cerchio
+        L = 4.2 * s
+        c.create_polygon(px + dx * L * .6, py + dy * L * .6,
+                         px - dx * L * .35 + nx * L * .55, py - dy * L * .35 + ny * L * .55,
+                         px - dx * L * .35 - nx * L * .55, py - dy * L * .35 - ny * L * .55,
+                         fill=col, outline=col, tags=("agg_btn", "agg_ic"))
+        if not attivo and f and self.aggiornamento_fallito(f):  # ultimo aggiornamento non riuscito: un punto piccolo al centro
+            d = 1.6 * s
+            c.create_oval(cx - d, cy - d, cx + d, cy + d, fill=GIU, outline="", tags=("agg_btn", "agg_ic"))
+
+    def _gira(self, giro):
+        """Fa girare solo la freccia finché l'aggiornamento del portafoglio mostrato è in corso (il resto non si ridisegna)."""
+        if self.corrente() not in self.in_corso or not self.c.find_withtag("agg_ic"):
+            self._gira_attivo = False
+            return
+        self._freccia(giro)
+        self.r.after(120, self._gira, (giro + 30) % 360)
 
     def _grafico(self, ds, vs, x0, y0, x1, y1, s, fo):
         c = self.c

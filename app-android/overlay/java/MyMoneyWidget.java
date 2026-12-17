@@ -51,6 +51,9 @@ public class MyMoneyWidget extends AppWidgetProvider {
     static final String ACT_PREV = "it.robypet73.mymoneyportafogli.PREV";
     static final String ACT_NEXT = "it.robypet73.mymoneyportafogli.NEXT";
     static final String ACT_PER = "it.robypet73.mymoneyportafogli.PER";  // «periodo ›»: periodo successivo del grafico
+    static final String ACT_AGG = "it.robypet73.mymoneyportafogli.AGG";  // freccia circolare: aggiorna subito prezzi e calcoli
+    /** Per quanto si mostra «aggiornamento in corso» al massimo, anche se il lavoro non dovesse finire (rete appesa, processo chiuso). */
+    static final long AGG_MAX_MS = 60 * 1000L;
 
     /** I dati di ogni portafoglio passato dalla pagina stanno in una voce «d_nomefile». */
     static String chiave(String file) {
@@ -93,7 +96,7 @@ public class MyMoneyWidget extends AppWidgetProvider {
 
     static PendingIntent azione(Context c, int id, String a) {
         Intent i = new Intent(c, MyMoneyWidget.class).setAction(a).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id).setData(Uri.parse("mymoney://widget/" + id + "/" + a));
-        return PendingIntent.getBroadcast(c, id * 4 + (ACT_PREV.equals(a) ? 2 : ACT_NEXT.equals(a) ? 3 : 1), i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        return PendingIntent.getBroadcast(c, id * 8 + (ACT_PREV.equals(a) ? 2 : ACT_NEXT.equals(a) ? 3 : ACT_AGG.equals(a) ? 4 : 1), i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
     static final int UP = Color.parseColor("#1F9D6B");
     static final int DOWN = Color.parseColor("#D6453D");
@@ -158,6 +161,10 @@ public class MyMoneyWidget extends AppWidgetProvider {
             }
             return;
         }
+        if (ACT_AGG.equals(i.getAction())) {
+            aggiornaOra(c);
+            return;
+        }
         if (ACT_PER.equals(i.getAction())) {
             int id = i.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID);
             if (id != AppWidgetManager.INVALID_APPWIDGET_ID) {
@@ -220,6 +227,41 @@ public class MyMoneyWidget extends AppWidgetProvider {
         } finally {
             if (pr != null) pr.finish();
         }
+    }
+
+    /** Freccia circolare: segna l'aggiornamento come in corso (il widget lo mostra subito) e scarica ora i prezzi di tutti i portafogli
+     *  in cache, ricalcolando valore, rendita e grafico. Lavoro unico: tocchi ripetuti non ne avviano altri. Nessun vincolo di rete,
+     *  così parte subito; senza rete fallisce e il widget lo dice. I portafogli tolti dall'app non tornano (refreshData scrive solo le voci ancora presenti). */
+    static void aggiornaOra(Context c) {
+        c.getSharedPreferences(PREFS, 0).edit().putLong("agg_ora", System.currentTimeMillis()).remove("agg_fallito").apply();
+        refreshAll(c);
+        try {
+            WorkManager.getInstance(c).enqueueUniqueWork("mymoney-widget-ora", androidx.work.ExistingWorkPolicy.KEEP,
+                    new OneTimeWorkRequest.Builder(MyMoneyWidgetWorker.class).setInputData(new androidx.work.Data.Builder().putBoolean("manuale", true).build()).build());
+        } catch (Exception e) {
+            fineAggiornaOra(c, false);
+        }
+    }
+
+    /** Fine dell'aggiornamento chiesto con la freccia: toglie il segno «in corso» e, se non è riuscito, lo segnala per qualche minuto. */
+    static void fineAggiornaOra(Context c, boolean ok) {
+        android.content.SharedPreferences.Editor ed = c.getSharedPreferences(PREFS, 0).edit().remove("agg_ora");
+        if (ok) ed.remove("agg_fallito");
+        else ed.putLong("agg_fallito", System.currentTimeMillis());
+        ed.apply();
+        refreshAll(c);
+    }
+
+    /** true mentre è in corso l'aggiornamento chiesto con la freccia. */
+    static boolean aggInCorso(Context c) {
+        long t = c.getSharedPreferences(PREFS, 0).getLong("agg_ora", 0);
+        return t > 0 && System.currentTimeMillis() - t < AGG_MAX_MS;
+    }
+
+    /** true per 10 minuti dopo un aggiornamento con la freccia non riuscito (rete assente, prezzi non disponibili). */
+    static boolean aggFallito(Context c) {
+        long t = c.getSharedPreferences(PREFS, 0).getLong("agg_fallito", 0);
+        return t > 0 && System.currentTimeMillis() - t < 10 * 60 * 1000L;
     }
 
     static String http(String u) throws Exception {
@@ -339,7 +381,8 @@ public class MyMoneyWidget extends AppWidgetProvider {
     /** Lucchetto comune: il plugin (dati dall'app) e l'aggiornamento in background non devono sovrascriversi a vicenda. */
     static final Object LOCK = new Object();
 
-    static void refreshData(Context c) throws Exception {
+    /** Ricalcola con i prezzi scaricati ora; true se almeno un portafoglio ha avuto prezzi nuovi. */
+    static boolean refreshData(Context c) throws Exception {
         android.content.SharedPreferences sp = c.getSharedPreferences(PREFS, 0);
         java.util.HashMap<String, String> letti = new java.util.HashMap<String, String>(), nuovi = new java.util.HashMap<String, String>();
         java.util.HashMap<String, Double> prezzi = new java.util.HashMap<String, Double>();
@@ -400,7 +443,7 @@ public class MyMoneyWidget extends AppWidgetProvider {
             nuovi.put(f, d.toString());
             cambiato = true;
         }
-        if (!cambiato) return;
+        if (!cambiato) return false;
         // Lo scarico dei prezzi richiede secondi: nel frattempo l'app può aver tolto portafogli (cancellati da Drive o dall'app)
         // o averne passati di nuovi. Si scrive solo dove la voce è ancora quella letta, altrimenti i portafogli vecchi tornerebbero sul widget.
         synchronized (LOCK) {
@@ -411,6 +454,7 @@ public class MyMoneyWidget extends AppWidgetProvider {
             }
             ed.apply();
         }
+        return true;
     }
 
     @Override
@@ -475,6 +519,39 @@ public class MyMoneyWidget extends AppWidgetProvider {
         return b;
     }
 
+    /** Freccia circolare «aggiorna ora», disegnata a mano come la rotellina: arco in senso orario con la punta in alto a destra.
+     *  Con {@code punto} diverso da 0 un piccolo punto al centro segnala, con discrezione, che l'ultimo aggiornamento non è riuscito. */
+    static Bitmap freccia(int size, int col, int punto) {
+        Bitmap b = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(b);
+        float cx = size / 2f, r = size * 0.30f, len = size * 0.30f;
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setColor(col);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(size * 0.11f);
+        p.setStrokeCap(Paint.Cap.ROUND);
+        // angoli in senso orario da ore 3: l'arco va da 30° a 310°, lascia aperto lo spicchio in alto a destra
+        cv.drawArc(new android.graphics.RectF(cx - r, cx - r, cx + r, cx + r), 30f, 280f, false, p);
+        double a = Math.toRadians(310);
+        float px = cx + r * (float) Math.cos(a), py = cx + r * (float) Math.sin(a);
+        float dx = -(float) Math.sin(a), dy = (float) Math.cos(a);   // direzione di marcia (oraria)
+        float nx = (float) Math.cos(a), ny = (float) Math.sin(a);    // verso l'esterno del cerchio
+        Path t = new Path();
+        t.moveTo(px + dx * len * 0.6f, py + dy * len * 0.6f);
+        t.lineTo(px - dx * len * 0.35f + nx * len * 0.55f, py - dy * len * 0.35f + ny * len * 0.55f);
+        t.lineTo(px - dx * len * 0.35f - nx * len * 0.55f, py - dy * len * 0.35f - ny * len * 0.55f);
+        t.close();
+        Paint f = new Paint(Paint.ANTI_ALIAS_FLAG);
+        f.setColor(col);
+        f.setStyle(Paint.Style.FILL);
+        cv.drawPath(t, f);
+        if (punto != 0) {
+            f.setColor(punto);
+            cv.drawCircle(cx, cx, size * 0.09f, f);
+        }
+        return b;
+    }
+
     static void draw(Context c, AppWidgetManager m, int id) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_mymoney);
         Bundle o = m.getAppWidgetOptions(id);
@@ -499,6 +576,13 @@ public class MyMoneyWidget extends AppWidgetProvider {
         v.setImageViewBitmap(R.id.w_gear, gear(dp(c, 18), ContextCompat.getColor(c, R.color.widget_sub)));
         Intent set = new Intent(c, MyMoneyWidgetSettings.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id).setData(Uri.parse("mymoney://widget/" + id));
         v.setOnClickPendingIntent(R.id.w_gear, PendingIntent.getActivity(c, id, set, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+        // freccia circolare: un tocco aggiorna subito; mentre aggiorna gira la rotellina di attesa al suo posto
+        boolean inCorso = aggInCorso(c), fallito = !inCorso && aggFallito(c);
+        v.setImageViewBitmap(R.id.w_agg_btn, freccia(dp(c, 18), ContextCompat.getColor(c, R.color.widget_sub), fallito ? DOWN : 0));
+        v.setContentDescription(R.id.w_agg_btn, fallito ? "Aggiorna ora (l'ultimo aggiornamento non è riuscito)" : "Aggiorna ora");
+        v.setViewVisibility(R.id.w_agg_btn, inCorso ? View.GONE : View.VISIBLE);
+        v.setViewVisibility(R.id.w_agg_wait, inCorso ? View.VISIBLE : View.GONE);
+        v.setOnClickPendingIntent(R.id.w_agg_btn, azione(c, id, ACT_AGG));
         boolean molti = portafogli(c).size() > 1;  // le frecce compaiono solo con più di un portafoglio
         // «Port.» e la freccia passano insieme al portafoglio successivo, in cerchio (due testi, stesso tocco)
         v.setViewVisibility(R.id.w_port, molti ? View.VISIBLE : View.GONE);
@@ -613,6 +697,8 @@ public class MyMoneyWidget extends AppWidgetProvider {
                 boolean oggi = new SimpleDateFormat("yyyyMMdd", Locale.ITALY).format(new Date(at)).equals(new SimpleDateFormat("yyyyMMdd", Locale.ITALY).format(new Date()));
                 agg = "agg. " + new SimpleDateFormat(oggi ? "HH:mm" : "dd/MM HH:mm", Locale.ITALY).format(new Date(at));
             }
+            if (inCorso) agg += (agg.isEmpty() ? "" : " · ") + "aggiorno…";
+            else if (fallito) agg += (agg.isEmpty() ? "" : " · ") + "non aggiornato";
             v.setTextViewText(R.id.w_agg, agg);
             v.setViewVisibility(R.id.w_agg, tiny ? View.GONE : View.VISIBLE);
             if (showChart && ss.length >= 2) {
@@ -633,7 +719,7 @@ public class MyMoneyWidget extends AppWidgetProvider {
             v.setTextViewText(R.id.w_roi, "");
             v.setTextViewText(R.id.w_roi_l, "");
             v.setTextViewText(R.id.w_day, "");
-            v.setTextViewText(R.id.w_agg, "");
+            v.setTextViewText(R.id.w_agg, inCorso ? "aggiorno…" : "");
             v.setViewVisibility(R.id.w_chart, View.GONE);
         }
         m.updateAppWidget(id, v);
