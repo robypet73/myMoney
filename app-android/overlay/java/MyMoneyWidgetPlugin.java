@@ -7,7 +7,10 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
-/** Riceve dalla pagina la sintesi del portafoglio preferito e aggiorna il widget della schermata Home. */
+/**
+ * Cache locale del widget: l'app (pagina) scrive qui i numeri già calcolati di ogni portafoglio, il widget legge solo da qui.
+ * update: un portafoglio (quello aperto, o uno calcolato in background a ogni apertura dell'app); elenco: toglie quelli che l'app non ha più.
+ */
 @CapacitorPlugin(name = "MyMoneyWidget")
 public class MyMoneyWidgetPlugin extends Plugin {
     /** I nomi dei file in un elenco; null se l'elenco manca o non si legge. */
@@ -35,7 +38,7 @@ public class MyMoneyWidgetPlugin extends Plugin {
             android.content.SharedPreferences.Editor ed = getContext().getSharedPreferences(MyMoneyWidget.PREFS, 0).edit();
             ed.remove("data");  // formato delle versioni precedenti: un solo portafoglio
             ed.putString(MyMoneyWidget.chiave(file), data);
-            ed.putString("ultimo", file);
+            if (call.getBoolean("ultimo", true)) ed.putString("ultimo", file);  // false: portafoglio calcolato in background, non aperto nell'app
             java.util.HashSet<String> ok = nomi(call.getArray("files"));
             if (ok != null && !ok.isEmpty())  // i portafogli eliminati o rinominati escono dal widget
                 for (String f : MyMoneyWidget.portafogli(getContext())) if (!ok.contains(f) && !f.equals(file)) ed.remove(MyMoneyWidget.chiave(f));
