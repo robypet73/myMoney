@@ -122,7 +122,7 @@ pre.fmt { margin: 0 0 10px; background: var(--bg); border: 1px solid var(--line)
   th, td { padding: 4px 5px !important; white-space: normal !important; overflow-wrap: anywhere; }
   th { font-size: 8.5px !important; letter-spacing: 0; }
   th:first-child, td:first-child { min-width: 0 !important; }
-  #tab td:nth-child(2) { white-space: nowrap !important; }
+  #tab td:nth-child(2), #tab :is(td, th):nth-child(3) { white-space: nowrap !important; overflow-wrap: normal; }
   table small, table .muted, table .sub { font-size: 8.5px !important; }
   table, tr { break-inside: avoid; }
 }
@@ -424,7 +424,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     & li:has(.cl-d) .cl-e { grid-row: 2; }
     & li.zero :is(b, .cl-n) { color: var(--muted); }
   }
-  @container (width < 420px) {
+  @container (380px <= width < 470px) { .torta-g { max-height: 44cqi; } }  /* colonna stretta: ciambella più piccola, così la legenda non si tronca */
+  @container (width < 380px) {  /* sotto i 380px la ciambella va sopra la legenda (a 1280px la colonna è larga ~410px: affiancate, se no la ciambella si riduce a un punto) */
     .torta-c { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; justify-items: center; }
     .torta-g { max-height: 260px; }
     .torta-leg { width: 100%; }
@@ -439,6 +440,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
   /* tabella compatta dei titoli */
   .titoli { container-type: inline-size; display: flex; flex-direction: column; gap: 4px; min-height: 0; }
   .tit-scroll, .titoli.tutti { overflow: auto; min-height: 0; scroll-padding-block: 2em; }
+  #tab td:first-child > div:has(> .dot) { display: flex; align-items: baseline; }  /* il pallino resta accanto al nome anche quando il nome va a capo */
+  #tab td:first-child > div > .dot { flex: none; }
   .tit-scroll :is(thead, tfoot) { position: sticky; z-index: 1; background: var(--bg); }
   .tit-scroll thead { top: 0; box-shadow: 0 1px var(--line); }
   .tit-scroll tfoot { bottom: 0; box-shadow: 0 -1px var(--line); }
@@ -764,7 +767,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     .storico .g3 > .panel { display: flex; flex-direction: column; min-height: 0; }
     .storico .fhead { flex-wrap: nowrap; align-items: baseline; } .storico .fhead h3 { font-size: 13px; min-width: 0; } .storico .fhead > .num { font-size: 12.5px; white-space: normal; text-align: right; flex: 0 1 auto; max-width: 50%; line-height: 1.3; } .storico .fhead h3 { flex: 1 1 0; line-height: 1.3; }
     .storico .years { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .storico .g3 { grid-template-rows: repeat(3, minmax(182px, 1fr)); overflow: auto; }
+    .storico .g3 { grid-template-rows: repeat(3, minmax(138px, 1fr)); overflow: auto; }
     .frontiera .nota-lunga { display: none; }
     .frontiera .corpo { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
     .frontiera .corpo > .panel { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
@@ -990,8 +993,15 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     .storico .g3, .frontiera .corpo { display: flex; flex-direction: column; gap: 10px; }
     .frontiera .lato .leg p { display: block; }
     .cont .panel { break-inside: avoid; }
-    /* perdita dal massimo e guadagno dal minimo: la variazione del valore nel periodo è già nel grafico sopra */
-    #dd > .cvar, #gm > .cvar { display: none; }
+    /* il titolo «Storico di ciascun titolo» va a pagina nuova insieme ai grafici (in flex il break-after non vale): qui un blocco normale */
+    #s-fondi { display: block !important; }
+    #s-fondi > .testa { break-after: avoid; margin-bottom: 10px; }
+    /* la versione per il telefono della torta non va sulla carta (la torta c'è già nella prima scheda) */
+    .solo-tel { display: none !important; }
+    /* la tabella dei titoli: righe secondarie più piccole del valore, titolo diverso dalla «Composizione» che segue */
+    .app #tab .fsub { font-size: 8.5px; }
+    #s-comp h2 .t-pc { display: none; }
+    #s-comp h2::before { content: "Titoli"; }
   }
 }
 </style>
@@ -1041,7 +1051,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
 <main class="cont" id="cont" data-vista="panoramica">
   <section id="start" class="start" hidden>
     <h2>Carica un portafoglio</h2>
-    <p class="muted" style="max-width:70ch">Questo è il modello vuoto. Scegli un file <b>.json</b> con la definizione del portafoglio: il programma scarica i dati dei titoli (prezzi, caratteristiche, composizione) e salva il file <b class="num">nome_V1.json</b> nella cartella <b class="num">portafogli</b>. Puoi anche aprire un portafoglio già salvato dal menu «Portafoglio» in alto.</p>
+    <p class="muted" style="max-width:70ch">Questo è il modello vuoto. Scegli un file <b>.json</b> con la definizione del portafoglio: il programma scarica i dati dei titoli (prezzi, caratteristiche, composizione) e salva il file <b class="num">nome_V1.json</b> nella cartella <b class="num">portafogli</b>. Se hai già dei portafogli salvati, scegli quello da aprire dall'elenco in alto, accanto al nome.</p>
     <div><button class="btn nuovo js-nuovo" type="button" hidden>Crea portafoglio</button> <button class="btn sec js-carica" type="button">Carica portafoglio (JSON)</button></div>
     <details open><summary>Formato del file JSON</summary>
       <pre class="fmt">{
@@ -1366,8 +1376,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
 <script>
 const D = JSON.parse(document.getElementById("dati").textContent);
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const nf = (v, d = 0) => v == null ? "—" : v.toLocaleString("it-IT", { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: "always" });
-const eur = (v, d = 0) => nf(v, d) + " €", pct = (v, d = 1) => nf(v * 100, d) + "%", sgn = (v, d = 1) => (v > 0.00005 ? "+" : "") + pct(v, d), sgnE = (v, d = 0) => (v > 0.5 / Math.pow(10, d) ? "+" : "") + eur(v, d);
+const nf = (v, d = 0) => { if (v == null) return "—"; const s = v.toLocaleString("it-IT", { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: "always" }); return /^-0(,0+)?$/.test(s) ? s.slice(1) : s.replace("-", "−"); };  // vero segno meno; −0 arrotondato diventa 0
+const eur = (v, d = 0) => nf(v, d) + "\u00a0€", pct = (v, d = 1) => nf(v * 100, d) + "%", sgn = (v, d = 1) => (v > 0.00005 ? "+" : "") + pct(v, d), sgnE = (v, d = 0) => (v > 0.5 / Math.pow(10, d) ? "+" : "") + eur(v, d);
 /* ---------- «i»: spiegazione di ogni dato importante (descrizione, come si legge, valori tipici) ---------- */
 const INFO = {
   k_valore: { t: "Valore attuale", d: "Quanto vale oggi quello che possiedi davvero: quote × ultimo prezzo di ciascun titolo.", l: "Confrontalo con «Investito»: la differenza è il risultato non ancora realizzato. Senza acquisti inseriti mostra il valore del piano.", v: "Dipende dal capitale: non esiste un valore «giusto»." },
@@ -2105,7 +2115,8 @@ function disegnaFrontiera(dalCursore) {
     }).join("")}
     <rect class="pt" tabindex="0" data-k="sharpe" x="${X(sh.vol) - 5}" y="${Y(sh.ret) - 5}" width="10" height="10" rx="1" fill="var(--warn)"><title>Massimo Sharpe</title></rect>
     ${fxc.length ? `<path d="${fxc.map((p, i) => (i ? "L" : "M") + X(p.vol).toFixed(1) + " " + Y(p.ret).toFixed(1)).join(" ")}" fill="none" stroke="var(--c4)" stroke-width="1.8" stroke-dasharray="5 4"/>` : ""}${fxp.map((p) => { const x = X(p.vol), y = Y(p.ret), sel = SEL === p.k; return `<path class="pt" tabindex="0" data-k="${p.k}" d="M${x.toFixed(1)} ${(y - 9).toFixed(1)} L${(x + 9).toFixed(1)} ${(y + 7).toFixed(1)} L${(x - 9).toFixed(1)} ${(y + 7).toFixed(1)} Z" fill="var(--c4)" stroke="${sel ? "var(--fg)" : "var(--bg)"}" stroke-width="${sel ? 2.5 : 1.5}" stroke-linejoin="round"><title>${p.nome}</title></path><text x="${x.toFixed(1)}" y="${(y - 14).toFixed(1)}" font-size="11" font-weight="600" fill="var(--c4)" text-anchor="middle">${p.k === "fmin" ? "min" : "max"}</text>`; }).join("")}${rombo(ob.vol, ob.ret, "var(--c2)", "obiettivo", WPROP ? "Piano proposto" : "Piano di partenza")}${VAL > 0 ? rombo(tuo.vol, tuo.ret, "var(--good)", "tuo", "Portafoglio corrente") : ""}
-    ${VAL > 0 ? `<text x="${X(tuo.vol) + 12}" y="${Y(tuo.ret) + 18}" font-size="12" font-weight="600" fill="var(--good)">Corrente</text>` : ""}<text x="${X(ob.vol) + 12}" y="${Y(ob.ret) + (Math.abs(X(ob.vol) - X(tuo.vol)) < 60 && Math.abs(Y(ob.ret) - Y(tuo.ret)) < 24 ? -12 : 18)}" font-size="12" font-weight="600" fill="var(--c2)">${VAL > 0 && WPROP ? "Proposto" : nomePiano()}</text>${gap0 !== null && Y(tuo.ret) - Y(rr0) > 22 ? `<line x1="${X(tuo.vol).toFixed(1)}" x2="${X(tuo.vol).toFixed(1)}" y1="${(Y(tuo.ret) - 10).toFixed(1)}" y2="${(Y(rr0) + 5).toFixed(1)}" stroke="${gCol}" stroke-width="2" pointer-events="none"/><circle cx="${X(tuo.vol).toFixed(1)}" cy="${Y(rr0).toFixed(1)}" r="3" fill="${gCol}" pointer-events="none"/><text x="${(X(tuo.vol) - 8).toFixed(1)}" y="${((Y(tuo.ret) + Y(rr0)) / 2 + 4).toFixed(1)}" text-anchor="end" font-size="12" font-weight="600" fill="${gCol}" stroke="var(--bg)" stroke-width="3" paint-order="stroke">${nf(gap0, 1)} pt</text>` : ""}</svg>`;
+    ${VAL > 0 ? `<text x="${X(tuo.vol) + 12}" y="${Y(tuo.ret) + 18}" font-size="12" font-weight="600" fill="var(--good)">Corrente</text>` : ""}${(() => { const vic = VAL > 0 && Math.abs(X(ob.vol) - X(tuo.vol)) < 60 && Math.abs(Y(ob.ret) - Y(tuo.ret)) < 24, sx = vic && X(ob.vol) <= X(tuo.vol) && X(ob.vol) - L > 56;  // vicino a «Corrente»: l'etichetta va dal lato libero, mai sopra l'altro segno
+      return `<text x="${X(ob.vol) + (sx ? -12 : 12)}" y="${Y(ob.ret) + (sx ? 4 : vic ? -12 : 18)}"${sx ? ' text-anchor="end"' : ""}`; })()} font-size="12" font-weight="600" fill="var(--c2)">${VAL > 0 && WPROP ? "Proposto" : nomePiano()}</text>${gap0 !== null && Y(tuo.ret) - Y(rr0) > 22 ? `<line x1="${X(tuo.vol).toFixed(1)}" x2="${X(tuo.vol).toFixed(1)}" y1="${(Y(tuo.ret) - 10).toFixed(1)}" y2="${(Y(rr0) + 5).toFixed(1)}" stroke="${gCol}" stroke-width="2" pointer-events="none"/><circle cx="${X(tuo.vol).toFixed(1)}" cy="${Y(rr0).toFixed(1)}" r="3" fill="${gCol}" pointer-events="none"/><text x="${(X(tuo.vol) - 8).toFixed(1)}" y="${((Y(tuo.ret) + Y(rr0)) / 2 + 4).toFixed(1)}" text-anchor="end" font-size="12" font-weight="600" fill="${gCol}" stroke="var(--bg)" stroke-width="3" paint-order="stroke">${nf(gap0, 1)} pt</text>` : ""}</svg>`;
   };
   const ah = (b) => (b.classList.contains("riempi") && !document.documentElement.classList.contains("stampa") ? b.clientHeight : 0), mbox = $("#front-mini");
   box.innerHTML = svgDi(box.clientWidth); hbox.innerHTML = svgDi(hbox.clientWidth, ah(hbox)); mbox.innerHTML = svgDi(mbox.clientWidth, ah(mbox));
@@ -2270,20 +2281,20 @@ function calcolaRib() {
 /* ripartizione per classe di attivo: Azionario, Obbligazionario, Materie prime, Altro (qualunque altro fondo) */
 const CLASSI4 = ["Azionario", "Obbligazionario", "Materie prime", "Altro"];
 const perClasse = (w) => { const r = { Azionario: 0, Obbligazionario: 0, "Materie prime": 0, Altro: 0 }; F.forEach((f, i) => { r[CLASSI.includes(f.cls) ? f.cls : "Altro"] += w[i] || 0; }); return r; };
-const COL_CLASSI = ["var(--c1)", "var(--c3)", "var(--c4)", "var(--muted)"];
+const COL_CLASSI = ["var(--c1)", "var(--c3)", "var(--oro)", "var(--muted)"];  // materie prime in oro, come in panoramica e nel pallino del fondo
 function disegnaBarraClassi() {
   const w = perClasse(WCUR), el = $("#comp-barra"); if (!el) return;
   const parti = CLASSI4.map((c, k) => ({ c, k, x: w[c] })), nota = VAL > 0 ? "sui tuoi pesi attuali" : "sul piano di partenza";
   el.innerHTML = `<div role="img" aria-label="Ripartizione per classe: ${parti.map((p) => p.c + " " + pct(p.x, 1)).join(", ")}" style="display:flex;height:30px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:var(--line)">` +
     parti.filter((p) => p.x > 0.0005).map((p) => `<div title="${p.c} ${pct(p.x, 1)}" style="width:${(p.x * 100).toFixed(3)}%;background:${COL_CLASSI[p.k]};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#0d1219;white-space:nowrap;overflow:hidden">${p.x >= 0.07 ? pct(p.x, 1) : ""}</div>`).join("") + `</div>
-    <div class="leg" style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:var(--nota)">${parti.map((p) => `<span style="display:inline-flex;align-items:center;gap:6px"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${COL_CLASSI[p.k]}"></i>${p.c} <b class="num">${pct(p.x, 1)}</b></span>`).join("")}<span class="muted" style="margin-left:auto">${nota}</span></div>`;
+    <div class="leg" style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:var(--nota)">${parti.filter((p) => p.c !== "Altro" || p.x > 0.0005).map((p) => `<span style="display:inline-flex;align-items:center;gap:6px"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${COL_CLASSI[p.k]}"></i>${p.c} <b class="num">${pct(p.x, 1)}</b></span>`).join("")}<span class="muted" style="margin-left:auto">${nota}</span></div>`;
 }
 function disegnaClassi(R) {
   const ora = perClasse(WCUR), nuovo = perClasse(R.wt), dopo = perClasse(F.map((f, i) => (R.dopoV > 0 ? (POS[i].valore + R.ops[i].imp) / R.dopoV : 0)));
   const barra = (x, c) => `<div style="height:6px;border-radius:3px;background:var(--line);margin-top:3px"><div style="height:6px;border-radius:3px;width:${Math.max(0, Math.min(100, x * 100)).toFixed(1)}%;background:${c}"></div></div>`;
   const cella = (x, c) => `<td class="num">${pct(x, 1)}${barra(x, c)}</td>`;
   $("#rb-classi").innerHTML = `<thead><tr><th>Ripartizione${inf("r_quota")}</th><th>Attuale</th><th>Nuovo obiettivo</th><th>Dopo le operazioni</th></tr></thead><tbody>` +
-    CLASSI4.map((c, k) => { const col = ["var(--c1)", "var(--c3)", "var(--c4)", "var(--muted)"][k], d = nuovo[c] - ora[c]; return `<tr><td>${c}</td>${cella(ora[c], col)}<td class="num"><b>${pct(nuovo[c], 1)}</b> <span class="fsub ${Math.abs(d) < 0.0005 ? "" : d > 0 ? "up" : "down"}">${Math.abs(d) < 0.0005 ? "" : (d > 0 ? "+" : "−") + nf(Math.abs(d) * 100, 1) + " pt"}</span>${barra(nuovo[c], col)}</td>${cella(dopo[c], col)}</tr>`; }).join("") + `</tbody>`;
+    CLASSI4.map((c, k) => { const col = COL_CLASSI[k], d = nuovo[c] - ora[c]; return `<tr><td>${c}</td>${cella(ora[c], col)}<td class="num"><b>${pct(nuovo[c], 1)}</b> <span class="fsub ${Math.abs(d) < 0.0005 ? "" : d > 0 ? "up" : "down"}">${Math.abs(d) < 0.0005 ? "" : (d > 0 ? "+" : "−") + nf(Math.abs(d) * 100, 1) + " pt"}</span>${barra(nuovo[c], col)}</td>${cella(dopo[c], col)}</tr>`; }).join("") + `</tbody>`;
 }
 function aggiornaRib() {
   disegnaSoglie();
@@ -2370,8 +2381,8 @@ function iniziale() { return iniPer(PERIODO); }
 function disegnaStorici() {
   const i0 = iniziale(), t = DATES.slice(i0), s = statistiche(WCUR, i0), v = s.v.map((x) => x * IMPORTO());
   $("#pf-imp").textContent = eur(IMPORTO()); lineChart($("#pf"), t, v, { f: (x) => nf(x, 0) + " €", h: 240, label: "Valore del portafoglio" }); const r = v[v.length - 1] / v[0] - 1; $("#pfret").innerHTML = `<span class="${cls(r)}">${sgn(r)}</span> ${storicoParziale(i0, PERIODO) ? "· storico parziale " : ""}dal ${dataIt(t[0])}`;
-  let mx = 0; const dd = v.map((x) => { mx = Math.max(mx, x); return (x / mx - 1) * 100; }); lineChart($("#dd"), t, dd, { ref: 0, f: (x) => meno(x.toFixed(1).replace(".", ",")) + "%", h: 170, color: "var(--bad)", label: "Perdita dal massimo", vb: v }); $("#pfdd").textContent = "peggiore " + meno(nf(Math.min(...dd), 1)) + "%";
-  let mn = Infinity; const gm = v.map((x) => { mn = Math.min(mn, x); return (x / mn - 1) * 100; }); lineChart($("#gm"), t, gm, { ref: 0, f: (x) => (x > 0 ? "+" : "") + meno(x.toFixed(1).replace(".", ",")) + "%", h: 170, label: "Guadagno dal minimo precedente", vb: v }); $("#pfgm").textContent = "ora " + (gm[gm.length - 1] > 0 ? "+" : "") + nf(gm[gm.length - 1], 1) + "% · massimo +" + nf(Math.max(...gm), 1) + "%";
+  let mx = 0; const dd = v.map((x) => { mx = Math.max(mx, x); return (x / mx - 1) * 100; }); lineChart($("#dd"), t, dd, { ref: 0, f: (x) => meno(x.toFixed(1).replace(".", ",")) + "%", h: 170, color: "var(--bad)", label: "Perdita dal massimo", pvf: () => null }); $("#pfdd").textContent = "peggiore " + meno(nf(Math.min(...dd), 1)) + "%";
+  let mn = Infinity; const gm = v.map((x) => { mn = Math.min(mn, x); return (x / mn - 1) * 100; }); lineChart($("#gm"), t, gm, { ref: 0, f: (x) => (x > 0 ? "+" : "") + meno(x.toFixed(1).replace(".", ",")) + "%", h: 170, label: "Guadagno dal minimo precedente", pvf: () => null }); $("#pfgm").textContent = "ora " + (gm[gm.length - 1] > 0 ? "+" : "") + nf(gm[gm.length - 1], 1) + "% · massimo +" + nf(Math.max(...gm), 1) + "%";
   const an = anniRend(statistiche(WCUR).v); $("#anni").innerHTML = Object.entries(an).map(([y, x]) => `<div><div class="y">${annoLabel(y)}</div><div class="num ${cls(x)}">${sgn(x)}</div></div>`).join("");
   $("#fondi-periodo").textContent = (storicoParziale(i0, PERIODO) ? "Storico parziale dal " : "Prezzi dal ") + dataIt(t[0]) + " · " + copertura();
   $("#fondi").innerHTML = F.map((f, i) => `<div class="panel"><div class="fhead"><h3><span class="dot" style="background:${COLR[f.ruolo]}"></span>${flink(i, f.s)} <span class="muted" style="font-weight:400">${esc(f.name)}</span></h3><span class="num" id="r-${f.s}"></span></div><div class="chart riempi" id="c-${f.s}"></div></div>`).join("");
@@ -2416,7 +2427,7 @@ function apri(i) {
   barre("#s-aree", lista(mix.aree), "var(--c1)"); if ($("#s-sett")) barre("#s-sett", lista(mix.settori), "var(--c2)"); barre("#s-val", lista(mix.valute), "var(--accent)"); if ($("#s-top")) barre("#s-top", mix.top.map((r) => [r[0] + (r[1] ? " · " + r[1] : ""), r[2]]), "var(--c2)"); if ($("#s-paesi")) barre("#s-paesi", mix.paesi, "var(--c3)");
   const disegna = () => { const i0 = iniFondo(SP, i), t = DATES.slice(i0), y = PX[i].slice(i0), conCosto = SP === "acq" && p && p.q > 0 && p.costo > 0; $("#s-px-t").textContent = conCosto ? "Prezzo · linea tratteggiata: costo medio " + eur(p.costo / p.q, p.costo / p.q < 20 ? 3 : 2) : "Prezzo";
     $("#s-px-t").textContent += (storicoParziale(i0, SP) ? " · storico parziale dal " : " · dal ") + dataIt(t[0]);
-    lineChart($("#s-px"), t, y, { f: (x) => nf(x, y[0] < 20 ? 3 : 2), h: 230, label: "Prezzo di " + f.s, ...(conCosto ? { ref: p.costo / p.q } : {}) }); let mx = 0; const dd = TR[i].slice(i0).map((x) => { mx = Math.max(mx, x); return (x / mx - 1) * 100; }); lineChart($("#s-dd"), t, dd, { vb: TR[i].slice(i0), ref: 0, f: (x) => x.toFixed(1).replace(".", ",") + "%", h: 150, color: "var(--bad)", label: "Perdita dal massimo" }); $$("#sp button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.p === String(SP)))); };
+    lineChart($("#s-px"), t, y, { f: (x) => nf(x, y[0] < 20 ? 3 : 2), h: 230, label: "Prezzo di " + f.s, ...(conCosto ? { ref: p.costo / p.q } : {}) }); let mx = 0; const dd = TR[i].slice(i0).map((x) => { mx = Math.max(mx, x); return (x / mx - 1) * 100; }); lineChart($("#s-dd"), t, dd, { pvf: () => null, ref: 0, f: (x) => nf(x, 1) + "%", h: 150, color: "var(--bad)", label: "Perdita dal massimo" }); $$("#sp button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.p === String(SP)))); };
   $$("#sp button").forEach((b) => b.addEventListener("click", () => { SP = perVal(b.dataset.p); disegna(); })); disegna(); $("#ovl-x").onclick = chiudi; $("#ovl-x").focus(); $("#ovl").scrollTop = 0;
 }
 function chiudi() { $("#ovl").hidden = true; document.body.style.overflow = ""; if (FOC && FOC.focus && document.contains(FOC)) FOC.focus(); }
@@ -3349,7 +3360,8 @@ function disegnaAndHome() {
   const yI = Y(inv[n - 1]), sotto = y[n - 1] >= inv[n - 1], lyInv = Math.min(Math.max(sotto ? yI + 15 : yI - 6, top + 12), top + ph - 3);
   const urta = (yt) => yt - 11 < lyInv + 4 && yt + 1 > lyInv - 15;
   let s = "";
-  for (let v = y0 + step; v < y1; v += step) { const yy = Y(v).toFixed(1); s += `<line x1="0" x2="${pw}" y1="${yy}" y2="${yy}" stroke="var(--line)"/>` + (pc ? `<text x="${w}" y="${(+yy + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="12" class="num">${meno(nf(v))}</text>` : +yy < top + 14 || urta(+yy - 5) ? "" : `<text x="${pw}" y="${(+yy - 5).toFixed(1)}" text-anchor="end" fill="var(--muted)" stroke="var(--bg)" stroke-width="3" paint-order="stroke" font-size="11" class="num">${meno(nf(v))}</text>`); }
+  const etAsse = (v) => (y1 >= 1e6 ? nf(v / 1e6, step >= 1e6 ? 0 : step >= 1e5 ? 1 : 2) + " mln" : nf(v));  // in milioni l'asse si abbrevia, così le etichette stanno nel margine
+  for (let v = y0 + step; v < y1; v += step) { const yy = Y(v).toFixed(1); s += `<line x1="0" x2="${pw}" y1="${yy}" y2="${yy}" stroke="var(--line)"/>` + (pc ? `<text x="${w}" y="${(+yy + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="12" class="num">${etAsse(v)}</text>` : +yy < top + 14 || urta(+yy - 5) ? "" : `<text x="${pw}" y="${(+yy - 5).toFixed(1)}" text-anchor="end" fill="var(--muted)" stroke="var(--bg)" stroke-width="3" paint-order="stroke" font-size="11" class="num">${etAsse(v)}</text>`); }
   const d = linea(y);
   s += `<path d="${d} L${pw} ${top + ph} L0 ${top + ph}Z" fill="var(--accent)" opacity=".1"/>`;
   s += `<path d="${linea(inv)}" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-dasharray="3 4" opacity=".85"/>`;
