@@ -292,33 +292,30 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     & .etich { color: var(--muted); font-size: 14px; display: flex; align-items: center; }
     & .big { font-family: var(--display); font-weight: 600; font-size: var(--sintesi); line-height: 1.05; letter-spacing: -.02em; white-space: nowrap; }
     & .big .u { font-size: inherit; margin-left: 4px; }
-    & .oggi { font-size: 13px; }
+    & .oggi { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    & .oggi .og-i, & .oggi[data-liv="senza-cent"] .og-c, & .oggi:is([data-liv="senza-data"], [data-liv="senza-cent"]) .og-d { display: none; }
+    & .oggi[data-liv="senza-cent"] .og-i { display: inline; }
   }
   @supports (view-transition-name: a) { .valore .big { view-transition-name: valore; } }
 
-  /* tre rendimenti di pari peso, ciascuno con la tendenza */
+  /* tre rendimenti di pari peso, ciascuno con il minigrafico della tendenza */
   .rend { container-type: inline-size; }
   .rend-l { display: grid; grid-template-columns: minmax(0, 1fr); border-block: 1px solid var(--line); }
-  .r { display: grid; align-items: center; column-gap: 12px; grid-template-columns: minmax(0, 1fr) 60px auto; grid-template-areas: "k sp v" "s sp t"; padding: 8px 0;
+  .r { display: grid; align-items: center; column-gap: 12px; grid-template-columns: minmax(0, 1fr) 60px auto; grid-template-areas: "k sp v" "s sp v"; padding: 8px 0;
     & + .r { border-top: 1px solid var(--line); }
     & .k { grid-area: k; font-size: 14px; display: flex; align-items: center; min-width: 0; white-space: nowrap; }
     & .v { grid-area: v; font-family: var(--display); font-size: var(--sintesi); font-weight: 600; text-align: right; white-space: nowrap; line-height: 1.15; }
     & .s { grid-area: s; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    & .t { grid-area: t; font-size: 12px; text-align: right; white-space: nowrap; }
-    & .t .lungo { display: none; }
     & .s .corto { display: none; }
-    & .t:empty { display: none; }
     & .sp { grid-area: sp; width: 60px; height: 26px; overflow: visible; }
     & .k-b { display: none; }
   }
   @container (width >= 456px) {
     .rend-l { grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 0; }
-    .r { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "k k" "v sp" "s s" "t t"; row-gap: 0; padding: 0 clamp(12px, 1.6vw, 24px); border-left: 1px solid var(--line);
+    .r { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "k k" "v sp" "s s"; row-gap: 0; padding: 0 clamp(12px, 1.6vw, 24px); border-left: 1px solid var(--line);
       & + .r { border-top: 0; }
       & .k { font-size: 13px; color: var(--muted); }
       & .v { text-align: left; }
-      & .t { text-align: left; }
-      & .t .lungo { display: inline; }
       & .sp { width: 80px; height: 30px; justify-self: start; margin-left: 10px; }
     }
   }
@@ -624,13 +621,13 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     .valore .big { line-height: 1.15; }
     .valore { gap: 0; }
     .rend-l .r { padding-inline: clamp(8px,1vw,18px); }
-    .r .s, .r .k, .r .t { white-space: normal; overflow-wrap: anywhere; }
+    .r .s, .r .k { white-space: normal; overflow-wrap: anywhere; }
     .r .sp { max-width: 100%; margin-left: 0; }
     @media (width >= 1100px) {
       #s-ana .frecce { display: none; }
       #ana { overflow-x: hidden; scroll-snap-type: none; }
     }
-    #s-testata .rend-l .r { align-content: start; grid-template-rows: auto auto auto auto; }
+    #s-testata .rend-l .r { align-content: start; grid-template-rows: auto auto auto; }
     #s-testata .rend-l { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); }
     #s-testata :is(.valore .big, .r .v, .kpi-mini dd.num) { min-height: calc(var(--n-valore) * 1.15); display: flex; align-items: flex-end; }
     #s-testata .r .sp { height: 24px; }
@@ -687,10 +684,10 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
       & #tst .info { flex: none; }
       & #tst :is(.big, .v) { grid-area: v; align-self: end; min-height: 0; display: block; text-align: left; line-height: 1.1; white-space: nowrap; font-family: var(--display); font-weight: 600; }
       & #tst .sp { grid-area: sp; align-self: end; width: 40px; height: 18px; margin: 0 0 4px; }
-      & #tst :is(.oggi > span:first-child, .r .t, .ic .t) { grid-area: t; }
+      & #tst .r { grid-template-areas: "k k" "v sp" "s s" ". ."; }  /* niente riga di variazione: il contesto sale sotto il numero, allineato alla variazione del valore */
+      & #tst :is(.oggi > span:first-child, .ic .t) { grid-area: t; }
       & #tst :is(.oggi > span:last-child, .r .s, .ic .s) { grid-area: s; color: var(--muted); }
-      & #tst :is(.oggi > span, .r .t, .r .s, .ic .t, .ic .s) { display: block; min-width: 0; line-height: var(--rt); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
-      & #tst .r .t .lungo { display: inline; }
+      & #tst :is(.oggi > span, .r .s, .ic .t, .ic .s) { display: block; min-width: 0; line-height: var(--rt); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
       & #tst .ic .t { color: var(--muted); }
       & #tst .r :is(.k-l, .k-b) { display: none; } & #tst .r .k-b { display: inline; }  /* etichetta breve anche sul tablet: la casella è stretta */
     }
@@ -800,7 +797,6 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     }
   }
   @media screen and (width < 1100px) and (width >= 700px) {
-    #s-testata .r .t .lungo { display: inline; }
     .kpi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .caro-sez .schede { grid-auto-columns: calc((100% - var(--cg)) / 2); }
   }
@@ -933,7 +929,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     }
     :is(.per-sel, #sp) .breve { font-size: var(--nota); }
     .app :is(.kpi-mini dd:not(.num), .info, .tag, .nav-mob, #sub, #stato, .vtag, .nota, .nota-t, .link, small,
-      .testa > .muted, .sec-head > .muted, .r .s, .r .t, .oggi, .kpi .l, .kpi .n,
+      .testa > .muted, .sec-head > .muted, .r .s, .oggi, .kpi .l, .kpi .n,
       .fr-dist, .leg, .nota-lunga, .sub, .isin, th, .years .y, svg text) { font-size: var(--nota); }
     .app :is(.fsub, .cvar, .nota-r, #fr-dati) { font-size: var(--nota); }
     .app :is(.cl-leg .cl-n, .torta-leg .cl-e, .torta-leg .cl-d) { font-size: var(--nota); }
@@ -968,9 +964,9 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     .cont > #s-andh, .cont > #s-classi, #s-kmini, .cont > #s-titoli, .cont > #s-front, .cont > #s-altro { display: none !important; }
     .cont > section > h2, .fhead, .frhead, .sec-head { break-after: avoid; }
     .rend-l { grid-template-columns: repeat(3, minmax(0, 1fr)); border: 0; }
-    .r { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "k k" "v sp" "s s" "t t"; padding: 0 10px; border-left: 1px solid var(--line); }
+    .r { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "k k" "v sp" "s s"; padding: 0 10px; border-left: 1px solid var(--line); }
     .r + .r { border-top: 0; }
-    .r .v { font-size: 18px; text-align: left; } .r .t { text-align: left; }
+    .r .v { font-size: 18px; text-align: left; }
     .r .v { font-size: 15px; } .r.prima .v { font-size: 20px; } .valore .big { font-size: 26px; }
     .r .k { white-space: normal; font-size: 12px; } .r .s { white-space: normal; }
     .chart.riempi { flex: none; height: auto; }
@@ -3034,7 +3030,7 @@ const meno = (s) => String(s).replace(/-/g, "−");  // vero segno meno nei nume
 const freccia = (v) => (v > 0.00005 ? "▲ " : v < -0.00005 ? "▼ " : "");
 const giorno = (d) => new Date(d + "T12:00:00");
 const fData = new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "short", year: "numeric" }), fGiorno = new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "short" });
-const fMese = new Intl.DateTimeFormat("it-IT", { month: "short", year: "2-digit" }), fMeseL = new Intl.DateTimeFormat("it-IT", { month: "long" }), fMeseA = new Intl.DateTimeFormat("it-IT", { month: "short", year: "numeric" });
+const fMese = new Intl.DateTimeFormat("it-IT", { month: "short", year: "2-digit" }), fMeseA = new Intl.DateTimeFormat("it-IT", { month: "short", year: "numeric" });
 function transizione(fn) { if (document.startViewTransition && !RIDOTTO.matches) document.startViewTransition(fn); else fn(); }
 function mostraVista(v) {
   const pc = PCQ.matches; v = pc ? VERSO_PC[v] || v : VERSO_TEL[v] || v; if (pc && !VISTE_PC.includes(v)) v = "panoramica";
@@ -3226,6 +3222,19 @@ function spark(serie, nome, fmt) {  // la tendenza dell'ultimo anno: unica eccez
   return `<svg class="sp" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(nome)}: da ${fmt(m[0])} a ${fmt(m[m.length - 1])} nell'ultimo anno"><path d="${pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ")}" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="2.6" fill="var(${d >= 0 ? "--gain" : "--loss"})"/></svg>`;
 }
 const mln = (v) => (Math.abs(v) >= 1e6 ? meno(nf(v / 1e6, 2)) + " mln €" : meno(eur(v)));  // solo dove manca spazio; il valore pieno resta nel dettaglio
+/* «in giornata» resta sempre alla fine: se la riga non ci sta si toglie prima la data, poi i centesimi */
+let roOggi;
+function adattaOggi() {
+  const el = $("#h-oggi"), t = el.lastElementChild;
+  if (!t) return;
+  const box = () => (getComputedStyle(el).display === "contents" ? t : el);
+  for (const liv of ["", "senza-data", "senza-cent"]) {
+    el.dataset.liv = liv;
+    const b = box();
+    if (b.scrollWidth <= b.clientWidth + 1) break;
+  }
+  if (!roOggi && "ResizeObserver" in window) { roOggi = new ResizeObserver(() => requestAnimationFrame(adattaOggi)); roOggi.observe(el.closest(".valore") || el); }
+}
 function disegnaPanoramica() {
   if (VUOTO) return;
   const last = DATES.length - 1, hasPos = ACQ > 0;
@@ -3235,10 +3244,11 @@ function disegnaPanoramica() {
   $("#h-val-t").textContent = hasPos ? "Valore del portafoglio" : "Valore del piano";
   $("#h-val").innerHTML = meno(nf(v1)) + '<span class="u">€</span>';
   const dp = oggi?.rendimento;
-  $("#h-oggi").innerHTML = dp == null ? "" : `<span class="${cls(dp)}">${freccia(dp)}${meno(sgn(dp))}</span> <span class="muted">${meno(sgnE(oggi.utile,2))} · ${fGiorno.format(giorno(DATES[last]))}</span>`;
+  $("#h-oggi").innerHTML = dp == null ? "" : `<span class="${cls(dp)}">${freccia(dp)}${meno(sgn(dp))}</span> <span class="muted"><span class="og-c">${meno(sgnE(oggi.utile,2))}</span><span class="og-i">${meno(sgnE(oggi.utile,0))}</span><span class="og-d"> · ${fGiorno.format(giorno(DATES[last]))}</span> in giornata</span>`;
+  adattaOggi();
   $("#h-oggi").title = "Ultima quotazione " + dataIt(DATES[last]) + (hasPos ? " · al netto dei movimenti" : " · variazione dei prezzi");
-  /* tre rendimenti: sull'investito, rendita strategia, annuo; la tendenza è la variazione in punti rispetto a un mese fa */
-  const T = tendenze(), ora = T[T.length - 1], prima = T.length > 1 ? T[T.length - 2] : null, mese = prima ? fMeseL.format(giorno(DATES[prima.t])) : "";
+  /* tre rendimenti: sull'investito, rendita strategia, annuo; la tendenza è il minigrafico dell'ultimo anno (un punto al mese) */
+  const T = tendenze(), ora = T[T.length - 1];
   const s = statistiche(WCUR);
   const primo = POS.flatMap(p => p.lots.filter(x => x && !x.err).map(x => x.dd)).sort()[0];
   const annuo = hasPos ? { v: ora.xi, s: ora.xi == null ? "XIRR non disponibile" : "XIRR dal " + fMeseA.format(giorno(primo)), serie: T.map(x => x.xi), info: "k_risultato" }
@@ -3250,10 +3260,8 @@ function disegnaPanoramica() {
     { k: "Rendimento annuo", ...annuo },
   ];
   $("#h-rend").innerHTML = R.map((r) => {
-    const m = r.serie.filter((x) => x != null && isFinite(x)), d = m.length >= 2 && prima && r.serie[r.serie.length - 2] != null ? r.v - r.serie[r.serie.length - 2] : null;
     const fmt = (x) => meno(sgn(x));
-    return `<div class="r${r.prima ? " prima" : ""}"><div class="k">${r.k}${inf(r.info)}</div><div class="v num ${r.v == null ? "muted" : cls(r.v)}">${r.v == null ? "n.d." : fmt(r.v)}</div>${spark(r.serie, r.nome || r.k, fmt)}<div class="s num">${r.s}</div>
-      <div class="t num ${d == null ? "muted" : cls(d)}">${d == null ? "" : `${freccia(d)}${meno((d > 0.00005 ? "+" : "") + nf(d * 100, 1))} pt<span class="lungo muted"> da ${mese}</span>`}</div></div>`;
+    return `<div class="r${r.prima ? " prima" : ""}"><div class="k">${r.k}${inf(r.info)}</div><div class="v num ${r.v == null ? "muted" : cls(r.v)}">${r.v == null ? "n.d." : fmt(r.v)}</div>${spark(r.serie, r.nome || r.k, fmt)}<div class="s num">${r.s}</div></div>`;
   }).join("");
   /* altri indicatori in breve: gli stessi del riepilogo */
   $("#km-inv").textContent = eur(INV);  // stessa base del rendimento e della linea tratteggiata del grafico
