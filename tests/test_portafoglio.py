@@ -60,6 +60,21 @@ class PortafoglioTest(unittest.TestCase):
             self.assertAlmostEqual(w["day"], 0.1)
         self.assertAlmostEqual(widget.rendimento_periodo([1000,2000,1100],[1000,2000,1000]), .05)
 
+    def test_widget_investito_come_app(self):
+        # investito = costo delle quote che hai (16.077 € nell'app), non acquisti meno incassi delle vendite
+        isin = "IE00B4L5Y983"
+        doc = dict(funds=[dict(isin=isin, s="A")], dates=["2026-03-02", "2026-03-03", "2026-03-04"],
+                   px={"A": [100, 120, 130]})
+        acq = dict(isin=isin, data="2026-03-02", tipo="acquisto", quote=10, prezzo=100)
+        ven = dict(isin=isin, data="2026-03-03", tipo="vendita", quote=5, prezzo=120)
+        w = widget.dati_widget(doc, dict(transazioni=[acq, ven]))
+        self.assertAlmostEqual(w["cost"], 500)
+        roi, profit = widget.rendita_investito(w)
+        self.assertAlmostEqual(profit, 5 * 130 - 500)
+        self.assertAlmostEqual(roi, 150 / 500)
+        chiuso = widget.dati_widget(doc, dict(transazioni=[acq, dict(ven, quote=10)]))
+        self.assertIsNone(widget.rendita_investito(chiuso))
+
     def test_prezzi_e_stacchi_distinti(self):
         isin = "IE00B4L5Y983"
         f = dict(isin=isin, s="A", q0=10)

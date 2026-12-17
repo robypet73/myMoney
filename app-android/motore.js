@@ -20,6 +20,8 @@
   const r4 = (x) => Math.round(x * 1e4) / 1e4;
   const sum = (a) => a.reduce((s, x) => s + x, 0);
   const Err = (m) => Object.assign(new Error(m), { utente: true });
+  // pagina nascosta che l'app apre per calcolare i numeri del widget di un portafoglio (vedi allineaWidget): non cambia l'ultimo aperto, non scarica nulla
+  const NASCOSTA = (() => { try { return window.parent !== window && new URLSearchParams(location.search).get("widget") === "1" && !!(window.parent.MOTORE && window.parent.MOTORE.daNascosta); } catch (e) { return false; } })();
 
   // ---- memoria dell'app (localStorage)
   const leggiLS = (k) => { try { const v = LS.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
@@ -532,7 +534,7 @@
     if (percorso === "/api/crea") return flusso(async (riga) => { try { riga({ t: "creato", ...(await crea(r, riga)) }); } catch (e) { riga(e.esiste ? { t: "esiste", file: e.esiste, testo: e.message } : { t: "fallito", testo: e.message || "richiesta non valida" }); } });
     if (percorso === "/api/aggiorna") return flusso(async (riga) => {
       let dati;
-      if (Date.now() - ultimoTentativo < 15000) { riga({ t: "riuso" }); dati = leggiPrezzi(); }
+      if (NASCOSTA || Date.now() - ultimoTentativo < 15000) { riga({ t: "riuso" }); dati = leggiPrezzi(); }  // la pagina nascosta usa i prezzi già scaricati dall'app
       else { try { dati = await aggiornaPrezzi(riga); } catch (e) { riga({ t: "errore", testo: "errore nello scarico: " + e.message }); dati = leggiPrezzi(); dati.avvisi = (dati.avvisi || []).concat(["errore nello scarico: " + e.message]); dati.risposte = 0; } }
       riga({ t: "fine", dati });
     });
@@ -555,43 +557,90 @@
       catch (e) { const m = modello(); m.meta.descrizione = e.mancano ? "La bozza non è più valida: riaprila dal portafoglio." : "Errore: " + e.message; return m; }
     }
     let pf = new URLSearchParams(location.search).get("pf") || ultimo();
+    if (NASCOSTA) {  // pagina nascosta per il widget: solo dati già scaricati oggi; se mancano, nessun numero
+      try { return costruisciDaCache(pf); } catch (e) { setTimeout(() => window.parent.MOTORE.daNascosta(pf, null), 0); return modello(); }
+    }
     if (!pf || !info(pf)) return modello();
     segna(pf);
     try { const d = costruisciDaCache(pf); document.title = d.meta.nome + " · " + d.meta.versione; return d; }
     catch (e) { if (!e.mancano) { const m = modello(); m.meta.descrizione = "Errore: " + e.message; return m; } const m = modello(); m.meta.autocarica = pf; return m; }
   }
-  // ---- widget: la pagina passa a Android valore, rendita e andamento; il widget li aggiorna da solo con i prezzi di justETF
+  // ---- widget: cache locale. L'app calcola i numeri di ogni portafoglio con la pagina stessa (stessi conti di «Rendimento sull'investito»)
+  // e li scrive nella memoria del widget; il widget legge solo da lì e non aggiunge portafogli da solo.
+  // Il portafoglio aperto si pubblica dalla pagina; gli altri, a ogni apertura dell'app, da una pagina nascosta (allineaWidget).
+  function sintesiWidget() {  // i numeri del portafoglio aperto nella pagina, come li mostra la pagina; null se la pagina non è pronta
+    if (typeof F === "undefined" || typeof DATES === "undefined" || !F.length || (typeof META !== "undefined" && META.bozza)) return null;  // una bozza non va sul widget
+    const last = DATES.length - 1, hasPos = VAL > 0 || ACQ > 0, q = (i) => (hasPos ? POS[i].q : F[i].q0);
+    const pos = F.map((f, i) => ({ q: q(i), isin: f.isin, p: PX[i][last] })).filter((x) => x.q > 0);
+    const val = hasPos ? VAL : sum(pos.map((x) => x.q * x.p));
+    let i0 = 0, v = null, iv = null, mv = null, su = null;  // serie del valore: dai tuoi acquisti se ci sono, altrimenti quella del piano su tutto lo storico
+    if (hasPos) { su = serieUtente(); if (su) { v = su.val; iv = su.inv; mv = su.mov; i0 = DATES.length - v.length; } }
+    if (!v) { const s0 = statistiche(WCUR, 0).v; v = s0.map((x) => (x / s0[s0.length - 1]) * val); }  // il piano è una rendita relativa: la serie è scalata in modo che oggi valga quanto il valore attuale
+    const ds = DATES.slice(i0), vs = v.map((x) => Math.round(x * 100) / 100);
+    const giorno = su ? variazioneOggi(su).rendimento : rendPeriodo(v.slice(-2), [0, 0]);  // come la pagina (prima mancavano i movimenti del giorno e il calcolo si fermava)
+    // cost = investito (costo delle quote che hai, al prezzo medio): la base di «Rendimento sull'investito» della pagina.
+    // is = investito giorno per giorno; ms = soldi versati meno incassati ogni giorno (per concatenare i rendimenti del periodo e di oggi)
+    return { name: NOMEPF + " " + VERS, val: Math.round(val * 100) / 100, cost: INV, acq: ACQ, real: REAL, proventi: PROVENTI, day: giorno, ds, vs,
+      ...(iv ? { is: iv, ms: mv.map((x) => Math.round(x * 100) / 100) } : {}), pos, at: Date.now(), v: 2 };
+  }
   let ultimoWidget = "";
   function pubblicaWidget() {
-    const W = plug("MyMoneyWidget"); if (!W || typeof F === "undefined" || typeof DATES === "undefined" || !F.length || (typeof META !== "undefined" && META.bozza)) return;  // una bozza non va sul widget
+    if (NASCOSTA) return;
+    const W = plug("MyMoneyWidget"); if (!W) return;
     try {
-      const last = DATES.length - 1, hasPos = VAL > 0 || ACQ > 0, q = (i) => (hasPos ? POS[i].q : F[i].q0);
-      const pos = F.map((f, i) => ({ q: q(i), isin: f.isin, p: PX[i][last] })).filter((x) => x.q > 0);
-      const val = hasPos ? VAL : sum(pos.map((x) => x.q * x.p));
-      let i0 = 0, v = null, iv = null;  // serie del valore: dai tuoi acquisti se ci sono, altrimenti quella del piano su tutto lo storico
-      if (hasPos) {
-        const su = serieUtente();
-        if (su) {
-          v = su.val;
-          iv = su.inv;
-          i0 = DATES.length - v.length;
-        }
-      }
-      if (!v) { const s0 = statistiche(WCUR, 0).v; v = s0.map((x) => (x / s0[s0.length - 1]) * val); }  // il piano è una rendita relativa: la serie è scalata in modo che oggi valga quanto il valore attuale
-      const ds = DATES.slice(i0), vs = v.map(x => Math.round(x * 100) / 100);
-      const giorno = iv ? variazioneOggi({val:v, inv:iv}).rendimento : rendPeriodo(v.slice(-2), [0, 0]);
-      const d = { name: NOMEPF + " " + VERS, val: Math.round(val * 100) / 100, cost: INV, acq: ACQ,
-        real: REAL, proventi: PROVENTI, day: giorno, ds, vs, ...(iv ? { is: iv } : {}), pos, at: Date.now() };
-      const files = typeof PF !== "undefined" && PF.lista && PF.lista.length ? PF.lista.map((x) => x.file) : null, s = JSON.stringify(d), firma = s + JSON.stringify(files);
+      const d = sintesiWidget(); if (!d) return;
+      const s = JSON.stringify(d), firma = s + JSON.stringify(files());
       if (firma === ultimoWidget) return; ultimoWidget = firma;
-      W.update({ data: s, file: (META && META.file) || "portafoglio", ...(files ? { files } : {}) }).catch(() => {});  // un portafoglio per volta; l'elenco serve a togliere dal widget quelli eliminati
+      W.update({ data: s, file: (META && META.file) || "portafoglio", files: files() }).catch(() => {});  // un portafoglio per volta; l'elenco toglie dal widget quelli eliminati
     } catch (e) {}
   }
-  setInterval(pubblicaWidget, 15000); setTimeout(pubblicaWidget, 3000); document.addEventListener("visibilitychange", () => { if (document.hidden) pubblicaWidget(); });
-  // quando si torna nell'app (o ogni 5 minuti se resta aperta) i prezzi si riscaricano da justETF: non restano quelli di quando l'hai aperta
-  let ultimoAuto = Date.now();
-  const rinfresca = () => { if (typeof scaricaAuto === "function" && typeof SC !== "undefined" && !SC.aperta && Date.now() - ultimoAuto > 120000) { ultimoAuto = Date.now(); scaricaAuto(); } };
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) rinfresca(); });
-  setInterval(() => { if (!document.hidden) rinfresca(); }, 300000);
-  window.MOTORE = { doc, app: true, sincronizza };
+  // pagina pronta: prezzi letti e scarico automatico finito (avvia → ricevi → scaricaAuto)
+  const paginaPronta = () => typeof MODO !== "undefined" && MODO === "locale" && typeof SC !== "undefined" && !SC.silenzioso && typeof F !== "undefined" && F.length > 0;
+  const attesaPagina = (ms) => new Promise((ok) => { const fine = Date.now() + ms; const p = () => (paginaPronta() ? ok(true) : Date.now() > fine ? ok(false) : setTimeout(p, 500)); p(); });
+  const attese = {};
+  function daNascosta(file, s) { const f = attese[file]; if (f) f(s); }
+  function calcolaNascosto(file) {  // apre la pagina del portafoglio, invisibile, e ne riceve i numeri del widget
+    return new Promise((ok) => {
+      const fr = document.createElement("iframe"); let fatto = false;
+      const fine = (s) => { if (fatto) return; fatto = true; clearTimeout(tm); delete attese[file]; setTimeout(() => fr.remove(), 0); ok(s || null); };
+      const tm = setTimeout(() => fine(null), 40000);
+      attese[file] = fine;
+      fr.setAttribute("aria-hidden", "true"); fr.tabIndex = -1;
+      fr.style.cssText = "position:fixed;left:-10000px;top:0;width:400px;height:800px;border:0;visibility:hidden;pointer-events:none";
+      fr.src = "portafoglio.html?widget=1&pf=" + encodeURIComponent(file);
+      document.body.appendChild(fr);
+    });
+  }
+  let allineando = false, ultimoAllinea = 0;
+  async function allineaWidget() {  // a ogni apertura dell'app: tutti i portafogli (anche quelli nuovi arrivati da Google Drive) entrano nella cache del widget
+    const W = plug("MyMoneyWidget"); if (!W || allineando || NASCOSTA) return;
+    allineando = true; ultimoAllinea = Date.now();
+    try {
+      if (!(await attesaPagina(120000))) return;
+      const aperto = typeof META !== "undefined" && META.file;
+      for (const { file } of elenco()) {
+        if (file === aperto || !info(file)) continue;  // quello aperto lo pubblica la pagina
+        try { await prepara(file); } catch (e) { continue; }  // dati di oggi dei titoli (si scaricano solo se mancano)
+        const s = await calcolaNascosto(file);
+        if (!s || !info(file)) continue;  // non calcolato, o eliminato nel frattempo
+        try { await W.update({ data: JSON.stringify(s), file, files: files(), ultimo: false }); } catch (e) {}
+      }
+      try { await W.elenco({ files: files(), cambiati: [] }); } catch (e) {}  // fuori quelli che l'app non ha più
+    } finally { allineando = false; }
+  }
+  if (NASCOSTA) {  // pagina nascosta: appena pronta passa i numeri all'app e basta
+    attesaPagina(30000).then((ok) => { let s = null; try { s = ok ? sintesiWidget() : null; } catch (e) {} window.parent.MOTORE.daNascosta(new URLSearchParams(location.search).get("pf"), s); });
+  } else {
+    setInterval(pubblicaWidget, 15000); setTimeout(pubblicaWidget, 3000); document.addEventListener("visibilitychange", () => { if (document.hidden) pubblicaWidget(); });
+    if (/portafoglio\.html$/.test(location.pathname)) {
+      setTimeout(allineaWidget, 4000);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - ultimoAllinea > 600000) setTimeout(allineaWidget, 4000); });
+    }
+    // quando si torna nell'app (o ogni 5 minuti se resta aperta) i prezzi si riscaricano da justETF: non restano quelli di quando l'hai aperta
+    let ultimoAuto = Date.now();
+    const rinfresca = () => { if (typeof scaricaAuto === "function" && typeof SC !== "undefined" && !SC.aperta && Date.now() - ultimoAuto > 120000) { ultimoAuto = Date.now(); scaricaAuto(); } };
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) rinfresca(); });
+    setInterval(() => { if (!document.hidden) rinfresca(); }, 300000);
+  }
+  window.MOTORE = { doc, app: true, sincronizza, daNascosta };
 })();

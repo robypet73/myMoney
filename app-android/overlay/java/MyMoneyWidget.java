@@ -385,12 +385,13 @@ public class MyMoneyWidget extends AppWidgetProvider {
             d.put("val", Math.round(val * 100) / 100.0);
             JSONArray vs = d.optJSONArray("vs"), ds = d.optJSONArray("ds");
             if (vs != null && ds != null && vs.length() > 0 && vs.length() == ds.length()) {
-                JSONArray is = d.optJSONArray("is");
-                boolean conCap = is != null && is.length() == ds.length();
+                JSONArray is = d.optJSONArray("is"), ms = d.optJSONArray("ms");
+                boolean conCap = is != null && is.length() == ds.length(), conMov = ms != null && ms.length() == ds.length();
                 if (ds.getString(ds.length() - 1).compareTo(today) < 0) {
                     ds.put(today);
                     vs.put(val);
                     if (conCap) is.put(is.optDouble(is.length() - 1, 0));
+                    if (conMov) ms.put(0);  // giorno nuovo: nessun movimento
                 } else {
                     vs.put(vs.length() - 1, val);
                 }
@@ -516,18 +517,23 @@ public class MyMoneyWidget extends AppWidgetProvider {
         String raw = file == null ? null : c.getSharedPreferences(PREFS, 0).getString(chiave(file), null);
         try {
             JSONObject d = new JSONObject(raw);
-            double val = d.getDouble("val"), cost = d.optDouble("cost", 0), real = d.optDouble("real", 0);
+            double val = d.getDouble("val"), cost = d.optDouble("cost", 0);
             String[] per = periodo(c, id);
             JSONArray ds = d.optJSONArray("ds"), vs = d.optJSONArray("vs");
             int n = ds == null || vs == null ? 0 : Math.min(ds.length(), vs.length());
             // Gli aggiornamenti in background modificano la serie anche ad app chiusa.
             // Usa le ultime due osservazioni reali prima di scegliere il periodo del grafico.
-            JSONArray cap = d.optJSONArray("is");
+            // Movimenti di ogni giorno (soldi versati meno incassati, con i proventi), come la pagina: «ms» dall'app;
+            // con i dati di versioni precedenti si ricavano dalla serie «is».
+            JSONArray cap = d.optJSONArray("is"), mov = d.optJSONArray("ms");
+            boolean conMov = mov != null && mov.length() == n, conCap = cap != null && cap.length() == n;
+            double[] fl = new double[n];
+            for (int i = 0; i < n; i++) fl[i] = conMov ? mov.optDouble(i, 0) : conCap ? cap.optDouble(i, 0) - (i > 0 ? cap.optDouble(i - 1, 0) : 0) : 0;
+            boolean conFlussi = conMov || conCap;
             Double giorno = null;
-            boolean conCap = cap != null && cap.length() == n;
-            if (n >= 2 || (n == 1 && conCap)) {
+            if (n >= 2 || (n == 1 && conFlussi)) {
                 double prima = n >= 2 ? vs.getDouble(n - 2) : 0;
-                double flusso = conCap ? cap.getDouble(n - 1) - (n >= 2 ? cap.getDouble(n - 2) : 0) : 0;
+                double flusso = fl[n - 1];
                 double base = prima + Math.max(0, flusso);
                 if (base > 0) giorno = (vs.getDouble(n - 1) - prima - flusso) / base;
             }
@@ -540,17 +546,18 @@ public class MyMoneyWidget extends AppWidgetProvider {
             }
             String[] dd = new String[Math.max(0, n - from)];
             double[] ss = new double[dd.length];
-            double[] ii = new double[dd.length];
+            double[] ff = new double[dd.length];
             for (int i = 0; i < dd.length; i++) {
                 dd[i] = ds.getString(from + i);
                 ss[i] = vs.getDouble(from + i);
-                ii[i] = conCap ? cap.optDouble(from + i, 0) : 0;
+                ff[i] = fl[from + i];
             }
-            // Rendimenti giornalieri concatenati con i flussi netti della pagina.
+            // Rendimenti giornalieri concatenati con i movimenti di ogni giorno, come la pagina.
             boolean hasPer = false;
-            double fattore = 1;
+            double fattore = 1, flussiPer = 0;
             for (int i = 1; i < ss.length; i++) {
-                double flusso = ii[i] - ii[i - 1];
+                double flusso = ff[i];
+                flussiPer += flusso;
                 double base = ss[i - 1] + Math.max(0, flusso);
                 if (base > 0) {
                     fattore *= (ss[i] - Math.min(0, flusso)) / base;
@@ -558,12 +565,13 @@ public class MyMoneyWidget extends AppWidgetProvider {
                 }
             }
             double perRet = fattore - 1;
-            double perProfit = hasPer ? ss[ss.length-1] - ss[0] - (ii[ii.length-1] - ii[0]) : 0;
+            double perProfit = hasPer ? ss[ss.length - 1] - ss[0] - flussiPer : 0;
             v.setTextViewText(R.id.w_name, d.optString("name", "Portafoglio") + " · " + per[1]);
             String vt = eur(val);
-            double acq = d.optDouble("acq", cost), proventi = d.optDouble("proventi", 0);
-            // rendita sull'investito: guadagno rispetto ai versamenti netti (acquisti meno incassi di vendite e proventi)
-            double investito = conCap && n > 0 ? cap.optDouble(n - 1, 0) : cost - real - proventi;
+            double acq = d.optDouble("acq", cost);
+            // rendimento sull'investito, come la pagina: (valore − investito) ÷ investito, dove l'investito è il costo delle quote
+            // che hai al prezzo medio («cost», calcolato dall'app); realizzato e proventi stimati non sono inclusi
+            double investito = cost;
             boolean sullInv = acq > 0 && investito > 0;
             boolean hasRoi = sullInv || hasPer;
             double profit = sullInv ? val - investito : perProfit;
@@ -578,7 +586,7 @@ public class MyMoneyWidget extends AppWidgetProvider {
             if (hasRoi) {
                 v.setTextViewText(R.id.w_roi, pct(roi) + "  " + (profit >= 0 ? "+" : "") + eur(profit));
                 v.setTextColor(R.id.w_roi, roi >= 0 ? UP : DOWN);
-                v.setTextViewText(R.id.w_roi_l, sullInv ? (proventi > 0 ? "investito · lordo stim." : "sull'investito") : "in " + per[1]);
+                v.setTextViewText(R.id.w_roi_l, sullInv ? "sull'investito" : "in " + per[1]);
             } else {
                 v.setTextViewText(R.id.w_roi, "");
                 v.setTextViewText(R.id.w_roi_l, "");

@@ -36,7 +36,8 @@ def _ultimo_indice(date, d):
 
 def dati_widget(doc, definizione):
     """Valori per il widget da doc {meta, funds, dates, px} e dalla definizione JSON: costo medio e rendita realizzata come nella pagina.
-    Ritorna {val, cost, real, day, ds, vs, is_ (capitale versato per giorno o None)}."""
+    Ritorna {val, cost (investito: costo delle quote che hai, al prezzo medio), real, day, ds, vs,
+    is_ (soldi versati meno incassati per giorno, solo per concatenare i rendimenti del periodo e di oggi; o None)}."""
     date, px, fondi = doc["dates"], doc["px"], doc["funds"]
     T = len(date)
     sigla = {f["isin"]: f["s"] for f in fondi}
@@ -159,6 +160,16 @@ def periodo_serie(ds, vs, iv, codice):
     while k < n - 2 and datetime.date.fromisoformat(ds[k]) < taglio:
         k += 1
     return ds[k:], vs[k:], (iv[k:] if iv else None)
+
+
+def rendita_investito(w):
+    """Come la pagina («Rendimento sull'investito»): (valore − investito) ÷ investito, dove l'investito è il costo delle quote che hai
+    ancora al prezzo medio d'acquisto (una vendita lo riduce del costo medio delle quote vendute, non dell'incasso). Realizzato e proventi
+    lordi stimati non sono inclusi. Ritorna (rendimento, guadagno in euro) o None senza acquisti o con le posizioni chiuse."""
+    if not (w.get("acq", 0) > 0 and w.get("cost", 0) > 0):
+        return None
+    profit = w["val"] - w["cost"]
+    return profit / w["cost"], profit
 
 
 def rendimento_periodo(vs, iv):
@@ -488,10 +499,11 @@ class Widget:
         c.create_text(12 * s, 44 * s, text=eur(w["val"]), anchor="w", fill=TESTO, font=fo(22, True))
         ds, vs, iv = periodo_serie(w["ds"], w["vs"], w["is_"], per)
         # riga della rendita (sull'investito) a sinistra; periodo e oggi a destra
-        if w.get("acq", 0) > 0 and w["is_"] and w["is_"][-1] > 0:
-            # rendita sull'investito: guadagno rispetto ai versamenti netti (acquisti meno incassi di vendite e proventi)
-            profit = w["val"] - w["is_"][-1]
-            roi, eti = profit / w["is_"][-1], "sull'investito" + (" · lordo stim." if w["proventi"] else "")
+        ri = rendita_investito(w)
+        if ri:
+            # rendita sull'investito, come nella pagina: valore meno costo delle quote che hai
+            roi, profit = ri
+            eti = "sull'investito"
         elif len(vs) >= 2 and vs[0] > 0:
             flussi = iv[-1] - iv[0] if iv else 0
             roi, profit, eti = rendimento_periodo(vs, iv), w["val"] - vs[0] - flussi, "in " + nomeper
@@ -664,7 +676,8 @@ def avvia():
             w = dati_widget(doc, d)
             ds, vs, iv = periodo_serie(w["ds"], w["vs"], w["is_"], imp.d["periodo"])
             rp = rendimento_periodo(vs, iv)
-            print(i["file"], eur(w["val"]), "investito", eur(w["cost"]), "oggi", None if w["day"] is None else pct(w["day"]), imp.d["periodo"], None if rp is None else pct(rp))
+            ri = rendita_investito(w)
+            print(i["file"], eur(w["val"]), "investito", eur(w["cost"]), "sull'investito", "—" if not ri else pct(ri[0]) + " " + eur(ri[1]), "oggi", None if w["day"] is None else pct(w["day"]), imp.d["periodo"], None if rp is None else pct(rp))
         return
     try:
         import tkinter as tk
