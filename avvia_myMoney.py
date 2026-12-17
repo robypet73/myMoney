@@ -129,9 +129,9 @@ def borsa_aperta(utc=None):
 
 
 # ---- prezzi: solo justETF
-def justetf(isin):
+def justetf(isin, fondo=None):
     """[(data, prezzo in euro)] degli ultimi giorni feriali da justETF; l'ultimo è il valore in corso."""
-    return fonti.serie(isin, dal=(datetime.date.today() - datetime.timedelta(days=12)).isoformat())
+    return fonti.serie(isin, fondo=fondo, dal=(datetime.date.today() - datetime.timedelta(days=12)).isoformat())
 
 
 class Prezzi:
@@ -174,13 +174,17 @@ class Prezzi:
         with self.scarico:  # un solo scarico alla volta
             vecchi = self.leggi()
             prezzi = dict(vecchi["prezzi"])
+            stacchi = {}
             storico = {d: dict(v) for d, v in vecchi["storico"].items()}
             avvisi, risposte = [], 0
             say(t="inizio", n=len(self.titoli))
             for k, (sigla, t) in enumerate(self.titoli.items(), 1):
                 say(t="titolo", s=sigla, isin=t["isin"], k=k, n=len(self.titoli))
                 try:
-                    serie = self.scarica(t["isin"])
+                    fonte = {}
+                    serie = self.scarica(t["isin"], fondo=fonte) if self.scarica is justetf else self.scarica(t["isin"])
+                    if fonte.get("dividendi"):
+                        stacchi[sigla] = fonte["dividendi"]
                 except Exception:
                     avvisi.append(f"{sigla}: prezzo non scaricato")
                     say(t="errore", s=sigla, testo=f"{sigla}: prezzo non scaricato")
@@ -227,7 +231,7 @@ class Prezzi:
                 avvisi.append("gettex non raggiunto: restano i prezzi XETRA di justETF")
             say(t="testo", testo=f"gettex: {len(live)} prezzi in tempo reale")
             nuovo = {"at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "fonte": FONTE if risposte else vecchi.get("fonte", ""),
-                     "prezzi": prezzi, "storico": storico, "avvisi": avvisi, "risposte": risposte, "live": live}
+                     "prezzi": prezzi, "storico": storico, "avvisi": avvisi, "risposte": risposte, "live": live, "stacchi": stacchi}
             with self.lock:
                 self.dati = nuovo
             try:
@@ -823,11 +827,13 @@ class Portafogli:
 
     def _fondo_noto(self, isin):
         """Il record del fondo già noto (scheda nel repository o in cache), senza rete; None se manca."""
+        sc = self._scheda(isin)
+        if sc and sc.get("fondo"):
+            return dict(sc["fondo"])
         s = self._json(os.path.join(self.semi, isin + ".json"))
         if s and s.get("fondo"):
             return dict(s["fondo"])
-        sc = self._scheda(isin)
-        return dict(sc["fondo"]) if sc and sc.get("fondo") else None
+        return None
 
     def _sigle_usate(self):
         usate = set()
@@ -846,13 +852,18 @@ class Portafogli:
         oggi = datetime.date.today().isoformat()
         sc = self._scheda(isin)
         fondo = self._fondo_noto(isin)
-        if sc and sc.get("scaricato") == oggi and sc.get("serie") and fondo:
+        if sc and sc.get("scaricato") == oggi and sc.get("serie") and fondo and "dividendi" in fondo:
             say(t="testo", testo=f"{isin}: dati scaricati oggi, li riuso ({len(sc['serie'])} prezzi)")
             return fondo, [tuple(x) for x in sc["serie"]]
         if not scarica:
             raise LookupError(f"{isin}: dati da scaricare")
         if fondo:
-            say(t="testo", testo=f"{isin}: profilo già noto ({fondo['name']}), aggiorno i prezzi")
+            limite = (datetime.date.today() - datetime.timedelta(days=30)).isoformat()
+            if (fondo.get("profilo_al") or "") <= limite:
+                try:
+                    fondo = fonti.costruisci_fondo(fonti.profilo(isin), fondo["s"])
+                except (RuntimeError, LookupError, ValueError, KeyError) as e:
+                    say(t="testo", testo=f"{isin}: profilo non aggiornato ({e}), uso la scheda precedente")
         else:
             say(t="testo", testo=f"{isin}: scarico la scheda del fondo da justETF…")
             p = fonti.profilo(isin)
@@ -865,7 +876,7 @@ class Portafogli:
             fondo = fonti.costruisci_fondo(p, sigla)
             say(t="testo", testo=f"{fondo['name']} · {fondo['tipo']} · TER {fondo['ter']}% · patrimonio {fondo['aum']} mln €", c="t")
         say(t="testo", testo=f"{isin}: scarico lo storico dei prezzi in euro da justETF…")
-        serie = fonti.serie(isin)
+        serie = fonti.serie(isin, fondo=fondo)
         self._salva_scheda(isin, {"scaricato": oggi, "fondo": fondo, "serie": serie})
         return fondo, serie
 
@@ -921,9 +932,15 @@ class Portafogli:
         if calc:
             for (isin, _w), pw in zip(df["pesi"], calc):
                 next(f for f in fondi if f["s"] == sigla_di[isin])["w"] = pw
+        piano = {}
+        for t in df["transazioni"]:
+            i = t["isin"]
+            piano[i] = piano.get(i, 0) + (1 if t["tipo"] == "acquisto" else -1) * t["quote"]
+        pianificati = {t["isin"] for t in df["transazioni"] if t["pianificata"] == "Y"}
+        piano.update({o["isin"]: o["quote"] for o in df["obiettivo"] if o["isin"] not in pianificati})
         for f in fondi:
             f["p0"] = px[f["s"]][-1]
-            f["q0"] = int(amount * f["w"] / f["p0"])
+            f["q0"] = max(0, piano.get(f["isin"], 0)) if piano else int(amount * f["w"] / f["p0"])
         meta = {"nome": nome, "versione": versione, "descrizione": df["descrizione"], "chiave": f"pf-{nome}-{versione}", "file": nomefile, "base": date[-1], "from": date[0],
                 "amount": amount, "rf": 0.02, "origine": "json"}
         if nomefile.startswith("bozza:"):  # acquisti e limiti salvati nel browser non devono mescolarsi con quelli del portafoglio da cui si parte

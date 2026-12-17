@@ -20,6 +20,8 @@
   const r4 = (x) => Math.round(x * 1e4) / 1e4;
   const sum = (a) => a.reduce((s, x) => s + x, 0);
   const Err = (m) => Object.assign(new Error(m), { utente: true });
+  // pagina nascosta che l'app apre per calcolare i numeri del widget di un portafoglio (vedi allineaWidget): non cambia l'ultimo aperto, non scarica nulla
+  const NASCOSTA = (() => { try { return window.parent !== window && new URLSearchParams(location.search).get("widget") === "1" && !!(window.parent.MOTORE && window.parent.MOTORE.daNascosta); } catch (e) { return false; } })();
 
   // ---- memoria dell'app (localStorage)
   const leggiLS = (k) => { try { const v = LS.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
@@ -53,9 +55,22 @@
     return "{\n" + r.join(",\n") + "\n}\n";
   }
   let ultimoSpecchio = null;
+  // «mm:visti»: i portafogli che l'app sa essere nella cartella. Se uno di questi sparisce dalla cartella, l'hai cancellato tu (per esempio da Google Drive)
+  // e va tolto anche dall'app e dal widget; quelli mai arrivati nella cartella invece ci vengono scritti.
+  const visti = () => { const v = leggiLS("mm:visti"); return Array.isArray(v) ? new Set(v) : null; };
+  const segnaVisti = (s) => scriviLS("mm:visti", [...s].filter((f) => FILE_PF.test(f)).sort());
+  function aggiornaVisti(op) {
+    const v = visti() || new Set();
+    (op.write || []).forEach((w) => v.add(w.name)); (op.trash || []).forEach((n) => v.delete(n)); (op.remove || []).forEach((n) => v.delete(n));
+    segnaVisti(v);
+  }
   function rispecchia(op) {  // ciò che cambia nella memoria dell'app si riflette nella cartella scelta
     const F = cartellaAttiva() && plug("MyMoneyFolder"); if (!F) return;
-    ultimoSpecchio = F.apply(op).then(() => null, (e) => e || new Error("errore sconosciuto"));
+    ultimoSpecchio = F.apply(op).then(() => { aggiornaVisti(op); return null; }, (e) => e || new Error("errore sconosciuto"));
+  }
+  function togliDallApp(f) {  // cancellato fuori dall'app: esce dall'elenco e dal widget, ma una copia resta in «mm:tolto:» per sicurezza
+    const d = LS.getItem("mm:pf:" + f); if (d) LS.setItem("mm:tolto:" + f, d);
+    LS.removeItem("mm:pf:" + f);
   }
   async function specchioOk() {  // attende la scrittura nella cartella; se non riesce lo dice (il portafoglio resta nell'app e al prossimo avvio viene riportato nella cartella)
     const p = ultimoSpecchio; ultimoSpecchio = null; if (!p) return;
@@ -67,22 +82,39 @@
   async function sincronizza(opz) {  // all'avvio: i portafogli della cartella diventano quelli dell'app; una cartella vuota riceve quelli dell'app. opz: {drive, cambio} quando la cartella è appena stata scelta
     const F = plug("MyMoneyFolder"); if (!F) return; opz = opz || {};
     let i; try { i = await F.info(); } catch (e) { return; }
-    if (!i || !i.uri) { LS.removeItem("mm:cartella"); return; }
+    if (!i || !i.uri) { LS.removeItem("mm:cartella"); LS.removeItem("mm:visti"); return; }
     const prima = cartellaAttiva(); scriviLS("mm:cartella", { label: i.label || "cartella", drive: opz.drive != null ? !!opz.drive : !!(prima && prima.drive) });
     let l; try { l = await F.list(); } catch (e) { return; }  // cartella non raggiungibile: restano i portafogli già nell'app
     const nella = (l.files || []).filter((f) => FILE_PF.test(f.name));
-    if (!nella.length) { try { await F.apply({ write: [...files().map(scriviFile), { name: "schema.json", text: SEED.schema || "{}" }] }); } catch (e) {} return; }
     const inCartella = new Set(nella.map((f) => f.name));
+    const giaVisti = opz.cambio ? null : visti();  // cartella appena scelta, o prima volta con questa versione: nessuna cancellazione da riconoscere
+    if (giaVisti) files().filter((f) => giaVisti.has(f) && !inCartella.has(f)).forEach(togliDallApp);  // erano nella cartella e non ci sono più: cancellati da te
+    if (!nella.length) {  // cartella vuota: riceve i portafogli dell'app (quelli cancellati dalla cartella sono già stati tolti)
+      const tutti = files();
+      try { await F.apply({ write: [...tutti.map(scriviFile), { name: "schema.json", text: SEED.schema || "{}" }] }); segnaVisti(tutti); } catch (e) { segnaVisti([]); }
+      elencoWidget([]);
+      return;
+    }
     if (opz.cambio) files().filter((f) => !inCartella.has(f)).forEach((f) => LS.removeItem("mm:pf:" + f));  // da una cartella a un'altra: una sola cartella, quelli della precedente non si mescolano
     const soloApp = files().filter((f) => !inCartella.has(f));  // creati nell'app e non ancora arrivati nella cartella: non vanno persi
-    files().filter((f) => inCartella.has(f)).forEach((f) => LS.removeItem("mm:pf:" + f));
-    nella.forEach((f) => { try { const d = JSON.parse(f.text); if (d && Array.isArray(d.titoli)) { delete d.$schema; scriviLS("mm:pf:" + f.name, d); } } catch (e) {} });
-    if (soloApp.length) { try { await F.apply({ write: soloApp.map(scriviFile) }); } catch (e) { console.error("portafogli non scritti nella cartella:", e && e.message); } }
+    const primaDi = {};  // com'era ogni portafoglio nell'app: se nella cartella è cambiato (modificato sul PC), il widget ha numeri vecchi
+    files().filter((f) => inCartella.has(f)).forEach((f) => { primaDi[f] = LS.getItem("mm:pf:" + f); LS.removeItem("mm:pf:" + f); });
+    const cambiati = [];
+    nella.forEach((f) => { try { const d = JSON.parse(f.text); if (d && Array.isArray(d.titoli)) { delete d.$schema; scriviLS("mm:pf:" + f.name, d); if (!uguali(primaDi[f.name], d)) cambiati.push(f.name); } } catch (e) {} });
+    const ora = new Set(inCartella);
+    if (soloApp.length) { try { await F.apply({ write: soloApp.map(scriviFile) }); soloApp.forEach((f) => ora.add(f)); } catch (e) { console.error("portafogli non scritti nella cartella:", e && e.message); } }
+    segnaVisti(ora);
+    elencoWidget(cambiati);
+  }
+  const uguali = (testo, d) => { try { return testo != null && JSON.stringify(JSON.parse(testo)) === JSON.stringify(d); } catch (e) { return false; } };
+  function elencoWidget(cambiati) {  // il widget segue l'elenco dell'app: escono i portafogli che l'app non ha più e quelli cambiati nella cartella (tornano aggiornati quando li apri)
+    const W = plug("MyMoneyWidget"); if (!W || !W.elenco) return;
+    try { W.elenco({ files: files(), cambiati: cambiati || [] }).catch(() => {}); } catch (e) {}
   }
   async function cartellaApi(r) {  // risposta di /api/cartella
     const F = plug("MyMoneyFolder"); if (!F) return null;
     if (r && r.azione) {
-      if (r.azione === "reset") { try { await F.forget(); } catch (e) {} LS.removeItem("mm:cartella"); }
+      if (r.azione === "reset") { try { await F.forget(); } catch (e) {} LS.removeItem("mm:cartella"); LS.removeItem("mm:visti"); }
       else { const cambio = !!cartellaAttiva(); let i = {}; try { i = await F.pick({ drive: r.azione === "drive" }); } catch (e) { throw Err("Selezione della cartella non riuscita: " + (e && e.message)); } if (i && i.uri) await sincronizza({ drive: r.azione === "drive", cambio }); }
     }
     const c = cartellaAttiva();
@@ -109,10 +141,14 @@
     [...cifre].reverse().forEach((c, i) => { let d = +c; if (i % 2 === 1) { d *= 2; if (d > 9) d -= 9; } tot += d; });
     return tot % 10 === 0;
   }
-  async function serie(isin, dal) {
+  async function serie(isin, dal, fondo) {
     const j = await scarica(GRAFICO(isin, dal || sommaGiorni(oggi(), -(365 * 10 + 3)), oggi()), true), out = [];
     ((j && j.series) || []).forEach((x) => { const v = x.value && x.value.raw; if (v && feriale(x.date)) out.push([x.date, Math.round(parseFloat(v) * 1e4) / 1e4]); });
     if (!out.length) throw new Error(isin + ": nessun prezzo su justETF");
+    if (fondo) {
+      const eventi = j.features?.DIVIDENDS;
+      fondo.dividendi = Array.isArray(eventi) ? eventi.filter(x => x.date && +x.value?.raw > 0).map(x => [x.date, +x.value.raw]) : null;
+    }
     return out;
   }
 
@@ -140,7 +176,7 @@
     return { isin, name: nome, ticker: campo(t, "etf-profile-header_identifier-button-ticker") || null, ter: num(campo(t, "tl_etf-basics_value_ter")), aum: num(campo(t, "etf-profile-header_fund-size-value-wrapper")),
       focus: campo(t, "tl_etf-basics_value_investment-focus"), repl, dom: campo(t, "tl_etf-basics_value_domicile-country") || null, emittente: campo(t, "tl_etf-basics_value_fund-provider") || null,
       lancio: dataIt(campo(t, "tl_etf-basics_value_launch-date")), valuta: campo(t, "tl_etf-basics_value_fund-currency") || null, n: Math.round(num(campo(t, "etf-profile-header_holdings-value")) || 0) || null,
-      top: righe(t, "top-holdings"), paesi: righe(t, "countries"), settori: righe(t, "sectors") };
+      dist: campo(t, "tl_etf-basics_value_distribution-policy") || null, top: righe(t, "top-holdings"), paesi: righe(t, "countries"), settori: righe(t, "sectors") };
   }
   const classe = (focus) => { const f = (focus || "").split(",")[0].trim().toLowerCase(); return /^(bond|money)/.test(f) ? "Obbligazionario" : /^(commod|precious|crypto)/.test(f) ? "Materie prime" : "Azionario"; };
   const eOro = (nome, focus) => /\bgold\b|\boro\b|precious/i.test(nome + " " + focus);
@@ -165,7 +201,7 @@
       aree[a] = (aree[a] || 0) + w;
       const v = insEuro.has(n) ? "EUR" : T.VALUTE[n] || "Altre valute"; valute[v] = (valute[v] || 0) + w;
     });
-    if (cls === "Obbligazionario") valute = { [p.valuta || "EUR"]: 1.0 };
+    if (cls === "Obbligazionario") valute = { [p.valuta || "Non disponibile"]: 1.0 };
     [[aree, "Altro"], [valute, "Altre valute"]].forEach(([d, k]) => { const resto = 1 - sum(Object.values(d)); if (resto > 0.0005 && Object.keys(d).length) d[k] = (d[k] || 0) + resto; });
     let settori = {};
     if (cls === "Azionario") { p.settori.forEach(([n, w]) => { const k = T.SETTORI[n] || "Altro"; settori[k] = (settori[k] || 0) + w; }); const resto = 1 - sum(Object.values(settori)); if (Object.keys(settori).length && resto > 0.0005) settori["Altro"] = (settori["Altro"] || 0) + resto; }
@@ -175,7 +211,7 @@
   }
   function costruisciFondo(p, sigla) {
     const cls = classe(p.focus), [tipo, ruolo] = tipoRuolo(cls, p.focus, p.name);
-    return { s: sigla, isin: p.isin, name: p.name, cls, ruolo, tipo, w: 0, q0: 0, p0: 0, ter: p.ter, aum: p.aum, adv: null, emittente: p.emittente, repl: p.repl, dom: p.dom, lancio: p.lancio, valuta: p.valuta, n: p.n, mix: costruisciMix(p, cls) };
+    return { s: sigla, isin: p.isin, name: p.name, cls, ruolo, tipo, w: 0, q0: 0, p0: 0, ter: p.ter, aum: p.aum, adv: null, emittente: p.emittente, repl: p.repl, dom: p.dom, lancio: p.lancio, valuta: p.valuta, n: p.n, dist: p.dist, profilo_al: oggi(), mix: costruisciMix(p, cls) };
   }
   function siglaProposta(p) {
     let s = (p.ticker || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase(); if (s) return s.slice(0, 8);
@@ -266,12 +302,20 @@
 
   // ---- dati dei titoli: schede note (con l'app), memoria dell'app, justETF
   const scheda = (isin) => leggiLS("mm:scheda:" + isin);
-  const fondoNoto = (isin) => { const s = SEED.titoli[isin]; if (s && s.fondo) return JSON.parse(JSON.stringify(s.fondo)); const c = scheda(isin); return c && c.fondo ? JSON.parse(JSON.stringify(c.fondo)) : null; };
+  const fondoNoto = (isin) => {
+    const f = scheda(isin)?.fondo || SEED.titoli[isin]?.fondo;
+    return f ? JSON.parse(JSON.stringify(f)) : null;
+  };
   const sigleUsate = () => { const u = new Set(Object.values(SEED.titoli).map((s) => s.fondo && s.fondo.s)); Object.keys(LS).filter((k) => k.startsWith("mm:scheda:")).forEach((k) => { const s = leggiLS(k); if (s && s.fondo) u.add(s.fondo.s); }); return u; };
   async function titoloScarica(isin, usate, say) {  // scarica ciò che manca per un ISIN e lo mette nella memoria dell'app
     const sc = scheda(isin); let fondo = fondoNoto(isin);
-    if (sc && sc.scaricato === oggi() && sc.serie && fondo) { say({ t: "testo", testo: isin + ": dati scaricati oggi, li riuso (" + sc.serie.length + " prezzi)" }); return; }
-    if (fondo) say({ t: "testo", testo: isin + ": profilo già noto (" + fondo.name + "), aggiorno i prezzi" });
+    if (sc && sc.scaricato === oggi() && sc.serie && fondo && "dividendi" in fondo) { say({ t: "testo", testo: isin + ": dati scaricati oggi, li riuso (" + sc.serie.length + " prezzi)" }); return; }
+    if (fondo) {
+      if (!fondo.profilo_al || fondo.profilo_al <= sommaGiorni(oggi(), -30)) {
+        try { fondo = costruisciFondo(parseProfilo(await scarica(PROFILO + isin, false), isin), fondo.s); }
+        catch { say({ t: "testo", testo: isin + ": profilo non aggiornato, uso la scheda precedente" }); }
+      }
+    }
     else {
       say({ t: "testo", testo: isin + ": scarico la scheda del fondo da justETF…" });
       const p = parseProfilo(await scarica(PROFILO + isin, false), isin); let sigla = siglaProposta(p), k = 1; const base = sigla;
@@ -280,7 +324,7 @@
       say({ t: "testo", testo: fondo.name + " · " + fondo.tipo + " · TER " + fondo.ter + "% · patrimonio " + fondo.aum + " mln €", c: "t" });
     }
     say({ t: "testo", testo: isin + ": scarico lo storico dei prezzi in euro da justETF…" });
-    const s = await serie(isin);
+    const s = await serie(isin, null, fondo);
     if (!scriviLS("mm:scheda:" + isin, { scaricato: oggi(), fondo, serie: s })) throw Err("Memoria dell'app piena: elimina qualche portafoglio.");
   }
   function costruisciDaCache(nomefile, avanza) {  // documento {meta, funds, dates, px}; LookupError se mancano dati di oggi
@@ -290,7 +334,7 @@
     df.pesi.forEach(([isin, w], k) => {
       say({ t: "titolo", s: isin, isin, k: k + 1, n: df.pesi.length });
       const sc = scheda(isin), f = fondoNoto(isin);
-      if (!(sc && sc.scaricato === oggi() && sc.serie && f)) throw Object.assign(new Error(isin + ": dati da scaricare"), { mancano: true });
+      if (!(sc && sc.scaricato === oggi() && sc.serie && f && "dividendi" in f)) throw Object.assign(new Error(isin + ": dati da scaricare"), { mancano: true });
       if (fondi.some((x) => x.s === f.s)) throw Err(isin + ": sigla " + f.s + " già usata nel portafoglio");
       delete f.sym; f.w = w; fondi.push(f); serieTot[f.s] = sc.serie; siglaDi[isin] = f.s;
       say({ t: "dati", s: f.s, isin, fonte: FONTE, righe: sc.serie.slice(-40) });
@@ -303,7 +347,16 @@
     Object.entries(serieTot).forEach(([sigla, x]) => { const xs = x.slice().sort((a, b) => (a[0] < b[0] ? -1 : 1)); let ult = null, j = 0; px[sigla] = date.map((dd) => { while (j < xs.length && xs[j][0] <= dd) { ult = xs[j][1]; j++; } return ult; }); });
     const calc = pesiDaQuote(df, Object.fromEntries(Object.entries(siglaDi).map(([isin, s]) => [isin, px[s][px[s].length - 1]])));  // i pesi si calcolano dalle quote; senza quote restano quelli segnaposto
     if (calc) df.pesi.forEach(([isin], k) => { fondi.find((f) => f.s === siglaDi[isin]).w = calc[k]; });
-    fondi.forEach((f) => { f.p0 = px[f.s][px[f.s].length - 1]; f.q0 = Math.floor(df.amount * f.w / f.p0); });
+    const piano = new Map(), pianificati = new Set();
+    df.transazioni.forEach(t => {
+      piano.set(t.isin, (piano.get(t.isin) || 0) + (t.tipo === "acquisto" ? t.quote : -t.quote));
+      if (t.pianificata === "Y") pianificati.add(t.isin);
+    });
+    df.obiettivo.forEach(o => { if (!pianificati.has(o.isin)) piano.set(o.isin, o.quote); });
+    fondi.forEach(f => {
+      f.p0 = px[f.s][px[f.s].length - 1];
+      f.q0 = piano.size ? Math.max(0, piano.get(f.isin) || 0) : Math.floor(df.amount * f.w / f.p0);
+    });
     const meta = { nome: df.nome, versione, descrizione: df.descrizione, chiave: "pf-" + df.nome + "-" + versione, file: nomefile, base: date[date.length - 1], from: date[0], amount: df.amount, rf: 0.02, origine: "json" };
     if (nomefile.startsWith("bozza:")) { meta.chiave += "-bozza-" + nomefile.slice(6); meta.bozza = true; if (d._da) meta.bozza_da = d._da; }  // acquisti e limiti nel browser distinti da quelli del portafoglio di partenza
     if (df.frontiera) meta.frontiera = df.frontiera;
@@ -435,9 +488,12 @@
     const { titoli, base } = titoliNoti(), vecchi = leggiPrezzi(), prezzi = { ...vecchi.prezzi }, storico = JSON.parse(JSON.stringify(vecchi.storico || {})), avvisi = []; let risposte = 0;
     const nt = Object.keys(titoli).length; say({ t: "inizio", n: nt });
     let k = 0;
+    const stacchi = {};
     for (const [sigla, t] of Object.entries(titoli)) {
       k++; say({ t: "titolo", s: sigla, isin: t.isin, k, n: nt });
-      let s; try { s = await serie(t.isin, sommaGiorni(oggi(), -12)); } catch (e) { avvisi.push(sigla + ": prezzo non scaricato"); say({ t: "errore", s: sigla, testo: sigla + ": prezzo non scaricato" }); continue; }
+      const fonte = {};
+      let s; try { s = await serie(t.isin, sommaGiorni(oggi(), -12), fonte); } catch (e) { avvisi.push(sigla + ": prezzo non scaricato"); say({ t: "errore", s: sigla, testo: sigla + ": prezzo non scaricato" }); continue; }
+      if (fonte.dividendi?.length) stacchi[sigla] = fonte.dividendi;
       risposte++; say({ t: "dati", s: sigla, isin: t.isin, fonte: FONTE, righe: s });
       let prec = (prezzi[sigla] && prezzi[sigla].p) || t.p0, ok = true;
       for (const [d, p] of s) { if (d <= base) continue; if (!(p / prec > 0.6 && p / prec < 1.6)) { avvisi.push(sigla + ": prezzo anomalo il " + d + " (" + p + "), ignorato"); say({ t: "avviso", testo: avvisi[avvisi.length - 1] }); ok = false; break; } (storico[d] = storico[d] || {})[sigla] = p; prec = p; }
@@ -448,7 +504,7 @@
     for (const [sigla, t] of Object.entries(titoli)) { const x = q[t.isin]; if (!x) continue; const prec = (prezzi[sigla] && prezzi[sigla].p) || t.p0; if (x.p / prec > 0.6 && x.p / prec < 1.6) live[sigla] = x; else avvisi.push(sigla + ": prezzo gettex anomalo (" + x.p + "), ignorato"); }
     if (nt && !Object.keys(live).length) avvisi.push("gettex non raggiunto: restano i prezzi XETRA di justETF");
     say({ t: "testo", testo: "gettex: " + Object.keys(live).length + " prezzi in tempo reale" });
-    const nuovo = { at: new Date().toISOString().replace(/\.\d+Z$/, "Z"), fonte: risposte ? FONTE : vecchi.fonte || "", prezzi, storico, avvisi, risposte, live };
+    const nuovo = { at: new Date().toISOString().replace(/\.\d+Z$/, "Z"), fonte: risposte ? FONTE : vecchi.fonte || "", prezzi, storico, avvisi, risposte, live, stacchi };
     scriviLS("mm:prezzi", nuovo); ultimoTentativo = Date.now(); say({ t: "salvato", n: Object.keys(prezzi).length });
     return nuovo;
   }
@@ -478,7 +534,7 @@
     if (percorso === "/api/crea") return flusso(async (riga) => { try { riga({ t: "creato", ...(await crea(r, riga)) }); } catch (e) { riga(e.esiste ? { t: "esiste", file: e.esiste, testo: e.message } : { t: "fallito", testo: e.message || "richiesta non valida" }); } });
     if (percorso === "/api/aggiorna") return flusso(async (riga) => {
       let dati;
-      if (Date.now() - ultimoTentativo < 15000) { riga({ t: "riuso" }); dati = leggiPrezzi(); }
+      if (NASCOSTA || Date.now() - ultimoTentativo < 15000) { riga({ t: "riuso" }); dati = leggiPrezzi(); }  // la pagina nascosta usa i prezzi già scaricati dall'app
       else { try { dati = await aggiornaPrezzi(riga); } catch (e) { riga({ t: "errore", testo: "errore nello scarico: " + e.message }); dati = leggiPrezzi(); dati.avvisi = (dati.avvisi || []).concat(["errore nello scarico: " + e.message]); dati.risposte = 0; } }
       riga({ t: "fine", dati });
     });
@@ -501,47 +557,90 @@
       catch (e) { const m = modello(); m.meta.descrizione = e.mancano ? "La bozza non è più valida: riaprila dal portafoglio." : "Errore: " + e.message; return m; }
     }
     let pf = new URLSearchParams(location.search).get("pf") || ultimo();
+    if (NASCOSTA) {  // pagina nascosta per il widget: solo dati già scaricati oggi; se mancano, nessun numero
+      try { return costruisciDaCache(pf); } catch (e) { setTimeout(() => window.parent.MOTORE.daNascosta(pf, null), 0); return modello(); }
+    }
     if (!pf || !info(pf)) return modello();
     segna(pf);
     try { const d = costruisciDaCache(pf); document.title = d.meta.nome + " · " + d.meta.versione; return d; }
     catch (e) { if (!e.mancano) { const m = modello(); m.meta.descrizione = "Errore: " + e.message; return m; } const m = modello(); m.meta.autocarica = pf; return m; }
   }
-  // ---- widget: la pagina passa a Android valore, rendita e andamento; il widget li aggiorna da solo con i prezzi di justETF
+  // ---- widget: cache locale. L'app calcola i numeri di ogni portafoglio con la pagina stessa (stessi conti di «Rendimento sull'investito»)
+  // e li scrive nella memoria del widget; il widget legge solo da lì e non aggiunge portafogli da solo.
+  // Il portafoglio aperto si pubblica dalla pagina; gli altri, a ogni apertura dell'app, da una pagina nascosta (allineaWidget).
+  function sintesiWidget() {  // i numeri del portafoglio aperto nella pagina, come li mostra la pagina; null se la pagina non è pronta
+    if (typeof F === "undefined" || typeof DATES === "undefined" || !F.length || (typeof META !== "undefined" && META.bozza)) return null;  // una bozza non va sul widget
+    const last = DATES.length - 1, hasPos = VAL > 0 || ACQ > 0, q = (i) => (hasPos ? POS[i].q : F[i].q0);
+    const pos = F.map((f, i) => ({ q: q(i), isin: f.isin, p: PX[i][last] })).filter((x) => x.q > 0);
+    const val = hasPos ? VAL : sum(pos.map((x) => x.q * x.p));
+    let i0 = 0, v = null, iv = null, mv = null, su = null;  // serie del valore: dai tuoi acquisti se ci sono, altrimenti quella del piano su tutto lo storico
+    if (hasPos) { su = serieUtente(); if (su) { v = su.val; iv = su.inv; mv = su.mov; i0 = DATES.length - v.length; } }
+    if (!v) { const s0 = statistiche(WCUR, 0).v; v = s0.map((x) => (x / s0[s0.length - 1]) * val); }  // il piano è una rendita relativa: la serie è scalata in modo che oggi valga quanto il valore attuale
+    const ds = DATES.slice(i0), vs = v.map((x) => Math.round(x * 100) / 100);
+    const giorno = su ? variazioneOggi(su).rendimento : rendPeriodo(v.slice(-2), [0, 0]);  // come la pagina (prima mancavano i movimenti del giorno e il calcolo si fermava)
+    // cost = investito (costo delle quote che hai, al prezzo medio): la base di «Rendimento sull'investito» della pagina.
+    // is = investito giorno per giorno; ms = soldi versati meno incassati ogni giorno (per concatenare i rendimenti del periodo e di oggi)
+    return { name: NOMEPF + " " + VERS, val: Math.round(val * 100) / 100, cost: INV, acq: ACQ, real: REAL, proventi: PROVENTI, day: giorno, ds, vs,
+      ...(iv ? { is: iv, ms: mv.map((x) => Math.round(x * 100) / 100) } : {}), pos, at: Date.now(), v: 2 };
+  }
   let ultimoWidget = "";
   function pubblicaWidget() {
-    const W = plug("MyMoneyWidget"); if (!W || typeof F === "undefined" || typeof DATES === "undefined" || !F.length || (typeof META !== "undefined" && META.bozza)) return;  // una bozza non va sul widget
+    if (NASCOSTA) return;
+    const W = plug("MyMoneyWidget"); if (!W) return;
     try {
-      const last = DATES.length - 1, hasPos = VAL > 0 || ACQ > 0, q = (i) => (hasPos ? POS[i].q : F[i].q0);
-      const pos = F.map((f, i) => ({ q: q(i), isin: f.isin, p: PX[i][last] })).filter((x) => x.q > 0);
-      const val = hasPos ? VAL : sum(pos.map((x) => x.q * x.p));
-      let i0 = 0, v = null, iv = null;  // serie del valore: dai tuoi acquisti se ci sono, altrimenti quella del piano su tutto lo storico
-      if (hasPos) {
-        const su = serieUtente();
-        if (su && (su.val.length > 1 || VAL === 0)) {
-          v = su.val;
-          iv = su.inv;
-          i0 = DATES.length - v.length;
-        }
-      }
-      if (!v) { const s0 = statistiche(pesiPiano(), 0).v; v = s0.map((x) => (x / s0[s0.length - 1]) * val); }  // il piano è una rendita relativa: la serie è scalata in modo che oggi valga quanto il valore attuale
-      const n = v.length, ds = [], vs = [], is = [];
-      const giorno = n > 1 && v[n - 2] > 0 ? rendPeriodo(v.slice(-2), iv ? iv.slice(-2) : [0, 0]) : null;
-      v.forEach((x, k) => { if (k >= n - 400 || k % 5 === 0 || k === n - 1) { ds.push(DATES[i0 + k]); vs.push(Math.round(x * 100) / 100); if (iv) is.push(Math.round(iv[k] * 100) / 100); } });  // ultimi 400 giorni per intero, prima uno ogni cinque
-      vs[vs.length - 1] = Math.round(val * 100) / 100;
-      // acquisti più recenti dell'inizio dello storico: «hd/hv» è l'andamento dei titoli che hai ora (stesse quote) su tutto lo storico, per i periodi (YTD…) che iniziano prima dei tuoi acquisti
-      let hd = null, hv = null;
-      if (i0 > 0 && val > 0) { const h = DATES.map((_, t) => sum(F.map((f, i) => (q(i) > 0 ? q(i) * PX[i][t] : 0)))), fin = h[h.length - 1]; if (fin > 0) { hd = []; hv = []; h.forEach((x, k) => { if (k >= h.length - 400 || k % 5 === 0 || k === h.length - 1) { hd.push(DATES[k]); hv.push(Math.round((x / fin) * val * 100) / 100); } }); } }
-      const d = { name: NOMEPF + " " + VERS, val: Math.round(val * 100) / 100, cost: hasPos && INV > 0 ? Math.round(INV * 100) / 100 : 0, real: Math.round(REAL * 100) / 100, day: giorno, ds, vs, ...(iv ? { is } : {}), ...(hd ? { hd, hv } : {}), pos, at: Date.now() };
-      const files = typeof PF !== "undefined" && PF.lista && PF.lista.length ? PF.lista.map((x) => x.file) : null, s = JSON.stringify(d), firma = s + JSON.stringify(files);
+      const d = sintesiWidget(); if (!d) return;
+      const s = JSON.stringify(d), firma = s + JSON.stringify(files());
       if (firma === ultimoWidget) return; ultimoWidget = firma;
-      W.update({ data: s, file: (META && META.file) || "portafoglio", ...(files ? { files } : {}) }).catch(() => {});  // un portafoglio per volta; l'elenco serve a togliere dal widget quelli eliminati
+      W.update({ data: s, file: (META && META.file) || "portafoglio", files: files() }).catch(() => {});  // un portafoglio per volta; l'elenco toglie dal widget quelli eliminati
     } catch (e) {}
   }
-  setInterval(pubblicaWidget, 15000); setTimeout(pubblicaWidget, 3000); document.addEventListener("visibilitychange", () => { if (document.hidden) pubblicaWidget(); });
-  // quando si torna nell'app (o ogni 5 minuti se resta aperta) i prezzi si riscaricano da justETF: non restano quelli di quando l'hai aperta
-  let ultimoAuto = Date.now();
-  const rinfresca = () => { if (typeof scaricaAuto === "function" && typeof SC !== "undefined" && !SC.aperta && Date.now() - ultimoAuto > 120000) { ultimoAuto = Date.now(); scaricaAuto(); } };
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) rinfresca(); });
-  setInterval(() => { if (!document.hidden) rinfresca(); }, 300000);
-  window.MOTORE = { doc, app: true, sincronizza };
+  // pagina pronta: prezzi letti e scarico automatico finito (avvia → ricevi → scaricaAuto)
+  const paginaPronta = () => typeof MODO !== "undefined" && MODO === "locale" && typeof SC !== "undefined" && !SC.silenzioso && typeof F !== "undefined" && F.length > 0;
+  const attesaPagina = (ms) => new Promise((ok) => { const fine = Date.now() + ms; const p = () => (paginaPronta() ? ok(true) : Date.now() > fine ? ok(false) : setTimeout(p, 500)); p(); });
+  const attese = {};
+  function daNascosta(file, s) { const f = attese[file]; if (f) f(s); }
+  function calcolaNascosto(file) {  // apre la pagina del portafoglio, invisibile, e ne riceve i numeri del widget
+    return new Promise((ok) => {
+      const fr = document.createElement("iframe"); let fatto = false;
+      const fine = (s) => { if (fatto) return; fatto = true; clearTimeout(tm); delete attese[file]; setTimeout(() => fr.remove(), 0); ok(s || null); };
+      const tm = setTimeout(() => fine(null), 40000);
+      attese[file] = fine;
+      fr.setAttribute("aria-hidden", "true"); fr.tabIndex = -1;
+      fr.style.cssText = "position:fixed;left:-10000px;top:0;width:400px;height:800px;border:0;visibility:hidden;pointer-events:none";
+      fr.src = "portafoglio.html?widget=1&pf=" + encodeURIComponent(file);
+      document.body.appendChild(fr);
+    });
+  }
+  let allineando = false, ultimoAllinea = 0;
+  async function allineaWidget() {  // a ogni apertura dell'app: tutti i portafogli (anche quelli nuovi arrivati da Google Drive) entrano nella cache del widget
+    const W = plug("MyMoneyWidget"); if (!W || allineando || NASCOSTA) return;
+    allineando = true; ultimoAllinea = Date.now();
+    try {
+      if (!(await attesaPagina(120000))) return;
+      const aperto = typeof META !== "undefined" && META.file;
+      for (const { file } of elenco()) {
+        if (file === aperto || !info(file)) continue;  // quello aperto lo pubblica la pagina
+        try { await prepara(file); } catch (e) { continue; }  // dati di oggi dei titoli (si scaricano solo se mancano)
+        const s = await calcolaNascosto(file);
+        if (!s || !info(file)) continue;  // non calcolato, o eliminato nel frattempo
+        try { await W.update({ data: JSON.stringify(s), file, files: files(), ultimo: false }); } catch (e) {}
+      }
+      try { await W.elenco({ files: files(), cambiati: [] }); } catch (e) {}  // fuori quelli che l'app non ha più
+    } finally { allineando = false; }
+  }
+  if (NASCOSTA) {  // pagina nascosta: appena pronta passa i numeri all'app e basta
+    attesaPagina(30000).then((ok) => { let s = null; try { s = ok ? sintesiWidget() : null; } catch (e) {} window.parent.MOTORE.daNascosta(new URLSearchParams(location.search).get("pf"), s); });
+  } else {
+    setInterval(pubblicaWidget, 15000); setTimeout(pubblicaWidget, 3000); document.addEventListener("visibilitychange", () => { if (document.hidden) pubblicaWidget(); });
+    if (/portafoglio\.html$/.test(location.pathname)) {
+      setTimeout(allineaWidget, 4000);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - ultimoAllinea > 600000) setTimeout(allineaWidget, 4000); });
+    }
+    // quando si torna nell'app (o ogni 5 minuti se resta aperta) i prezzi si riscaricano da justETF: non restano quelli di quando l'hai aperta
+    let ultimoAuto = Date.now();
+    const rinfresca = () => { if (typeof scaricaAuto === "function" && typeof SC !== "undefined" && !SC.aperta && Date.now() - ultimoAuto > 120000) { ultimoAuto = Date.now(); scaricaAuto(); } };
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) rinfresca(); });
+    setInterval(() => { if (!document.hidden) rinfresca(); }, 300000);
+  }
+  window.MOTORE = { doc, app: true, sincronizza, daNascosta };
 })();

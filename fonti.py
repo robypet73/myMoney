@@ -189,7 +189,7 @@ def costruisci_mix(p, cls):
         v = "EUR" if n in EURO else VALUTE.get(n, "Altre valute")
         valute[v] = valute.get(v, 0) + w
     if cls == "Obbligazionario":
-        valute = {p["valuta"] or "EUR": 1.0}
+        valute = {p["valuta"] or "Non disponibile": 1.0}
     for d in (aree, valute):
         resto = 1 - sum(d.values())
         if resto > 0.0005 and d:
@@ -217,7 +217,8 @@ def costruisci_fondo(p, sigla, peso=0.0):
     cls = classe(p["focus"], p["name"])
     tipo, ruolo = tipo_e_ruolo(cls, p["focus"], p["name"])
     return {"s": sigla, "sym": "", "isin": p["isin"], "name": p["name"], "cls": cls, "ruolo": ruolo, "tipo": tipo, "w": peso, "q0": 0, "p0": 0, "ter": p["ter"], "aum": p["aum"], "adv": None,
-            "emittente": p["emittente"], "repl": p["repl"], "dom": p["dom"], "lancio": p["lancio"], "valuta": p["valuta"], "n": p["n"], "mix": costruisci_mix(p, cls)}
+            "emittente": p["emittente"], "repl": p["repl"], "dom": p["dom"], "lancio": p["lancio"], "valuta": p["valuta"], "n": p["n"], "mix": costruisci_mix(p, cls),
+            "dist": p.get("dist") or None, "profilo_al": datetime.date.today().isoformat()}
 
 
 def sigla_proposta(p):
@@ -234,7 +235,7 @@ def profilo(isin):
     return parse_profilo(scarica(PROFILO.format(isin=isin)), isin)
 
 
-def serie(isin, dal=None, al=None):
+def serie(isin, dal=None, al=None, fondo=None):
     """[(data ISO, prezzo in euro)] dei soli giorni feriali, dalla più vecchia; il valore di oggi è quello in corso."""
     oggi = datetime.date.today()
     dal = dal or (oggi - datetime.timedelta(days=365 * 10 + 3)).isoformat()
@@ -246,6 +247,12 @@ def serie(isin, dal=None, al=None):
             out.append((x["date"], round(float(v), 4)))
     if not out:
         raise LookupError(f"{isin}: nessun prezzo su justETF")
+    if fondo is not None:
+        # La serie resta in euro per quota. I proventi vanno applicati una sola volta.
+        eventi = (j.get("features") or {}).get("DIVIDENDS")
+        fondo["dividendi"] = None if not isinstance(eventi, list) else sorted(
+            [x["date"], float(x["value"]["raw"])] for x in eventi
+            if x.get("date") and float((x.get("value") or {}).get("raw") or 0) > 0)
     return out
 
 

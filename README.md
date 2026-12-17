@@ -15,7 +15,7 @@ Una sola pagina, **`portafoglio.html`**, da cui si fa tutto. Ogni portafoglio è
 | `installer/` | **installer per Windows** (programma + widget, senza Python): PyInstaller (`myMoney.spec`) + Inno Setup (`myMoney.iss`) |
 | `app-android/` | **app Android** (Capacitor): vedi `app-android/README.md` |
 | `costruisci.cmd`, `costruisci.py` | **un solo comando** che crea installer e APK in `dist\v<versione>\` |
-| `VERSIONE` | la versione del programma (la usa `costruisci.py` per installer, APK e nome della cartella) |
+| `VERSIONE` | la versione del programma (`X.Y.Z`): `costruisci.py` la incrementa a ogni costruzione e la usa per installer, APK e nome della cartella |
 
 Per usarlo vedi «Installazione» qui sotto (installer per Windows, oppure Python 3.9+ e nient'altro).
 
@@ -34,20 +34,20 @@ Come funziona dopo l'installazione:
 - **Disinstallare**: Impostazioni → App → myMoney (toglie anche l'avvio automatico del widget).
 
 ### Costruire installer e APK (un solo comando)
-Doppio clic su **`costruisci.cmd`** (oppure `python costruisci.py`). Compila tutto e mette il risultato in **`dist\v<versione>\`**, con la versione scritta nel file `VERSIONE`:
+Doppio clic su **`costruisci.cmd`** (oppure `python costruisci.py`). Compila tutto e mette il risultato in **`dist\v<versione>\`**, con una nuova versione:
 
 | File | Cosa serve per costruirlo |
 |---|---|
 | `myMoney-Setup-<versione>.exe` (installer Windows) | **solo su Windows**. Python 3.9+ ([python.org](https://www.python.org/downloads/), spunta «Add python.exe to PATH»). PyInstaller e le librerie si installano da soli; [Inno Setup 6](https://jrsoftware.org/isdl.php), se manca, si installa da solo. Prima di creare l'installer si controlla che la pagina impacchettata sia identica a `portafoglio.html` e che il programma parta e risponda con la versione giusta. |
-| `myMoney-<versione>.apk` (app Android) | [Node.js](https://nodejs.org) 18+ e [Android Studio](https://developer.android.com/studio) (dà l'Android SDK e il JDK; in alternativa un JDK 17+ e `ANDROID_HOME`). Lo script trova da solo SDK e JDK (anche se `JAVA_HOME` punta a un Java vecchio) e accetta le licenze dell'SDK. La prima compilazione scarica Gradle e le librerie: alcuni minuti. |
+| `myMoney-<versione>.apk` (app Android) | [Android Studio](https://developer.android.com/studio) (dà l'Android SDK). L'app usa **Capacitor 9** (Gradle 9.8, Android Gradle Plugin 9.4, Android 17 / API 37). Serve un **JDK da 21 a 27**: si usa quello di `JAVA_HOME` (per esempio JDK 25) o di `MYMONEY_JDK`, altrimenti il più recente installato; se non c'è ne scarica uno portatile (Eclipse Temurin 25) in `build\jdk`. Serve anche **Node.js 24+**: lo cerca ovunque (PATH, Program Files, nvm, fnm, Scoop, `NODE_HOME`) e, se manca o è vecchio, ne scarica da nodejs.org una copia portatile in `build\node`. Lo script trova da solo l'SDK e ne accetta le licenze. La prima compilazione scarica Gradle e le librerie: alcuni minuti. |
 | `costruisci.log` | tutto quello che è successo: se qualcosa non va, la risposta è qui |
 
-- **Nuova versione**: `costruisci.cmd --versione 1.3.0` (aggiorna `VERSIONE` e crea `dist\v1.3.0\`). Rilanciando con la stessa versione la sua cartella viene svuotata e ricreata.
+- **Versione**: senza opzioni sale la patch (`1.0.4` → `1.0.5`); `costruisci.cmd --minor` → `1.1.0`, `costruisci.cmd --major` → `2.0.0`. La nuova versione si scrive nel file `VERSIONE` (poi fai commit); se la costruzione non riesce `VERSIONE` torna com'era e al tentativo successivo si riusa lo stesso numero. Il `versionCode` dell'APK viene dalla versione (`1.2.3` → `1002003`), quindi cresce sempre.
 - **Uno solo dei due**: `costruisci.cmd windows` oppure `costruisci.cmd android`.
 - Lo script avvisa se su GitHub ci sono modifiche che nella tua copia mancano (`git pull`): l'installer impacchetta i file della tua cartella.
 - I file di lavoro vanno in `build\` e `app-android\android\`: si possono cancellare quando vuoi.
 
-**Firma dell'APK**: senza indicazioni si usa la chiave di debug del computer; per installare sopra un APK firmato con un'altra chiave va prima disinstallata l'app. Per una chiave fissa: `costruisci.cmd android --keystore percorso\mymoney.keystore` (oppure la variabile `MYMONEY_KEYSTORE`; password predefinita `android`, alias `androiddebugkey`). Il `versionCode` è il numero di commit del repository (`--version-code` per cambiarlo).
+**Firma dell'APK**: senza indicazioni si usa la chiave di debug del computer; per installare sopra un APK firmato con un'altra chiave va prima disinstallata l'app. Per una chiave fissa: `costruisci.cmd android --keystore percorso\mymoney.keystore` (oppure la variabile `MYMONEY_KEYSTORE`; password predefinita `android`, alias `androiddebugkey`). 
 
 ### Windows, macOS, Linux: con Python (senza installer)
 Serve Python 3.9 o più recente, nient'altro: `python avvia_myMoney.py`; il widget con `python widget.py` (su Windows `pyw widget.py` per non avere la finestra nera). Qui il terminale resta aperto finché il programma gira.

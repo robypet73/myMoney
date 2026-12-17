@@ -19,7 +19,7 @@ import time
 import avvia_myMoney as programma
 import fonti
 
-PERIODI = [("1m", "1 mese", 31), ("3m", "3 mesi", 92), ("6m", "6 mesi", 183), ("1a", "1 anno", 365), ("3a", "3 anni", 1096), ("5a", "5 anni", 1827), ("ytd", "YTD", None), ("max", "Tutto", None)]
+PERIODI = [("1d", "1 giorno", 1), ("1w", "1 settimana", 7), ("1m", "1 mese", 31), ("3m", "3 mesi", 92), ("6m", "6 mesi", 183), ("1a", "1 anno", 365), ("3a", "3 anni", 1096), ("5a", "5 anni", 1827), ("ytd", "YTD", None), ("max", "Tutto", None)]
 FREQUENZE = [(15, "15 minuti"), (30, "30 minuti"), (60, "1 ora"), (120, "2 ore"), (360, "6 ore")]
 DIMENSIONI = [("p", "Piccolo", 0.85), ("m", "Medio", 1.0), ("g", "Grande", 1.3)]
 LIVELLI = [("sfondo", "Dietro le finestre"), ("normale", "Normale"), ("alto", "Sempre in primo piano")]
@@ -36,19 +36,31 @@ def _ultimo_indice(date, d):
 
 def dati_widget(doc, definizione):
     """Valori per il widget da doc {meta, funds, dates, px} e dalla definizione JSON: costo medio e rendita realizzata come nella pagina.
-    Ritorna {val, cost, real, day, ds, vs, is_ (capitale versato per giorno o None)}."""
+    Ritorna {val, cost (investito: costo delle quote che hai, al prezzo medio), real, day, ds, vs,
+    is_ (soldi versati meno incassati per giorno, solo per concatenare i rendimenti del periodo e di oggi; o None)}."""
     date, px, fondi = doc["dates"], doc["px"], doc["funds"]
     T = len(date)
     sigla = {f["isin"]: f["s"] for f in fondi}
     # le operazioni solo pianificate («pianificata»: «Y») non sono investite: il widget conta solo quelle eseguite
     tr = [x for x in (definizione.get("transazioni") or []) if isinstance(x, dict) and str(x.get("pianificata", "N")).strip().upper() not in ("Y", "TRUE")]
-    if not tr:  # nessun acquisto: il piano (quote intere sui pesi, ribilanciato ogni giorno) scalato sul valore di oggi
-        val = sum(f["q0"] * px[f["s"]][-1] for f in fondi)
-        idx = [1.0]
+    if not tr:
+        valori = {f["s"]: f["q0"] * px[f["s"]][-1] for f in fondi}
+        val = sum(valori.values())
+        indici = [1.0]
+        stacchi = {}
+        for f in fondi:
+            for d, v in f.get("dividendi") or []:
+                t = bisect.bisect_left(date, d)
+                if 0 < t < T:
+                    chiave = (f["s"], t)
+                    stacchi[chiave] = stacchi.get(chiave, 0) + v
         for t in range(1, T):
-            idx.append(idx[-1] * sum(f["w"] * px[f["s"]][t] / px[f["s"]][t - 1] for f in fondi))
-        vs = [x / idx[-1] * val for x in idx]
-        return {"val": val, "cost": 0.0, "real": 0.0, "day": (vs[-1] / vs[-2] - 1) if T > 1 and vs[-2] else None, "ds": list(date), "vs": vs, "is_": None}
+            fattore = sum(w * (px[s][t] + stacchi.get((s, t), 0)) / px[s][t - 1]
+                          for s, w in valori.items()) / val if val else 1.0
+            indici.append(indici[-1] * fattore)
+        vs = [x / indici[-1] * val for x in indici]
+        return {"val": val, "cost": 0.0, "real": 0.0, "acq": 0.0, "proventi": 0.0,
+                "day": rendimento_periodo(vs[-2:], None), "ds": list(date), "vs": vs, "is_": None}
     lotti = []
     for x in tr:
         s = sigla.get(str(x.get("isin")).upper())
@@ -75,7 +87,15 @@ def dati_widget(doc, definizione):
     if not lotti:
         return {"val": val, "cost": cost, "real": real, "day": None, "ds": [], "vs": [], "is_": None}
     i0 = min(l["t"] for l in lotti)
-    vs, inv = [], []
+    acq = sum(l["costo"] for l in lotti if not l["v"])
+    proventi = [0.0] * T
+    for f in fondi:
+        for d, div in f.get("dividendi") or []:
+            t = bisect.bisect_left(date, d)
+            if t < T:
+                quote = sum((-1 if l["v"] else 1) * l["qe"] for l in lotti if l["s"] == f["s"] and l["d"] < d)
+                proventi[t] += max(quote, 0) * div
+    vs, inv, incassati = [], [], 0.0
     for t in range(i0, T):
         v = c = 0.0
         for l in lotti:
@@ -83,19 +103,12 @@ def dati_widget(doc, definizione):
                 sg = -1 if l["v"] else 1
                 v += sg * l["qe"] * px[l["s"]][t]
                 c += sg * (l["qe"] * l["pr"] if l["v"] else l["costo"])  # capitale versato = acquisti meno incassi delle vendite
-        vs.append(v); inv.append(c)
-    if len(vs) < 2 and val > 0:  # acquisti tutti di oggi: la serie dei tuoi acquisti non ha ancora un andamento, si mostra quello dei titoli che hai ora (stesse quote) su tutto lo storico
-        vs = [sum(q * px[s][t] for s, (q, c) in stato.items() if q > 0) for t in range(T)]
-        if vs[-1] > 0:
-            vs = [x / vs[-1] * val for x in vs]
-            return {"val": val, "cost": cost, "real": real, "day": (vs[-1] / vs[-2] - 1) if T > 1 and vs[-2] else None, "ds": list(date), "vs": vs, "is_": None}
-    alt = None
-    if i0 > 0 and val > 0:  # gli acquisti non partono dall'inizio dello storico: per i periodi più lunghi dei tuoi acquisti si usa l'andamento dei titoli che hai ora (stesse quote)
-        hv = [sum(q * px[s][t] for s, (q, c) in stato.items() if q > 0) for t in range(T)]
-        if hv[-1] > 0:
-            alt = (list(date), [x / hv[-1] * val for x in hv])
-    oggi = rendimento_periodo(vs[-2:], inv[-2:])
-    return {"val": val, "cost": cost, "real": real, "day": oggi, "ds": date[i0:], "vs": vs, "is_": inv, "alt": alt}
+        incassati += proventi[t]
+        vs.append(v)
+        inv.append(c - incassati)
+    oggi = rendimento_periodo(([0] + vs)[-2:], ([0] + inv)[-2:])
+    return {"val": val, "cost": cost, "real": real, "acq": acq, "proventi": incassati,
+            "day": oggi, "ds": date[i0:], "vs": vs, "is_": inv}
 
 
 def aggiungi_prezzi_recenti(doc, recenti):
@@ -132,10 +145,8 @@ def applica_live(doc, live):
     return doc
 
 
-def periodo_serie(ds, vs, iv, codice, alt=None):
-    """Parte della serie nel periodo scelto. Ritorna (giorni, valori, capitale versato o None).
-    alt = (giorni, valori) dei titoli che hai ora su tutto lo storico: se i tuoi acquisti iniziano dopo l'inizio del periodo (per esempio YTD con acquisti di questi giorni)
-    il grafico mostra l'andamento di quei titoli nel periodo invece di una riga di pochi giorni."""
+def periodo_serie(ds, vs, iv, codice):
+    """Limita il grafico alle osservazioni reali disponibili nel periodo."""
     n = len(ds)
     if n < 2 or codice == "max":
         return ds, vs, iv
@@ -145,21 +156,32 @@ def periodo_serie(ds, vs, iv, codice, alt=None):
     else:
         giorni = next(p[2] for p in PERIODI if p[0] == codice)
         taglio = ultimo - datetime.timedelta(days=giorni)
-    if alt and len(alt[0]) > 1 and datetime.date.fromisoformat(ds[0]) > taglio:
-        ds, vs, iv, n = alt[0], alt[1], None, len(alt[0])
     k = 0
     while k < n - 2 and datetime.date.fromisoformat(ds[k]) < taglio:
         k += 1
     return ds[k:], vs[k:], (iv[k:] if iv else None)
 
 
-def rendimento_periodo(vs, iv):
-    """Rendimento nel periodo: guadagno (valore finale - iniziale - nuovi versamenti) sul capitale di partenza più i versamenti."""
-    if len(vs) < 2 or not vs[0] > 0:
+def rendita_investito(w):
+    """Come la pagina («Rendimento sull'investito»): (valore − investito) ÷ investito, dove l'investito è il costo delle quote che hai
+    ancora al prezzo medio d'acquisto (una vendita lo riduce del costo medio delle quote vendute, non dell'incasso). Realizzato e proventi
+    lordi stimati non sono inclusi. Ritorna (rendimento, guadagno in euro) o None senza acquisti o con le posizioni chiuse."""
+    if not (w.get("acq", 0) > 0 and w.get("cost", 0) > 0):
         return None
-    flussi = (iv[-1] - iv[0]) if iv else 0.0
-    base = vs[0] + max(0.0, flussi)
-    return (vs[-1] - vs[0] - flussi) / base if base > 0 else None
+    profit = w["val"] - w["cost"]
+    return profit / w["cost"], profit
+
+
+def rendimento_periodo(vs, iv):
+    """Concatenamento giornaliero con flussi netti, come nella pagina."""
+    fattore, osservazioni = 1.0, 0
+    for i in range(1, len(vs)):
+        flusso = iv[i] - iv[i - 1] if iv else 0
+        base = vs[i - 1] + max(0, flusso)
+        if base > 0:
+            fattore *= (vs[i] - min(0, flusso)) / base
+            osservazioni += 1
+    return fattore - 1 if osservazioni else None
 
 
 def eur(v):
@@ -414,7 +436,12 @@ class Widget:
             for fo in doc["funds"]:
                 if fo["isin"] in tenuti:
                     try:
-                        recenti[fo["s"]] = [(a, p) for a, p in fonti.serie(fo["isin"], dal=oggi)]
+                        fonte = {}
+                        recenti[fo["s"]] = fonti.serie(fo["isin"], dal=oggi, fondo=fonte)
+                        if fonte.get("dividendi"):
+                            eventi = dict(fo.get("dividendi") or [])
+                            eventi.update(fonte["dividendi"])
+                            fo["dividendi"] = sorted(eventi.items())
                     except Exception:
                         pass
             aggiungi_prezzi_recenti(doc, recenti)
@@ -470,10 +497,13 @@ class Widget:
             return
         w = e["w"]
         c.create_text(12 * s, 44 * s, text=eur(w["val"]), anchor="w", fill=TESTO, font=fo(22, True))
-        ds, vs, iv = periodo_serie(w["ds"], w["vs"], w["is_"], per, w.get("alt"))
+        ds, vs, iv = periodo_serie(w["ds"], w["vs"], w["is_"], per)
         # riga della rendita (sull'investito) a sinistra; periodo e oggi a destra
-        if w["cost"] > 0:
-            roi, profit, eti = (w["val"] - w["cost"] + w["real"]) / w["cost"], w["val"] - w["cost"] + w["real"], "sull'investito"
+        ri = rendita_investito(w)
+        if ri:
+            # rendita sull'investito, come nella pagina: valore meno costo delle quote che hai
+            roi, profit = ri
+            eti = "sull'investito"
         elif len(vs) >= 2 and vs[0] > 0:
             flussi = iv[-1] - iv[0] if iv else 0
             roi, profit, eti = rendimento_periodo(vs, iv), w["val"] - vs[0] - flussi, "in " + nomeper
@@ -523,8 +553,8 @@ class Widget:
                 c.tag_bind(t, "<Button-1>", lambda e: self.prossimo())
                 c.tag_bind(t, "<Enter>", lambda e: c.config(cursor="hand2")); c.tag_bind(t, "<Leave>", lambda e: c.config(cursor=""))
             sinistra = c.bbox(pt)[0]
-        # «periodo ›»: un clic passa al periodo successivo del grafico (1 mese, 3 mesi … YTD, Tutto), in cerchio
-        nome = next((p[1] for p in PERIODI if p[0] == self.imp.d.get("periodo")), PERIODI[3][1])
+        # «periodo ›»: un clic passa al periodo successivo del grafico (1 giorno, 1 settimana, 1 mese … YTD, Tutto), in cerchio
+        nome = next((p[1] for p in PERIODI if p[0] == self.imp.d.get("periodo")), "1 anno")
         fr2 = c.create_text(sinistra - 12 * s, y, text="›", anchor="e", fill=TENUE, font=fo(15))
         pe = c.create_text(c.bbox(fr2)[0] - 2 * s, y, text=nome, anchor="e", fill=TENUE, font=fo(9))
         for t in (fr2, pe):
@@ -659,9 +689,10 @@ def avvia():
             d = pf.definizione(i["file"])
             doc = pf.costruisci(i["file"], scarica=True)
             w = dati_widget(doc, d)
-            ds, vs, iv = periodo_serie(w["ds"], w["vs"], w["is_"], imp.d["periodo"], w.get("alt"))
+            ds, vs, iv = periodo_serie(w["ds"], w["vs"], w["is_"], imp.d["periodo"])
             rp = rendimento_periodo(vs, iv)
-            print(i["file"], eur(w["val"]), "investito", eur(w["cost"]), "oggi", None if w["day"] is None else pct(w["day"]), imp.d["periodo"], None if rp is None else pct(rp))
+            ri = rendita_investito(w)
+            print(i["file"], eur(w["val"]), "investito", eur(w["cost"]), "sull'investito", "—" if not ri else pct(ri[0]) + " " + eur(ri[1]), "oggi", None if w["day"] is None else pct(w["day"]), imp.d["periodo"], None if rp is None else pct(rp))
         return
     if not una_sola_istanza():
         return
