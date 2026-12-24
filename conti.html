@@ -315,7 +315,7 @@
   #an-lista { border-top: var(--filo-w) solid var(--line); & li { border-bottom: var(--filo-w) solid var(--filo); } & .vuoto { padding: 20px 0; color: var(--muted); }
     & .b { content-visibility: auto; contain-intrinsic-block-size: auto calc(var(--n) * 53px); } & .mov { min-height: 52px; } & .g { width: 28px; } }
 
-  @media (width < 700px) and (height < 700px) {  /* telefono basso: lo spazio va ai grafici. La differenza sta sotto il titolo, accanto al totale; il valore di oggi si legge nella scheda degli investimenti */
+  @media (width < 700px) and (height < 700px) {  /* telefono basso: lo spazio va ai grafici. La differenza sta sotto il titolo, accanto al totale; sotto le tre voci resta solo l'avviso di quello che manca */
     #v-conti:has(#s-analisi:not([hidden])) .barra-su { grid-template: "id stato" / auto minmax(0, 1fr); padding-block: var(--su) 0; & .stato { text-align: right; } }
     #cont:has(#s-analisi:not([hidden])) { padding-top: 2px; } #s-analisi { grid-template-rows: auto auto minmax(0, 1.15fr) minmax(0, 1fr); }
     .an-pat { gap: 5px; } .an-tot { grid-template: "h a v" auto "d d v" auto / auto minmax(0, 1fr) auto; & .v { align-self: center; font-size: 29px; } & .avvisi { justify-self: start; } &:has(.an-var[hidden]) { grid-template: "h a v" auto / auto minmax(0, 1fr) auto; } }
@@ -850,13 +850,12 @@ const FRECCIA = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" str
 const aMese = (m) => (/^a/.test(MESI[m - 1]) ? "ad " : "a ") + MESI[m - 1];
 const finOggi = () => { const { r, quanti, n } = k(), ultimo = r.al || k().mov[0]?.data; return !ultimo ? "" : quanti < n ? `in ${conta(quanti, "mese letto", "mesi letti")}, fino al ${breve(ultimo)}` : meseDi(ultimo) === 1 ? `dal 1° al ${lunga(ultimo)}` : `dal 1° gennaio al ${breve(ultimo)}`; };  // uscite, categorie e movimenti arrivano a oggi, mese in corso compreso: ogni totale lo dice
 const nelTempo = () => (AN.mese ? aMese(AN.mese) : finOggi()), nelPeriodo = (x) => !AN.mese || meseDi(x.data) === AN.mese;
-/* l'investito e il valore di oggi arrivano dal portafoglio, se è quello dei conti: vale l'ultimo aperto oppure, se è un altro, l'ultimo che combaciava */
+/* l'investito e la scheda degli investimenti arrivano dal portafoglio, se è quello dei conti: vale l'ultimo aperto oppure, se è un altro, l'ultimo che combaciava */
 let INVC = null;
 function conInvestimenti(m) {
   leggiInv(); INVC = INV; const a = C.analisi(m, INV?.conto); if (a.portafoglio != null) { LS.scrivi("mm:conti-inv", JSON.stringify(INV)); return a; }
   let j = null; try { j = JSON.parse(LS.leggi("mm:conti-inv")); } catch (e) {} const b = j && j.valore ? C.analisi(m, j.conto) : a; if (b.portafoglio != null) INVC = j; return b;
 }
-const valoreOggi = () => (INVC && /\d/.test(INVC.valore) ? centesimi(INVC.valore) : null);  // myMoney lo scrive già formattato, sempre all'italiana
 const voceConto = (c, i) => (i ? (c.tipo === "deposito" && S.m.altri.filter((z) => z.tipo === "deposito").length === 1 ? "Conto deposito" : c.nome) : "Conto corrente");
 
 function analisi() {
@@ -864,14 +863,14 @@ function analisi() {
   if (!letti[AN.mese - 1]) AN.mese = 0; $("#s-analisi").toggleAttribute("data-elenco", AN.elenco);
 
   /* patrimonio */
-  const oggi = valoreOggi(), altri = m.altri.length > 2, conti = a.conti.map((c, i) => ({ k: voceConto(c, i), v: c.sf, s: !i && m.conti.some((z) => z.id === "carta") ? "carta inclusa" : "" }));
+  const altri = m.altri.length > 2, conti = a.conti.map((c, i) => ({ k: voceConto(c, i), v: c.sf, s: !i && m.conti.some((z) => z.id === "carta") ? "carta inclusa" : "" }));
   if (altri) { const x = conti.splice(1); conti.push({ k: `Altri ${x.length} conti`, v: x.some((c) => c.v == null) ? null : somma(x, (c) => c.v), s: "" }); }
   const tinte = ["var(--accent)", "oklch(from var(--accent) .88 calc(c * .45) h)", "oklch(from var(--accent) .7 calc(c * .3) h)"], cInv = "oklch(from var(--accent) .52 c h)";
   $("#an-tot").textContent = a.haSaldi ? eur(a.patrimonio, 0) : "n.d."; $("#an-tot").classList.toggle("muted", !a.haSaldi);
   $("#an-var").hidden = a.variazione == null; posa($("#an-var"), a.variazione == null ? "" : `<b>${sgnE(a.variazione, 0)}</b><span>dal 1° gen<em>naio</em></span>${FRECCIA}`);
   if (a.variazione != null) { const b = $("#an-var"), t = $("span", b); b.setAttribute("aria-label", `Patrimonio, ${sgnE(a.variazione, 0)} dal 1° gennaio, quando era ${eur(a.patrimonio0, 0)}: vedi il confronto`); b.classList.remove("stretto"); b.classList.toggle("stretto", t.scrollWidth > t.clientWidth + 1); }
-  posa($("#an-parti"), conti.map((c, i) => `<div class="an-parte"><span class="k"><i class="pallino" style="--c:${tinte[i]}"></i>${esc(c.k)}</span><span class="v">${c.v == null ? "n.d." : eur(c.v, 0)}</span><span class="s">${c.s}</span></div>`).join("")
-    + `<button class="an-parte" type="button" data-investito aria-label="Investito ${eur(a.investito, 0)}: vedi i titoli e il conto"><span class="k"><i class="pallino" style="--c:${cInv}"></i>Investito ${FRECCIA}</span><span class="v">${eur(a.investito, 0)}</span>${a.inv0 == null ? '<span class="s warn">manca la partenza</span>' : `<span class="s">${oggi == null ? "" : "oggi " + eur(oggi, 0)}</span>`}</button>`);
+  posa($("#an-parti"), conti.map((c, i) => `<div class="an-parte"><span class="k"><i class="pallino" style="--c:${tinte[i]}"></i>${esc(c.k)}</span><span class="v">${c.v == null ? "n.d." : eur(c.v, 0)}</span>${c.s ? `<span class="s">${c.s}</span>` : ""}</div>`).join("")
+    + `<button class="an-parte" type="button" data-investito aria-label="Investito ${eur(a.investito, 0)}: vedi i titoli e il conto"><span class="k"><i class="pallino" style="--c:${cInv}"></i>Investito ${FRECCIA}</span><span class="v">${eur(a.investito, 0)}</span>${a.inv0 == null ? '<span class="s warn">manca la partenza</span>' : ""}</button>`);
   const pezzi = [...conti.map((c, i) => [c.v, tinte[i]]), [a.investito, cInv]], barra = a.haSaldi && a.patrimonio > 0 && pezzi.every(([v]) => v >= 0);
   $("#an-barra").hidden = !barra; posa($("#an-barra"), barra ? pezzi.filter(([v]) => v > 0).map(([v, c]) => `<i style="--l:${(v / a.patrimonio).toFixed(4)};--c:${c}"></i>`).join("") : "");
   const storti = daVedere().length, avv = $("#an-avvisi"); avv.hidden = !storti && !r.incerti; avv.textContent = storti ? "I conti non tornano" : conta(r.incerti, "categoria incerta", "categorie incerte");
@@ -982,14 +981,14 @@ function uscite() {
     + (altre.length ? col(somme, `Altre ${altre.length}`, `class="piu" data-categorie data-dentro="${esc(altre.map((c) => c.nome).join("|"))}" aria-label="Altre ${altre.length} categorie: ${eur(somme, 0)}, vedi l’elenco"`) : "") || `<p class="nota">Nessuna uscita ${nelTempo()}.</p>`);
   $$("button", box).forEach((b) => (b.dataset.acat === AN.cat || b.dataset.dentro?.split("|").includes(AN.cat) ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
 }
-/* come il widget: valore di oggi, i due rendimenti e la linea dell'anno. Tutto arriva dal portafoglio, se è quello di questi conti */
+/* come il widget: valore di oggi, i due rendimenti e la linea dell'anno. Tutto arriva dal portafoglio, se è quello di questi conti. È l'unico punto dell'analisi con il valore di mercato: altrove gli investimenti sono al costo */
 function investimenti() {
   const { a } = k(), box = $("#an-inv"), nome = INVC?.nome || "Portafoglio", s = INVC?.conto?.serie, suo = a.portafoglio != null, dellAnno = suo && s?.giorni?.length > 1 && s.giorni.at(-1).startsWith(String(S.anno)), testa = (n) => `<div class="an-testa"><h2>Investimenti ${n ? `<span>${esc(n)}</span>` : ""}${FRECCIA}</h2></div>`;
   if (!dellAnno) {
     const t = !INVC ? "Aprili una volta: qui compaiono il valore di oggi e l’andamento dell’anno." : !suo ? `Il portafoglio «${esc(nome)}» non è quello di questi conti.` : S.anno < annoOggi() ? "L’andamento giorno per giorno c’è solo per l’anno in corso." : "Aprili per aggiornare l’andamento dell’anno.";
     box.removeAttribute("aria-label"); return posa(box, testa("") + `<div class="an-invito"><p>${t}</p><span>Apri gli investimenti</span></div>`);
   }
-  const seg = (x) => (/^−/.test(x) ? "loss" : /[1-9]/.test(x) ? "gain" : ""), ytd = s.ren == null ? "n.d." : (s.ren > 0 ? "+" : "") + nf(s.ren * 100, 1) + "%", val = eur(valoreOggi() ?? s.val.at(-1), 0);
+  const seg = (x) => (/^−/.test(x) ? "loss" : /[1-9]/.test(x) ? "gain" : ""), ytd = s.ren == null ? "n.d." : (s.ren > 0 ? "+" : "") + nf(s.ren * 100, 1) + "%", val = eur((/\d/.test(INVC.valore) ? centesimi(INVC.valore) : null) ?? s.val.at(-1), 0);  // il valore myMoney lo scrive già formattato, sempre all'italiana
   box.setAttribute("aria-label", `Investimenti, ${nome}: valore ${val}, ${INVC.ren} sull’investito, cioè ${INVC.gua}, e ${ytd} da inizio anno. Apri gli investimenti`);
   posa(box, testa(nome) + `<div class="an-widget num"><span class="v">${val}</span><dl><div><dt>sull’investito</dt><dd class="${seg(INVC.ren)}">${esc(INVC.ren)}\u2002${esc(INVC.gua)}</dd></div><div><dt>da inizio anno</dt><dd class="${seg(ytd)}">${ytd}</dd></div></dl></div><div class="disegno"><svg aria-hidden="true"></svg></div>`);
   graficoInvestimenti($("svg:last-child", $(".disegno", box)), s);
@@ -1062,15 +1061,15 @@ const lampo = (cat) => { if (matchMedia("(prefers-reduced-motion: reduce)").matc
 
 /* patrimonio al 1° gennaio e oggi: gli investimenti al costo in tutt'e due le date, così la differenza è di soldi messi da parte e non di prezzi */
 function foglioPatrimonio() {
-  const { a } = k(), oggi = valoreOggi(); if (a.variazione == null) return;
+  const { a } = k(); if (a.variazione == null) return;
   const riga = (t, x, y) => `<th scope="row">${t}</th><td>${nf(x / 100)}</td><td>${nf(y / 100)}</td><td>${sgnE(y - x, 0).replace("\u00a0€", "")}</td>`;
   apri(testata("Patrimonio") + `<table class="pat num"><thead><tr><th scope="col">In euro</th><th scope="col">1° gen</th><th scope="col">${breve(a.al)}</th><th scope="col">Differenza</th></tr></thead><tbody>${a.conti.map((c, i) => `<tr>${riga(esc(voceConto(c, i)), c.si, c.sf)}</tr>`).join("")}<tr>${riga("Investito<small>al costo</small>", a.inv0, a.investito)}</tr></tbody><tfoot><tr>${riga("Patrimonio", a.patrimonio0, a.patrimonio)}</tr></tfoot></table>`
-    + `<p class="nota">Gli investimenti sono contati a quanto li hai pagati, non al valore di mercato: se i prezzi salgono o scendono, qui non cambia niente.${oggi == null ? "" : ` Oggi valgono ${eur(oggi, 0)}.`} <button class="link" type="button" id="pat-inv">Vedi l’investito</button></p>`);
+    + `<p class="nota">Gli investimenti sono contati a quanto li hai pagati, non al valore di mercato: se i prezzi salgono o scendono, qui non cambia niente. <button class="link" type="button" id="pat-inv">Vedi l’investito</button></p>`);
   $("#pat-inv").onclick = () => { foglioInvestito(); $("#foglio-c .chiudi").focus({ preventScroll: true }); };
 }
 const QUOTE = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 3, useGrouping: "always" });
 function foglioInvestito() {
-  const { a } = k(), oggi = valoreOggi(), d = oggi != null && a.inv0 != null ? oggi - a.investito : null, tt = a.titoli, manca = a.inv0 == null, pf = a.portafoglio != null, seg = (v) => (v > 0 ? "gain" : v < 0 ? "loss" : "");
+  const { a } = k(), tt = a.titoli, manca = a.inv0 == null, pf = a.portafoglio != null, seg = (v) => (v > 0 ? "gain" : v < 0 ? "loss" : "");
   const scarto = a.investito - somma(tt, (t) => t.costo), resto = pf && Math.abs(scarto) < 100 ? 0 : scarto, rTit = (n, v, q) => `<li><span class="n">${n}</span><span class="v">${eur(v)}${q ? `<small>${q}</small>` : ""}</span></li>`;  // resto: quello che i titoli non spiegano, così l'elenco dà sempre l'investito; con il portafoglio, che arrotonda titolo per titolo, i centesimi non contano
   const nomeResto = pf ? `Operazioni dopo il ${S.anno}` : resto > 0 ? (tt.length ? "Altri titoli di partenza" : "Titoli di partenza") + "<small>senza dettaglio nel file</small>" : a.incerte ? "Vendite non abbinate a un titolo" : manca ? "Partenza ancora da scrivere" : "Differenza con la partenza scritta";
   const elenco = tt.length || resto ? `<div><h3>${tt.length ? conta(tt.length, "titolo posseduto", "titoli posseduti") : "Titoli posseduti"}, al costo ${pf ? "d’acquisto" : "pagato"}</h3><ul class="tit num">${tt.map((t) => rTit(esc(t.titolo), t.costo, t.quote == null ? "quote n.d." : `${QUOTE.format(t.quote)} ${t.quote === 1 ? "quota" : "quote"}`)).join("")}${resto ? rTit(nomeResto, resto) : ""}</ul></div>` : "";
@@ -1080,8 +1079,7 @@ function foglioInvestito() {
     + `<div class="inv-g${elenco ? " due" : ""}">${elenco}<div><h3>Dal 1° gennaio a oggi</h3><dl class="inv num"><dt>Di partenza${manca || pf ? "" : '<button class="link" type="button" id="inv-cambia" aria-expanded="false" aria-controls="inv-f" aria-label="Cambia l’investito di partenza">Cambia</button>'}</dt><dd>${manca ? '<span class="warn">da scrivere</span>' : eur(a.inv0)}</dd><dt>Acquisti</dt><dd>${sgnE(a.acquisti)}</dd><dt>Costo dei titoli venduti</dt><dd>${sgnE(-a.costoVenduto)}</dd><dt class="fine">Investito</dt><dd class="fine">${eurCent(a.investito)}</dd></dl>${manca || pf ? "" : modulo}`
     + (a.incerte ? `<p class="nota">${a.incerte === 1 ? "Di una vendita non conosco il costo: ho tolto" : `Di ${nf(a.incerte)} vendite non conosco il costo: ho tolto`} dall’investito quanto hai incassato.</p>` : "")
     + (fuori ? `<h3>Non inclusi nell’investito</h3><dl class="inv num">${fuori}</dl>` : "")
-    + `<p class="nota">${pf ? `Titoli e costi sono quelli del portafoglio${a.portafoglio ? " " + esc(a.portafoglio) : ""}, senza commissioni. I dividendi vengono dai conti.` : "Acquisti, vendite e dividendi vengono dalla categoria Investimenti."} <button class="link" type="button" data-invmov>Vedi i movimenti</button></p>`
-    + (oggi == null ? '<p class="nota">Il valore di oggi arriva da myMoney: <a class="testo-link" href="portafoglio.html">apri gli investimenti</a> e torna qui.</p>' : `<dl class="inv num oggi"><dt>Valore oggi${INVC.nome ? `<br><small class="muted">${esc(INVC.nome)}, da myMoney</small>` : ""}</dt><dd>${eur(oggi, 0)}${d == null ? "" : `<br><small class="${seg(d)}">${sgnE(d, 0)} sull’investito</small>`}</dd></dl>`) + "</div></div>");
+    + `<p class="nota">${pf ? `Titoli e costi sono quelli del portafoglio${a.portafoglio ? " " + esc(a.portafoglio) : ""}, senza commissioni. I dividendi vengono dai conti.` : "Acquisti, vendite e dividendi vengono dalla categoria Investimenti."} <button class="link" type="button" data-invmov>Vedi i movimenti</button></p></div></div>`);
   if (pf) return;
   if (!manca) $("#inv-cambia").onclick = (e) => { const f = $("#inv-f"); f.hidden = !f.hidden; e.currentTarget.setAttribute("aria-expanded", !f.hidden); if (!f.hidden) { $("#inv-0").focus(); $("#inv-0").select(); } };
   $("#inv-f").onsubmit = (e) => {
