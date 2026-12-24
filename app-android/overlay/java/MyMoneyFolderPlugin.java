@@ -14,9 +14,7 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import org.json.JSONObject;
@@ -42,17 +40,7 @@ public class MyMoneyFolderPlugin extends Plugin {
     }
 
     private String read(Uri u) throws IOException {
-        InputStream in = getContext().getContentResolver().openInputStream(u);
-        if (in == null) throw new IOException("file non leggibile");
-        try {
-            ByteArrayOutputStream o = new ByteArrayOutputStream();
-            byte[] b = new byte[8192];
-            int n;
-            while ((n = in.read(b)) > 0) o.write(b, 0, n);
-            return o.toString("UTF-8");
-        } finally {
-            in.close();
-        }
+        return MyMoneyCartella.leggi(getContext(), u);
     }
 
     private void write(DocumentFile dir, String name, String text) throws IOException {
@@ -115,31 +103,59 @@ public class MyMoneyFolderPlugin extends Plugin {
         call.resolve();
     }
 
+    /**
+     * I portafogli della cartella: [{name, firma, mtime, text}]. noti = {nome: firma} dei file che l'app ha già letto: quelli non cambiati tornano senza testo,
+     * così con Google Drive si scarica solo ciò che è nuovo. completo = false: l'elenco era ancora in caricamento, un file che manca può essere solo in ritardo.
+     * Lavora in un filo a parte: l'attesa di Google Drive non ferma le altre chiamate dell'app.
+     */
     @PluginMethod
-    public void list(PluginCall call) {
-        DocumentFile r = root();
-        if (r == null) {
+    public void list(final PluginCall call) {
+        if (root() == null) {
             call.reject("cartella non collegata");
             return;
         }
-        try {
-            JSArray files = new JSArray();
-            for (DocumentFile f : r.listFiles()) {
-                String n = f.getName();
-                if (f.isFile() && n != null && n.endsWith(".json")) {
-                    JSObject o = new JSObject();
-                    o.put("name", n);
-                    o.put("text", read(f.getUri()));
-                    o.put("mtime", f.lastModified());
-                    files.put(o);
+        final JSObject noti = call.getObject("noti", new JSObject());
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                java.util.concurrent.ExecutorService fili = java.util.concurrent.Executors.newFixedThreadPool(4);
+                try {
+                    MyMoneyCartella.Elenco el = MyMoneyCartella.elenca(getContext(), MyMoneyCartella.albero(getContext()), 12000);
+                    java.util.LinkedHashMap<MyMoneyCartella.Voce, java.util.concurrent.Future<String>> testi = new java.util.LinkedHashMap<MyMoneyCartella.Voce, java.util.concurrent.Future<String>>();
+                    for (final MyMoneyCartella.Voce v : el.file.values()) {
+                        boolean nota = !v.firma().isEmpty() && v.firma().equals(noti.optString(v.nome, ""));
+                        testi.put(v, nota ? null : fili.submit(new java.util.concurrent.Callable<String>() {
+                            @Override
+                            public String call() throws IOException {
+                                return read(v.uri);
+                            }
+                        }));
+                    }
+                    JSArray files = new JSArray();
+                    for (java.util.Map.Entry<MyMoneyCartella.Voce, java.util.concurrent.Future<String>> e : testi.entrySet()) {
+                        MyMoneyCartella.Voce v = e.getKey();
+                        JSObject o = new JSObject();
+                        o.put("name", v.nome);
+                        o.put("firma", v.firma());
+                        o.put("mtime", v.data);
+                        try {
+                            if (e.getValue() != null) o.put("text", e.getValue().get(30, java.util.concurrent.TimeUnit.SECONDS));
+                        } catch (Exception x) {
+                            // non leggibile ora: il file c'è, ma il testo arriverà alla prossima lettura
+                        }
+                        files.put(o);
+                    }
+                    JSObject res = new JSObject();
+                    res.put("files", files);
+                    res.put("completo", el.completo);
+                    call.resolve(res);
+                } catch (Exception e) {
+                    call.reject(String.valueOf(e.getMessage()));
+                } finally {
+                    fili.shutdownNow();
                 }
             }
-            JSObject res = new JSObject();
-            res.put("files", files);
-            call.resolve(res);
-        } catch (Exception e) {
-            call.reject(String.valueOf(e.getMessage()));
-        }
+        }).start();
     }
 
     /** write: [{name, text}] solo se cambia; trash: [name] in «_eliminati»; remove: [name] (portafogli rinominati). */

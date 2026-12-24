@@ -30,6 +30,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import webbrowser
+import zlib
 
 import fonti
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -667,6 +668,22 @@ def finestra_cartella(iniziale=""):
     return os.path.normpath(scelta) if scelta else ""
 
 
+def parti_file(nomefile):
+    """(nome in minuscolo, numero di versione) da nome_Vn.json."""
+    m = re.match(r"^(.+)_V(\d+)\.json$", nomefile)
+    return (m.group(1).lower(), int(m.group(2))) if m else (nomefile.lower(), 0)
+
+
+def versioni_recenti(elenco):
+    """Dall'elenco dei portafogli, solo la versione più recente di ognuno."""
+    r = {}
+    for i in elenco:
+        nome, v = parti_file(i["file"])
+        if nome not in r or v > parti_file(r[nome]["file"])[1]:
+            r[nome] = i
+    return list(r.values())
+
+
 class Portafogli:
     """Elenco dei JSON nella cartella «portafogli», ultimo aperto (ricordato nella cartella dell'utente), creazione e salvataggio dei portafogli
     e costruzione dei dati che la pagina riceve (scheda e storico di ogni titolo da justETF, in cache nella cartella dell'utente)."""
@@ -858,7 +875,8 @@ class Portafogli:
         if not d:
             return None
         m = re.match(r"^([A-Za-z0-9]+)_V(\d+)\.json$", nomefile)
-        return {"file": nomefile, "nome": d.get("nome") or m.group(1), "versione": "V" + str(d.get("versione") or m.group(2)).lstrip("Vv"), "descrizione": d.get("descrizione") or ""}
+        firma = format(zlib.crc32(json.dumps(d, sort_keys=True).encode()), "x")  # la pagina capisce se il file è cambiato
+        return {"file": nomefile, "firma": firma, "nome": d.get("nome") or m.group(1), "versione": "V" + str(d.get("versione") or m.group(2)).lstrip("Vv"), "descrizione": d.get("descrizione") or ""}
 
     def elenco(self):
         try:
@@ -868,13 +886,21 @@ class Portafogli:
         r = [i for i in (self.info(n) for n in nomi) if i]
         return sorted(r, key=lambda i: (i["nome"].lower(), _num_versione(i["versione"]), i["file"]))
 
+    def versione_recente(self, nomefile):
+        """La versione più recente dello stesso portafoglio nella cartella (Roberto_V1.json -> Roberto_V3.json); None se non ce n'è nessuna."""
+        if not FILE_PF.match(nomefile or ""):
+            return None
+        nome = parti_file(nomefile)[0]
+        return next((i["file"] for i in versioni_recenti(self.elenco()) if parti_file(i["file"])[0] == nome), None)
+
     def ultimo(self):
+        """L'ultimo portafoglio aperto, nella sua versione più recente."""
         try:
             with open(self.file_ultimo, encoding="utf-8") as fh:
-                f = json.load(fh).get("file")
-            if self.info(f):
+                f = self.versione_recente(json.load(fh).get("file"))
+            if f:
                 return f
-        except (OSError, ValueError, AttributeError):
+        except (OSError, ValueError, AttributeError, TypeError):
             pass
         e = self.elenco()  # nessun portafoglio aperto prima: l'ultimo JSON caricato nella cartella (il più recente)
         if not e:
@@ -1495,6 +1521,10 @@ def crea_server(prezzi, porta, portafogli):
                     if ultimo:
                         return self.vai("/" + MODELLO + "?pf=" + urllib.parse.quote(ultimo))
                     return self.invia(200, portafogli.pagina_vuota().encode(), "text/html; charset=utf-8")
+                if FILE_PF.match(pf) and not os.path.exists(portafogli.percorso(pf)):  # sostituito nella cartella da una versione nuova
+                    nuovo = portafogli.versione_recente(pf)
+                    if nuovo:
+                        return self.vai("/" + MODELLO + "?pf=" + urllib.parse.quote(nuovo))
                 try:
                     testo = portafogli.pagina_portafoglio(pf)
                 except (OSError, ValueError) as e:
@@ -1679,7 +1709,7 @@ def avvia_app():
         if not pf.info(os.path.basename(a.file)):
             sys.exit(f"{a.file} non è un portafoglio presente nella cartella {CARTELLA_PF}.")
         pf.segna(os.path.basename(a.file))
-    aperto = pf.ultimo()
+    aperto = os.path.basename(a.file) if a.file else pf.ultimo()
     titoli, base = pf.titoli_noti()  # i titoli dei portafogli già scaricati
     file_prezzi = os.path.join(dati, "prezzi.json")
     prezzi = Prezzi(titoli, base, file_prezzi)
@@ -1701,7 +1731,7 @@ def avvia_app():
     print("Portafoglio aperto:", aperto or "nessuno (carica un JSON dalla pagina)", "- cartella:", pf.dir, flush=True)
     print("Dati scaricati in:", dati, flush=True)
     if not a.no_browser:
-        threading.Timer(1.0, lambda: webbrowser.open(url)).start()
+        threading.Timer(1.0, lambda: webbrowser.open(url + (MODELLO + "?pf=" + urllib.parse.quote(os.path.basename(a.file)) if a.file else ""))).start()  # con --file proprio quella versione
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

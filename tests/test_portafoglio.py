@@ -1,3 +1,5 @@
+import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -89,6 +91,32 @@ class PortafoglioTest(unittest.TestCase):
         for t, div in (([acq],20),([dict(acq,pianificata="Y")],0),([dict(acq,data=d2,prezzo=98)],0)):
             w = widget.dati_widget(doc,dict(transazioni=t))
             self.assertEqual((w["val"],w["proventi"],w["day"]),(980,div,0))
+
+    def test_apre_la_versione_piu_recente(self):
+        def pf(nome, n):
+            return {"nome": nome, "versione": f"V{n}", "valore": 100, "titoli": [{"isin": "IE00B5SSQT16"}]}
+        with tempfile.TemporaryDirectory() as d:
+            cart = os.path.join(d, "pf")
+            os.makedirs(cart)
+            def metti(nome, n, **altro):
+                with open(os.path.join(cart, f"{nome}_V{n}.json"), "w", encoding="utf-8") as fh:
+                    json.dump({**pf(nome, n), **altro}, fh)
+            metti("Roberto", 1)
+            metti("Alessandra", 12)
+            p = app.Portafogli(d, os.path.join(d, "ultimo.json"), dati=d)
+            p.dir = cart
+            p.segna("Roberto_V1.json")
+            self.assertEqual(p.ultimo(), "Roberto_V1.json")
+            metti("Roberto", 9)
+            metti("Roberto", 10)
+            self.assertEqual(p.ultimo(), "Roberto_V10.json")
+            self.assertEqual([i["file"] for i in app.versioni_recenti(p.elenco())], ["Alessandra_V12.json", "Roberto_V10.json"])
+            os.remove(os.path.join(cart, "Roberto_V1.json"))  # quella aperta non c'è più: resta lo stesso portafoglio
+            self.assertEqual(p.ultimo(), "Roberto_V10.json")
+            self.assertEqual(p.versione_recente("Roberto_V1.json"), "Roberto_V10.json")
+            prima = p.info("Roberto_V10.json")["firma"]
+            metti("Roberto", 10, descrizione="altra")
+            self.assertNotEqual(p.info("Roberto_V10.json")["firma"], prima)
 
     def test_gettex_in_comune_tra_pagina_e_widget(self):
         isin, d1, d2 = "IE00B4L5Y983", "2026-03-02", "2026-03-03"
