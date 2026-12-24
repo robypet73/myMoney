@@ -31,10 +31,12 @@ import urllib.parse
 import urllib.request
 import webbrowser
 
+import conti_pc
 import fonti
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 MODELLO = "portafoglio.html"  # l'unica pagina: il codice di ogni portafoglio, i dati vengono inseriti al momento
+APERTURA = "conti.html"  # la prima pagina: riassunto dei conti e degli investimenti, e la sezione dei conti (la logica è in conti.js)
 CARTELLA_PF = "portafogli"  # i JSON dei portafogli (e lo schema)
 NOME = "myMoney"  # nome del programma e della sua cartella dati: non è quello di un portafoglio
 NOME_VECCHIO = "francesca"  # cartella dati delle versioni precedenti: se c'è, se ne copia il contenuto
@@ -1414,6 +1416,7 @@ def avvia_widget():
 
 
 def crea_server(prezzi, porta, portafogli):
+    conti = conti_pc.Conti(portafogli, os.path.dirname(portafogli.file_config), _chiama_remoto)
     ammessi = {f"127.0.0.1:{porta}", f"localhost:{porta}"}
 
     class H(BaseHTTPRequestHandler):
@@ -1477,8 +1480,19 @@ def crea_server(prezzi, porta, portafogli):
                 return self.invia(200, portafogli.cartella_info())
             if p == "/api/widget":  # la pagina mostra il pulsante del widget solo se qui si può avviare
                 return self.invia(200, {"disponibile": comando_widget() is not None, "attivo": widget_attivo()})
-            if p == "/":
-                return self.vai("/" + MODELLO)
+            if p == "/api/conti":
+                try:
+                    return self.invia(200, conti.elenco((urllib.parse.parse_qs(u.query).get("anno") or [str(datetime.date.today().year)])[0]))
+                except (ValueError, RuntimeError, OSError) as e:
+                    return self.invia(400, {"errore": f"Non riesco a leggere i conti: {e}"})
+            if p == "/":  # l'apertura: conti e investimenti
+                return self.vai("/" + APERTURA)
+            if p in ("/" + APERTURA, "/conti.js"):
+                try:
+                    with open(os.path.join(portafogli.base, p[1:]), "rb") as fh:
+                        return self.invia(200, fh.read(), ("text/html" if p.endswith("html") else "text/javascript") + "; charset=utf-8")
+                except OSError:
+                    return self.invia(404, {"errore": "Manca " + p[1:] + " nella cartella del programma."})
             if p == "/" + MODELLO:
                 bz = (urllib.parse.parse_qs(u.query).get("bozza") or [""])[0]
                 if bz:  # bozza con i titoli cambiati, non ancora salvata
@@ -1542,6 +1556,23 @@ def crea_server(prezzi, porta, portafogli):
                 except OSError as e:
                     return self.invia(500, {"errore": f"file non scritto: {e}"})
                 return self.invia(200, nuovo)
+            if percorso.startswith("/api/conti/"):
+                try:
+                    r = self.corpo_json(conti_pc.MAX_JSON)
+                    if percorso == "/api/conti/salva":
+                        conti.salva(r.get("anno"), r.get("testo"))
+                        return self.invia(200, {"ok": True})
+                    if percorso == "/api/conti/chiave":
+                        return self.invia(200, {"chiave": conti.imposta_chiave(r.get("chiave"), r.get("togli") is True)})
+                    if percorso == "/api/conti/gemini":
+                        return self.invia(200, conti.gemini(r.get("corpo"), r.get("anno"), r.get("file")))
+                except OverflowError:
+                    return self.invia(413, {"errore": "richiesta troppo grande"})
+                except (ValueError, RuntimeError) as e:
+                    return self.invia(400, {"errore": str(e) or "richiesta non valida"})
+                except OSError as e:
+                    return self.invia(500, {"errore": f"file non scritto: {e}"})
+                return self.invia(404, {"errore": "non trovato"})
             if percorso == "/api/salva-titoli":
                 n = int(self.headers.get("Content-Length") or 0)
                 if n > MAX_JSON_PORTAFOGLIO:
@@ -1701,7 +1732,7 @@ def avvia_app():
     print("Portafoglio aperto:", aperto or "nessuno (carica un JSON dalla pagina)", "- cartella:", pf.dir, flush=True)
     print("Dati scaricati in:", dati, flush=True)
     if not a.no_browser:
-        threading.Timer(1.0, lambda: webbrowser.open(url)).start()
+        threading.Timer(1.0, lambda: webbrowser.open(url + (MODELLO if a.file else ""))).start()
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
