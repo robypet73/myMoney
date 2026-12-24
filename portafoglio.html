@@ -1656,6 +1656,22 @@ function posizioni() {
     return { q, costo, valore, pl: valore - costo, prezzo, lots: L, err, acq, inc, real, qacq, cedole, proventi: sum(cedole.map(x => x.v)) };
   });
 }
+/* per i conti personali (conti.html): il costo dei titoli che possiedi e, anno per anno, da dove si arriva lì. In centesimi; inizio + acquisti − costoVenduto = fine */
+function investitoPerAnno() {
+  const c = (x) => Math.round(x * 100), anni = {}, primo = Math.min(...POS.flatMap((p) => p.lots.filter((x) => x && !x.err).map((x) => +x.dd.slice(0, 4))));
+  for (let a = primo; a <= new Date().getFullYear(); a++) {
+    let inizio = 0, acquisti = 0, vendite = 0, venduto = 0; const i = a + "-01-01", f = a + "-12-31";
+    for (const x of POS.flatMap((p) => p.lots.filter((x) => x && !x.err))) {
+      if (x.dd < i) inizio += x.tipo === "a" ? x.costo : -x.cvend; else if (x.dd > f) continue;
+      else if (x.tipo === "a") acquisti += x.costo; else { venduto += x.cvend; vendite += x.qeff * x.pr; }
+    }
+    const fine = c(inizio + acquisti - venduto); anni[a] = { inizio: c(inizio), acquisti: c(acquisti), vendite: c(vendite), costoVenduto: c(inizio) + c(acquisti) - fine, fine };
+  }
+  /* l'ultimo anno giorno per giorno, dall'ultima chiusura dell'anno prima: valore e investito; ren = rendimento da inizio anno, quello che il widget chiama YTD */
+  const su = serieUtente(), da = su ? Math.max(0, lastIdx((+DATES.at(-1).slice(0, 4) - 1) + "-12-31") - su.i0) : 0; let versato = 0;
+  const serie = su && su.val.length - da > 1 ? { giorni: DATES.slice(su.i0 + da), val: su.val.slice(da).map(c), inv: su.inv.slice(da).map(c), ren: rendPeriodo(su.val.slice(da), su.mov.slice(da).map((x, i) => (versato += i ? x : 0))) } : null;
+  return { nome: NOMEPF + " " + VERS, anni, serie, titoli: F.map((f, i) => ({ titolo: f.name, quote: POS[i].q, costo: c(POS[i].costo) })).filter((x) => x.quote > 0).sort((x, y) => y.costo - x.costo) };
+}
 function xirr(fl) { if (fl.length < 2) return null; const t0 = fl[0].t, f = (r) => fl.reduce((a, x) => a + x.v / Math.pow(1 + r, (x.t - t0) / (365 * 864e5)), 0); let lo = -0.95, hi = 20; if (f(lo) * f(hi) > 0) return null; for (let k = 0; k < 120; k++) { const m = (lo + hi) / 2; if (f(m) * f(lo) > 0) lo = m; else hi = m; } return (lo + hi) / 2; }
 let PROVENTI = 0, POS = [], VAL = 0, INV = 0, ACQ = 0, INC = 0, REAL = 0, WCUR = pesiPiano();
 function calcolaPos() {
@@ -3361,7 +3377,7 @@ function disegnaPanoramica() {
   }).join("");
   if (!PF.bozza && !BOZZA && !ST.esempio) {  // gli stessi testi per l'apertura (conti.html): mai quelli di una bozza o di una simulazione
     const pc = (x) => (x == null ? "n.d." : meno(sgn(x))), sr = R[0].serie.filter((x) => x != null && isFinite(x));
-    try { localStorage.setItem("mm:riepilogo", JSON.stringify({ nome: NOMEPF + " " + VERS, valore: meno(eur(v1)), ren: pc(R[0].v), gua: hasPos ? meno(sgnE(ora.pl)) : "n.d.", da: sr.length ? pc(sr[0]) : "n.d.", linea: $("#h-rend svg.sp path")?.getAttribute("d") || "", positivo: hasPos ? ora.pl >= 0 : null, at: Date.now() })); } catch (e) {}
+    try { localStorage.setItem("mm:riepilogo", JSON.stringify({ nome: NOMEPF + " " + VERS, valore: meno(eur(v1)), ren: pc(R[0].v), gua: hasPos ? meno(sgnE(ora.pl)) : "n.d.", da: sr.length ? pc(sr[0]) : "n.d.", linea: $("#h-rend svg.sp path")?.getAttribute("d") || "", positivo: hasPos ? ora.pl >= 0 : null, at: Date.now(), ...(hasPos ? { conto: investitoPerAnno() } : {}) })); } catch (e) {}
   }
   /* altri indicatori in breve: gli stessi del riepilogo */
   $("#km-inv").textContent = eur(INV);  // stessa base del rendimento e della linea tratteggiata del grafico

@@ -369,13 +369,18 @@ ${differenza ? `\nAttenzione: in una lettura precedente di questo stesso documen
   }
   /* analisi dell'anno. patrimonio = saldi dei conti (la carta è già dentro il conto) + investito; investito = inv0 + acquisti − costo dei titoli venduti, dalla categoria Investimenti:
      il guadagno o la perdita delle vendite (realizzato) e i dividendi restano fuori. patrimonio0: lo stesso al 1° gennaio, null se non si conosce inv0.
+     pf, facoltativo: gli investimenti come li conosce la pagina del portafoglio (investitoPerAnno), cioè ai prezzi di borsa, senza le commissioni che la banca somma negli addebiti.
+     Vale solo se è lo stesso portafoglio dei conti: lo scarto deve stare nel 3%. Allora investito, titoli, acquisti e vendite sono i suoi, e portafoglio ne dice il nome.
      Gli indicatori vanno da gennaio all'ultimo mese completo (fino, 1-12; 0 se non ce n'è): il mese in corso non ha ancora tutte le spese */
-  function analisi(m) {
+  const vicini = (x, y) => x > 0 && y > 0 && Math.abs(x - y) <= 0.03 * Math.max(x, y);
+  function analisi(m, pf) {
     const r = riepilogo(m), inv = movimenti(m).filter((x) => x.cat === "Investimenti"), k = inv.filter((x) => !provento(x)), acquisti = -somma(k.filter((x) => x.importo < 0), (x) => x.importo), vendite = somma(k.filter((x) => x.importo > 0), (x) => x.importo);
-    const t = titoli(m, k), investito = (m.inv0 || 0) + acquisti - t.costoVenduto, patrimonio = r.sf + investito, patrimonio0 = m.inv0 == null || !r.haSaldi ? null : r.si + m.inv0;
+    const suo = titoli(m, k), calcolato = (m.inv0 || 0) + acquisti - suo.costoVenduto, p = pf?.anni?.[m.anno], ok = !!p && ["inizio", "acquisti", "vendite", "costoVenduto", "fine"].every((c) => Number.isInteger(p[c])) && Array.isArray(pf.titoli) && (m.inv0 == null ? vicini(p.acquisti, acquisti) : vicini(p.fine, calcolato));
+    const t = ok ? { lista: pf.titoli, costoVenduto: p.costoVenduto, incerte: 0 } : suo, inv0 = ok ? p.inizio : m.inv0, investito = ok ? p.fine : calcolato, comprati = ok ? p.acquisti : acquisti, incassati = ok ? p.vendite : vendite;
+    const patrimonio = r.sf + investito, patrimonio0 = inv0 == null || !r.haSaldi ? null : r.si + inv0;
     const mesi = perMese(m), fine = r.al ? (giornoDopo(r.al).slice(5, 7) === r.al.slice(5, 7) ? +r.al.slice(5, 7) - 1 : +r.al.slice(5, 7)) : 0;
     const pieni = mesi.slice(0, fine).filter(Boolean), n = pieni.length, ent = somma(pieni, (x) => x.ent), usc = somma(pieni, (x) => x.usc);
-    return { conti: r.conti, al: r.al, haSaldi: r.haSaldi, liquido: r.sf, liquido0: r.haSaldi ? r.si : null, investito, inv0: m.inv0, acquisti, vendite, costoVenduto: t.costoVenduto, realizzato: vendite - t.costoVenduto, incerte: t.incerte, titoli: t.lista, proventi: somma(inv.filter(provento), (x) => x.importo),
+    return { conti: r.conti, al: r.al, haSaldi: r.haSaldi, liquido: r.sf, liquido0: r.haSaldi ? r.si : null, investito, inv0, portafoglio: ok ? String(pf.nome || "") : null, acquisti: comprati, vendite: incassati, costoVenduto: t.costoVenduto, realizzato: incassati - t.costoVenduto, incerte: t.incerte, titoli: t.lista, proventi: somma(inv.filter(provento), (x) => x.importo),
       patrimonio, patrimonio0, variazione: patrimonio0 == null ? null : patrimonio - patrimonio0, mesi, fino: fine, n, ent, usc, risparmio: ent + usc, tasso: ent > 0 ? (ent + usc) / ent : null, mediaEnt: n ? ent / n : 0, mediaUsc: n ? usc / n : 0, positivi: pieni.filter((x) => x.ent + x.usc > 0).length };
   }
   function impostaInvestito(m, c) { if (c != null && (!Number.isInteger(c) || c < 0)) throw Err("Scrivi un importo valido."); m.inv0 = c; m.aggiornato = new Date().toISOString(); }  // centesimi, o null per toglierlo
@@ -386,20 +391,25 @@ ${differenza ? `\nAttenzione: in una lettura precedente di questo stesso documen
     const out = []; let v = r.si; for (let d = m.anno + "-01-01"; d <= r.al; d = giornoDopo(d)) { v += giorni[d] || 0; out.push({ d, v }); }
     return out;
   }
-  /* il saldo del conto principale (la carta è già dentro) che sale e scende da quello di fine anno prima: per il grafico di Analisi. null se gli estratti non riportano i saldi.
+  /* Il saldo complessivo che sale e scende da quello di fine anno prima, per il grafico di Analisi: tutti i conti più gli investimenti al costo, cioè il patrimonio di analisi (a).
+     Comprare titoli così non è una discesa: sono soldi che cambiano posto. Se non si conosce quanto era già investito (patrimonio0 null) restano i soli conti: conInvestito dice quale dei due. null se mancano i saldi.
      giorni: dal 1° gennaio all'ultimo letto, v = saldo a fine giornata; mesi: 12, null dopo l'ultimo giorno letto, da e a = saldo a inizio e fine mese.
-     In tutti e due a − da (v − v del giorno prima) = ent + usc + neu + manca. neu: soldi spostati (deposito, giroconti, titoli); manca: differenze non spiegate, all'ultimo giorno */
-  function andamento(m) {
-    const { si, sf, al } = saldi(m); if (si == null || sf == null || !al) return null;
-    const suoi = new Map(), zero = () => ({ ent: 0, usc: 0, neu: 0, manca: 0 });
-    for (const x of movimenti(m)) if (!altroDi(m, x)) { const d = x.data > al ? al : x.data; suoi.get(d)?.push(x) || suoi.set(d, [x]); }
+     In tutti e due a − da (v − v del giorno prima) = ent + usc + neu + manca. neu: giroconti con conti che non si vedono, dividendi, guadagni delle vendite meno commissioni; manca: differenze non spiegate, all'ultimo giorno */
+  function andamento(m, a) {
+    const r = riepilogo(m), con = a.patrimonio0 != null; if (!r.haSaldi || !r.al) return null;
+    const suoi = new Map(), zero = () => ({ ent: 0, usc: 0, neu: 0, manca: 0 }), giorno = (x) => (x.data > r.al ? r.al : x.data), cambi = new Map(), si = con ? a.patrimonio0 : r.si, sf = con ? a.patrimonio : r.sf;
+    for (const x of movimenti(m)) suoi.get(giorno(x))?.push(x) || suoi.set(giorno(x), [x]);
+    if (con) {  // ogni compravendita diventa investito per lo stesso importo; il guadagno sta sulle vendite, le commissioni su tutte, in proporzione all'importo
+      const tt = movimenti(m).filter((x) => x.cat === "Investimenti" && !provento(x)), vv = tt.filter((x) => x.importo > 0), diviso = (tot, xx) => { const somme = somma(xx, (x) => Math.abs(x.importo)); let fatto = 0, visto = 0; xx.forEach((x) => { visto += Math.abs(x.importo); const q = Math.round((tot * visto) / somme) - fatto; fatto += q; cambi.set(giorno(x), (cambi.get(giorno(x)) || 0) + q); }); };
+      tt.forEach((x) => cambi.set(giorno(x), (cambi.get(giorno(x)) || 0) - x.importo)); diviso(a.realizzato, vv); diviso(a.investito - a.inv0 + somma(tt, (x) => x.importo) - (vv.length ? a.realizzato : 0), tt);
+    }
     const giorni = [], mesi = Array(12).fill(null); let v = si;
-    for (let d = m.anno + "-01-01"; d <= al; d = giornoDopo(d)) {
+    for (let d = m.anno + "-01-01"; d <= r.al; d = giornoDopo(d)) {
       const t = { ...zero(), ...totali(m, suoi.get(d) || []) }, k = +d.slice(5, 7) - 1, g = (mesi[k] = mesi[k] || { da: v, a: v, ...zero() });
-      v += t.ent + t.usc + t.neu; if (d === al) { t.manca = sf - v; v = sf; }
+      t.neu += cambi.get(d) || 0; v += t.ent + t.usc + t.neu; if (d === r.al) { t.manca = sf - v; v = sf; }
       for (const c in t) g[c] += t[c]; g.a = v; giorni.push({ d, v, ...t });
     }
-    return { nome: m.nome || "Conto", si, sf, al, giorni, mesi };
+    return { conInvestito: con, si, sf, al: r.al, giorni, mesi };
   }
   function statoEstratti(m, pdf) {  // i PDF della cartella con il loro stato, più quelli letti e poi spariti dalla cartella
     // stato: nuovo | cambiato (il file è diverso da quello letto) | letto | differenza | attesa (carta il cui addebito non è ancora sul conto) | altro (non è un estratto conto); assente: true se il PDF non è più nella cartella
