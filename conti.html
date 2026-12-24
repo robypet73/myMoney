@@ -260,7 +260,7 @@
   .an-oggi { display: none; }
   @media (width < 700px) and (height < 700px) {  /* telefono basso: lo spazio va al grafico */
     #v-conti:has(#s-analisi:not([hidden])) .barra-su { grid-template: "id stato" / auto minmax(0, 1fr); & .stato { text-align: right; } }
-    .an-mese { min-height: 26px !important; margin: 0 !important; } .letto { min-height: 18px !important; } .an-tot .v { font-size: 30px; }
+    .an-mese, .letto { margin: 0 !important; } .an-tot .v { font-size: 30px; }
     dialog .corpo:has(.sp-g) { gap: 8px; } .sp-testo { -webkit-line-clamp: 1; } .sp-capo .d-imp { font-size: 20px; } .sp-g { gap: 6px !important; }
   }
   .an-tab { display: flex; align-items: stretch; gap: 22px; border-bottom: var(--filo-w) solid var(--line);
@@ -269,13 +269,18 @@
   .an-periodo { display: flex; align-items: center; flex-wrap: wrap; gap: 0 10px; min-height: 22px; font-size: 13px; color: var(--muted); & h2 { font: 500 13px/1.4 var(--text); color: var(--fg); } & .avvisi { margin-left: auto; } }
   .ind { display: grid; grid-template-columns: repeat(3, minmax(max-content, 1fr)); gap: clamp(3px, 1.1dvh, 14px) 10px; padding-block: clamp(4px, 1dvh, 12px);
     & dt { color: var(--muted); font-size: 12.5px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } & dd { font: 600 17px/1.3 var(--display); & small { color: var(--muted); font: 400 13px var(--text); } } }
-  .an-mese { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; margin-top: 2px; & h2 { white-space: nowrap; } & > span { display: flex; gap: 18px; } & .nota { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
-  .letto { display: flex; align-items: center; gap: 4px 16px; min-height: 22px; font-size: 13px; color: var(--muted); container-type: inline-size;
-    & > span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; } & b { font-weight: 600; color: var(--fg); } & .lineetta { width: 12px; height: 2px; background: var(--fg); } }
-  @container (width < 400px) { .letto.con .t:not(.res), .letto.stretto .t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+  .an-mese { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 38px; margin-top: 2px; container-type: inline-size;
+    & > div:first-child { min-width: 0; } & h2 { font-size: 16px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; & span { color: var(--muted); font: 400 13px var(--text); } & i { font-style: normal; } }
+    & #an-mese-az { display: flex; gap: 18px; height: 18px; } & .link { min-height: 18px; &::after { inset: -8px -4px -18px; } } & .nota { font-size: 12.5px; line-height: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } & .seg { flex: none; } }
+  @container (width < 400px) { .an-mese h2 i { display: none; } } @container (width < 350px) { .an-mese { & h2 { font-size: 15px; & span { font-size: 12.5px; } } & .seg button { padding: 0 9px; } } }
+  .letto { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, max-content); gap: 0 8px; margin-block: 4px; font-size: 13px; line-height: 17px; &.anno { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, max-content); } &.cinque { grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, max-content); }
+    & > div { min-width: 0; } & dt { color: var(--muted); font-size: 12px; } & dd { min-height: 17px; font-weight: 600; } &.stretto i { display: none; } & i { font-style: normal; } }
   .disegno { position: relative; flex: 1 1 0; min-height: 0; & svg { position: absolute; inset: 0; width: 100%; height: 100%; } }
+  #an-no { position: absolute; inset: 0 0 24px; display: grid; place-content: center; max-width: 40ch; margin-inline: auto; text-align: center; &[hidden] { display: none; } }
+  .an-gg { position: absolute; inset: 0 var(--asse, 40px) 0 0; border-radius: 6px; cursor: crosshair; touch-action: pan-y; -webkit-tap-highlight-color: transparent; &[hidden] { display: none; } }
   .an-mm { position: absolute; inset: 0 var(--asse, 40px) 0 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); touch-action: manipulation;
-    & button { padding: 0; border: 0; border-radius: 6px; background: none; -webkit-tap-highlight-color: transparent; &:focus-visible { outline-offset: -2px; } } }
+    & button { padding: 0; border: 0; border-radius: 6px; background: none; -webkit-tap-highlight-color: transparent; &:focus-visible { outline-offset: -2px; } }
+    &.base { top: auto; height: 44px; touch-action: pan-y; } &[hidden] { display: none; } }  /* per giorni: si sceglie il mese dal suo nome, sopra si legge il giorno */
   .an-cat .testa, .an-mov .testa { min-height: 34px; }
   .an-cat h2 { gap: 8px; white-space: nowrap; & .per { color: var(--muted); font: 400 13px var(--text); } }
   .an-cat .tot { font: 600 17px/1.2 var(--display); }
@@ -308,7 +313,7 @@
     .ind dd { font-size: 19px; }
   }
   @media (width >= 700px) and (width < 1100px) and (height >= 700px) {
-    #s-analisi { grid-template: "pat pat" auto "anno anno" minmax(0, .72fr) "cat mov" minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.1fr); & > .an-anno { grid-area: anno; } & > .an-cat { grid-area: cat; } & > .an-mov { grid-area: mov; } }
+    #s-analisi { grid-template: "pat pat" auto "anno anno" minmax(0, .95fr) "cat mov" minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.1fr); & > .an-anno { grid-area: anno; } & > .an-cat { grid-area: cat; } & > .an-mov { grid-area: mov; } }
     .ind { grid-template-columns: repeat(6, auto); justify-content: space-between; }
   }
   @media (width >= 1100px) {
@@ -507,9 +512,9 @@
       <div class="an-anno">
         <div class="an-periodo"><h2 id="an-per"></h2><span id="an-escluso"></span><button class="link warn avvisi" type="button" data-avvisi></button></div>
         <dl class="ind num" id="an-ind"></dl>
-        <div class="an-mese"><h2 id="an-mese-t"></h2><span id="an-mese-az"></span></div>
-        <div class="letto num" id="an-letto" aria-live="polite"></div>
-        <div class="disegno" id="an-g"><svg role="img"></svg><div class="an-mm" id="an-mm" role="group" aria-label="Mesi: scegline uno per filtrare le categorie"></div></div>
+        <div class="an-mese"><div><h2 id="an-mese-t"></h2><span id="an-mese-az"></span></div><div class="seg" id="an-vista" role="group" aria-label="Saldo per mesi o per giorni"><button type="button" data-v="mesi">Mesi</button><button type="button" data-v="giorni">Giorni</button></div></div>
+        <dl class="letto num" id="an-letto"></dl>
+        <div class="disegno" id="an-g"><svg role="img"></svg><p class="nota" id="an-no" hidden>Gli estratti letti non riportano i saldi: senza, l’andamento del conto non si può disegnare.</p><div class="an-gg" id="an-gg" role="slider" tabindex="0" aria-label="Giorno da leggere"></div><div class="an-mm" id="an-mm" role="group" aria-label="Mesi: scegline uno per filtrare le categorie"></div></div>
       </div>
       <div class="an-cat">
         <div class="testa"><h2 id="an-cat-t"></h2><span class="tot num" id="an-cat-tot"></span></div>
@@ -681,7 +686,7 @@ function k() {
   const file = C.statoEstratti(m, pdf), carte = new Map();  // carte: gli addebiti della carta, ognuno con le righe del suo estratto
   for (const x of mov) if (x.conto === "carta") { const g = carte.get(chiaveCarta(x)) || carte.set(chiaveCarta(x), { data: x.data, file: x.file, n: 0, tot: 0, e: m.estratti.find((e) => e.file === x.file && e.tipo === "carta") }).get(chiaveCarta(x)); g.n++; g.tot += x.importo; }
   const delConto = m.estratti.filter((e) => e.tipo === "estratto");
-  return (K = { r, a: C.analisi(m), letti, mov, carte, mesi: C.perMese(m), n: letti.lastIndexOf(true) + 1, quanti: letti.filter(Boolean).length, file, nuovi: file.filter(daLeggere), assenti: file.filter((f) => f.assente).length, prob: C.problemi(m), ha: delConto.length > 0 || mov.length > 0, conSaldo: r.haSaldi, dal: delConto.map((e) => e.dal).filter(Boolean).sort()[0] || "" });
+  return (K = { r, a: C.analisi(m), an: C.andamento(m), letti, mov, carte, mesi: C.perMese(m), n: letti.lastIndexOf(true) + 1, quanti: letti.filter(Boolean).length, file, nuovi: file.filter(daLeggere), assenti: file.filter((f) => f.assente).length, prob: C.problemi(m), ha: delConto.length > 0 || mov.length > 0, conSaldo: r.haSaldi, dal: delConto.map((e) => e.dal).filter(Boolean).sort()[0] || "" });
 }
 const chiaveCarta = (x) => x.data + "|" + x.file;
 const daLeggere = (f) => !f.assente && (f.stato === "nuovo" || f.stato === "cambiato");
@@ -798,7 +803,7 @@ $("#carica-f").addEventListener("change", async (ev) => {
   const salva = () => {
     const x = prova(() => modifica((m) => { if (m.mov.length !== prima && m.mov.length !== dopo) throw C.Err(`${nome} nella cartella è cambiato proprio adesso: riprova.`); return Object.assign(m, C.daTesto(testo, a)); }, st)); if (!x) return;
     x.fatto.then(() => { st.letti.clear(); st.errori.clear(); disegna(); avvisa(`${nome} caricato: ${conta(dopo, "movimento", "movimenti")}.`); }, nonScritto("File non caricato"));
-    Object.assign(FILTRI, NESSUNO); AN.mese = 0; AN.cat = ""; sceltoMov = null; chiudi(); disegna();
+    Object.assign(FILTRI, NESSUNO); AN.mese = 0; AN.giorno = null; AN.cat = ""; sceltoMov = null; chiudi(); disegna();
   };
   if (!prima) return salva();
   const voce = (m) => `${conta(m.mov.length, "movimento", "movimenti")}${al(m) ? `, fino al ${dataIt(al(m))}` : ""}`;
@@ -809,7 +814,7 @@ $("#carica-f").addEventListener("change", async (ev) => {
 /* =====================================================================
    5. ANALISI: patrimonio, anno, mesi e categorie. I numeri sono di CONTI.analisi e CONTI.categorie, qui si disegnano soltanto
    ===================================================================== */
-const AN = { scheda: "anno", tipo: "usc", mese: 0, cat: "", ord: "importo", elenco: false };  // mese 0: tutto il periodo degli indicatori; elenco: sul telefono l'elenco copre la pagina
+const AN = { scheda: "anno", tipo: "usc", mese: 0, cat: "", ord: "importo", elenco: false, vista: "mesi", giorno: null };  // mese 0: tutto il periodo degli indicatori; elenco: sul telefono l'elenco copre la pagina; giorno: quello che si sta leggendo nel grafico
 const SOLO = matchMedia("(width < 700px), (width < 1100px) and (height < 700px)");
 const posa = (el, h) => { if (el.dataset.h !== segno(h)) { el.innerHTML = h; el.dataset.h = segno(h); } };  // se non cambia niente non si ridisegna: restano fuoco e scorrimento
 const COL = { usc: "var(--uscita)", ent: "var(--gain)", neu: "var(--muted)" }, TIT = { usc: "Uscite", ent: "Entrate", neu: "Non contano" };
@@ -820,7 +825,7 @@ const valoreOggi = () => (INV && /\d/.test(INV.valore) ? centesimi(INV.valore) :
 const voceConto = (c, i) => (i ? (c.tipo === "deposito" && S.m.altri.filter((z) => z.tipo === "deposito").length === 1 ? "Conto deposito" : c.nome) : "Conto corrente");
 
 function analisi() {
-  const { a, letti, r, prob } = k(), m = S.m; leggiInv();
+  const { a, an, letti, r, prob } = k(), m = S.m; leggiInv();
   if (!letti[AN.mese - 1]) AN.mese = 0; if (!a.fino && !AN.mese) AN.mese = k().n;  // a gennaio non c'è ancora un mese completo
   const s = $("#s-analisi"); s.dataset.scheda = AN.scheda; s.toggleAttribute("data-elenco", AN.elenco);
   $$("[data-scheda-vai]", s).forEach((b) => b.setAttribute("aria-pressed", b.dataset.schedaVai === AN.scheda));
@@ -848,35 +853,86 @@ function analisi() {
   posa($("#an-ind"), voce("Entrate", eur(a.ent, 0)) + voce("Uscite", eur(-a.usc, 0)) + voce("Risparmio", sgnE(a.risparmio, 0), a.risparmio > 0 ? "gain" : "")
     + voce("Tasso di risparmio", a.tasso == null ? '<span class="muted">n.d.</span>' : (a.tasso < 0 ? "−" : "") + nf(Math.abs(a.tasso) * 100, 1) + "%") + voce("Spesa al mese", eur(-a.mediaUsc, 0)) + voce("Mesi in positivo", `${a.positivi} <small>su ${a.n}</small>`));
 
-  posa($("#an-mm"), a.mesi.map((t, i) => `<button type="button" data-mm="${i + 1}"${t ? ` aria-label="${maiu(MESI[i])}${i >= a.fino ? ", mese non completo" : ""}: entrate ${eur(t.ent, 0)}, uscite ${eur(-t.usc, 0)}, risultato ${sgnE(t.ent + t.usc, 0)}"` : ` disabled aria-label="${maiu(MESI[i])}: non ancora letto"`}></button>`).join(""));
+  $$("#an-vista button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === AN.vista)); $("#an-vista").hidden = !an;
+  posa($("#an-mm"), a.mesi.map((x, i) => { const t = x && (an ? an.mesi[i] : x); return `<button type="button" data-mm="${i + 1}"${x ? ` aria-label="${maiu(MESI[i])}${i >= a.fino ? ", mese non completo" : ""}${t ? `: entrate ${eur(t.ent, 0)}, uscite ${eur(-t.usc, 0)}${t.neu ? `, spostati ${sgnE(t.neu, 0)}` : ""}${an ? `, saldo da ${eur(t.da, 0)} a ${eur(t.a, 0)}` : ""}` : ""}"` : ` disabled aria-label="${maiu(MESI[i])}: non ancora letto"`}></button>`; }).join(""));
   $$("#an-mm button").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.mm === AN.mese));
-  leggiMese(); anCategorie(); anElenco(); graficoMesi();  // il grafico per ultimo: prende lo spazio che resta
+  leggiSaldo(); anCategorie(); anElenco(); graficoConto();  // il grafico per ultimo: prende lo spazio che resta
 }
-function leggiMese(sopra = 0) {  // sopra: il mese sotto il mouse, senza sceglierlo
-  const { a } = k(), i = sopra || AN.mese, t = a.mesi[i - 1], solo = i > a.fino, box = $("#an-letto");
-  $("#an-mese-t").textContent = !i ? "Mese per mese" : solo && a.al ? `${maiu(MESI[i - 1])}, fino al ${+a.al.slice(8)}` : `${maiu(MESI[i - 1])} ${S.anno}`;
-  if (!sopra) posa($("#an-mese-az"), !AN.mese ? '<span class="nota">Scegli un mese per filtrare</span>' : `${SOLO.matches ? '<button class="link" type="button" data-scheda-vai="cat">Vedi categorie</button>' : ""}${a.fino ? '<button class="link" type="button" data-tuttomesi>Tutti i mesi</button>' : ""}`);
-  const v = (x, s) => (t ? ` <b>${s ? sgnE(x, 0) : eur(x, 0)}</b>` : "");
-  box.classList.toggle("con", !!t); box.innerHTML = `<span><i class="pallino" style="--c:var(--gain)"></i><span class="t">Entrate</span>${v(t?.ent, 1)}</span><span><i class="pallino" style="--c:var(--uscita)"></i><span class="t">Uscite</span>${v(t?.usc, 1)}</span><span><i class="lineetta"></i><span class="t res">Risultato</span>${v(t && t.ent + t.usc, 1)}</span>`;
-  box.classList.remove("stretto"); box.classList.toggle("stretto", box.scrollWidth > box.clientWidth + 1);  // importi a sei cifre su un telefono stretto: restano segni e simboli
+/* ---- il saldo del conto corrente, da quello di fine anno prima. I numeri sono di CONTI.andamento */
+const conCarta = () => S.m.conti.some((c) => c.id === "carta");
+function leggiSaldo(sopra = 0) {  // il giorno puntato, il mese sotto il mouse (sopra), quello scelto o, se non c'è niente, l'anno
+  const { a, an } = k(), g = an?.giorni[AN.giorno], i = g ? 0 : sopra || AN.mese, t = g || (i ? (an ? an.mesi[i - 1] : a.mesi[i - 1]) : null), cc = voceConto(null, 0), box = $("#an-letto");
+  const con = conCarta() ? "<i>, carta inclusa</i>" : "", nome = g ? lunga(g.d) : i ? maiu(MESI[i - 1]) : "";
+  $("#an-mese-t").innerHTML = nome ? `${nome}<span>, ${cc.toLowerCase()}${con}</span>` : `${cc}${con ? "<span>, carta inclusa</span>" : ""}`;
+  if (!sopra) posa($("#an-mese-az"), !AN.mese ? '<span class="nota">Scegli un mese per filtrare</span>' : `${a.fino ? '<button class="link" type="button" data-tuttomesi>Tutti i mesi</button>' : ""}${SOLO.matches ? '<button class="link" type="button" data-scheda-vai="cat">Vedi categorie</button>' : ""}` || '<span class="nota">Mese in corso</span>');
+  const al = g || (an && (i ? an.giorni.filter((x) => meseDi(x.d) === i) : an.giorni).at(-1)), E = (v, f = sgnE) => f(v, 0).replace("\u00a0€", "<i>\u00a0€</i>");
+  const voci = t ? [["Entrate", E(t.ent)], ["Uscite", E(t.usc)], t.neu ? ["Spostati", E(t.neu)] : ["", ""], ...(t.manca ? [["Da chiarire", E(t.manca)]] : [])] : an && !i ? [[`A fine ${S.anno - 1}`, E(an.si, eur)], ["Differenza", E(an.sf - an.si)]] : [];
+  if (al && voci.length) voci.push([`Saldo al ${breve(al.d)}`, E(g ? g.v : i ? t.a : an.sf, eur)]);
+  box.className = `letto num${t ? (voci.length > 4 ? " cinque" : "") : " anno"}`; box.innerHTML = voci.map(([n, v]) => `<div><dt>${n}</dt><dd>${v}</dd></div>`).join("");
+  if ([...box.children].some((d) => d.scrollWidth > d.clientWidth)) box.classList.add("stretto");  // importi a sei cifre su un telefono stretto: si toglie il simbolo dell'euro
 }
-/* entrate sopra lo zero, uscite sotto, una lineetta sul risultato: si vede a che altezza è finito il mese. Una colonna sola per mese, così resta larga anche sul telefono */
-function graficoMesi() {
-  const { a } = k(), mm = a.mesi, box = $("#an-g"), svg = $("svg", box), [w, h] = misura(svg); if (!w || h < 60) { svg.innerHTML = ""; return; }
-  const su = Math.max(1, ...mm.map((t) => t?.ent || 0)), giu = Math.max(1, ...mm.map((t) => -(t?.usc || 0))), top = 18, tt = tacche(-giu, su, Math.max(4, Math.floor((h - 40) / 46))), dx = Math.max(...tt.map((t) => nf(t / 100).length), 3) * 7 + 6, pw = w - dx, passo = pw / 12, larghi = passo >= 50, bot = larghi ? 38 : 21, ph = h - top - bot, Y = (v) => top + (su - v) / (su + giu) * ph, lb = Math.min(38, passo * .6), fine = top + ph;
+/* lo zero dell'asse è il saldo di fine anno prima. Per mesi: ogni barra va dal saldo di inizio mese a quello di fine mese, e un filo la lega alla successiva. Per giorni: il saldo a fine giornata, a gradini.
+   I dodici mesi sono larghi uguali in tutte e due le viste, così passando dall'una all'altra restano al loro posto */
+let GEO = null;  // la vista per giorni com'è disegnata: primo e ultimo giorno, e come si passa da un giorno a un punto e viceversa
+function graficoConto() {
+  const { a, an } = k(), box = $("#an-g"), svg = $("svg", box), [w, h] = misura(svg), perGiorni = !!an && AN.vista === "giorni", unMese = perGiorni && AN.mese;
+  GEO = null; $("#an-no").hidden = !!an; $("#an-gg").hidden = !perGiorni; $("#an-mm").hidden = !!unMese; $("#an-mm").classList.toggle("base", perGiorni); if (!w || h < 60) { svg.innerHTML = ""; return; }
+  const gg = !an ? [] : unMese ? an.giorni.filter((x) => meseDi(x.d) === AN.mese) : an.giorni, primo = gg.length ? an.giorni.indexOf(gg[0]) : 0, da = primo ? an.giorni[primo - 1].v : an?.si ?? 0, si = an?.si ?? 0;
+  const mm = Array.from({ length: 12 }, (_, i) => (an && a.mesi[i] ? an.mesi[i] : null)), vv = (perGiorni ? [da, ...gg.map((x) => x.v)] : mm.flatMap((t) => (t ? [t.da, t.a] : []))).map((v) => v - si);
+  let giu = Math.min(0, ...vv), su = Math.max(0, ...vv); if (su - giu < 1e4) su = giu + 1e4;
+  const quante = Math.max(2, Math.min(8, (h - 60) / 34)), riga = 19, larghezza = (n) => n * 7 + 6, segnata = (t) => (t > 0 ? "+" : "") + nf(t / 100);
+  const dx = an ? larghezza(Math.max(...tacche(giu, su, quante).map((t) => segnata(t).length), 3)) : 0, pw = w - dx, passo = pw / 12, larghi = passo >= 50 && !perGiorni && !!an, top = perGiorni ? 8 : 18, bot = larghi ? 38 : 21, ph = h - top - bot, fine = top + ph;
+  if (su >= -giu) giu = Math.min(giu, -su * riga / (ph - riga)); else su = Math.max(su, -giu * riga / (ph - riga));  // accanto allo zero resta il posto per scrivere quanto valeva
+  const chiaro = (...x) => testo(...x).replace("--muted", "--fg"), Y = (v) => top + (su - v + si) / (su - giu) * ph, z = Y(si), n = (x) => x.toFixed(1), pieni = [];  // pieni: dove c'è già qualcosa, le etichette stanno alla larga
   box.style.setProperty("--asse", dx + "px");
   const trama = (id, c) => `<pattern id="${id}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="${c}" opacity=".16"/><rect width="2" height="5" fill="${c}"/></pattern>`;
-  let o = `<defs>${trama("an-te", "var(--gain)")}${trama("an-tu", "var(--uscita)")}</defs>`;
-  if (AN.mese) o += `<rect x="${((AN.mese - 1) * passo).toFixed(1)}" y="${top - 6}" width="${passo.toFixed(1)}" height="${h - top + 6}" rx="6" fill="var(--raised)"/>`;
-  for (const t of tt) o += `<line x1="0" x2="${pw}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" stroke="var(${t ? "--line" : "--muted"})"/>` + testo(w, Y(t) + 4, nf(t / 100), "end");
-  if (a.fino && a.fino < 12 && mm[a.fino]) { const x = a.fino * passo; o += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${top - 2}" y2="${fine}" stroke="var(--muted)" stroke-dasharray="2 3"/>` + testo(Math.min(pw, Math.max(x + passo, 90)), 11, `fino al ${breve(a.al)}`, "end"); }
-  mm.forEach((t, i) => { const c = (i + .5) * passo, x = (c - lb / 2).toFixed(1), scelto = i + 1 === AN.mese, spento = AN.mese && !scelto, meta = i >= a.fino;
-    if (t) { const e = Y(Math.max(t.ent, 0)), u = Y(Math.min(t.usc, 0)), z = Y(0), n = Y(Math.max(-giu, Math.min(su, t.ent + t.usc)));
-      o += `<g${spento ? ' opacity=".5"' : ""}><rect x="${x}" y="${e.toFixed(1)}" width="${lb.toFixed(1)}" height="${Math.max(0, z - e - .5).toFixed(1)}" rx="1.5" fill="${meta ? "url(#an-te)" : "var(--gain)"}"/><rect x="${x}" y="${(z + .5).toFixed(1)}" width="${lb.toFixed(1)}" height="${Math.max(0, u - z - .5).toFixed(1)}" rx="1.5" fill="${meta ? "url(#an-tu)" : "var(--uscita)"}"/>`
-        + `<rect x="${(c - lb / 2 - 3).toFixed(1)}" y="${(n - 2.75).toFixed(1)}" width="${(lb + 6).toFixed(1)}" height="5.5" rx="1.5" fill="var(--fg)" stroke="var(--bg)" stroke-width="2"/></g>`;
-      if (larghi) o += testo(c, h - 4, sgnE(t.ent + t.usc, 0).replace("\u00a0€", ""), "middle"); }
-    o += `<text x="${c.toFixed(1)}" y="${h - (larghi ? 21 : 5)}" text-anchor="middle" font-size="${passo < 25 ? 11 : 12}" fill="var(${scelto ? "--fg" : "--muted"})" ${scelto ? 'font-weight="600"' : ""} ${t ? "" : 'opacity=".6"'}>${passo < 22 ? MES[i][0] : MES[i]}</text>`; });
-  svg.innerHTML = o; svg.setAttribute("aria-label", `Entrate e uscite del ${S.anno} per mese. ${a.n ? `In media ${eur(a.mediaEnt, 0)} di entrate e ${eur(-a.mediaUsc, 0)} di uscite al mese, ${a.positivi} mesi in positivo su ${a.n}` : ""}`);
+  let o = `<defs>${trama("an-te", "var(--gain)")}${trama("an-tu", "var(--uscita)")}<clipPath id="an-sopra"><rect width="${w}" height="${n(z)}"/></clipPath><clipPath id="an-sotto"><rect y="${n(z)}" width="${w}" height="${n(h - z)}"/></clipPath></defs>`;
+  const nomeMese = (i, scelto) => `<text x="${n((i + .5) * passo)}" y="${h - (larghi ? 21 : 5)}" text-anchor="middle" font-size="${passo < 25 ? 11 : 12}" fill="var(${scelto ? "--fg" : "--muted"})" ${scelto ? 'font-weight="600"' : ""} ${a.mesi[i] ? "" : 'opacity=".6"'}>${passo < 22 ? MES[i][0] : MES[i]}</text>`;
+  if (AN.mese && !unMese) o += `<rect x="${n((AN.mese - 1) * passo)}" y="${an ? top - 6 : h - 24}" width="${n(passo)}" height="${an ? h - top + 6 : 24}" rx="6" fill="var(--raised)"/>`;
+  if (an) for (const t of tacche(giu, su, quante)) o += `<line x1="0" x2="${pw}" y1="${n(Y(t + si))}" y2="${n(Y(t + si))}" stroke="var(${t ? "--line" : "--muted"})"${t ? "" : ' stroke-width="1.5"'}/>` + (t ? testo : chiaro)(w, Y(t + si) + 4, segnata(t), "end", t ? "" : 'font-weight="600"');
+  let arrivo = null;  // l'ultimo saldo: { x, y, v, sale }
+
+  if (perGiorni) {
+    const nMese = (i) => new Date(S.anno, i + 1, 0).getDate(), X = (i) => { const d = an.giorni[primo + i]?.d; return unMese ? (i / nMese(AN.mese - 1)) * pw : d ? (meseDi(d) - 1 + (+d.slice(8) - 1) / nMese(meseDi(d) - 1)) * passo : (meseDi(gg.at(-1).d) - 1 + +gg.at(-1).d.slice(8) / nMese(meseDi(gg.at(-1).d) - 1)) * passo; };
+    let d = `M0 ${n(Y(da))}`; gg.forEach((x, i) => { if (x.v !== (gg[i - 1]?.v ?? da)) d += `H${n(X(i))}V${n(Y(x.v))}`; pieni.push([X(i), Math.min(z, Y(x.v)), X(i + 1), Math.max(z, Y(x.v))]); }); d += `H${n(X(gg.length))}`;
+    const area = `${d}V${n(z)}H0Z`; o += `<g clip-path="url(#an-sopra)"><path d="${area}" fill="var(--gain)" opacity=".22"/></g><g clip-path="url(#an-sotto)"><path d="${area}" fill="var(--uscita)" opacity=".3"/></g>`;
+    if (unMese) for (const g of [1, 5, 10, 15, 20, 25, nMese(AN.mese - 1)]) o += testo((g - .5) / nMese(AN.mese - 1) * pw, h - 5, String(g), "middle");
+    else for (let i = 0; i < 12; i++) o += (i ? `<line x1="${n(i * passo)}" x2="${n(i * passo)}" y1="${top}" y2="${n(fine)}" stroke="var(--line)" opacity=".5"/>` : "") + nomeMese(i);
+    o += `<path d="${d}" fill="none" stroke="var(--fg)" stroke-width="1.75" stroke-linejoin="round"/>`;
+    const u = gg.at(-1); arrivo = { x: X(gg.length), y: Y(u.v), v: u.v, sale: u.v >= si, punto: true };
+    GEO = { primo, n: gg.length, X: (i) => (X(i) + X(i + 1)) / 2, Y, giorno: (x) => { let i = 0; while (i < gg.length - 1 && X(i + 1) <= x) i++; return i; }, top, fine };
+  } else {
+    const lb = Math.min(38, passo * .62), X = (i) => (i + .5) * passo - lb / 2; let prima = -1;
+    if (an && a.fino && a.fino < 12 && mm[a.fino]) { const x = a.fino * passo, dove = Math.min(pw, Math.max(x + passo, 90)); o += `<line x1="${n(x)}" x2="${n(x)}" y1="${top - 2}" y2="${n(fine)}" stroke="var(--muted)" stroke-dasharray="2 3"/>` + testo(dove, 11, `fino al ${breve(a.al)}`, "end"); pieni.push([dove - 82, 0, dove, 14]); }
+    mm.forEach((t, i) => { const scelto = i + 1 === AN.mese, x = X(i), sale = t && t.a >= t.da;
+      if (t) { const y = Math.min(Y(t.da), Y(t.a)), alta = Math.max(1.5, Math.abs(Y(t.da) - Y(t.a)));
+        if (prima >= 0) { const y1 = Y(mm[prima].a); o += `<line x1="${n(X(prima) + lb)}" x2="${n(x)}" y1="${n(y1)}" y2="${n(y1)}" stroke="var(--fg)" stroke-width="1.25"/>`; }
+        o += `<rect x="${n(x)}" y="${n(y)}" width="${n(lb)}" height="${n(alta)}" rx="1.5" fill="${i >= a.fino ? `url(#an-t${sale ? "e" : "u"})` : `var(--${sale ? "gain" : "uscita"})`}"${AN.mese && !scelto ? ' opacity=".5"' : ""}/>`;
+        if (larghi) o += testo((i + .5) * passo, h - 4, sgnE(t.a - t.da, 0).replace("\u00a0€", ""), "middle");
+        pieni.push([x, y, x + lb, y + alta]); prima = i; arrivo = { x: x + lb, y: Y(t.a), v: t.a, sale }; }
+      o += nomeMese(i, scelto); });
+  }
+  if (an) {  // le due etichette si posano nel primo punto libero
+    const libero = (x, y, l) => x >= 0 && x + l <= pw && y >= 13 && y <= fine - 2 && !pieni.some(([a0, b0, a1, b1]) => a0 < x + l + 5 && a1 > x - 5 && b0 < y + 3 && b1 > y - 11), alone = 'paint-order="stroke" stroke="var(--bg)" stroke-width="4" stroke-linejoin="round"';
+    if (arrivo) { const s = eur(arrivo.v, 0), l = s.length * 7, { x, y } = arrivo, qui = [[x + 7, y + 4], ...(arrivo.sale ? [y - 7, y + 17] : [y + 17, y - 7]).flatMap((q) => [[Math.min(x, pw) - l, q], [Math.min(x, pw) - l - passo, q]])].find(([a0, b0]) => libero(a0, b0, l) && Math.abs(b0 - 4 - z) > 9);
+      if (qui) { o += chiaro(qui[0], qui[1], s, "start", alone + ' font-weight="600"'); pieni.push([qui[0], qui[1] - 11, qui[0] + l, qui[1] + 3]); }
+      if (arrivo.punto) o += `<circle cx="${n(x)}" cy="${n(y)}" r="3.5" fill="var(--fg)"/>`; }
+    const lati = su >= -giu ? [z + 14, z - 6] : [z - 6, z + 14], corto = `fine ${S.anno - 1}: ${eur(si, 0)}`, coperto = (x, y, l) => somma(pieni, ([a0, b0, a1, b1]) => (b0 < y + 3 && b1 > y - 11 ? Math.max(0, Math.min(a1, x + l) - Math.max(a0, x)) : 0)); let qui = null, meno = 1 / 0;
+    for (const s of ["saldo di " + corto, corto]) { const l = s.length * 6.4; for (const y of lati) for (let x = 0; !qui && x + l <= pw; x += 6) { if (libero(x, y, l)) qui = [x, y, s]; } }
+    if (!qui) { const l = corto.length * 6.4; let p = null; for (const y of lati) for (let x = 4; x + l < pw; x += 6) { const c = coperto(x, y, l); if (c < meno) { meno = c; p = [x, y, corto]; } }  // nessun posto libero: dove copre meno, su un fondo suo
+      if ((qui = p)) o += `<rect x="${n(qui[0] - 4)}" y="${n(qui[1] - 12)}" width="${n(l + 8)}" height="16" rx="4" fill="var(--bg)" opacity=".88"/>`; }
+    if (qui) o += chiaro(...qui, "start", alone);
+  }
+  svg.innerHTML = o + '<g id="an-mirino"></g>'; const serie = gg.map((x) => x.v);
+  svg.setAttribute("aria-label", !an ? "Andamento del conto non disponibile" : `Saldo del conto corrente${conCarta() ? ", carta inclusa," : ""} ${unMese ? `a ${MESI[AN.mese - 1]}` : "nel"} ${S.anno}: da ${eur(da, 0)} a ${eur(serie.at(-1), 0)}, ${sgnE(serie.at(-1) - da, 0)}. Minimo ${eur(Math.min(da, ...serie), 0)}, massimo ${eur(Math.max(da, ...serie), 0)}. Lo zero dell’asse è il saldo di fine ${S.anno - 1}, ${eur(si, 0)}`);
+  if (GEO) leggiGiorno(AN.giorno == null ? null : AN.giorno - primo, false);
+}
+function leggiGiorno(i, scrivi = true) {  // i: giorno dentro la vista; null: nessuno
+  if (!GEO) return; const q = i == null ? null : Math.max(0, Math.min(GEO.n - 1, i)), el = $("#an-gg"); AN.giorno = q == null ? null : GEO.primo + q;
+  const x = k().an.giorni[AN.giorno ?? GEO.primo + GEO.n - 1], X = GEO.X(q ?? 0).toFixed(1); if (scrivi) leggiSaldo();
+  $("#an-mirino").innerHTML = q == null ? "" : `<line x1="${X}" x2="${X}" y1="${GEO.top}" y2="${GEO.fine.toFixed(1)}" stroke="var(--accent)"/><circle cx="${X}" cy="${GEO.Y(x.v).toFixed(1)}" r="4.5" fill="var(--accent)" stroke="var(--bg)" stroke-width="2"/>`;
+  el.setAttribute("aria-valuemin", 1); el.setAttribute("aria-valuemax", GEO.n); el.setAttribute("aria-valuenow", (q ?? GEO.n - 1) + 1);
+  el.setAttribute("aria-valuetext", `${lunga(x.d)}: saldo ${eur(x.v, 0)}, entrate ${eur(x.ent, 0)}, uscite ${eur(-x.usc, 0)}${x.neu ? `, spostati ${sgnE(x.neu, 0)}` : ""}`);
 }
 function anCategorie() {
   const { a } = k(), t = AN.tipo, s = t === "usc" ? -1 : 1, E = (v) => (t === "neu" ? sgnE(v, 0) : eur(s * v, 0));
@@ -900,7 +956,7 @@ function apriCategoria(nome) {
   AN.cat = nome; if (SOLO.matches && !AN.elenco) { AN.elenco = true; if (passo >= 0) passo++; history.pushState({ passo, elenco: 1 }, ""); }  // sul telefono Indietro riporta alle categorie
   analisi(); if (SOLO.matches) $("#an-indietro").focus({ preventScroll: true });
 }
-const scegliMese = (m) => { AN.mese = m; analisi(); };
+const scegliMese = (m) => { AN.mese = m; AN.giorno = null; analisi(); if (m && AN.vista === "giorni" && (document.activeElement === document.body || $("#an-mm").contains(document.activeElement))) $("#an-gg").focus({ preventScroll: true }); };  // per giorni i nomi dei mesi lasciano il posto ai giorni
 
 /* spostare un movimento: lo tocchi, tocchi la categoria. L'elenco resta dov'è */
 function foglioSposta(id) {
@@ -960,6 +1016,7 @@ $("#s-analisi").addEventListener("click", (e) => {
   if ((b = p("[data-scheda-vai]"))) { AN.scheda = b.dataset.schedaVai; return analisi(); }
   if ((b = p("[data-mm]"))) return scegliMese(+b.dataset.mm === AN.mese && k().a.fino ? 0 : +b.dataset.mm);
   if (p("[data-tuttomesi]")) return scegliMese(0);
+  if ((b = p("[data-v]"))) { AN.vista = b.dataset.v; AN.giorno = null; return analisi(); }
   if ((b = p("[data-t]"))) { AN.tipo = b.dataset.t; AN.cat = ""; return analisi(); }
   if ((b = p("[data-acat]"))) return apriCategoria(b.dataset.acat);
   if ((b = p("[data-o]"))) { AN.ord = b.dataset.o; return anElenco(); }
@@ -969,8 +1026,17 @@ $("#s-analisi").addEventListener("click", (e) => {
   if (p("[data-patrimonio]")) return foglioPatrimonio();
   if (p("[data-avvisi]")) return foglioAvvisi();
 });
-$("#an-mm").addEventListener("pointerover", (e) => { const b = e.target.closest("[data-mm]"); if (e.pointerType === "mouse" && b && !b.disabled) leggiMese(+b.dataset.mm); });
-$("#an-mm").addEventListener("pointerleave", () => leggiMese());
+/* per mesi il mouse legge il mese; per giorni il mouse, il dito o le frecce leggono il giorno. Il dito lascia il giorno segnato finché non tocca altrove */
+$("#an-mm").addEventListener("pointerover", (e) => { const b = e.target.closest("[data-mm]"); if (!GEO && e.pointerType === "mouse" && b && !b.disabled) leggiSaldo(+b.dataset.mm); });
+$("#an-mm").addEventListener("pointerleave", () => { if (!GEO) leggiSaldo(); });
+for (const t of ["pointerdown", "pointermove"]) $("#an-g").addEventListener(t, (e) => { if (!GEO) return; const r = e.currentTarget.getBoundingClientRect(), i = GEO.giorno(e.clientX - r.left); if (GEO.primo + i !== AN.giorno) leggiGiorno(i); });
+$("#an-g").addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") leggiGiorno(null); });
+document.addEventListener("pointerdown", (e) => { if (AN.giorno != null && !e.target.closest("#an-g")) leggiGiorno(null); });
+$("#an-gg").addEventListener("blur", () => leggiGiorno(null));
+$("#an-gg").addEventListener("keydown", (e) => {
+  if (!GEO) return; const ora = AN.giorno == null ? GEO.n : AN.giorno - GEO.primo, passi = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -7, PageUp: 7 }, i = e.key === "Home" ? 0 : e.key === "End" ? GEO.n - 1 : e.key in passi ? ora + passi[e.key] : null;
+  if (i == null) return; e.preventDefault(); leggiGiorno(i);
+});
 
 /* =====================================================================
    6. MOVIMENTI
@@ -1321,7 +1387,7 @@ addEventListener("popstate", () => {
   const hs = history.state; if (hs?.foglio) return; if (foglio.open) foglio.close(); else dopoFoglio();
   if (vista === "conti" && !!hs?.elenco !== AN.elenco) { AN.elenco = !!hs?.elenco; if (Number.isInteger(hs?.passo)) passo = hs.passo; analisi(); if (!AN.elenco) $("#an-cat [aria-current]")?.focus({ preventScroll: true }); }  // Indietro dall'elenco di una categoria
 });
-function scegliAnno(a) { sceltoTu = true; $("#avviso").hidden = true; Object.assign(FILTRI, NESSUNO); AN.mese = 0; AN.cat = ""; sceltoMov = null; S = dallAnno(a); carica(); disegna(); }
+function scegliAnno(a) { sceltoTu = true; $("#avviso").hidden = true; Object.assign(FILTRI, NESSUNO); AN.mese = 0; AN.giorno = null; AN.cat = ""; sceltoMov = null; S = dallAnno(a); carica(); disegna(); }
 $("#anno").addEventListener("change", (e) => scegliAnno(+e.target.value));
 $("#m-inv").addEventListener("click", async (e) => {  // lasciare la pagina interrompe ciò che sta facendo
   if (L.attiva) { e.preventDefault(); return apri(testata("Lettura in corso") + "<p>Se apri gli investimenti adesso la lettura si interrompe. I file già letti restano salvati, quello in corso va riletto.</p><div class=\"azioni\"><button class=\"btn sec\" type=\"button\" data-esci>Interrompi ed esci</button><button class=\"btn\" type=\"button\" data-chiudi>Resta qui</button></div>"); }

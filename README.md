@@ -78,7 +78,7 @@ Copia sul telefono `dist\v<versione>\myMoney-<versione>.apk` (costruito con `cos
 
 I conti di un anno stanno in un solo file, **`2026.json`**, nella cartella dei portafogli oppure nella sua sottocartella `2026`, dove vanno i PDF degli estratti conto. Se ce ne sono due vale il più recente. La pagina lo riscrive solo quando cambi qualcosa.
 
-- **Analisi**: patrimonio (conto corrente con la carta, conto deposito e investito), entrate e uscite di ogni mese, indicatori fino all'ultimo mese completo, totali per categoria. Toccando una categoria si vedono i suoi movimenti e ognuno si può spostare in un'altra.
+- **Analisi**: patrimonio (conto corrente con la carta, conto deposito e investito), saldo del conto che sale e scende per mesi o per giorni a partire da quello di fine anno prima (lo zero dell'asse), indicatori fino all'ultimo mese completo, totali per categoria. Toccando una categoria si vedono i suoi movimenti e ognuno si può spostare in un'altra.
 - **Movimenti**, **Categorie**, **Estratti conto**: ricerca e filtri, andamento per mese, controllo che saldo iniziale + movimenti = saldo finale.
 - **Carta di credito**: ogni addebito sul conto è sostituito dalle righe dell'estratto della carta, così niente si conta due volte. Le spese contano nel giorno dell'addebito; `data_acquisto` conserva quello vero.
 - **Conto deposito** e altri conti: in `altri_conti`, con i loro saldi. Un passaggio tra due conti ha due righe che si annullano («Trasferimenti interni», collegate da `abbinato_a`).

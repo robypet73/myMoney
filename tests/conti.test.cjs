@@ -102,6 +102,16 @@ test("investito: costo dei titoli ancora posseduti, anche con nomi scritti in mo
   assert.deepEqual([a.patrimonio0, a.variazione], [567000, 349000 + 227000 - 567000]);
 });
 
+test("andamento: il saldo parte da quello di fine anno prima, per giorno e per mese, senza il conto deposito", () => {
+  const m = C.vuoto(2026); for (const [n, d] of [["conto.pdf", Q1()], ["carta.pdf", CARTA()]]) C.metti(m, pdf(n), C.interpreta(d));
+  m.altri = [{ id: "alt1", nome: "Deposito", tipo: "deposito", si: 5000, sf: 5100, altro: {} }]; m.mov.push({ ...m.mov[0], id: "z1", conto: "alt1", importo: 100, cat: "Altre entrate" });
+  const a = C.andamento(m); assert.deepEqual([a.si, a.sf, a.al, a.giorni.length], [100000, 214970, "2026-03-31", 90]);
+  let v = a.si; for (const g of a.giorni) { assert.equal(g.v, v + g.ent + g.usc + g.neu + g.manca); v = g.v; } assert.equal(v, a.sf);
+  v = a.si; for (const g of a.mesi.slice(0, 3)) { assert.equal(g.da, v); assert.equal(g.a, g.da + g.ent + g.usc + g.neu + g.manca); v = g.a; } assert.equal(v, a.sf); assert.deepEqual(a.mesi.slice(3), Array(9).fill(null));
+  m.estratti.find((e) => e.tipo === "estratto").sf += 500; const b = C.andamento(m); assert.deepEqual([b.sf, b.giorni.at(-1).manca, b.mesi[2].manca], [215470, 500, 500]);
+  assert.equal(C.andamento(C.vuoto(2026)), null);
+});
+
 test("categorie: simili, regole per i prossimi, annulla, scelte tenute nella rilettura", () => {
   const m = C.vuoto(2026); C.metti(m, pdf("c.pdf"), C.interpreta(Q1([mv("2026-03-10", -5, "Supermercato", "Altro", { sicura: false }), mv("2026-03-11", 5, "Rimborso", "Categoria che non esiste")])));
   assert.equal(C.riepilogo(m).incerti, 2); const x = m.mov.find((k) => k.nome === "Supermercato");

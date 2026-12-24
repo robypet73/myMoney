@@ -386,6 +386,21 @@ ${differenza ? `\nAttenzione: in una lettura precedente di questo stesso documen
     const out = []; let v = r.si; for (let d = m.anno + "-01-01"; d <= r.al; d = giornoDopo(d)) { v += giorni[d] || 0; out.push({ d, v }); }
     return out;
   }
+  /* il saldo del conto principale (la carta è già dentro) che sale e scende da quello di fine anno prima: per il grafico di Analisi. null se gli estratti non riportano i saldi.
+     giorni: dal 1° gennaio all'ultimo letto, v = saldo a fine giornata; mesi: 12, null dopo l'ultimo giorno letto, da e a = saldo a inizio e fine mese.
+     In tutti e due a − da (v − v del giorno prima) = ent + usc + neu + manca. neu: soldi spostati (deposito, giroconti, titoli); manca: differenze non spiegate, all'ultimo giorno */
+  function andamento(m) {
+    const { si, sf, al } = saldi(m); if (si == null || sf == null || !al) return null;
+    const suoi = new Map(), zero = () => ({ ent: 0, usc: 0, neu: 0, manca: 0 });
+    for (const x of movimenti(m)) if (!altroDi(m, x)) { const d = x.data > al ? al : x.data; suoi.get(d)?.push(x) || suoi.set(d, [x]); }
+    const giorni = [], mesi = Array(12).fill(null); let v = si;
+    for (let d = m.anno + "-01-01"; d <= al; d = giornoDopo(d)) {
+      const t = { ...zero(), ...totali(m, suoi.get(d) || []) }, k = +d.slice(5, 7) - 1, g = (mesi[k] = mesi[k] || { da: v, a: v, ...zero() });
+      v += t.ent + t.usc + t.neu; if (d === al) { t.manca = sf - v; v = sf; }
+      for (const c in t) g[c] += t[c]; g.a = v; giorni.push({ d, v, ...t });
+    }
+    return { nome: m.nome || "Conto", si, sf, al, giorni, mesi };
+  }
   function statoEstratti(m, pdf) {  // i PDF della cartella con il loro stato, più quelli letti e poi spariti dalla cartella
     // stato: nuovo | cambiato (il file è diverso da quello letto) | letto | differenza | attesa (carta il cui addebito non è ancora sul conto) | altro (non è un estratto conto); assente: true se il PDF non è più nella cartella
     const riga = (e, p) => { const d = e ? manca(m, e) : 0; return { file: p ? p.nome : e.file, byte: p ? p.byte : e.byte, modificato: p ? p.modificato : e.modificato, assente: !p, e: e || null, n: e ? m.mov.filter((x) => x.file === e.file).length : 0, differenza: d, stato: !e ? "nuovo" : p && e.byte && p.byte && e.byte !== p.byte ? "cambiato" : e.tipo === "altro" ? "altro" : d ? "differenza" : e.attesa ? "attesa" : "letto" }; };
@@ -393,6 +408,6 @@ ${differenza ? `\nAttenzione: in una lettura precedente di questo stesso documen
     return [...pdf.map((p) => riga(m.estratti.find((e) => e.file === p.nome), p)), ...m.estratti.filter((e) => !nomi.has(e.file)).map((e) => riga(e, null))].sort((a, b) => a.file.localeCompare(b.file, "it", { numeric: true }));
   }
 
-  radice.CONTI = { MODELLO, CAT, TUTTE, Err, vuoto, daTesto, inTesto, richiesta, richiestaProva, interpreta, testoRisposta, erroreGemini, leggiPdf, provaChiave, metti, togli, aggiungiMovimento, togliMovimento, tipoCat, catDi, simili, impostaCategoria, manca, movimenti, riepilogo, problemi, mesiLetti, perMese, categorie, analisi, impostaInvestito, saldoGiorni, statoEstratti, euroTesto };
+  radice.CONTI = { MODELLO, CAT, TUTTE, Err, vuoto, daTesto, inTesto, richiesta, richiestaProva, interpreta, testoRisposta, erroreGemini, leggiPdf, provaChiave, metti, togli, aggiungiMovimento, togliMovimento, tipoCat, catDi, simili, impostaCategoria, manca, movimenti, riepilogo, problemi, mesiLetti, perMese, categorie, analisi, impostaInvestito, saldoGiorni, andamento, statoEstratti, euroTesto };
   if (typeof module !== "undefined" && module.exports) module.exports = radice.CONTI;
 })(typeof window !== "undefined" ? window : globalThis);
