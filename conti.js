@@ -281,7 +281,7 @@ ${differenza ? `\nAttenzione: in una lettura precedente di questo stesso documen
     m.mov.forEach((x) => { x.doppio = false; });
     const ee = delConto(m);
     ee.forEach((e, i) => ee.slice(0, i).forEach((p) => {
-      if (!p.dal || !p.al || !e.dal || !e.al || e.dal > p.al || p.dal > e.al) return;
+      if (!p.dal || !p.al || !e.dal || !e.al || e.dal > p.al || p.dal > e.al || continua(p, e)) return;
       const da = e.dal > p.dal ? e.dal : p.dal, a = e.al < p.al ? e.al : p.al, liberi = m.mov.filter((x) => x.file === p.file && !x.doppio && x.data >= da && x.data <= a);
       m.mov.filter((x) => x.file === e.file && !x.doppio && x.data >= da && x.data <= a).forEach((x) => { const k = liberi.findIndex((y) => y.data === x.data && y.importo === x.importo); if (k >= 0) { liberi.splice(k, 1); x.doppio = true; } });
     }));
@@ -300,6 +300,7 @@ ${differenza ? `\nAttenzione: in una lettura precedente di questo stesso documen
 
   /* ===================== calcoli ===================== */
   function delConto(m) { return m.estratti.filter((e) => e.tipo === "estratto").sort((a, b) => ((a.dal || "") < (b.dal || "") ? -1 : (a.dal || "") > (b.dal || "") ? 1 : (a.al || "") < (b.al || "") ? -1 : 1)); }
+  const continua = (p, e) => e.dal === p.al && e.si != null && e.si === p.sf;  // il secondo riparte dal saldo del primo nello stesso giorno: non si sovrappongono
   function manca(m, e) {  // ≠ 0: nel PDF c'è qualcosa che non è stato letto bene
     const suoi = somma(m.mov.filter((x) => x.file === e.file), (x) => x.importo);
     if (e.tipo === "carta") return e.importo == null ? 0 : e.importo - suoi;
@@ -326,6 +327,7 @@ ${differenza ? `\nAttenzione: in una lettura precedente di questo stesso documen
     ee.forEach((e, i) => {
       const d = manca(m, e); if (d) out.push({ tipo: "differenza", conto: "conto", file: e.file, dal: e.dal, al: e.al, importo: d });
       const p = ee[i - 1]; if (!p || !p.al || !e.dal) return;
+      if (continua(p, e)) return;
       if (e.dal <= p.al) out.push({ tipo: "sovrapposti", conto: "conto", file: e.file, altro: p.file, dal: e.dal, al: p.al, importo: 0 });
       else if ((e.si != null && p.sf != null && e.si !== p.sf) || e.dal > giornoDopo(p.al, 5)) out.push({ tipo: "buco", conto: "conto", file: e.file, altro: p.file, dal: giornoDopo(p.al), al: giornoDopo(e.dal, -1), importo: e.si != null && p.sf != null ? e.si - p.sf : 0 });
     });

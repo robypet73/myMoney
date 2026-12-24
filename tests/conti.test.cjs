@@ -53,6 +53,9 @@ test("periodi sovrapposti, buchi e movimenti di altri anni", () => {
   const m = C.vuoto(2026); C.metti(m, pdf("t1.pdf"), C.interpreta(Q1()));
   C.metti(m, pdf("gen.pdf"), C.interpreta(doc({ dal: "2026-01-01", al: "2026-01-31", saldo_iniziale: 1000, saldo_finale: 2449.9, movimenti: [mv("2026-01-05", -50.1, "Supermercato", "Spesa"), mv("2026-01-27", 1500, "Stipendio", "Stipendio")] })));
   assert.equal(torna(m).ent, 150000); assert.ok(C.problemi(m).some((p) => p.tipo === "sovrapposti"));
+  const g = C.vuoto(2026), G = mv("2026-03-31", -7, "Bar", "Ristoranti e bar"); C.metti(g, pdf("t1.pdf"), C.interpreta(Q1([G]).replace("2149.7", "2142.7")));  // stesso giorno e stesso importo, ma riparte dal saldo di prima
+  C.metti(g, pdf("t1 bis.pdf"), C.interpreta(doc({ dal: "2026-03-31", al: "2026-03-31", saldo_iniziale: 2142.7, saldo_finale: 2135.7, movimenti: [G] })));
+  assert.equal(torna(g).sf, 213570); assert.equal(C.riepilogo(g).manca, 0); assert.deepEqual(C.problemi(g), []);
   const b = C.vuoto(2026); C.metti(b, pdf("t1.pdf"), C.interpreta(Q1()));
   C.metti(b, pdf("t3.pdf"), C.interpreta(doc({ dal: "2026-07-01", al: "2026-09-30", saldo_iniziale: 2000, saldo_finale: 1990, movimenti: [mv("2026-07-05", -10, "Bar", "Ristoranti e bar")] })));
   assert.equal(torna(b).manca, -14970); assert.equal(C.problemi(b)[0].tipo, "buco");
