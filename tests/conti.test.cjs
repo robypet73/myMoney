@@ -77,6 +77,16 @@ test("conto deposito: saldi insieme, trasferimenti che si annullano, coppia ritr
   m.altri[0].sf += 100; assert.equal(torna(m).manca, 100); assert.equal(C.problemi(m)[0].tipo, "altro conto");
 });
 
+test("analisi: patrimonio con l'investito, dividendi esclusi, indicatori fino all'ultimo mese completo", () => {
+  const m = C.vuoto(2026); C.metti(m, pdf("c.pdf"), C.interpreta(doc({ dal: "2026-01-01", al: "2026-03-20", saldo_iniziale: 1000, saldo_finale: 1550, movimenti: [mv("2026-01-10", 1000, "Stipendio", "Stipendio"), mv("2026-01-12", -300, "Acquisto ETF", "Investimenti"),
+    mv("2026-02-10", -200, "Affitto", "Casa"), mv("2026-02-12", 100, "Vendita ETF", "Investimenti"), mv("2026-02-15", 10, "Dividendo ETF", "Investimenti"), mv("2026-03-05", -60, "Bar", "Ristoranti e bar")] })));
+  C.impostaInvestito(m, 800000); const a = C.analisi(m);
+  assert.deepEqual([a.liquido, a.investito, a.patrimonio, a.proventi], [155000, 820000, 975000, 1000]);
+  assert.deepEqual([a.fino, a.n, a.ent, a.usc, a.risparmio, a.tasso, a.mediaUsc, a.positivi], [2, 2, 100000, -20000, 80000, 0.8, -10000, 1]);
+  assert.equal(C.categorie(m, "usc", a.fino).find((c) => c.nome === "Ristoranti e bar").tot, 0); assert.equal(C.categorie(m, "usc").find((c) => c.nome === "Ristoranti e bar").tot, -6000);
+  const t = C.inTesto(m); assert.equal(JSON.parse(t).investito_iniziale, 8000); assert.equal(C.inTesto(C.daTesto(t, 2026)), t);
+});
+
 test("categorie: simili, regole per i prossimi, annulla, scelte tenute nella rilettura", () => {
   const m = C.vuoto(2026); C.metti(m, pdf("c.pdf"), C.interpreta(Q1([mv("2026-03-10", -5, "Supermercato", "Altro", { sicura: false }), mv("2026-03-11", 5, "Rimborso", "Categoria che non esiste")])));
   assert.equal(C.riepilogo(m).incerti, 2); const x = m.mov.find((k) => k.nome === "Supermercato");

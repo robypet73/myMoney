@@ -30,17 +30,17 @@
   const euroTesto = (c) => (c < 0 ? "−" : "") + (Math.abs(c) / 100).toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: "always" }) + " €";
 
   /* ===================== i dati di un anno ===================== */
-  // m = { anno, nome: nome del conto, cifre, si0/sf0/al0: saldi e data scritti nel file, aggiornato, modello, regole: {nome: categoria}, altro: {campi che non conosco, conservati},
+  // m = { anno, nome: nome del conto, cifre, si0/sf0/al0: saldi e data scritti nel file, inv0: quanto era già investito al 1° gennaio (lo scrivi tu; null se non l'hai detto), aggiornato, modello, regole: {nome: categoria}, altro: {campi che non conosco, conservati},
   //       altri: [{id: "alt1", nome, tipo: "deposito", pag, si, sf, altro}]  gli altri conti, con i loro saldi,
   //       conti: [{id: "conto"|"carta"|"alt1"…, nome}]  da dove viene un movimento (la carta c'è solo se ha righe),
   //       estratti: [{file, byte, modificato, letto, tipo: "estratto", dal, al, si, sf}                 un PDF del conto
   //                  {…, tipo: "carta", dal, al, importo, addebito: data sul conto o null, attesa}      un PDF della carta; attesa: il suo addebito non è ancora tra i movimenti del conto
   //                  {…, tipo: "altro"}],                                                               non è un estratto conto
   //       mov: [{id, conto: "conto"|"carta"|"alt1"…, data, valuta, acquisto, importo, nome, testo, cat, chi: "claude"|"gemini"|"tu"|"regola", inc, file, doppio, attesa, coppia: id della riga che la annulla, altro}] }
-  const vuoto = (anno) => ({ anno: +anno, nome: "", cifre: "", si0: null, sf0: null, al0: null, aggiornato: null, modello: null, regole: {}, altro: {}, altri: [], conti: [], estratti: [], mov: [] });
+  const vuoto = (anno) => ({ anno: +anno, nome: "", cifre: "", si0: null, sf0: null, al0: null, inv0: null, aggiornato: null, modello: null, regole: {}, altro: {}, altri: [], conti: [], estratti: [], mov: [] });
   const resto = (o, noti) => Object.fromEntries(Object.entries(o).filter(([k]) => !noti.includes(k)));
   const mesePrima = (d) => { const x = new Date(d.slice(0, 7) + "-01T12:00:00Z"); x.setUTCDate(0); const al = x.toISOString().slice(0, 10); return { dal: al.slice(0, 8) + "01", al }; };
-  const CAMPI = ["versione", "anno", "tipo", "conto", "ultime_cifre", "valuta", "creato_il", "aggiornato", "aggiornato_al", "modello", "saldo_iniziale", "movimenti", "saldo_finale", "estratti", "addebiti_carta", "in_attesa", "altri_conti", "totale", "altri_file", "regole"], CAMPI_CONTO = ["conto", "tipo", "saldo_iniziale", "movimenti", "saldo_finale", "variazione"];
+  const CAMPI = ["versione", "anno", "tipo", "conto", "ultime_cifre", "valuta", "creato_il", "aggiornato", "aggiornato_al", "modello", "saldo_iniziale", "movimenti", "saldo_finale", "estratti", "addebiti_carta", "in_attesa", "altri_conti", "totale", "investito_iniziale", "altri_file", "regole"], CAMPI_CONTO = ["conto", "tipo", "saldo_iniziale", "movimenti", "saldo_finale", "variazione"];
   const CAMPI_MOV = ["id", "data", "valuta", "data_acquisto", "importo", "nome", "descrizione", "categoria", "categoria_da", "da_controllare", "pagato_con", "file", "abbinato_a", "saldo_dopo"];
 
   function daTesto(testo, anno) {  // 2026.json → m; Err se il file non è utilizzabile (mai sovrascriverlo in silenzio)
@@ -51,7 +51,7 @@
     if (+j.anno !== +anno) throw rotto(`contiene i conti di un altro anno (${j.anno}).`);
     const m = vuoto(anno), n = (x) => (x == null || !Number.isFinite(+x) ? null : cent(x)), d = (x) => (dataOk(x) ? x : null);
     const base = (e, file) => ({ file: String(file), byte: e.byte || 0, modificato: e.modificato || 0, letto: e.letto_il || null });
-    m.nome = pulito(j.conto, 60); m.cifre = pulito(j.ultime_cifre, 8); m.si0 = n(j.saldo_iniziale); m.sf0 = n(j.saldo_finale); m.al0 = d(j.aggiornato_al); m.aggiornato = j.aggiornato || null; m.modello = j.modello || null;
+    m.nome = pulito(j.conto, 60); m.cifre = pulito(j.ultime_cifre, 8); m.si0 = n(j.saldo_iniziale); m.sf0 = n(j.saldo_finale); m.al0 = d(j.aggiornato_al); m.inv0 = n(j.investito_iniziale); m.aggiornato = j.aggiornato || null; m.modello = j.modello || null;
     m.altro = { ...(j.creato_il ? { creato_il: j.creato_il } : {}), ...resto(j, CAMPI) };
     m.estratti = [
       ...j.estratti.map((e) => ({ ...base(e, e.file), tipo: "estratto", dal: d(e.dal), al: d(e.al), si: n(e.saldo_iniziale), sf: n(e.saldo_finale) })),
@@ -90,6 +90,7 @@
       ["saldo_iniziale", j(e(q.si))], ["movimenti", lista(dentro)], ["saldo_finale", j(e(q.sf))],
       ["estratti", lista(con.map((x) => ({ file: x.file, dal: x.dal, al: x.al, saldo_iniziale: e(x.si), movimenti: righe(x.file), saldo_finale: e(x.sf), ...(manca(m, x) ? { differenza: e(manca(m, x)) } : {}), ...base(x) })))],
       ["addebiti_carta", lista(carte.map((x) => ({ data_addebito: x.addebito, importo: e(x.importo), estratto_carta: x.file, righe: righe(x.file), dal: x.dal, al: x.al, ...(x.attesa ? { in_attesa: true } : {}), ...(manca(m, x) ? { differenza: e(manca(m, x)) } : {}), ...base(x) })))],
+      ...(m.inv0 == null ? [] : [["investito_iniziale", j(e(m.inv0))]]),
       ...(m.altri.length ? [["altri_conti", "[\n" + m.altri.map(altroConto).join(",\n") + "\n  ]"], ["totale", j({ saldo_iniziale: e(r.si), saldo_finale: e(r.sf) })]] : []),
       ...(sospesi.length ? [["in_attesa", lista(sospesi)]] : []), ...(altri.length ? [["altri_file", lista(altri.map((x) => ({ file: x.file, ...base(x) })))]] : []),
       ["regole", Object.keys(m.regole).length ? "{\n" + Object.entries(m.regole).map(([k, c]) => "    " + j(k) + ": " + j(c)).join(",\n") + "\n  }" : "{}"],
@@ -339,10 +340,21 @@ ${differenza ? `\nAttenzione: in una lettura precedente di questo stesso documen
     return Array.from({ length: 12 }, (_, k) => { const pre = `${m.anno}-${String(k + 1).padStart(2, "0")}`; return m.estratti.some((e) => e.tipo === "estratto" && e.dal && e.al && e.dal.slice(0, 7) <= pre && e.al.slice(0, 7) >= pre) || movimenti(m).some((x) => !altroDi(m, x) && x.data.startsWith(pre)); });
   }
   function perMese(m) { const l = mesiLetti(m), mm = movimenti(m); return l.map((si, k) => (si ? totali(m, mm.filter((x) => +x.data.slice(5, 7) === k + 1)) : null)); }
-  function categorie(m, t) {  // → [{nome, n, mesi: [12], tot, media, ultimo}] in ordine di importo; media sui mesi letti, ultimo = ultimo mese letto
-    const l = mesiLetti(m), quanti = l.filter(Boolean).length || 1, ult = l.lastIndexOf(true), mm = movimenti(m);
+  function categorie(m, t, fino = 12) {  // fino: solo i mesi da gennaio a quello (1-12) → [{nome, n, mesi: [12], tot, media, ultimo}] in ordine di importo; media sui mesi letti, ultimo = ultimo mese letto
+    const l = mesiLetti(m).map((x, k) => x && k < fino), quanti = l.filter(Boolean).length || 1, ult = l.lastIndexOf(true), mm = movimenti(m).filter((x) => +x.data.slice(5, 7) <= fino);
     return catDi(m, t).map((nome) => { const suoi = mm.filter((x) => x.cat === nome), mesi = l.map((_, k) => somma(suoi.filter((x) => +x.data.slice(5, 7) === k + 1), (x) => x.importo)), tot = somma(mesi); return { nome, n: suoi.length, mesi, tot, media: tot / quanti, ultimo: ult < 0 ? 0 : mesi[ult] }; }).sort((a, b) => Math.abs(b.tot) - Math.abs(a.tot));
   }
+  const provento = (x) => x.importo > 0 && /dividend|cedol|provent/i.test(x.nome + " " + x.testo);  // rende, ma non cambia quanto hai investito
+  /* analisi dell'anno. patrimonio = saldi dei conti (la carta è già dentro il conto) + investito; investito = inv0 + acquisti − vendite, dalla categoria Investimenti, senza dividendi.
+     Gli indicatori vanno da gennaio all'ultimo mese completo (fino, 1-12; 0 se non ce n'è): il mese in corso non ha ancora tutte le spese */
+  function analisi(m) {
+    const r = riepilogo(m), titoli = movimenti(m).filter((x) => x.cat === "Investimenti"), k = titoli.filter((x) => !provento(x)), acquisti = -somma(k.filter((x) => x.importo < 0), (x) => x.importo), vendite = somma(k.filter((x) => x.importo > 0), (x) => x.importo);
+    const investito = (m.inv0 || 0) + acquisti - vendite, mesi = perMese(m), fine = r.al ? (giornoDopo(r.al).slice(5, 7) === r.al.slice(5, 7) ? +r.al.slice(5, 7) - 1 : +r.al.slice(5, 7)) : 0;
+    const pieni = mesi.slice(0, fine).filter(Boolean), n = pieni.length, ent = somma(pieni, (x) => x.ent), usc = somma(pieni, (x) => x.usc);
+    return { conti: r.conti, al: r.al, haSaldi: r.haSaldi, liquido: r.sf, investito, inv0: m.inv0, acquisti, vendite, proventi: somma(titoli.filter(provento), (x) => x.importo), patrimonio: r.sf + investito,
+      mesi, fino: fine, n, ent, usc, risparmio: ent + usc, tasso: ent > 0 ? (ent + usc) / ent : null, mediaEnt: n ? ent / n : 0, mediaUsc: n ? usc / n : 0, positivi: pieni.filter((x) => x.ent + x.usc > 0).length };
+  }
+  function impostaInvestito(m, c) { if (c != null && (!Number.isInteger(c) || c < 0)) throw Err("Scrivi un importo valido."); m.inv0 = c; m.aggiornato = new Date().toISOString(); }  // centesimi, o null per toglierlo
   function saldoGiorni(m) {  // saldo a fine giornata, dal 1° gennaio all'ultimo giorno letto: [{d, v}]
     const r = riepilogo(m); if (!r.haSaldi || !r.al) return [];
     const giorni = {}; movimenti(m).forEach((x) => { const d = x.data > r.al ? r.al : x.data; giorni[d] = (giorni[d] || 0) + x.importo; });
@@ -357,6 +369,6 @@ ${differenza ? `\nAttenzione: in una lettura precedente di questo stesso documen
     return [...pdf.map((p) => riga(m.estratti.find((e) => e.file === p.nome), p)), ...m.estratti.filter((e) => !nomi.has(e.file)).map((e) => riga(e, null))].sort((a, b) => a.file.localeCompare(b.file, "it", { numeric: true }));
   }
 
-  radice.CONTI = { MODELLO, CAT, TUTTE, Err, vuoto, daTesto, inTesto, richiesta, richiestaProva, interpreta, testoRisposta, erroreGemini, leggiPdf, provaChiave, metti, togli, aggiungiMovimento, togliMovimento, tipoCat, catDi, simili, impostaCategoria, manca, movimenti, riepilogo, problemi, mesiLetti, perMese, categorie, saldoGiorni, statoEstratti, euroTesto };
+  radice.CONTI = { MODELLO, CAT, TUTTE, Err, vuoto, daTesto, inTesto, richiesta, richiestaProva, interpreta, testoRisposta, erroreGemini, leggiPdf, provaChiave, metti, togli, aggiungiMovimento, togliMovimento, tipoCat, catDi, simili, impostaCategoria, manca, movimenti, riepilogo, problemi, mesiLetti, perMese, categorie, analisi, impostaInvestito, saldoGiorni, statoEstratti, euroTesto };
   if (typeof module !== "undefined" && module.exports) module.exports = radice.CONTI;
 })(typeof window !== "undefined" ? window : globalThis);
