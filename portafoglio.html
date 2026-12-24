@@ -373,7 +373,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
 
   /* composizione: una scheda per ripartizione */
   .compo .sotto { flex-basis: 100%; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; min-width: 0; font-size: 14px; }
-  .compo .sotto .nome { color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; display: flex; align-items: center; }
+  .compo .sotto .nome { color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; display: flex; align-items: center; padding-block: 1px; }
+  .compo .sotto .tronca { min-width: 0; overflow: hidden; text-overflow: ellipsis; }  /* se manca spazio si accorcia il nome, mai il pulsante «i» */
   .compo .sotto .nota { color: var(--muted); font-size: 13px; white-space: nowrap; flex: none; }
   .scheda { display: flex; flex-direction: column; min-height: 0; }
   .scheda > h3 { display: none; }
@@ -435,7 +436,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
   .compo-torta { grid-area: t; display: grid; place-items: center; min-height: 0; border-top: 1px solid var(--line); padding-top: 10px;
     & .torta-g { height: 100%; max-height: 260px; max-width: 100%; }
   }
-  .t-tel, #frper-mini .breve { display: none; }
+  .t-tel, .t-b, #frper-mini .breve { display: none; }
 
   /* tabella compatta dei titoli */
   .titoli { container-type: inline-size; display: flex; flex-direction: column; gap: 4px; min-height: 0; }
@@ -566,6 +567,23 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
   @media (width < 700px) {
     .ovl { padding: max(12px, env(safe-area-inset-top)) 0 0; }
     .ovl .box { border-radius: 16px 16px 0 0; margin: auto 0 0; padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+  }
+
+  /* campi delle finestre Crea, Modifica, Salva e Cartella: un solo aspetto per testo, ricerca, numeri, date e scelte */
+  :is(#nuovo, #modtit, #salva, #cart) :is(input:not([type="checkbox"], [type="range"]), select, textarea) {
+    min-height: 38px; padding: 6px 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; color: var(--fg); font: 400 14px/1.35 var(--text); font-variant-numeric: tabular-nums; width: 100%; min-width: 0;
+    &::placeholder { color: var(--muted); opacity: 1; }
+    &:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+    &.bad { border-color: var(--bad); }
+    @media (pointer: coarse), (width < 700px) { min-height: 44px; font-size: 16px; }  /* 16px: il telefono non ingrandisce la pagina quando si scrive */
+  }
+  .mt-r { grid-template-columns: minmax(142px, 1.3fr) minmax(110px, 1fr) minmax(76px, 1fr) minmax(88px, 1fr) auto auto; }
+  /* telefono: ogni movimento su due colonne (data e tipo, quote e prezzo), così la data si legge intera */
+  @media (width < 700px) {
+    .mt-r { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .mt-r + .mt-r { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 2px; }
+    .mt-h { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+    .mt-h .mt-p { grid-area: 2 / 1 / auto / -1; }
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -738,7 +756,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
     #frper-mini button::after { content: ""; position: absolute; inset: -10px 0; }  /* 20 + 2 × 10 = 40px di area di tocco */
     #front-mini { cursor: pointer; }
     #s-front .fr-dist { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    @media (max-height: 800px) { #s-front .fr-dist { display: none; } }
+    @media (max-height: 800px) { #s-front .fr-dist { display: none; }
+      .cont > .andh { min-height: 172px; } .cont[data-vista="panoramica"] > .front { min-height: 160px; } }  /* 360 × 780: anche l'asse della frontiera sta nello schermo */
     /* composizione: la lista sopra, la torta della scheda sotto, con gli stessi colori */
     #s-compo { grid-template-areas: "h f" "s s" "c c" "t t"; grid-template-rows: auto auto minmax(0, 1fr) auto; }
     #s-compo .compo-torta { height: clamp(118px, 26dvh, 210px); }
@@ -793,11 +812,18 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
   @media screen and (width < 700px) {
     #s-testata .r .k-l { display: none; }
     #s-testata .r .k-b { display: inline; }
+    /* storico: titoli brevi e anni su cinque colonne, così i tre grafici si dividono lo spazio e si vedono interi */
+    .t-l { display: none; } .t-b { display: inline; }
+    .storico .g3 { grid-template-rows: repeat(3, minmax(104px, 1fr)); }
+    .storico .years { grid-template-columns: repeat(5, minmax(0, 1fr)); } .storico .years > div { line-height: 1.2; }
     /* Operazioni e Titoli: le schede delle righe scorrono con la vista, solo in verticale (unica eccezione al «tutto in uno schermo») */
     .cont:is([data-vista="posizioni"], [data-vista="titoli"]) {
       & > :is(.comp, .titoli) { flex: none; overflow: visible; }
       & :is(.comp .scroll, .tit-scroll) { flex: none; overflow: clip; }
     }
+    /* il totale fisso arriva al bordo dell'area che scorre: il margine in fondo è suo, non della vista */
+    .cont[data-vista="titoli"] { padding-bottom: 0; }
+    .cont[data-vista="titoli"] .tit-scroll tfoot { padding-bottom: 10px; }
   }
   @media screen and (width < 1100px) and (width >= 700px) {
     .kpi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -1126,9 +1152,9 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
       <div class="seg per-sel" role="group" aria-label="Periodo dei grafici"></div>
     </div>
     <div class="g3">
-      <div class="panel g-pf"><div class="fhead"><h3>Valore di <span id="pf-imp">40.000 €</span> investiti a inizio periodo<button type="button" class="info" data-i="g_valore" aria-label="Spiegazione">i</button></h3><span class="num" id="pfret"></span></div><div class="chart riempi" id="pf"></div></div>
-      <div class="panel g-dd"><div class="fhead"><h3>Perdita rispetto al massimo precedente<button type="button" class="info" data-i="g_dd" aria-label="Spiegazione">i</button></h3><span class="num" id="pfdd"></span></div><div class="chart riempi" id="dd"></div></div>
-      <div class="panel g-gm"><div class="fhead"><h3>Guadagno rispetto al minimo precedente<button type="button" class="info" data-i="g_gm" aria-label="Spiegazione">i</button></h3><span class="num" id="pfgm"></span></div><div class="chart riempi" id="gm"></div></div>
+      <div class="panel g-pf"><div class="fhead"><h3>Valore di <span id="pf-imp">40.000 €</span><span class="t-l"> investiti a inizio periodo</span><button type="button" class="info" data-i="g_valore" aria-label="Spiegazione">i</button></h3><span class="num" id="pfret"></span></div><div class="chart riempi" id="pf"></div></div>
+      <div class="panel g-dd"><div class="fhead"><h3><span class="t-l">Perdita rispetto al massimo precedente</span><span class="t-b">Perdita dal massimo</span><button type="button" class="info" data-i="g_dd" aria-label="Spiegazione">i</button></h3><span class="num" id="pfdd"></span></div><div class="chart riempi" id="dd"></div></div>
+      <div class="panel g-gm"><div class="fhead"><h3><span class="t-l">Guadagno rispetto al minimo precedente</span><span class="t-b">Guadagno dal minimo</span><button type="button" class="info" data-i="g_gm" aria-label="Spiegazione">i</button></h3><span class="num" id="pfgm"></span></div><div class="chart riempi" id="gm"></div></div>
     </div>
     <div class="years" id="anni"></div>
     <p class="muted nota-r" style="max-width:80ch">Ricostruzione con i pesi attuali tenuti costanti (portafoglio ribilanciato ogni giorno) sui prezzi giornalieri; non è un risultato realmente ottenuto.</p>
@@ -1158,7 +1184,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
       <div class="scheda" role="group" aria-roledescription="scheda" data-nome="Settori" data-i="c_settori"><h3>Settori</h3><ul class="righe" id="p-settori"></ul></div>
       <div class="scheda" role="group" aria-roledescription="scheda" data-nome="Valute stimate" data-i="c_valute"><h3>Valute stimate</h3><ul class="righe" id="e-valute"></ul></div>
       <div class="scheda" role="group" aria-roledescription="scheda" data-nome="Primi titoli azionari" data-i="c_titoli"><h3>Primi titoli azionari</h3><ul class="righe" id="e-titoli"></ul></div>
-      <div class="scheda" role="group" aria-roledescription="scheda" data-nome="Obbligazioni per paese dell'emittente" data-i="c_obbl"><h3>Obbligazioni per paese dell'emittente</h3><ul class="righe" id="e-obbl"></ul></div>
+      <div class="scheda" role="group" aria-roledescription="scheda" data-nome="Obbligazioni per paese" data-i="c_obbl"><h3>Obbligazioni per paese dell'emittente</h3><ul class="righe" id="e-obbl"></ul></div>
       <div class="scheda" role="group" aria-roledescription="scheda" data-nome="Peso dei titoli" data-i="t_peso"><h3>Peso dei titoli</h3><ul class="righe" id="e-pesi"></ul></div>
     </div>
     <div class="puntini" aria-label="Schede della composizione"></div>
@@ -1173,7 +1199,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
       <div class="panel"><div class="chart riempi" id="front-home" aria-label="Frontiera efficiente (si lavora con «Ribilanciamento…»)"></div></div>
       <div class="lato">
         <p class="fr-dist num"></p>
-        <div class="panel"><div class="chart" id="front-home" aria-label="Frontiera efficiente (si lavora con «Ribilanciamento…»)"></div><div class="leg" id="fleg-home" style="margin-top:8px"></div></div>
+        <div class="panel"><div class="leg" id="fleg-home" style="margin-top:8px"></div></div>
         <p class="muted nota-lunga" style="max-width:80ch">Ogni punto della curva è il portafoglio con il rendimento più alto per quel livello di rischio, usando solo i <span id="nfondi"></span> fondi del portafoglio e rispettando i vincoli (si cambiano in «Ribilanciamento…»). Rendimento e rischio sono quelli storici (<span id="per1"></span>); la curva cambia se cambi i vincoli, mentre il tuo portafoglio si sposta quando cambi le quote.</p>
         <div class="azioni" style="margin-top:14px"><button class="btn small" id="apririb" type="button" title="Scegli il punto sulla frontiera, i dati e le spunte; poi crea il portafoglio con acquisti e vendite già impostati">Ribilanciamento…</button></div>
       </div>
@@ -1299,10 +1325,10 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
   <div class="nv-top"><label>Nome<input id="nv-n" type="text" maxlength="30" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="per esempio mioPortafoglio"><small>solo lettere e cifre, niente spazi né simboli</small></label><label>Versione<input id="nv-v" type="number" min="1" max="999" step="1" value="1" inputmode="numeric"></label></div>
   <label class="nv-d" style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)">Descrizione (facoltativa)<input id="nv-d" type="text" maxlength="300" autocomplete="off" placeholder="una breve frase"></label>
   <div id="nv-tab"></div>
-  <form id="nv-add" class="nv-add" novalidate><label style="flex:1 1 220px">Aggiungi un titolo (ISIN)<input id="nv-isin" type="text" maxlength="12" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="per esempio IE00B4L5Y983"></label><button class="btn sec small" type="submit">Aggiungi</button><button class="btn sec small" type="button" id="nv-fin" title="Cerca tra gli ETF a zero commissioni di acquisto su Fineco">Lista Fineco gratuiti…</button></form>
+  <form id="nv-add" class="nv-add" novalidate><label style="flex:1 1 220px">Aggiungi un titolo (ISIN)<input id="nv-isin" type="text" maxlength="12" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="es. IE00B4L5Y983"></label><button class="btn sec small" type="submit">Aggiungi</button><button class="btn sec small" type="button" id="nv-fin" title="Cerca tra gli ETF a zero commissioni di acquisto su Fineco">Lista Fineco gratuiti…</button></form>
   <div class="muted" id="nv-hint" style="font-size:12px;min-height:16px"></div>
   <label class="muted" style="display:flex;gap:8px;align-items:flex-start;font-size:12px;cursor:pointer"><input type="checkbox" id="nv-solofin" style="margin-top:2px"><span>Solo ETF a zero commissioni su Fineco (togli la spunta per aggiungere un ISIN che non è nella lista)</span></label>
-  <div class="mp" id="nv-pick" hidden><div class="mp-f"><input id="np-q" type="search" placeholder="Cerca per nome o ISIN (per esempio «gold», «aggregate», «world value»)" autocomplete="off" aria-label="Cerca un ETF"><select id="np-t" aria-label="Tipo"><option value="">Tutti i tipi</option><option>Azioni</option><option>Obbligazioni</option><option>Materie prime</option><option>Monetario</option><option>Altro</option></select><select id="np-e" aria-label="Emittente"><option value="">Tutti gli emittenti</option></select></div><div class="muted" style="font-size:12px" id="np-info"></div><div id="np-l"></div></div>
+  <div class="mp" id="nv-pick" hidden><div class="mp-f"><input id="np-q" type="search" placeholder="Cerca per nome o ISIN" autocomplete="off" aria-label="Cerca un ETF"><select id="np-t" aria-label="Tipo"><option value="">Tutti i tipi</option><option>Azioni</option><option>Obbligazioni</option><option>Materie prime</option><option>Monetario</option><option>Altro</option></select><select id="np-e" aria-label="Emittente"><option value="">Tutti gli emittenti</option></select></div><div class="muted" style="font-size:12px" id="np-info"></div><div id="np-l"></div></div>
   <p class="muted" id="nv-riep"></p>
   <div class="lerr" id="nv-err" role="alert"></div>
   <div class="scar-foot" style="gap:8px;flex-wrap:wrap"><button class="btn sec" id="nv-ann" type="button">Annulla</button><button class="btn nuovo" id="nv-salva" type="button">Salva e apri</button></div>
@@ -1314,9 +1340,9 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 0;
   <label style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);max-width:260px">Valore dell'investimento (€)<button type="button" class="info" data-i="m_valore" aria-label="Spiegazione">i</button><input type="number" id="mt-val" min="100" step="100" inputmode="decimal"></label>
   <div id="mt-tab" class="mt-list"></div>
   <p class="muted" id="mt-prop" hidden style="font-size:12px;margin:0"></p>
-  <form id="mt-add" novalidate style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap"><label style="flex:1 1 200px;display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)">Aggiungi un titolo (ISIN)<input id="mt-isin" type="text" maxlength="12" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="per esempio IE00B1FZS798"></label><button class="btn sec small" type="submit">Aggiungi</button><button class="btn sec small" type="button" id="mt-fin" title="Cerca tra gli ETF a zero commissioni di acquisto su Fineco">Lista Fineco gratuiti…</button></form>
+  <form id="mt-add" novalidate style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap"><label style="flex:1 1 200px;display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)">Aggiungi un titolo (ISIN)<input id="mt-isin" type="text" maxlength="12" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="es. IE00B1FZS798"></label><button class="btn sec small" type="submit">Aggiungi</button><button class="btn sec small" type="button" id="mt-fin" title="Cerca tra gli ETF a zero commissioni di acquisto su Fineco">Lista Fineco gratuiti…</button></form>
   <label class="muted" style="display:flex;gap:8px;align-items:flex-start;font-size:12px;cursor:pointer"><input type="checkbox" id="mt-solofin" style="margin-top:2px"><span>Solo ETF a zero commissioni su Fineco (togli la spunta per aggiungere un ISIN che non è nella lista)</span></label>
-  <div class="mp" id="mt-pick" hidden><div class="mp-f"><input id="mp-q" type="search" placeholder="Cerca per nome o ISIN (per esempio «gold», «aggregate», «world value»)" autocomplete="off" aria-label="Cerca un ETF"><select id="mp-t" aria-label="Tipo"><option value="">Tutti i tipi</option><option>Azioni</option><option>Obbligazioni</option><option>Materie prime</option><option>Monetario</option><option>Altro</option></select><select id="mp-e" aria-label="Emittente"><option value="">Tutti gli emittenti</option></select></div><div class="muted" style="font-size:12px" id="mp-info"></div><div id="mp-l"></div></div>
+  <div class="mp" id="mt-pick" hidden><div class="mp-f"><input id="mp-q" type="search" placeholder="Cerca per nome o ISIN" autocomplete="off" aria-label="Cerca un ETF"><select id="mp-t" aria-label="Tipo"><option value="">Tutti i tipi</option><option>Azioni</option><option>Obbligazioni</option><option>Materie prime</option><option>Monetario</option><option>Altro</option></select><select id="mp-e" aria-label="Emittente"><option value="">Tutti gli emittenti</option></select></div><div class="muted" style="font-size:12px" id="mp-info"></div><div id="mp-l"></div></div>
   <p class="muted" id="mt-somma"></p>
   <div class="lerr" id="mt-err" role="alert"></div>
   <div class="scar-foot" style="gap:8px;flex-wrap:wrap"><button class="btn sec" id="mt-ann" type="button">Annulla</button><button class="btn sec" id="mt-ok" type="button" title="Apre una bozza dove ribilanci i pesi con la frontiera efficiente, poi salvi">Ribilancia…</button><button class="btn" id="mt-salva" type="button" title="Salva come nuova versione (o come nuovo portafoglio se cambi il nome) e lo apre">Salva</button></div>
@@ -1722,7 +1748,7 @@ function disegnaQualita(w) {  // valore gestito, storico, replica, spread ed emi
     return { f, peso, aum, anni, sto, etc, sint, rep, spr, sp }; }).filter((r) => r.peso > 0.0005).sort((a, b) => b.peso - a.peso);
   const quota = (fn) => sum(righe.filter(fn).map((r) => r.peso)) * 100;
   $("#qual-sum").innerHTML = [["Peso su fondi sotto 100 mln €", quota((r) => r.f.aum != null && r.f.aum < 100)], ["Peso su fondi con meno di 3 anni di storia", quota((r) => r.anni != null && r.anni < 3)], ["Peso su ETC o fondi sintetici", quota((r) => r.etc || r.sint)]].map(([n, v]) => `<span>${n}: <b class="${v > 0.5 ? "down" : ""}">${nf(v, 0)}%</b></span>`).join("");
-  el.innerHTML = `<thead><tr><th>Fondo</th><th>Peso</th><th>Valore gestito${inf("q_aum")}</th><th>Storico${inf("q_storico")}</th><th>Replica${inf("q_replica")}</th><th>Spread${inf("q_spread")}</th><th class="l">Emittente${inf("q_emittente")}</th></tr></thead><tbody>` + righe.map((r) => `<tr><td>${esc(r.f.s)}<div class="fsub">${esc(r.f.name.slice(0, 46))}</div></td><td class="num">${pct(r.peso)}</td><td class="num">${dot(r.aum, r.aum === "r" ? "Sotto 100 mln €: rischio chiusura" : r.aum === "g" ? "Tra 100 e 500 mln €" : "Oltre 500 mln €")}${fmtAum(r.f.aum)}</td><td class="num">${dot(r.sto, r.sto === "r" ? "Meno di 3 anni di storia" : r.sto === "g" ? "Tra 3 e 5 anni di storia" : "Almeno 5 anni di storia")}${r.f.lancio ? dataIt(r.f.lancio) + " · " + nf(r.anni, 1) + " anni" : "n.d."}</td><td>${dot(r.rep, r.etc ? "ETC: titolo di debito, non UCITS" : r.sint ? "Replica sintetica (swap)" : "Replica fisica")}${esc(r.f.repl || "n.d.")}${r.etc ? " · ETC" : ""}</td><td class="num">${dot(r.sp, "")}${r.spr == null ? "n.d." : nf(r.spr, 2) + "%"}</td><td class="l">${esc(r.f.emittente || "n.d.")}<div class="fsub">${esc(r.f.dom || "")}${r.f.valuta ? " · " + esc(r.f.valuta) : ""}</div></td></tr>`).join("") + "</tbody>";
+  el.innerHTML = `<thead><tr><th>Fondo</th><th>Peso</th><th>Valore gestito${inf("q_aum")}</th><th>Storico${inf("q_storico")}</th><th>Replica${inf("q_replica")}</th><th>Spread${inf("q_spread")}</th><th class="l">Emittente${inf("q_emittente")}</th></tr></thead><tbody>` + righe.map((r) => `<tr><td>${esc(r.f.s)}<div class="fsub">${esc(r.f.name.slice(0, 46))}</div></td><td class="num">${pct(r.peso)}</td><td class="num">${dot(r.aum, r.aum === "r" ? "Sotto 100 mln €: rischio chiusura" : r.aum === "g" ? "Tra 100 e 500 mln €" : "Oltre 500 mln €")}${fmtAum(r.f.aum)}</td><td class="num">${dot(r.sto, r.sto === "r" ? "Meno di 3 anni di storia" : r.sto === "g" ? "Tra 3 e 5 anni di storia" : "Almeno 5 anni di storia")}${r.f.lancio ? dataIt(r.f.lancio) + " · " + nf(r.anni, 1) + " anni" : "n.d."}</td><td>${dot(r.rep, r.etc ? "ETC: titolo di debito, non UCITS" : r.sint ? "Replica sintetica (swap)" : "Replica fisica")}${esc(r.f.repl || "n.d.")}${r.etc ? " · ETC" : ""}</td><td class="num">${dot(r.sp, "")}${r.spr == null ? "n.d." : nf(r.spr, 2) + "%"}</td><td class="l">${esc(r.f.emittente || "n.d.")}<div class="fsub">${esc(nomePaese(r.f.dom))}${r.f.valuta ? " · " + esc(r.f.valuta) : ""}</div></td></tr>`).join("") + "</tbody>";
   const senza = righe.filter((r) => r.spr == null).length;
   $("#qual-nota").textContent = "Lo spread è quello di gettex all'ultimo aggiornamento" + (senza ? ` (non disponibile per ${senza} fondi: usa «Aggiorna i valori»)` : "") + ". Il rating dell'emittente non è nei dati dell'app: conta per gli ETC e i fondi sintetici, molto meno per gli ETF fisici UCITS.";
 }
@@ -1958,7 +1984,7 @@ function lineChartBase(box, t, y, o = {}) {
   const X = (i) => L + (i / (y.length - 1)) * (W - L - R), Y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B), step = Math.max(1, Math.floor(y.length / 320)); const pts = [];
   for (let i = 0; i < y.length; i += step) pts.push(i); if (pts[pts.length - 1] !== y.length - 1) pts.push(y.length - 1);
   const mk = (a) => pts.map((i, k) => (k ? "L" : "M") + X(i).toFixed(1) + " " + Y(a[i]).toFixed(1)).join(" "), path = mk(y), yr = Y(ref), area = path + ` L${X(y.length - 1).toFixed(1)} ${yr.toFixed(1)} L${X(0).toFixed(1)} ${yr.toFixed(1)} Z`;
-  let g = ""; for (let k = 0; k <= 3; k++) { const v = lo + ((hi - lo) * k) / 3; g += `<line x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)"/><text x="${L - 6}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--muted)">${f(v)}</text>`; }
+  let g = ""; for (let k = 0; k <= 3; k++) { const v = lo + ((hi - lo) * k) / 3; g += `<line x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)"/><text x="${L - 6}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--muted)">${(o.fAsse || f)(v)}</text>`; }
   const indici = y.length === 2 || W < 320 ? [0, y.length - 1] : [0, Math.floor((y.length - 1) / 2), y.length - 1];
   const lab = indici.map((i) => `<text x="${X(i).toFixed(1)}" y="${H - 5}" font-size="11" fill="var(--muted)" text-anchor="${i === 0 ? "start" : i === y.length - 1 ? "end" : "middle"}">${dataIt(t[i])}</text>`).join("");
   const up = y[y.length - 1] >= ref, stroke = o.color || (up ? "var(--good)" : "var(--bad)"), sty = 'fill="none" stroke-width="1.8" stroke-linejoin="round"';
@@ -2081,6 +2107,19 @@ function disegnaTabella() {
     `</tbody><tfoot><tr><td>Totale</td><td></td><td></td><td class="num">${totV ? "100%" : "—"}</td><td class="num">${ACQ ? eur(INV) : "—"}${hasDI ? `<div class="fsub" style="color:var(${netDI < 0 ? "--bad" : "--good"})">da investire ${sgnE(netDI)}</div>` : ""}</td><td class="num">${eur(totV)}${piano && totV > 0 ? '<div class="fsub">piano</div>' : ""}</td><td class="num ${cls(totPl)}">${!piano ? sgnE(totPl) + (totC > 0 ? `<div class="fsub ${cls(totPl)}">${sgn(totPl / totC, 2)} sugli acquisti</div>` : "") : "—"}</td></tr></tfoot>`;
 }
 
+/* ---------- etichette dei grafici: posto libero ---------- */
+const misuraTesto = (() => { const c = document.createElement("canvas").getContext("2d"); return (s, px = 12, peso = 400) => { c.font = `${peso} ${px}px Inter, system-ui, sans-serif`; return c.measureText(s).width; }; })();
+/* riquadri come [x0, y0, x1, y1]: il primo candidato dentro l'area che non tocca nulla; se non ce n'è, quello che copre meno */
+function postoLibero(candidati, ostacoli, area) {
+  const comune = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+  let r = null, min = Infinity;
+  for (const c of candidati) {
+    const fuori = (c[2] - c[0]) * (c[3] - c[1]) - comune(c, area), costo = fuori * 4 + ostacoli.reduce((s, o) => s + comune(c, o), 0);
+    if (costo < min) { r = c; min = costo; } if (costo < 0.01) break;
+  }
+  return { r, coperto: min < 0.01 ? 0 : min };
+}
+
 /* ---------- frontiera: disegno e dettaglio ---------- */
 let SEL = "tuo";
 function disegnaFrontiera(dalCursore) {
@@ -2100,12 +2139,30 @@ function disegnaFrontiera(dalCursore) {
   const P = FRONT.pts, tuo = metricheFrontiera(WCUR), ob = VAL > 0 ? metricheFrontiera(pesiOrig()) : tuo, sh = P[FRONT.sharpe], mv = P[0], fx = fissa(), fxp = fx.pts || [], ANA = analisiFrontiera();
   const rr0 = rendimentoPariRischio(P, tuo.vol), gS = valSoglia(VAL_SPEC.find((s) => s.k === "gap")), gap0 = rr0 === null ? null : Math.max(0, (rr0 - tuo.ret) * 100), gSt = valStato(gS, gap0), gCol = gSt === "v" ? "var(--good)" : gSt === "g" ? "var(--warn)" : "var(--bad)";  // distanza dalla frontiera: stessa misura e stesse soglie dell'Analisi
   const svgDi = (larg, alt) => {
-  const W = Math.max(280, Math.round(larg || 640)), H = alt > 100 ? Math.round(alt) : Math.round(Math.min(360, Math.max(250, W * 0.58))), L = 44, R = 14, T = 16, B = 36;
+  const W = Math.max(280, Math.round(larg || 640)), H = alt > 100 ? Math.round(alt) : Math.round(Math.min(360, Math.max(250, W * 0.58))), R = 14, T = 16, B = 36;
   const fxc = (fx.curva || []).slice().sort((a, b) => a.vol - b.vol), xs = P.map((p) => p.vol).concat([tuo.vol, ob.vol], fxc.map((p) => p.vol)), ys = P.map((p) => p.ret).concat([tuo.ret, ob.ret], fxc.map((p) => p.ret));
-  const x0 = Math.min(...xs) - 0.004, x1 = Math.max(...xs) + 0.004, y0 = Math.min(...ys) - 0.006, y1 = Math.max(...ys) + 0.006, X = (v) => L + ((v - x0) / (x1 - x0)) * (W - L - R), Y = (v) => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B);
+  const x0 = Math.min(...xs) - 0.004, x1 = Math.max(...xs) + 0.004, y0 = Math.min(...ys) - 0.006, y1 = Math.max(...ys) + 0.006,
+    L = 26 + Math.ceil(Math.max(misuraTesto(Math.ceil(y0 * 100) + "%"), misuraTesto(Math.floor(y1 * 100) + "%"))), X = (v) => L + ((v - x0) / (x1 - x0)) * (W - L - R), Y = (v) => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B);
   let g = ""; for (let v = Math.ceil(x0 * 100); v <= Math.floor(x1 * 100); v++) g += `<line x1="${X(v / 100)}" x2="${X(v / 100)}" y1="${T}" y2="${H - B}" stroke="var(--line)"/><text x="${X(v / 100)}" y="${H - B + 15}" font-size="11" fill="var(--muted)" text-anchor="middle">${v}%</text>`;
   for (let v = Math.ceil(y0 * 100); v <= Math.floor(y1 * 100); v++) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v / 100)}" y2="${Y(v / 100)}" stroke="var(--line)"/><text x="${L - 6}" y="${Y(v / 100) + 4}" font-size="11" fill="var(--muted)" text-anchor="end">${v}%</text>`;
   const line = P.map((p, i) => (i ? "L" : "M") + X(p.vol).toFixed(1) + " " + Y(p.ret).toFixed(1)).join(" "), rombo = (v, r, c, k, tt) => { const x = X(v), y = Y(r); return `<path class="pt" tabindex="0" data-k="${k}" d="M${x} ${y - 9} L${x + 9} ${y} L${x} ${y + 9} L${x - 9} ${y} Z" fill="${c}" stroke="var(--bg)" stroke-width="1.5"><title>${tt}</title></path>`; };
+  /* «Corrente», «Piano» e la distanza: attorno al loro segno, nel primo posto che non copre curva, segni, altre etichette o numeri degli assi */
+  const etichette = () => {
+    const q = (v, r, d) => [X(v) - d, Y(r) - d, X(v) + d, Y(r) + d], occ = P.concat(fxc).map((p) => q(p.vol, p.ret, 3)), area = [L + 1, T - 12, W - 1, H - B - 1];
+    occ.push(q(sh.vol, sh.ret, 6), q(ob.vol, ob.ret, 9), ...(VAL > 0 ? [q(tuo.vol, tuo.ret, 9)] : []), ...fxp.map((p) => [X(p.vol) - 12, Y(p.ret) - 26, X(p.vol) + 12, Y(p.ret) + 8]));
+    const linea = gap0 !== null && Y(tuo.ret) - Y(rr0) > 22; if (linea) occ.push([X(tuo.vol) - 2, Y(rr0) - 4, X(tuo.vol) + 2, Y(tuo.ret)]);
+    const testo = (s, colore, punti) => { const w = misuraTesto(s, 12, 600) + 2, c = punti.map(([x, y, lato]) => { const a = lato > 0 ? x : lato < 0 ? x - w : x - w / 2; return [a, y - 7, a + w, y + 7]; }), { r } = postoLibero(c, occ, area); occ.push(r);
+      return `<text x="${(r[0] + 1).toFixed(1)}" y="${(r[3] - 3).toFixed(1)}" font-size="12" font-weight="600" fill="${colore}" stroke="var(--bg)" stroke-width="3" paint-order="stroke" pointer-events="none">${s}</text>`; };
+    const attorno = (p) => { const x = X(p.vol), y = Y(p.ret), k = []; for (const d of [0, 6, 14, 24]) k.push([x + 12 + d, y, 1], [x + 9 + d, y + 14 + d / 2, 1], [x - 12 - d, y, -1], [x - 9 - d, y + 14 + d / 2, -1], [x, y + 18 + d, 0], [x + 9 + d, y - 14 - d / 2, 1], [x - 9 - d, y - 14 - d / 2, -1], [x, y - 18 - d, 0]); return k; };
+    let s = VAL > 0 ? testo("Corrente", "var(--good)", attorno(tuo)) : "";
+    s += testo(VAL > 0 && WPROP ? "Proposto" : nomePiano(), "var(--c2)", attorno(ob));
+    if (linea) {
+      const x = X(tuo.vol), a = Y(tuo.ret), b = Y(rr0), k = []; for (const f of [.5, .65, .35, .8, .2]) k.push([x - 8, a + (b - a) * f, -1], [x + 8, a + (b - a) * f, 1]);
+      k.push(...attorno({ vol: tuo.vol, ret: rr0 }));
+      s += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${(a - 10).toFixed(1)}" y2="${(b + 5).toFixed(1)}" stroke="${gCol}" stroke-width="2" pointer-events="none"/><circle cx="${x.toFixed(1)}" cy="${b.toFixed(1)}" r="3" fill="${gCol}" pointer-events="none"/>` + testo(nf(gap0, 1) + " pt", gCol, k);
+    }
+    return s;
+  };
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Frontiera efficiente: rischio e rendimento atteso">${g}<text x="${(L + W - R) / 2}" y="${H - 3}" font-size="11" fill="var(--muted)" text-anchor="middle">Rischio (volatilità annua)</text><text x="12" y="${(T + H - B) / 2}" font-size="11" fill="var(--muted)" text-anchor="middle" transform="rotate(-90 12 ${(T + H - B) / 2})">Rendimento atteso annuo</text>
     <path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2"/>
     ${P.map((p, i) => {
@@ -2115,12 +2172,11 @@ function disegnaFrontiera(dalCursore) {
     }).join("")}
     <rect class="pt" tabindex="0" data-k="sharpe" x="${X(sh.vol) - 5}" y="${Y(sh.ret) - 5}" width="10" height="10" rx="1" fill="var(--warn)"><title>Massimo Sharpe</title></rect>
     ${fxc.length ? `<path d="${fxc.map((p, i) => (i ? "L" : "M") + X(p.vol).toFixed(1) + " " + Y(p.ret).toFixed(1)).join(" ")}" fill="none" stroke="var(--c4)" stroke-width="1.8" stroke-dasharray="5 4"/>` : ""}${fxp.map((p) => { const x = X(p.vol), y = Y(p.ret), sel = SEL === p.k; return `<path class="pt" tabindex="0" data-k="${p.k}" d="M${x.toFixed(1)} ${(y - 9).toFixed(1)} L${(x + 9).toFixed(1)} ${(y + 7).toFixed(1)} L${(x - 9).toFixed(1)} ${(y + 7).toFixed(1)} Z" fill="var(--c4)" stroke="${sel ? "var(--fg)" : "var(--bg)"}" stroke-width="${sel ? 2.5 : 1.5}" stroke-linejoin="round"><title>${p.nome}</title></path><text x="${x.toFixed(1)}" y="${(y - 14).toFixed(1)}" font-size="11" font-weight="600" fill="var(--c4)" text-anchor="middle">${p.k === "fmin" ? "min" : "max"}</text>`; }).join("")}${rombo(ob.vol, ob.ret, "var(--c2)", "obiettivo", WPROP ? "Piano proposto" : "Piano di partenza")}${VAL > 0 ? rombo(tuo.vol, tuo.ret, "var(--good)", "tuo", "Portafoglio corrente") : ""}
-    ${VAL > 0 ? `<text x="${X(tuo.vol) + 12}" y="${Y(tuo.ret) + 18}" font-size="12" font-weight="600" fill="var(--good)">Corrente</text>` : ""}${(() => { const vic = VAL > 0 && Math.abs(X(ob.vol) - X(tuo.vol)) < 60 && Math.abs(Y(ob.ret) - Y(tuo.ret)) < 24, sx = vic && X(ob.vol) <= X(tuo.vol) && X(ob.vol) - L > 56;  // vicino a «Corrente»: l'etichetta va dal lato libero, mai sopra l'altro segno
-      return `<text x="${X(ob.vol) + (sx ? -12 : 12)}" y="${Y(ob.ret) + (sx ? 4 : vic ? -12 : 18)}"${sx ? ' text-anchor="end"' : ""}`; })()} font-size="12" font-weight="600" fill="var(--c2)">${VAL > 0 && WPROP ? "Proposto" : nomePiano()}</text>${gap0 !== null && Y(tuo.ret) - Y(rr0) > 22 ? `<line x1="${X(tuo.vol).toFixed(1)}" x2="${X(tuo.vol).toFixed(1)}" y1="${(Y(tuo.ret) - 10).toFixed(1)}" y2="${(Y(rr0) + 5).toFixed(1)}" stroke="${gCol}" stroke-width="2" pointer-events="none"/><circle cx="${X(tuo.vol).toFixed(1)}" cy="${Y(rr0).toFixed(1)}" r="3" fill="${gCol}" pointer-events="none"/><text x="${(X(tuo.vol) - 8).toFixed(1)}" y="${((Y(tuo.ret) + Y(rr0)) / 2 + 4).toFixed(1)}" text-anchor="end" font-size="12" font-weight="600" fill="${gCol}" stroke="var(--bg)" stroke-width="3" paint-order="stroke">${nf(gap0, 1)} pt</text>` : ""}</svg>`;
+    ${etichette()}</svg>`;
   };
+  $$(".fr-dist").forEach((p) => { p.innerHTML = (storicoParziale(FRI0(), ST.frper || 3) ? "Storico parziale dal " + dataIt(DATES[FRI0()]) + " · " : "") + (gap0 === null ? `Distanza dalla frontiera non calcolabile: il rischio del portafoglio (${pct(tuo.vol)}) è fuori dalla curva, che rispetta i vincoli.` : `Distanza dalla frontiera: <b class="${gSt === "v" ? "gain" : gSt === "g" ? "warn" : "loss"}">${nf(gap0, 1)} pt</b> di rendimento atteso a pari rischio, ${gSt === "v" ? "vicina" : gSt === "g" ? "da tenere d'occhio" : "lontana"} (verde fino a ${nf(gS.ok, 1)} pt).`); });  // prima dei grafici: la riga toglie loro altezza
   const ah = (b) => (b.classList.contains("riempi") && !document.documentElement.classList.contains("stampa") ? b.clientHeight : 0), mbox = $("#front-mini");
   box.innerHTML = svgDi(box.clientWidth); hbox.innerHTML = svgDi(hbox.clientWidth, ah(hbox)); mbox.innerHTML = svgDi(mbox.clientWidth, ah(mbox));
-  $$(".fr-dist").forEach((p) => { p.innerHTML = (storicoParziale(FRI0(), ST.frper || 3) ? "Storico parziale dal " + dataIt(DATES[FRI0()]) + " · " : "") + (gap0 === null ? `Distanza dalla frontiera non calcolabile: il rischio del portafoglio (${pct(tuo.vol)}) è fuori dalla curva, che rispetta i vincoli.` : `Distanza dalla frontiera: <b class="${gSt === "v" ? "gain" : gSt === "g" ? "warn" : "loss"}">${nf(gap0, 1)} pt</b> di rendimento atteso a pari rischio, ${gSt === "v" ? "vicina" : gSt === "g" ? "da tenere d'occhio" : "lontana"} (verde fino a ${nf(gS.ok, 1)} pt).`); });
   const legHtml = `${VAL > 0 ? `<span><i style="background:var(--good);transform:rotate(45deg) scale(.85)"></i>portafoglio corrente (solo investito)${inf("f_corrente")}</span>` : ""}<span><i style="background:var(--c2);transform:rotate(45deg) scale(.85)"></i>${WPROP ? "piano proposto (investito + da investire)" : "piano di partenza"}${inf("f_piano")}</span><span><i style="background:var(--warn)"></i>massimo Sharpe${inf("f_sharpe")}</span><span><i style="background:var(--accent);border-radius:50%"></i>frontiera</span>${ANA && ANA.nTutto ? `<span><i style="background:var(--good);border-radius:50%"></i>tutto verde in Analisi (${ANA.nTutto} punti)${inf("f_analisi")}</span>` : ""}${ANA && ANA.nMigl ? `<span><i style="background:var(--c3);border-radius:50%"></i>migliora l'Analisi attuale (${ANA.nMigl} punti)${inf("f_analisi")}</span>` : ""}${fxp.length ? `<span><i style="background:var(--c4);clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:0"></i>frontiera a stessa composizione per classe (min = rischio minimo, max = rendimento massimo)</span>` : ""}`;
   /* perché la curva è corta e perché non ci sono punti che migliorano l'Analisi */
   const V = vincoli(), fuori = w => !pesiAmmessi(w, V);
@@ -2380,17 +2436,21 @@ const iniFondo = (p, i) => { if (p !== "acq") return iniPer(p); const k = primoA
 function iniziale() { return iniPer(PERIODO); }
 function disegnaStorici() {
   const i0 = iniziale(), t = DATES.slice(i0), s = statistiche(WCUR, i0), v = s.v.map((x) => x * IMPORTO());
-  $("#pf-imp").textContent = eur(IMPORTO()); lineChart($("#pf"), t, v, { f: (x) => nf(x, 0) + " €", h: 240, label: "Valore del portafoglio" }); const r = v[v.length - 1] / v[0] - 1; $("#pfret").innerHTML = `<span class="${cls(r)}">${sgn(r)}</span> ${storicoParziale(i0, PERIODO) ? "· storico parziale " : ""}dal ${dataIt(t[0])}`;
+  const hiPf = Math.max(...v) * 1.06;  // da 100.000 in su l'euro resta nel titolo: con la cifra non starebbe nel margine
+  $("#pf-imp").textContent = eur(IMPORTO()); lineChart($("#pf"), t, v, { f: (x) => nf(x, 0) + " €", fAsse: (x) => nf(x, 0) + (hiPf >= 99999.5 ? "" : " €"), h: 240, label: "Valore del portafoglio" }); const r = v[v.length - 1] / v[0] - 1; $("#pfret").innerHTML = `<span class="${cls(r)}">${sgn(r)}</span> ${storicoParziale(i0, PERIODO) ? "· storico parziale " : ""}dal ${dataIt(t[0])}`;
   let mx = 0; const dd = v.map((x) => { mx = Math.max(mx, x); return (x / mx - 1) * 100; }); lineChart($("#dd"), t, dd, { ref: 0, f: (x) => meno(x.toFixed(1).replace(".", ",")) + "%", h: 170, color: "var(--bad)", label: "Perdita dal massimo", pvf: () => null }); $("#pfdd").textContent = "peggiore " + meno(nf(Math.min(...dd), 1)) + "%";
-  let mn = Infinity; const gm = v.map((x) => { mn = Math.min(mn, x); return (x / mn - 1) * 100; }); lineChart($("#gm"), t, gm, { ref: 0, f: (x) => (x > 0 ? "+" : "") + meno(x.toFixed(1).replace(".", ",")) + "%", h: 170, label: "Guadagno dal minimo precedente", pvf: () => null }); $("#pfgm").textContent = "ora " + (gm[gm.length - 1] > 0 ? "+" : "") + nf(gm[gm.length - 1], 1) + "% · massimo +" + nf(Math.max(...gm), 1) + "%";
+  let mn = Infinity; const gm = v.map((x) => { mn = Math.min(mn, x); return (x / mn - 1) * 100; }); lineChart($("#gm"), t, gm, { ref: 0, f: (x) => (x > 0 ? "+" : "") + meno(x.toFixed(1).replace(".", ",")) + "%", h: 170, label: "Guadagno dal minimo precedente", pvf: () => null }); $("#pfgm").innerHTML = "ora " + (gm[gm.length - 1] > 0 ? "+" : "") + nf(gm[gm.length - 1], 1) + `% · <span class="t-l">massimo</span><span class="t-b">max</span> +` + nf(Math.max(...gm), 1) + "%";
   const an = anniRend(statistiche(WCUR).v); $("#anni").innerHTML = Object.entries(an).map(([y, x]) => `<div><div class="y">${annoLabel(y)}</div><div class="num ${cls(x)}">${sgn(x)}</div></div>`).join("");
   $("#fondi-periodo").textContent = (storicoParziale(i0, PERIODO) ? "Storico parziale dal " : "Prezzi dal ") + dataIt(t[0]) + " · " + copertura();
   $("#fondi").innerHTML = F.map((f, i) => `<div class="panel"><div class="fhead"><h3><span class="dot" style="background:${COLR[f.ruolo]}"></span>${flink(i, f.s)} <span class="muted" style="font-weight:400">${esc(f.name)}</span></h3><span class="num" id="r-${f.s}"></span></div><div class="chart riempi" id="c-${f.s}"></div></div>`).join("");
   F.forEach((f, i) => { const y = PX[i].slice(i0), rr = TR[i].at(-1) / TR[i][i0] - 1; lineChart($("#c-" + f.s), t, y, { f: (x) => nf(x, y[0] < 20 ? 3 : 2), h: 170, vb: TR[i].slice(i0), label: "Prezzo di " + f.s }); $("#r-" + f.s).innerHTML = `<span class="${cls(rr)}">${sgn(rr)}</span>`; });
   segPer();
 }
+/* il domicilio arriva da justETF in inglese: si traduce solo a video; un nome che non è qui resta com'è */
+const PAESI_IT = { Ireland: "Irlanda", Luxembourg: "Lussemburgo", Germany: "Germania", France: "Francia", Netherlands: "Paesi Bassi", Belgium: "Belgio", Austria: "Austria", Italy: "Italia", Spain: "Spagna", Switzerland: "Svizzera", Sweden: "Svezia", Denmark: "Danimarca", Finland: "Finlandia", Norway: "Norvegia", "United Kingdom": "Regno Unito", "United States": "Stati Uniti", "Isle of Man": "Isola di Man" };
+const nomePaese = (n) => PAESI_IT[n] || n || "";
 function disegnaAnagrafica() {
-  $("#ana").innerHTML = F.map((f, i) => `<div class="panel"><div class="fhead"><h3>${flink(i)}</h3><span class="tag">${f.ruolo}</span></div><dl><dt>Simbolo · ISIN</dt><dd>${f.s} · ${f.isin}</dd><dt>Emittente</dt><dd>${esc(f.emittente)}</dd><dt>Tipo</dt><dd>${esc(f.tipo)}</dd><dt>Costo annuo (TER)</dt><dd>${f.ter == null ? "n.d." : pct(f.ter / 100, 2)}</dd><dt>Patrimonio</dt><dd>${f.aum != null ? nf(Math.round(f.aum)) + " mln €" : "n.d."}</dd><dt>Scambi medi a Milano</dt><dd>${f.adv != null ? nf(f.adv, 2) + " mln €/giorno" : "n.d."}</dd><dt>Replica</dt><dd>${esc(f.repl || "n.d.")}</dd><dt>Domicilio</dt><dd>${esc(f.dom || "n.d.")}</dd><dt>Lancio</dt><dd>${f.lancio ? dataIt(f.lancio) : "n.d."}</dd><dt>Proventi</dt><dd>${politica(f)}</dd><dt>Profilo justETF</dt><dd>${f.profilo_al ? dataIt(f.profilo_al) : "n.d."}</dd></dl></div>`).join("");
+  $("#ana").innerHTML = F.map((f, i) => `<div class="panel"><div class="fhead"><h3>${flink(i)}</h3><span class="tag">${f.ruolo}</span></div><dl><dt>Simbolo · ISIN</dt><dd>${f.s} · ${f.isin}</dd><dt>Emittente</dt><dd>${esc(f.emittente)}</dd><dt>Tipo</dt><dd>${esc(f.tipo)}</dd><dt>Costo annuo (TER)</dt><dd>${f.ter == null ? "n.d." : pct(f.ter / 100, 2)}</dd><dt>Patrimonio</dt><dd>${f.aum != null ? nf(Math.round(f.aum)) + " mln €" : "n.d."}</dd><dt>Scambi medi a Milano</dt><dd>${f.adv != null ? nf(f.adv, 2) + " mln €/giorno" : "n.d."}</dd><dt>Replica</dt><dd>${esc(f.repl || "n.d.")}</dd><dt>Domicilio</dt><dd>${esc(nomePaese(f.dom) || "n.d.")}</dd><dt>Lancio</dt><dd>${f.lancio ? dataIt(f.lancio) : "n.d."}</dd><dt>Proventi</dt><dd>${politica(f)}</dd><dt>Profilo justETF</dt><dd>${f.profilo_al ? dataIt(f.profilo_al) : "n.d."}</dd></dl></div>`).join("");
 }
 
 /* ---------- scheda di un fondo ---------- */
@@ -2420,7 +2480,7 @@ function apri(i) {
     <div class="panel"><div class="fhead"><h3>Perdita dal massimo precedente</h3></div><div class="chart" id="s-dd"></div></div>
     <div><h4>Rendimento per anno solare</h4><div class="years" style="margin-top:8px">${Object.entries(s.anni).map(([y, x]) => `<div><div class="y">${annoLabel(y)}</div><div class="num ${cls(x)}">${sgn(x)}</div></div>`).join("")}</div></div>
     <div class="grid"><div class="panel"><div class="fhead"><h3>Area geografica</h3></div><ul class="bars" id="s-aree"></ul></div>${f.cls === "Azionario" ? `<div class="panel"><div class="fhead"><h3>Settori</h3></div><ul class="bars" id="s-sett"></ul></div>` : ""}<div class="panel"><div class="fhead"><h3>Valute stimate</h3><p class="muted">Stima per paese o valuta del fondo. La copertura valutaria non è rilevata.</p></div><ul class="bars" id="s-val"></ul></div>${mix.top.length ? `<div class="panel"><div class="fhead"><h3>Primi titoli</h3></div><ul class="bars" id="s-top"></ul></div>` : ""}${mix.paesi.length ? `<div class="panel"><div class="fhead"><h3>Paesi</h3></div><ul class="bars" id="s-paesi"></ul></div>` : ""}</div>
-    <div class="grid"><div class="panel"><h3>Anagrafica</h3><dl><dt>Classe</dt><dd>${esc(f.cls)}</dd><dt>Tipo</dt><dd>${esc(f.tipo)}</dd><dt>Costo annuo (TER)</dt><dd>${f.ter == null ? "n.d." : pct(f.ter / 100, 2)}</dd><dt>Patrimonio</dt><dd>${f.aum != null ? nf(Math.round(f.aum)) + " mln €" : "n.d."}</dd><dt>Scambi medi a Milano</dt><dd>${f.adv != null ? nf(f.adv, 2) + " mln €/giorno" : "n.d."}</dd><dt>Replica</dt><dd>${esc(f.repl || "n.d.")}</dd><dt>Domicilio</dt><dd>${esc(f.dom || "n.d.")}</dd><dt>Lancio</dt><dd>${f.lancio ? dataIt(f.lancio) : "n.d."}</dd><dt>Valuta del fondo</dt><dd>${esc(f.valuta || "n.d.")}</dd><dt>Titoli in portafoglio</dt><dd>${f.n ? nf(f.n) : "n.d."}</dd><dt>Proventi</dt><dd>${politica(f)}</dd><dt>Profilo justETF</dt><dd>${f.profilo_al ? dataIt(f.profilo_al) : "n.d."}</dd></dl>
+    <div class="grid"><div class="panel"><h3>Anagrafica</h3><dl><dt>Classe</dt><dd>${esc(f.cls)}</dd><dt>Tipo</dt><dd>${esc(f.tipo)}</dd><dt>Costo annuo (TER)</dt><dd>${f.ter == null ? "n.d." : pct(f.ter / 100, 2)}</dd><dt>Patrimonio</dt><dd>${f.aum != null ? nf(Math.round(f.aum)) + " mln €" : "n.d."}</dd><dt>Scambi medi a Milano</dt><dd>${f.adv != null ? nf(f.adv, 2) + " mln €/giorno" : "n.d."}</dd><dt>Replica</dt><dd>${esc(f.repl || "n.d.")}</dd><dt>Domicilio</dt><dd>${esc(nomePaese(f.dom) || "n.d.")}</dd><dt>Lancio</dt><dd>${f.lancio ? dataIt(f.lancio) : "n.d."}</dd><dt>Valuta del fondo</dt><dd>${esc(f.valuta || "n.d.")}</dd><dt>Titoli in portafoglio</dt><dd>${f.n ? nf(f.n) : "n.d."}</dd><dt>Proventi</dt><dd>${politica(f)}</dd><dt>Profilo justETF</dt><dd>${f.profilo_al ? dataIt(f.profilo_al) : "n.d."}</dd></dl>
       <p style="margin-top:10px;font-size:13px"><a href="https://www.justetf.com/it/etf-profile.html?isin=${f.isin}" target="_blank" rel="noopener">Scheda su justETF</a></p></div>
       <div class="panel"><h3>La tua posizione</h3>${p.acq ? `<dl><dt>Quote</dt><dd>${nf(p.q, p.q % 1 ? 2 : 0)}</dd><dt>Costo medio</dt><dd>${p.q ? eur(p.costo / p.q, 3) : "—"}</dd><dt>Investito (costo residuo)</dt><dd>${eur(p.costo)}</dd><dt>Valore</dt><dd>${eur(p.valore)}</dd><dt>Risultato non realizzato</dt><dd class="${cls(p.pl)}">${sgnE(p.pl)}${p.costo ? " (" + sgn(p.pl / p.costo, 1) + ")" : ""}</dd>${p.inc > 0 || p.proventi > 0 ? `<dt>Realizzato</dt><dd>${sgnE(p.real, 2)}</dd><dt>Proventi lordi stimati</dt><dd>${eur(p.proventi,2)}</dd><dt>Acquistato in tutto</dt><dd>${eur(p.acq)}</dd><dt>Venduto (incassato)</dt><dd>${eur(p.inc)}</dd><dt>Risultato da acquisto</dt><dd class="${cls(p.pl + p.real + p.proventi)}">${sgnE(p.pl + p.real + p.proventi)}</dd>` : ""}<dt>Peso attuale / piano</dt><dd>${pesoRiga(i)} / ${pct(pesiPiano()[i], 0)}</dd></dl>` : '<p class="muted" style="margin-top:8px">Nessun acquisto inserito per questo fondo.</p>'}</div></div>`;
   $("#ovl").hidden = false; document.body.style.overflow = "hidden";
@@ -3197,7 +3257,7 @@ function carosello(sez, onPagina) {
 }
 CARO.compo = carosello($("#s-compo"), (i) => {  // nome e nota della ripartizione nell'intestazione, con la sua spiegazione
   const s = $$("#schede > .scheda")[i]; if (!s) return;
-  $("#compo-nome").innerHTML = esc(s.dataset.nome) + inf(s.dataset.i); $("#compo-nota").textContent = s.dataset.nota || "";
+  $("#compo-nome").innerHTML = `<span class="tronca">${esc(s.dataset.nome)}</span>` + inf(s.dataset.i); $("#compo-nota").textContent = s.dataset.nota || "";
   disegnaTortaCompo(i);
 });
 CARO.ana = carosello($("#s-ana")); CARO.fondi = carosello($("#s-fondi"));
@@ -3349,23 +3409,28 @@ function disegnaAndHome() {
     svg.innerHTML = t.length === 1 ? `<text x="50%" y="50%" text-anchor="middle" fill="var(--muted)">Prima rilevazione · ${eur(y[0],2)}</text>` : "";
     return;
   }
-  const pc = PCQ.matches, top = 34, bot = 22, right = pc ? 62 : 0, pw = w - right, ph = h - top - bot;
+  const pc = PCQ.matches, top = 34, bot = 22, ph = h - top - bot;
   const lo = Math.min(...y, ...inv), hi = Math.max(...y, ...inv), span = hi - lo || hi * 0.1 || 1;
   const nice = (x) => { const e = Math.pow(10, Math.floor(Math.log10(x))), f = x / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e; }, step = nice(span / Math.max(2, Math.floor(ph / (pc ? 56 : 70))));
   const y0 = Math.floor((lo - span * 0.04) / step) * step, y1 = hi + span * 0.06;
+  const etAsse = (v) => (y1 >= 1e6 ? nf(v / 1e6, step >= 1e6 ? 0 : step >= 1e5 ? 1 : 2) + " mln" : nf(v));  // in milioni l'asse si abbrevia, così le etichette stanno nel margine
+  const tacche = []; for (let v = y0 + step; v < y1; v += step) tacche.push(v);
+  const right = pc ? 62 : Math.ceil(Math.max(0, ...tacche.map((v) => misuraTesto(etAsse(v))))) + 9, pw = w - right;  // i numeri dell'asse hanno il loro margine anche sul telefono: mai sulla linea
   const n = y.length, X = (i) => (i / (n - 1)) * pw, Y = (v) => top + (1 - (v - y0) / (y1 - y0)) * ph;
   const passo = Math.max(1, Math.floor(n / Math.max(60, pw / 2))), idx = []; for (let i = 0; i < n; i += passo) idx.push(i); if (idx[idx.length - 1] !== n - 1) idx.push(n - 1);
   const linea = (a) => idx.map((i, k) => (k ? "L" : "M") + X(i).toFixed(1) + " " + Y(a[i]).toFixed(1)).join(" ");
-  /* etichetta dei versamenti dal lato opposto alla linea del valore; sul telefono l'asse sta dentro il grafico e cede il posto all'etichetta */
-  const yI = Y(inv[n - 1]), sotto = y[n - 1] >= inv[n - 1], lyInv = Math.min(Math.max(sotto ? yI + 15 : yI - 6, top + 12), top + ph - 3);
-  const urta = (yt) => yt - 11 < lyInv + 4 && yt + 1 > lyInv - 15;
+  /* etichetta dei versamenti: segue la sua linea da destra verso sinistra, prima dal lato opposto al valore, fino al primo tratto in cui non copre nulla; se non c'è, in alto, sopra i dati */
+  const etI = etInv + " " + meno(eur(inv[n - 1])), lw = Math.ceil(misuraTesto(etI)) + 2, sotto = y[n - 1] >= inv[n - 1], PASSO = 4;
+  const alla = (a, x) => { const p = Math.min(n - 1, Math.max(0, (x / pw) * (n - 1))), i = Math.floor(p); return Y(a[i] + (a[Math.min(n - 1, i + 1)] - a[i]) * (p - i)); };
+  const col = []; for (let x = 0; x < pw; x += PASSO) col.push([y, inv].map((a) => { const p = alla(a, x), q = alla(a, Math.min(pw, x + PASSO)); return [x, Math.min(p, q) - 3, x + PASSO, Math.max(p, q) + 3]; }));
+  const cand = []; for (let xr = pw; xr >= lw; xr -= PASSO * 2) { const c = col.filter(([, k]) => k[2] > xr - lw && k[0] < xr).map((k) => k[1]), su = Math.min(...c.map((k) => k[1])) - 16, giu = Math.max(...c.map((k) => k[3])) + 2; for (const a of sotto ? [giu, su] : [su, giu]) cand.push([xr - lw, a, xr, a + 14]); }
+  const posto = postoLibero(cand, [...col.flat(), [pw - 5, Y(y[n - 1]) - 5, pw + 5, Y(y[n - 1]) + 5]], [0, top - 12, pw + 1, top + ph - 1]), pI = posto.r && !posto.coperto ? posto.r : [pw - lw, 4, pw, 18];
   let s = "";
-  const etAsse = (v) => (y1 >= 1e6 ? nf(v / 1e6, step >= 1e6 ? 0 : step >= 1e5 ? 1 : 2) + " mln" : nf(v));  // in milioni l'asse si abbrevia, così le etichette stanno nel margine
-  for (let v = y0 + step; v < y1; v += step) { const yy = Y(v).toFixed(1); s += `<line x1="0" x2="${pw}" y1="${yy}" y2="${yy}" stroke="var(--line)"/>` + (pc ? `<text x="${w}" y="${(+yy + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="12" class="num">${etAsse(v)}</text>` : +yy < top + 14 || urta(+yy - 5) ? "" : `<text x="${pw}" y="${(+yy - 5).toFixed(1)}" text-anchor="end" fill="var(--muted)" stroke="var(--bg)" stroke-width="3" paint-order="stroke" font-size="11" class="num">${etAsse(v)}</text>`); }
+  for (const v of tacche) { const yy = Y(v).toFixed(1); s += `<line x1="0" x2="${pw}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${w}" y="${(+yy + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="12" class="num">${etAsse(v)}</text>`; }
   const d = linea(y);
   s += `<path d="${d} L${pw} ${top + ph} L0 ${top + ph}Z" fill="var(--accent)" opacity=".1"/>`;
   s += `<path d="${linea(inv)}" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-dasharray="3 4" opacity=".85"/>`;
-  s += `<text x="${pw}" y="${lyInv.toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="${pc ? 12 : 11}" class="num" stroke="var(--bg)" stroke-width="3" paint-order="stroke">${etInv} ${meno(eur(inv[n - 1]))}</text>`;
+  s += `<text x="${pI[2].toFixed(1)}" y="${(pI[3] - 3).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="12" class="num" stroke="var(--bg)" stroke-width="3" paint-order="stroke">${etI}</text>`;
   s += `<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="${pc ? 2.25 : 2}" stroke-linejoin="round"/>`;
   s += `<circle cx="${X(n - 1).toFixed(1)}" cy="${Y(y[n - 1]).toFixed(1)}" r="3.5" fill="var(--accent)"/>`;
   const nl = Math.max(2, Math.min(n, 7, Math.floor(pw / (pc ? 110 : 80))));
