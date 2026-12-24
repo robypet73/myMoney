@@ -1,0 +1,102 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const C = require("../conti.js");
+
+// dati inventati
+const pdf = (nome) => ({ nome, byte: 1000, modificato: 1 });
+const mv = (data, importo, nome, categoria, altro = {}) => ({ data, valuta: data, importo, descrizione: nome.toUpperCase() + " 0001", nome, categoria, sicura: true, ...altro });
+const doc = (o) => JSON.stringify({ tipo_documento: "estratto_conto", banca: "Banca Prova", ultime_cifre: "IT00 1234", saldo_iniziale: null, saldo_finale: null, totale_carta: null, data_addebito: null, ...o });
+const Q1 = (altri = []) => doc({ dal: "2026-01-01", al: "2026-03-31", saldo_iniziale: 1000, saldo_finale: 2149.7, movimenti: [mv("2026-01-05", -50.1, "Supermercato", "Spesa"), mv("2026-01-27", 1500, "Stipendio", "Stipendio"), mv("2026-02-10", -100.2, "Saldo carta di credito", "Giroconti"), mv("2026-03-02", -200, "Deposito titoli", "Investimenti"), ...altri] });
+const CARTA = (o = {}) => doc({ tipo_documento: "estratto_carta", ultime_cifre: "9999", dal: "2026-01-01", al: "2026-01-31", totale_carta: -100.2, data_addebito: "2026-02-10", movimenti: [mv("2026-01-12", -80.1, "Scarpe Online", "Acquisti"), mv("2026-01-20", -30, "Libreria", "Tempo libero e viaggi"), mv("2026-01-25", 9.9, "Reso Libreria", "Rimborsi")], ...o });
+const torna = (m) => { const r = C.riepilogo(m); assert.equal(r.si + r.ent + r.usc + r.neu + r.manca, r.sf); assert.equal(C.saldoGiorni(m).at(-1).v, r.sf); return r; };
+
+test("conto: saldi, totali e file riletto senza perdere nulla", () => {
+  const m = C.vuoto(2026); C.metti(m, pdf("conto T1.pdf"), C.interpreta(Q1()));
+  const r = torna(m);
+  assert.deepEqual([r.si, r.sf, r.ent, r.usc, r.neu, r.manca], [100000, 214970, 150000, -5010, -30020, 0]);
+  const t = C.inTesto(m), j = JSON.parse(t);
+  assert.equal(j.saldo_iniziale, 1000); assert.equal(j.saldo_finale, 2149.7); assert.equal(j.movimenti.at(-1).saldo_dopo, 2149.7);
+  assert.equal(C.inTesto(C.daTesto(t, 2026)), t);
+});
+
+for (const ordine of [["conto", "carta"], ["carta", "conto"]]) test("la carta sostituisce il suo addebito: " + ordine.join(", poi "), () => {
+  const m = C.vuoto(2026), D = { conto: Q1(), carta: CARTA() };
+  for (const k of ordine) C.metti(m, pdf(k + ".pdf"), C.interpreta(D[k]));
+  const r = torna(m);
+  assert.deepEqual([r.sf, r.ent, r.usc, r.neu, r.manca], [214970, 150990, -16020, -20000, 0]);
+  assert.ok(!m.mov.some((x) => x.nome === "Saldo carta di credito"));
+  const s = m.mov.find((x) => x.nome === "Scarpe Online"); assert.deepEqual([s.data, s.acquisto, s.conto], ["2026-02-10", "2026-01-12", "carta"]);
+  assert.deepEqual(C.problemi(m), []);
+  C.metti(m, pdf("conto.pdf"), C.interpreta(Q1())); assert.equal(torna(m).usc, -16020);  // rileggere il conto non riporta l'addebito
+  C.metti(m, pdf("carta.pdf"), C.interpreta(CARTA())); assert.equal(m.mov.filter((x) => x.conto === "carta").length, 3); assert.equal(torna(m).manca, 0);
+  const t = C.inTesto(m), n = C.daTesto(t, 2026); assert.equal(C.inTesto(n), t); assert.equal(torna(n).usc, -16020);
+  C.togli(n, "carta.pdf"); const z = torna(n); assert.deepEqual([z.usc, z.neu, z.manca], [-5010, -30020, 0]);  // senza la carta torna l'addebito
+});
+
+test("carta senza ancora l'addebito sul conto: in attesa e fuori dai totali", () => {
+  const m = C.vuoto(2026); C.metti(m, pdf("conto.pdf"), C.interpreta(Q1()));
+  C.metti(m, pdf("dic.pdf"), C.interpreta(CARTA({ dal: "2026-12-01", al: "2026-12-31", totale_carta: -20, data_addebito: null, movimenti: [mv("2026-12-05", -20, "Bar", "Ristoranti e bar")] })));
+  assert.equal(torna(m).usc, -5010); assert.equal(C.problemi(m)[0].tipo, "attesa");
+  const n = C.daTesto(C.inTesto(m), 2026); assert.equal(n.mov.filter((x) => x.attesa).length, 1); assert.equal(torna(n).usc, -5010);
+  assert.equal(C.statoEstratti(n, [pdf("dic.pdf")]).find((x) => x.file === "dic.pdf").stato, "attesa");
+});
+
+test("movimento saltato: differenza, aggiunta a mano, rilettura", () => {
+  const m = C.vuoto(2026), rotto = JSON.parse(Q1()); rotto.movimenti.shift(); C.metti(m, pdf("c.pdf"), C.interpreta(JSON.stringify(rotto)));
+  assert.equal(torna(m).manca, -5010); assert.equal(C.problemi(m)[0].importo, -5010);
+  const x = C.aggiungiMovimento(m, "c.pdf", { data: "2026-01-05", importo: -5010, nome: "Spesa", cat: "Spesa" }); assert.equal(torna(m).manca, 0);
+  C.metti(m, pdf("c.pdf"), C.interpreta(JSON.stringify(rotto))); assert.equal(torna(m).manca, 0);  // manca ancora: resta
+  C.metti(m, pdf("c.pdf"), C.interpreta(Q1())); assert.equal(torna(m).manca, 0); assert.ok(!m.mov.some((k) => k.id === x.id));  // ora c'è: quello a mano va via
+});
+
+test("periodi sovrapposti, buchi e movimenti di altri anni", () => {
+  const m = C.vuoto(2026); C.metti(m, pdf("t1.pdf"), C.interpreta(Q1()));
+  C.metti(m, pdf("gen.pdf"), C.interpreta(doc({ dal: "2026-01-01", al: "2026-01-31", saldo_iniziale: 1000, saldo_finale: 2449.9, movimenti: [mv("2026-01-05", -50.1, "Supermercato", "Spesa"), mv("2026-01-27", 1500, "Stipendio", "Stipendio")] })));
+  assert.equal(torna(m).ent, 150000); assert.ok(C.problemi(m).some((p) => p.tipo === "sovrapposti"));
+  const b = C.vuoto(2026); C.metti(b, pdf("t1.pdf"), C.interpreta(Q1()));
+  C.metti(b, pdf("t3.pdf"), C.interpreta(doc({ dal: "2026-07-01", al: "2026-09-30", saldo_iniziale: 2000, saldo_finale: 1990, movimenti: [mv("2026-07-05", -10, "Bar", "Ristoranti e bar")] })));
+  assert.equal(torna(b).manca, -14970); assert.equal(C.problemi(b)[0].tipo, "buco");
+  const c = C.vuoto(2026); C.metti(c, pdf("a cavallo.pdf"), C.interpreta(doc({ dal: "2025-12-01", al: "2026-01-31", saldo_iniziale: 100, saldo_finale: 70, movimenti: [mv("2025-12-20", -10, "Bar", "Ristoranti e bar"), mv("2026-01-20", -20, "Bar", "Ristoranti e bar")] })));
+  const r = torna(c); assert.deepEqual([r.si, r.sf, r.usc], [9000, 7000, -2000]);
+});
+
+test("conto deposito: saldi insieme, trasferimenti che si annullano, coppia ritrovata rileggendo il conto", () => {
+  const b = C.vuoto(2026); C.metti(b, pdf("c.pdf"), C.interpreta(Q1([mv("2026-01-13", 500, "Giroconto", "Giroconti")]).replace("2149.7", "2649.7")));
+  const j = JSON.parse(C.inTesto(b)), e = j.movimenti.find((x) => x.importo === 500);
+  e.categoria = "Trasferimenti interni"; e.abbinato_a = "d2";
+  const riga = (id, data, importo, nome, categoria, altro) => ({ id, data, valuta: data, data_acquisto: data, importo, nome, descrizione: nome, categoria, categoria_da: "claude", da_controllare: false, pagato_con: "conto deposito", file: null, ...altro });
+  j.altri_conti = [{ conto: "Deposito Prova", tipo: "deposito", saldo_iniziale: 800, saldo_iniziale_da: "calcolato", movimenti: [riga("d1", "2026-01-09", -20, "Bollo", "Tasse"), riga("d2", "2026-01-13", -500, "Giroconto", "Trasferimenti interni", { abbinato_a: e.id })], saldo_finale: 280, saldo_finale_da: "scritto da te", variazione: -520 }];
+  j.totale = { saldo_iniziale: 1800, saldo_finale: 2929.7 };
+  const m = C.daTesto(JSON.stringify(j), 2026), r = torna(m);
+  assert.deepEqual([r.si, r.sf, r.manca, r.usc], [180000, 292970, 0, -7010]); assert.deepEqual(r.conti.map((c) => c.sf), [264970, 28000]);
+  const c = C.categorie(m, "neu").find((x) => x.nome === "Trasferimenti interni"); assert.deepEqual([c.n, c.tot], [2, 0]);
+  const t = C.inTesto(m), k = JSON.parse(t); assert.deepEqual(k.altri_conti[0].movimenti.map(({ saldo_dopo, ...x }) => x), j.altri_conti[0].movimenti); assert.equal(k.altri_conti[0].saldo_iniziale_da, "calcolato");
+  assert.deepEqual([k.saldo_finale, k.totale, k.altri_conti[0].movimenti[1].saldo_dopo], [2649.7, j.totale, 280]); assert.equal(C.inTesto(C.daTesto(t, 2026)), t);
+  C.metti(m, pdf("c.pdf"), C.interpreta(Q1([mv("2026-01-13", 500, "Giroconto", "Giroconti")]).replace("2149.7", "2649.7")));
+  const y = m.mov.find((x) => x.importo === 50000), z = m.mov.find((x) => x.id === "d2"); assert.deepEqual([y.cat, y.coppia, z.coppia], ["Trasferimenti interni", "d2", y.id]); assert.equal(torna(m).sf, 292970);
+  m.altri[0].sf += 100; assert.equal(torna(m).manca, 100); assert.equal(C.problemi(m)[0].tipo, "altro conto");
+});
+
+test("categorie: simili, regole per i prossimi, annulla, scelte tenute nella rilettura", () => {
+  const m = C.vuoto(2026); C.metti(m, pdf("c.pdf"), C.interpreta(Q1([mv("2026-03-10", -5, "Supermercato", "Altro", { sicura: false }), mv("2026-03-11", 5, "Rimborso", "Categoria che non esiste")])));
+  assert.equal(C.riepilogo(m).incerti, 2); const x = m.mov.find((k) => k.nome === "Supermercato");
+  const r = C.impostaCategoria(m, x.id, "Casa", true); assert.equal(r.cambiati, 2); assert.equal(C.categorie(m, "usc")[0].tot, -5510);
+  r.annulla(); assert.equal(x.cat, "Spesa"); assert.deepEqual(m.regole, {});
+  C.impostaCategoria(m, x.id, "Casa", true); C.metti(m, pdf("c.pdf"), C.interpreta(Q1())); const y = m.mov.find((k) => k.nome === "Supermercato"); assert.deepEqual([y.cat, y.chi], ["Casa", "tu"]);
+});
+
+test("file rovinati o di altri: errore, mai dati a metà", () => {
+  for (const t of ["{", "[]", "{}", JSON.stringify({ anno: 2025, movimenti: [], estratti: [] }), JSON.stringify({ anno: 2026, versione: 99, movimenti: [], estratti: [] }), JSON.stringify({ anno: 2026, estratti: [], movimenti: [{ data: "2026-13-40", importo: 1 }] })]) assert.throws(() => C.daTesto(t, 2026), /2026\.json/);
+  const j = JSON.parse(C.inTesto(C.daTesto(JSON.stringify({ anno: 2026, conto: "X", mio_campo: [1], saldo_iniziale: 10, saldo_finale: 9, estratti: [], movimenti: [{ data: "2026-01-02", importo: -1, nome: "A", categoria: "Spesa", cambio: 1.1 }] }), 2026)));
+  assert.deepEqual([j.mio_campo, j.movimenti[0].cambio, j.saldo_finale], [[1], 1.1, 9]);  // i campi che non conosco restano
+});
+
+const risposta = (testo) => ({ status: 200, corpo: JSON.stringify({ status: "completed", steps: [{ type: "thought" }, { type: "model_output", content: [{ type: "text", text: testo }] }] }) });
+const subito = () => Promise.resolve();
+test("lettura: rilegge se i saldi non tornano, ritenta se occupato, si ferma sulla chiave", async () => {
+  const m = C.vuoto(2026), rotto = JSON.parse(Q1()); rotto.movimenti.pop(); const giro = [risposta(JSON.stringify(rotto)), { status: 503, corpo: "" }, risposta(Q1())], viste = [];
+  const d = await C.leggiPdf(m, "c.pdf", async (x) => { viste.push(x); return giro.shift(); }, null, subito);
+  assert.equal(d.mov.length, 4); assert.equal(viste.length, 3); assert.equal(viste[0].corpo.input[0].data, "@PDF"); assert.equal(viste[0].corpo.store, false); assert.match(viste[2].corpo.input[1].text, /200,00/);
+  await assert.rejects(C.leggiPdf(m, "c.pdf", async () => ({ status: 400, corpo: '[{"error":{"message":"API key not valid.","details":[{"reason":"API_KEY_INVALID"}]}}]' }), null, subito), (e) => e.chiave === true);
+  await assert.rejects(C.leggiPdf(m, "c.pdf", async () => ({ status: 200, corpo: '{"status":"incomplete","steps":[]}' }), null, subito), /troppo lungo/);
+});

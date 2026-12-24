@@ -539,7 +539,22 @@
     const enc = new TextEncoder();
     return new Response(new ReadableStream({ async start(c) { const riga = (ev) => { try { c.enqueue(enc.encode(JSON.stringify(ev) + "\n")); } catch (e) {} }; try { await lavoro(riga); } catch (e) { riga({ t: "fallito", testo: String(e.message || e) }); } try { c.close(); } catch (e) {} } }), { status: 200, headers: { "Content-Type": "application/x-ndjson; charset=utf-8" } });
   }
-  async function api(percorso, metodo, corpo) {
+  // ---- conti personali (conti.html): PDF e 2026.json nella sottocartella dell'anno, chiave e chiamata a Gemini nel plugin
+  async function contiApi(percorso, r) {
+    const P = plug("MyMoneyConti"); if (!P) throw Err("I conti funzionano solo nell'app installata.");
+    if (percorso === "/api/conti") {
+      const o = await P.elenco({ anno: String(r.anno || new Date().getFullYear()) }), c = cartellaAttiva();
+      return { json: null, ...o, cartella: o.cartella || (c && c.label) || "" };
+    }
+    if (percorso === "/api/conti/salva") { await P.salva({ anno: String(r.anno), testo: String(r.testo || "") }); return { ok: true }; }
+    if (percorso === "/api/conti/chiave") return await P.chiave(r.togli ? { togli: true } : r.chiave != null ? { chiave: String(r.chiave) } : {});
+    if (percorso === "/api/conti/gemini") return await P.gemini({ corpo: JSON.stringify(r.corpo), ...(r.file ? { file: String(r.file), anno: String(r.anno) } : {}) });
+    throw Err("non trovato");
+  }
+  async function api(percorso, metodo, corpo, cerca) {
+    if (percorso === "/api/conti" || percorso.startsWith("/api/conti/")) {
+      try { return json(await contiApi(percorso, metodo === "GET" ? Object.fromEntries(new URLSearchParams(cerca)) : JSON.parse(corpo || "{}"))); } catch (e) { return json({ errore: String((e && e.message) || e) }, 400); }
+    }
     if (metodo === "GET") {
       if (percorso === "/api/prezzi") return json(leggiPrezzi());
       if (percorso === "/api/portafogli") return json({ ultimo: ultimo(), lista: elenco() });
@@ -566,9 +581,9 @@
   }
   window.fetch = function (url, opts) {
     const u = typeof url === "string" ? url : url && url.url ? url.url : String(url);
-    let p = null; try { const x = new URL(u, location.href); if (x.origin === location.origin && x.pathname.startsWith("/api/")) p = x.pathname; } catch (e) {}
+    let p = null, q = ""; try { const x = new URL(u, location.href); if (x.origin === location.origin && x.pathname.startsWith("/api/")) { p = x.pathname; q = x.search; } } catch (e) {}
     if (!p) return FETCH(url, opts);
-    return api(p, ((opts && opts.method) || "GET").toUpperCase(), opts && opts.body);
+    return api(p, ((opts && opts.method) || "GET").toUpperCase(), opts && opts.body, q);
   };
 
   // ---- il documento che la pagina riceve all'apertura (come /portafoglio.html del server)
@@ -652,6 +667,12 @@
       try { await W.elenco({ files: files(), cambiati: [] }); } catch (e) {}  // fuori quelli che l'app non ha più
     } finally { allineando = false; }
   }
+  async function riepilogo() {  // per l'apertura (conti.html): prezzi di oggi, poi la pagina del portafoglio aperta di nascosto scrive i suoi numeri in «mm:riepilogo»
+    const pf = ultimo(); if (!pf || NASCOSTA) return null;
+    try { await condividiPrezzi(); } catch (e) {}
+    try { await prepara(pf); await aggiornaPrezzi(() => {}); } catch (e) {}  // senza rete restano i dati già scaricati
+    return calcolaNascosto(pf);
+  }
   if (NASCOSTA) {  // pagina nascosta: appena pronta passa i numeri all'app e basta
     attesaPagina(30000).then((ok) => { let s = null; try { s = ok ? sintesiWidget() : null; } catch (e) {} window.parent.MOTORE.daNascosta(new URLSearchParams(location.search).get("pf"), s); });
   } else {
@@ -667,5 +688,5 @@
     setTimeout(condividiPrezzi, 2000);  // all'apertura: i prezzi scaricati dal widget mentre l'app era chiusa
     setInterval(() => { if (!document.hidden) rinfresca(); }, 300000);
   }
-  window.MOTORE = { doc, app: true, sincronizza, daNascosta };
+  window.MOTORE = { doc, app: true, sincronizza, daNascosta, riepilogo };
 })();

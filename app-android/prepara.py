@@ -34,6 +34,10 @@ def main():
         t = '<!doctype html>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n' + t  # nell'app la pagina è sola: serve il tipo di documento, la codifica e la vista per il telefono
     open(os.path.join(WWW, "portafoglio.html"), "w", encoding="utf-8").write(t)
     shutil.copy(os.path.join(QUI, "motore.js"), os.path.join(WWW, "motore.js"))
+    c = open(os.path.join(RADICE, "conti.html"), encoding="utf-8").read()  # apertura e conti personali
+    c = cambia(c, '<script src="conti.js"></script>', '<script src="seed.js"></script>\n<script src="motore.js"></script>\n<script src="conti.js"></script>')
+    open(os.path.join(WWW, "conti.html"), "w", encoding="utf-8").write(c)
+    shutil.copy(os.path.join(RADICE, "conti.js"), os.path.join(WWW, "conti.js"))
     if os.path.exists(os.path.join(RADICE, "fineco_gratis.json")):
         shutil.copy(os.path.join(RADICE, "fineco_gratis.json"), os.path.join(WWW, "fineco_gratis.json"))  # lista Fineco per «Modifica portafoglio»
     # prima di aprire la pagina si allineano i portafogli con la cartella scelta (telefono o Google Drive), se c'è
@@ -41,7 +45,7 @@ def main():
         '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>myMoney</title>'
         '<body style="background:#0d1219;color:#8e9bb0;font:15px system-ui;padding:24px">Apro i portafogli…'
         '<script src="seed.js"></script><script src="motore.js"></script>'
-        '<script>const va = () => location.replace("portafoglio.html"); setTimeout(va, 8000); window.MOTORE.sincronizza().then(va, va);</script>\n')
+        '<script>const va = () => location.replace("conti.html"); setTimeout(va, 8000); window.MOTORE.sincronizza().then(va, va);</script>\n')
     pf, titoli = {}, {}
     cart = os.path.join(RADICE, "portafogli")
     for n in sorted(os.listdir(cart) if os.path.isdir(cart) else []):
