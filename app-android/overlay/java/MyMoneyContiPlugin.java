@@ -22,6 +22,7 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyStore;
 import java.util.Locale;
+import java.util.TreeSet;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import javax.crypto.Cipher;
@@ -128,7 +129,7 @@ public class MyMoneyContiPlugin extends Plugin {
         esegui(call, () -> {
             String anno = anno(call);
             JSObject o = new JSObject();
-            JSArray anni = new JSArray();
+            TreeSet<String> trovati = new TreeSet<>();  // gli anni con una sottocartella o con il loro json
             JSArray pdf = new JSArray();
             DocumentFile r = radice();
             DocumentFile dir = null;
@@ -138,8 +139,8 @@ public class MyMoneyContiPlugin extends Plugin {
                 sopra = json(tutti, anno);
                 for (DocumentFile f : tutti) {
                     String n = f.getName();
-                    if (n == null || !n.matches("[0-9]{4}") || !f.isDirectory()) continue;
-                    anni.put(n);
+                    if (n == null || !n.matches("[0-9]{4}(\\.json)?") || n.length() > 4 == f.isDirectory()) continue;
+                    trovati.add(n.substring(0, 4));
                     if (n.equals(anno)) dir = f;
                 }
             }
@@ -161,7 +162,7 @@ public class MyMoneyContiPlugin extends Plugin {
             o.put("collegata", r != null);
             o.put("cartella", r == null ? null : (r.getName() == null ? "cartella" : r.getName()));
             o.put("trovata", dir != null);
-            o.put("anni", anni);
+            o.put("anni", new JSArray(trovati));
             o.put("pdf", pdf);
             if (json != null) {
                 o.put("json", testo(json.getUri()));

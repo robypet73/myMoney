@@ -90,6 +90,18 @@ test("analisi: patrimonio con l'investito, dividendi esclusi, indicatori fino al
   const t = C.inTesto(m); assert.equal(JSON.parse(t).investito_iniziale, 8000); assert.equal(C.inTesto(C.daTesto(t, 2026)), t);
 });
 
+test("investito: costo dei titoli ancora posseduti, anche con nomi scritti in modo diverso", () => {
+  const m = C.vuoto(2026), inv = (data, importo, nome, quote) => ({ ...mv(data, importo, nome, "Investimenti"), descrizione: "Compravendita Titoli: " + nome + ": " + quote });
+  C.metti(m, pdf("c.pdf"), C.interpreta(doc({ dal: "2026-01-01", al: "2026-02-28", saldo_iniziale: 5000, saldo_finale: 3490, movimenti: [
+    inv("2026-01-07", 90, "Vendita ETF/ETC ALFA CORE EUR CORPORATE BOND UCITS ETF DIST", "10,000"), inv("2026-01-08", -1000, "Acquisto ETF/ETC BETA MSCI NORTH AMER UCITS ETF", "1.000, 000"),
+    inv("2026-01-09", -1100, "Acquisto ETF/ETC GAMMA GOLD ETC", "11,000"), inv("2026-01-20", 400, "Vendita ETF/ETC BETA MSCI NORTH AMER UCITS ETF", "300,000"), inv("2026-02-10", 100, "Vendita ETF/ETC MAI VISTO", "1,000")] })));
+  m.altro.investimenti_iniziali = [{ titolo: "Alfa Euro Corporate Bond", quote: 10, costo: 100 }, { titolo: "Beta MSCI North America", quote: 500, costo: 500 }, { titolo: "Alfa Prime Euro Govies", quote: 7, costo: 70 }]; C.impostaInvestito(m, 67000);
+  const a = C.analisi(m);  // Beta: (500 + 1000) / 1500 × 300 = 300 di costo; quello mai visto vale l'incasso
+  assert.deepEqual([a.acquisti, a.vendite, a.costoVenduto, a.incerte, a.investito, a.realizzato], [210000, 59000, 50000, 1, 227000, 9000]);
+  assert.deepEqual(a.titoli.map((x) => [x.titolo, x.quote, x.costo]), [["Beta MSCI North America", 1200, 120000], ["GAMMA GOLD ETC", 11, 110000], ["Alfa Prime Euro Govies", 7, 7000]]);
+  assert.deepEqual([a.patrimonio0, a.variazione], [567000, 349000 + 227000 - 567000]);
+});
+
 test("categorie: simili, regole per i prossimi, annulla, scelte tenute nella rilettura", () => {
   const m = C.vuoto(2026); C.metti(m, pdf("c.pdf"), C.interpreta(Q1([mv("2026-03-10", -5, "Supermercato", "Altro", { sicura: false }), mv("2026-03-11", 5, "Rimborso", "Categoria che non esiste")])));
   assert.equal(C.riepilogo(m).incerti, 2); const x = m.mov.find((k) => k.nome === "Supermercato");
