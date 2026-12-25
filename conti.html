@@ -19,6 +19,7 @@
     --fg: oklch(94.4% .013 256); --muted: oklch(68.6% .034 260); --accent: oklch(74.4% .135 253);
     --gain: oklch(72.1% .151 155); --loss: oklch(67.3% .179 24); --warn: oklch(76.5% .138 80);
     --uscita: oklch(71% .125 253);  /* spendere non è una perdita: le uscite sono azzurre, il verde e il rosso restano al saldo e ai risultati degli investimenti */
+    --parte-1: oklch(60% .085 232); --parte-2: oklch(84% .07 90); --parte-3: oklch(70% .1 60); --parte-4: oklch(72% .05 205); --parte-inv: oklch(48% .095 300);  /* di che cosa è fatto il saldo: i conti in ordine e l'investito. Si distinguono anche per luminosità, e nessuna è verde o rossa, che dicono sopra e sotto */
     --display: "Space Grotesk", "Inter", system-ui, sans-serif; --text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
     --pad: clamp(16px, 3vw, 48px); --gap: clamp(20px, 2.2vw, 40px);
     --filo-w: 1px; --filo: color-mix(in oklch, var(--line) 80%, transparent);
@@ -215,10 +216,11 @@
   #s-analisi.stretto { & .an-ris .voce { & .v { font-size: 15px; & i { display: none; } } &:first-child .v { font-size: 24px; & i { display: inline; } } } }  /* importi a sei cifre su un telefono stretto */
   .voce i, .letto i { font-style: normal; }
 
-  /* il mese o il giorno che si legge nel grafico: due righe al posto delle differenze, sopra il dito, e restano in vista anche quando la pagina è scorsa */
+  /* il mese che si legge nel grafico: due righe al posto delle differenze, sopra il dito, e restano in vista anche quando la pagina è scorsa */
   .letto { container-type: inline-size; position: relative; z-index: 1; background: var(--bg); &[data-vuoto] { display: none; }
     & .an-periodo { display: flex; align-items: baseline; gap: 0 10px; font-size: 12.5px; line-height: 18px; color: var(--muted); white-space: nowrap; & h3 { font: 500 13px/18px var(--text); color: var(--fg); } & .link { min-height: 18px; &::after { inset: -14px -8px -12px; } } }
-    & .ind { line-height: 17px; & dt { color: var(--muted); font-size: 12.5px; white-space: nowrap; } & dd { font: 600 16px/20px var(--display); white-space: nowrap; } &.stretto i { display: none; } } }
+    & .ind { line-height: 17px; & dt { color: var(--muted); font-size: 12.5px; white-space: nowrap; } & dd { font: 600 16px/20px var(--display); white-space: nowrap; } &.stretto i { display: none; } &.soli dt .nome { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } } }
+  .tinta { display: inline-block; flex: none; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: var(--t); vertical-align: .06em; forced-color-adjust: none; }
   @media (width < 700px) {
     #s-analisi > .letto { grid-row: del / saldo; align-self: start; position: sticky; top: 0; z-index: 2; min-height: 36px; padding-bottom: 1px; & .largo { display: none; }
       & .ind { display: flex; justify-content: space-between; gap: 8px; & div { display: flex; align-items: baseline; gap: 4px; &:last-child:not(:first-child) { position: absolute; top: 0; right: 0; & dd { font-size: 15px; } } } & dd { font-size: 14px; line-height: 18px; } } }
@@ -228,14 +230,11 @@
   /* il saldo complessivo */
   .an-testa { flex: none; display: flex; align-items: center; gap: 4px 12px; & h2 { font-size: 16px; line-height: 20px; white-space: nowrap; } }
   .an-sub { min-width: 0; min-height: 17px; color: var(--muted); font-size: 12.5px; line-height: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; & b { color: var(--fg); font-weight: 600; } }
-  .an-saldo { display: flex; flex-direction: column; & .seg button { min-height: 24px; &::after { inset: -11px 0; } } }
-  @media (width < 700px) { .an-saldo > .an-testa { display: grid; grid-template: "t a" 22px "v c" auto / auto minmax(0, 1fr); padding-bottom: 4px; & h2 { grid-area: t; } & .switch { grid-area: a; justify-self: end; } & .seg { grid-area: v; } & .an-sub { grid-area: c; justify-self: end; max-width: 100%; } } }
+  .an-saldo { display: flex; flex-direction: column; }
   .disegno { position: relative; flex: 1 1 0; min-height: 0; & svg { position: absolute; inset: 0; width: 100%; height: 100%; } }
   #an-no { position: absolute; inset: 0 0 24px; display: grid; place-content: center; max-width: 40ch; margin-inline: auto; text-align: center; &[hidden] { display: none; } }
-  .an-gg { position: absolute; inset: 0 var(--asse, 40px) 0 0; border-radius: 6px; cursor: crosshair; touch-action: pan-y; -webkit-tap-highlight-color: transparent; &[hidden] { display: none; } }
   .an-mm { position: absolute; inset: 0 var(--asse, 40px) 0 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); touch-action: manipulation;
-    & button { padding: 0; border: 0; border-radius: 6px; background: none; -webkit-tap-highlight-color: transparent; &:focus-visible { outline-offset: -2px; } }
-    &.base { top: auto; height: 44px; touch-action: pan-y; } &[hidden] { display: none; } }  /* per giorni: si sceglie il mese dal suo nome, sopra si legge il giorno */
+    & button { padding: 0; border: 0; border-radius: 6px; background: none; -webkit-tap-highlight-color: transparent; &:focus-visible { outline-offset: -2px; } } }
 
   /* le due schede: sul telefono una alla volta col dito, con le linguette che seguono e il bordo dell'altra che spunta; affiancate dove c'è posto */
   .an-due { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); row-gap: 7px; }
@@ -273,21 +272,23 @@
     #s-analisi { row-gap: clamp(8px, 2dvh, 22px); grid-template: "ris" max-content "del" max-content "saldo" minmax(165px, 1.2fr) "due" minmax(158px, 1fr) / minmax(0, 1fr); }
     :is(.an-ris, .an-delta) { display: flex; align-items: flex-end; gap: clamp(28px, 4vw, 64px); }
     .voce { & .k { font-size: 13px; line-height: 18px; } & .v { font-size: 16px; line-height: 21px; } .an-ris & .v { font-size: 22px; line-height: 28px; } .an-ris &:first-child .v { font-size: clamp(36px, 3.2vw, 50px); line-height: 1.05; } }
-    .letto { display: flex; align-items: center; gap: 28px; & .an-periodo { flex: none; flex-direction: column; } & .ind { flex: 0 1 470px; display: grid; grid-template-columns: repeat(var(--n), auto); justify-content: space-between; gap: 0 8px; } &[data-vuoto] .nota { display: none; } }
-    .an-saldo > .an-testa { margin-bottom: 6px; & .an-sub { flex: 1; } & .switch { margin-right: 12px; } & .seg button { min-height: 28px; } }
+    .letto { display: flex; align-items: center; gap: 28px; & .an-periodo { flex: none; flex-direction: column; } & .ind { flex: 0 1 470px; min-width: 0; display: grid; grid-template-columns: repeat(var(--n), auto); justify-content: space-between; gap: 0 8px; } &[data-vuoto] .nota { display: none; } }
+    .an-saldo > .an-testa { margin-bottom: 6px; & .an-sub { flex: 1; } & .switch + .switch { margin-left: 16px; } min-height: 28px; }
     .an-due { grid-template: minmax(0, 1fr) / minmax(0, 1fr); } .an-tab, .an-widget .di { display: none; }
     .an-schede { grid-auto-columns: minmax(0, 1fr); column-gap: var(--gap); margin: 0; padding: 0; overflow: visible; & > * { padding: 0; border-radius: 0; background: none; & > .an-testa { display: flex; } } }
     .an-testa h2 { font-size: 17px; line-height: 22px; }
   }
   @media (width >= 700px) and (width < 1100px) and (height < 560px) {  /* telefono girato: grafico e schede uno accanto all'altro */
-    #s-analisi { grid-template: "ris del" max-content "saldo due" minmax(165px, 1fr) / minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; } :is(.an-ris, .an-delta) { gap: 16px; } .an-ris .voce:first-child .v { font-size: 30px; } .letto { gap: 14px; & .largo { display: none; } & .ind { flex: 1; & dd { font-size: 14px; } } } .an-saldo .an-sub { display: none; } .an-saldo .switch { margin: 0 0 0 auto !important; }
+    #s-analisi { grid-template: "ris del" max-content "saldo due" minmax(165px, 1fr) / minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; } :is(.an-ris, .an-delta) { gap: 16px; } .an-ris .voce:first-child .v { font-size: 30px; } .letto { gap: 14px; & .largo { display: none; } & .ind { flex: 1; min-width: 0; & dd { font-size: 14px; } } }
     .an-due { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); } .an-tab { display: grid; } .an-schede { grid-auto-columns: 100%; overflow: auto hidden; & > * > .an-testa { display: none !important; } } }
+  @media (width < 700px), (width < 1100px) and (height < 560px) {  /* titolo sopra, i due interruttori sotto: il bersaglio si allarga verso il titolo, i mesi restano liberi */
+    .an-saldo > .an-testa { display: grid; grid-template: "t c c" 22px "p p a" 24px / auto minmax(0, 1fr) auto; margin: 0; padding-bottom: 2px; & h2 { grid-area: t; } & .an-sub { grid-area: c; justify-self: end; max-width: 100%; } & .switch { margin: 0 !important; &::after { inset: -18px -8px -6px; } } & #an-comp { grid-area: p; justify-self: start; } & #an-ass { grid-area: a; } } }
   @media (width >= 1100px) {  /* le due righe del prospetto diventano una fascia sola */
     #s-analisi { grid-template: "ris del" max-content "saldo saldo" minmax(165px, 1.25fr) "due due" minmax(158px, 1fr) / auto minmax(0, 1fr); }
     .an-ris, .an-delta { padding-bottom: clamp(8px, 1.6dvh, 16px); border-bottom: var(--filo-w) solid var(--line); margin-inline: 0 -10px; } .an-delta { justify-content: flex-end; margin: 0; }
   }
   @media (width >= 1280px) {  /* qui c'è posto accanto al titolo: le differenze restano in vista */
-    #s-analisi > .letto { grid-area: saldo; align-self: start; justify-self: end; justify-content: flex-end; min-height: 40px; margin-top: -5px; width: min(100% - 660px, 640px); margin-right: 340px; &[data-vuoto] { display: flex; & .nota { display: block; } } }
+    #s-analisi > .letto { grid-area: saldo; align-self: start; justify-self: end; justify-content: flex-end; min-height: 40px; margin-top: -6px; width: min(100% - 660px, 640px); margin-right: 340px; &[data-vuoto] { display: flex; & .nota { display: block; } } }
   }
 
   /* la scheda di un movimento: le 19 categorie tutte in vista, un tocco solo; i dettagli sotto */
@@ -468,8 +469,8 @@
       <div class="an-delta num" id="an-delta"></div>
       <div class="letto" id="an-letto"></div>
       <div class="an-saldo">
-        <div class="an-testa"><h2>Saldo complessivo</h2><p class="an-sub" id="an-cosa"></p><button class="switch" type="button" role="switch" id="an-ass" aria-label="Valori assoluti: gli euro del saldo invece della differenza dal 1° gennaio">Valori assoluti<i></i></button><div class="seg" id="an-vista" role="group" aria-label="Saldo per mesi o per giorni"><button type="button" data-v="mesi">Mesi</button><button type="button" data-v="giorni">Giorni</button></div></div>
-        <div class="disegno" id="an-g"><svg role="img"></svg><p class="nota" id="an-no" hidden>Gli estratti letti non riportano i saldi: senza, l’andamento non si può disegnare.</p><div class="an-gg" id="an-gg" role="slider" tabindex="0" aria-label="Giorno da leggere"></div><div class="an-mm" id="an-mm" role="group" aria-label="Mesi: scegline uno per filtrare le uscite"></div></div>
+        <div class="an-testa"><h2>Saldo complessivo</h2><p class="an-sub" id="an-cosa"></p><button class="switch" type="button" role="switch" id="an-comp" aria-label="Composizione: il saldo diviso tra conti e investimenti, in euro">Composizione<i></i></button><button class="switch" type="button" role="switch" id="an-ass" aria-label="Valori assoluti: gli euro del saldo invece della differenza dal 1° gennaio">Valori assoluti<i></i></button></div>
+        <div class="disegno" id="an-g"><svg role="img"></svg><p class="nota" id="an-no" hidden>Gli estratti letti non riportano i saldi: senza, l’andamento non si può disegnare.</p><div class="an-mm" id="an-mm" role="group" aria-label="Mesi: scegline uno per filtrare le uscite"></div></div>
       </div>
       <div class="an-due">
         <div class="an-tab" id="an-tab" role="group" aria-label="Schede"><button type="button" data-carta="0">Costi per categoria</button><button type="button" data-carta="1">Investimenti</button></div>
@@ -707,7 +708,7 @@ $("#carica-f").addEventListener("change", async (ev) => {
   const salva = () => {
     const x = prova(() => modifica((m) => { if (m.mov.length !== prima && m.mov.length !== dopo) throw C.Err(`${nome} nella cartella è cambiato proprio adesso: riprova.`); return Object.assign(m, C.daTesto(testo, a)); }, st)); if (!x) return;
     x.fatto.then(() => { st.letti.clear(); st.errori.clear(); disegna(); avvisa(`${nome} caricato: ${conta(dopo, "movimento", "movimenti")}.`); }, nonScritto("File non caricato"));
-    Object.assign(FILTRI, NESSUNO); AN.mese = 0; AN.giorno = null; sceltoMov = null; chiudi(); disegna();
+    Object.assign(FILTRI, NESSUNO); AN.mese = 0; sceltoMov = null; chiudi(); disegna();
   };
   if (!prima) return salva();
   const voce = (m) => `${conta(m.mov.length, "movimento", "movimenti")}${al(m) ? `, fino al ${dataIt(al(m))}` : ""}`;
@@ -718,7 +719,7 @@ $("#carica-f").addEventListener("change", async (ev) => {
 /* =====================================================================
    5. PANORAMICA, la casa dell'app: risultato, saldo, costi e investimenti. I numeri sono di CONTI.analisi, andamento e categorie, qui si disegnano soltanto
    ===================================================================== */
-const AN = { carta: 0, mese: 0, vista: "mesi", giorno: null, assoluto: LS.leggi("mm:conti-asse") === "saldo", da: "" };  // carta: la scheda a vista sul telefono; mese 0: dal 1° gennaio a oggi; vista: per mesi a ogni apertura; assoluto: spento finché non lo accendi; giorno: quello che si sta leggendo nel grafico; da: la barra da cui si è passati all'estratto conto
+const AN = { carta: 0, mese: 0, assoluto: LS.leggi("mm:conti-asse") === "saldo", comp: false, prima: false, q: 0, da: "" };  // carta: la scheda a vista sul telefono; mese 0: dal 1° gennaio a oggi; assoluto: spento finché non lo accendi; comp: il saldo diviso nelle sue parti, spento a ogni apertura; prima: com'era assoluto prima di accendere comp; q: quanto il disegno è già passato alla composizione, da 0 a 1; da: la barra da cui si è passati all'estratto conto
 const posa = (el, h) => { const s = segno(h); if (el.dataset.h === s) return false; el.innerHTML = h; el.dataset.h = s; return true; };  // se non cambia niente non si ridisegna: restano fuoco e scorrimento
 const COL = { usc: "var(--uscita)", ent: "var(--gain)", neu: "var(--muted)" }, TIT = { usc: "Uscite", ent: "Entrate", neu: "Non contano" };
 const FRECCIA = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>', CROCE = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg>';
@@ -732,37 +733,45 @@ function conInvestimenti(m) {
   let j = null; try { j = JSON.parse(LS.leggi("mm:conti-inv")); } catch (e) {} const b = j && j.valore ? C.analisi(m, j.conto) : a; if (b.portafoglio != null) INVC = j; return b;
 }
 const voceConto = (c, i) => (i ? (c.tipo === "deposito" && S.m.altri.filter((z) => z.tipo === "deposito").length === 1 ? "Conto deposito" : c.nome) : "Conto corrente");
+function vociConti() { const cc = k().a.conti.map((c, i) => ({ nome: voceConto(c, i), qui: [i] })); return cc.length > (LARGO.matches ? 4 : 2) ? [cc[0], { nome: `Altri ${cc.length - 1} conti`, qui: cc.slice(1).map((c) => c.qui[0]), insieme: true }] : cc; }  // sul telefono c'è posto per tre voci: gli altri conti stanno insieme, uno per uno nel foglio del risultato
+/* di che cosa è fatto il saldo: le stesse voci della seconda riga del prospetto, dal basso in alto. di(parti) → centesimi. null se non c'è niente da dividere */
+function fasce() {
+  const { an } = k(); if (!an) return null; const ff = vociConti().map((c, i) => ({ nome: c.nome, corto: { "Conto corrente": "Conto", "Conto deposito": "Deposito" }[c.nome] || (c.insieme ? "Altri" : c.nome), tinta: `var(--parte-${i + 1})`, scritta: "var(--bg)", di: (p) => somma(c.qui, (j) => p.conti[j]) }));
+  if (an.conInvestito) ff.push({ nome: "Investimenti", corto: "Investito", tinta: "var(--parte-inv)", scritta: "var(--fg)", di: (p) => p.investito });
+  return ff.filter((f) => [an.parti, ...an.mesi.filter(Boolean).map((t) => t.parti)].some((p) => f.di(p))).length < 2 ? null : ff;
+}
+const divisibile = (ff, p) => ff.every((f) => f.di(p) >= 0), pallino = (f) => (f ? `<span class="tinta" style="--t:${f.tinta}"></span>` : "");  // con una parte sotto zero le altre insieme superano il saldo: impilarle direbbe il falso
 
 /* il prospetto in alto: risultato, entrate e uscite dal 1° gennaio, poi quanto è cambiato ogni conto. Il risultato è l'unico numero colorato: un conto che scende di solito sono soldi passati altrove */
 const senzaEuro = (s) => s.replace("\u00a0€", "<i>\u00a0€</i>"), LARGO = matchMedia("(width >= 700px) and (height >= 560px), (width >= 1100px)");
 function prospetto() {
-  const { a } = k(), m = S.m, v = a.risultato, nd = '<span class="v muted">n.d.</span>', val = (x, segno) => (x == null ? nd : `<span class="v">${senzaEuro(segno ? sgnE(x, 0) : eur(x, 0))}</span>`);
+  const { a } = k(), m = S.m, v = a.risultato, nd = '<span class="v muted">n.d.</span>', ff = AN.comp ? fasce() : null, val = (x, segno, f) => (x == null ? nd : `<span class="v">${pallino(f)}${senzaEuro(segno ? sgnE(x, 0) : eur(x, 0))}</span>`);
   const voce = (nome, dentro, az = "", dice = "") => `<${az ? `button type="button" ${az} aria-label="${dice}"` : "div"} class="voce"><span class="k"><span>${esc(nome)}</span>${az ? FRECCIA : ""}</span>${dentro}</${az ? "button" : "div"}>`;
   const soli = a.haSaldi && !a.conInvestito, nome = soli ? (m.altri.length ? "Risultato dei conti" : "Risultato del conto") : "Risultato", dal = "dal 1° gennaio" + (a.al ? ` al ${lunga(a.al)}` : "");
   posa($("#an-ris"), voce(nome, v == null ? nd : `<span class="v ${v > 0 ? "gain" : v < 0 ? "loss" : ""}">${senzaEuro(sgnE(v, 0))}</span>`, "data-risultato", `${nome} ${dal}: ${v == null ? "non disponibile" : sgnE(v, 0)}. Vedi da dove viene`) + voce("Entrate", val(a.anno.ent)) + voce("Uscite", val(-a.anno.usc)));
-  const cc = a.conti.map((c, i) => ({ nome: voceConto(c, i), v: a.anno.delta.conti[i] })), insieme = cc.length > (LARGO.matches ? 4 : 2) ? cc.splice(1) : null, inv = a.inv0 == null ? null : a.investito - a.inv0;  // sul telefono c'è posto per tre voci: gli altri conti stanno insieme, uno per uno nel foglio del risultato
-  posa($("#an-delta"), cc.map((c) => voce(c.nome, val(c.v, true))).join("") + (insieme ? voce(`Altri ${insieme.length} conti`, val(insieme.some((c) => c.v == null) ? null : somma(insieme, (c) => c.v), true), "data-risultato", `Altri ${insieme.length} conti: vedili uno per uno`) : "")
-    + voce("Investimenti", inv != null ? val(inv, true) : '<span class="v manca">da scrivere</span>', "data-investito", `Investimenti: ${inv != null ? `${sgnE(inv, 0)} ${dal}, ` : "manca quanto avevi investito al 1° gennaio, "}investito ${eur(a.investito, 0)}. Vedi i titoli e il conto`));
+  const inv = a.inv0 == null ? null : a.investito - a.inv0, dd = a.anno.delta.conti;  // con la composizione accesa la tinta accanto al numero fa da legenda al grafico
+  posa($("#an-delta"), vociConti().map((c, i) => voce(c.nome, val(c.qui.some((j) => dd[j] == null) ? null : somma(c.qui, (j) => dd[j]), true, ff?.[i]), ...(c.insieme ? ["data-risultato", `${c.nome}: vedili uno per uno`] : []))).join("")
+    + voce("Investimenti", inv != null ? val(inv, true, ff?.at(-1)) : '<span class="v manca">da scrivere</span>', "data-investito", `Investimenti: ${inv != null ? `${sgnE(inv, 0)} ${dal}, ` : "manca quanto avevi investito al 1° gennaio, "}investito ${eur(a.investito, 0)}. Vedi i titoli e il conto`));
   const s = $("#s-analisi"); s.classList.remove("stretto"); s.classList.toggle("stretto", $$(".voce", s).some((x) => x.lastElementChild.scrollWidth > x.clientWidth + 1));
 }
 function analisi() {
-  const { a, an, letti } = k(); if (!letti[AN.mese - 1]) AN.mese = 0;
-  prospetto();
-  $("#an-cosa").textContent = an ? cosaSaldo(an) : ""; $("#an-vista").hidden = $("#an-ass").hidden = !an; $("#an-ass").setAttribute("aria-checked", AN.assoluto);
-  $$("#an-vista button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === AN.vista));
-  posa($("#an-mm"), a.mesi.map((x, i) => { const t = x && (an ? an.mesi[i] : x); return `<button type="button" data-mm="${i + 1}"${x ? ` aria-label="${maiu(MESI[i])}${i >= a.fino ? ", mese non completo" : ""}${t ? `: entrate ${eur(t.ent, 0)}, uscite ${eur(-t.usc, 0)}${t.neu ? `, altri movimenti ${sgnE(t.neu, 0)}` : ""}${an ? `, saldo da ${eur(t.da, 0)} a ${eur(t.a, 0)}` : ""}` : ""}"` : ` disabled aria-label="${maiu(MESI[i])}: non ancora letto"`}></button>`; }).join(""));
+  const { a, an, letti } = k(); const ff = fasce(); if (!letti[AN.mese - 1]) AN.mese = 0; if (AN.comp && !ff) { AN.comp = false; AN.assoluto = AN.prima; }
+  prospetto(); const intero = AN.comp && [an.parti, ...an.mesi.filter(Boolean).map((t) => t.parti)].some((p) => !divisibile(ff, p));
+  $("#an-cosa").textContent = intero ? "grigio: un conto è sotto zero" : an ? cosaSaldo(an) : ""; $("#an-ass").hidden = !an; $("#an-comp").hidden = !ff; $("#an-ass").setAttribute("aria-checked", AN.assoluto); $("#an-comp").setAttribute("aria-checked", AN.comp);
+  posa($("#an-mm"), a.mesi.map((x, i) => { const t = x && (an ? an.mesi[i] : x); return `<button type="button" data-mm="${i + 1}"${x ? ` aria-label="${maiu(MESI[i])}${i >= a.fino ? ", mese non completo" : ""}${t ? `: entrate ${eur(t.ent, 0)}, uscite ${eur(-t.usc, 0)}${t.neu ? `, altri movimenti ${sgnE(t.neu, 0)}` : ""}${an ? `, saldo da ${eur(t.da, 0)} a ${eur(t.a, 0)}${AN.comp ? `: ${diCosa(ff, t.parti)}` : ""}` : ""}` : ""}"` : ` disabled aria-label="${maiu(MESI[i])}: non ancora letto"`}></button>`; }).join(""));
   $$("#an-mm button").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.mm === AN.mese));
   leggiSaldo(); graficoConto(); uscite(); investimenti(); mostraScheda();
 }
 /* ---- il saldo complessivo, da quello di fine anno prima. I numeri sono di CONTI.andamento */
 const cosaSaldo = (an) => (an.conInvestito ? `${S.m.altri.length ? "conti" : "conto"} e investito al costo` : `solo ${S.m.altri.length ? "i conti" : "il conto"}, senza investito`);
-function leggiSaldo(sopra = 0) {  // il giorno puntato, il mese sotto il mouse (sopra) o quello scelto: sotto i 1280px prende il posto delle differenze, più in là sta accanto al titolo del grafico
-  const { a, an } = k(), g = an?.giorni[AN.giorno], i = g ? 0 : sopra || AN.mese, t = g || (i ? (an ? an.mesi[i - 1] : a.mesi[i - 1]) : null), box = $("#an-letto");
+const diCosa = (ff, p) => ff.map((f) => `${f.nome.toLowerCase()} ${eur(f.di(p), 0)}`).join(", ");
+function leggiSaldo(sopra = 0) {  // il mese sotto il mouse (sopra) o quello scelto: sotto i 1280px prende il posto delle differenze, più in là sta accanto al titolo del grafico
+  const { a, an } = k(), i = sopra || AN.mese, t = i ? (an ? an.mesi[i - 1] : a.mesi[i - 1]) : null, box = $("#an-letto"), ff = AN.comp && t ? fasce() : null;
   box.toggleAttribute("data-vuoto", !t); if (!t) return posa(box, '<p class="nota">Scegli un mese per filtrare le uscite</p>');
-  const al = g || an?.giorni.filter((x) => meseDi(x.d) === i).at(-1), E = (v, f = eur) => senzaEuro(f(v, 0));
-  const voci = [["Entrate", E(t.ent)], ["Uscite", E(-t.usc)], ['Altri<span class="largo"> movimenti</span>', E(t.neu, sgnE)], ...(t.manca ? [["Da chiarire", E(t.manca, sgnE)]] : []), ...(al ? [[`Saldo<span class="largo"> al ${breve(al.d)}</span>`, E(g ? g.v : t.a)]] : [])];
-  posa(box, `<div class="an-periodo"><h3>${g ? lunga(g.d) : maiu(MESI[i - 1]) + (i > a.fino && a.al ? `, fino al ${+a.al.slice(8)}` : "")}</h3>${AN.mese ? '<button class="link" type="button" data-tuttomesi>Tutti i mesi</button>' : ""}</div><dl class="ind num" style="--n:${voci.length}">${voci.map(([n, v]) => `<div><dt>${n}</dt><dd>${v}</dd></div>`).join("")}</dl>`);
-  const dl = $("dl", box); dl.classList.remove("stretto"); dl.classList.toggle("stretto", dl.scrollWidth > dl.clientWidth + 1);  // importi a sei cifre su un telefono stretto: si toglie il simbolo dell'euro
+  const al = an?.giorni.filter((x) => meseDi(x.d) === i).at(-1), E = (v, f = eur) => senzaEuro(f(v, 0));
+  const voci = [...(ff ? ff.map((f) => [`${pallino(f)}<span class="nome">${esc(LARGO.matches ? f.nome : f.corto)}</span>`, E(f.di(t.parti))]) : [["Entrate", E(t.ent)], ["Uscite", E(-t.usc)], ['Altri<span class="largo"> movimenti</span>', E(t.neu, sgnE)], ...(t.manca ? [["Da chiarire", E(t.manca, sgnE)]] : [])]), ...(al ? [[`Saldo<span class="largo"> al ${breve(al.d)}</span>`, E(t.a)]] : [])];  // con la composizione accesa il mese dice di che cosa è fatto il suo saldo
+  posa(box, `<div class="an-periodo"><h3>${maiu(MESI[i - 1]) + (i > a.fino && a.al ? `, fino al ${+a.al.slice(8)}` : "")}</h3>${AN.mese ? '<button class="link" type="button" data-tuttomesi>Tutti i mesi</button>' : ""}</div><dl class="ind num" style="--n:${voci.length}">${voci.map(([n, v]) => `<div><dt>${n}</dt><dd>${v}</dd></div>`).join("")}</dl>`);
+  const dl = $("dl", box), largo = () => dl.scrollWidth > dl.clientWidth + 1; dl.classList.remove("stretto", "soli"); dl.classList.toggle("stretto", largo()); if (ff) dl.classList.toggle("soli", largo());  // importi a sei cifre su un telefono stretto: si toglie il simbolo dell'euro, poi i nomi e restano le tinte
 }
 /* una curva morbida per tutti i punti [x, y]: cubica monotona di Fritsch e Carlson, con le pendenze di Steffen. Tra due punti vicini non esce mai dai loro valori, così non mostra un saldo più alto o più basso di quelli veri. → per ogni tratto i due punti di controllo e l'arrivo */
 function morbida(P) {
@@ -772,72 +781,93 @@ function morbida(P) {
   return s.map((_, i) => { const [x0, y0] = P[i], [x, y] = P[i + 1], q = l[i] / 3; return [x0 + q, y0 + m[i] * q, x - q, y - m[i + 1] * q, x, y]; });
 }
 /* il disegno: linea e area sfumata, verde sopra il saldo di fine anno prima e rossa sotto. Con i valori assoluti la forma è la stessa, cambia che cosa dicono i numeri: gli euro del saldo invece della distanza da quella linea.
-   Per giorni: il saldo a fine giornata, a gradini. Per mesi: una curva morbida che passa dai saldi veri di fine mese; il mese in corso è tratteggiato. I dodici mesi sono larghi uguali in tutte e due le viste, così passando dall'una all'altra restano al loro posto.
-   manca: righe da scrivere nella parte dell'anno non ancora letta. → { dx, geo } per chi deve leggerci sopra */
-function areaSaldo(svg, { vista, assoluto, mese, manca }) {
-  const { a, an } = k(), [w, h] = misura(svg), perGiorni = !!an && vista === "giorni", unMese = perGiorni && mese; if (!w || h < 60) { svg.innerHTML = ""; return { dx: 0, geo: null }; }
-  const gg = !an ? [] : unMese ? an.giorni.filter((x) => meseDi(x.d) === mese) : an.giorni, primo = gg.length ? an.giorni.indexOf(gg[0]) : 0, si = an?.si ?? 0, da = primo ? an.giorni[primo - 1].v : si;
-  const mm = an ? an.mesi : [], vv = (perGiorni ? [da, ...gg.map((x) => x.v)] : mm.filter(Boolean).map((t) => t.a)).map((v) => v - si), minimo = Math.min(0, ...vv), massimo = Math.max(0, ...vv);
+   Una curva morbida che passa dai saldi veri di fine mese; il mese in corso è tratteggiato. Con la composizione la linea è la stessa, ma l'asse parte da 0 € e sotto stanno impilate le parti: solo così l'altezza di ogni fascia è quanto vale.
+   q: da 0 a 1, quanto si è già passati alla composizione; manca: righe da scrivere nella parte dell'anno non ancora letta. → la larghezza dell'asse, per chi deve metterci sopra i mesi */
+const bez = (y0, [, y1, , y2, , y], t) => (1 - t) ** 3 * y0 + 3 * (1 - t) ** 2 * t * y1 + 3 * (1 - t) * t * t * y2 + t ** 3 * y;
+/* le parti impilate lungo la curva del totale. Ogni parte ha la sua curva morbida, mai sotto zero, poi tutte insieme si riportano al totale: così i confini non si incrociano e non lo superano mai.
+   P: [x, saldo], parti: una riga di importi per ogni punto → per ogni tratto i punti { x, s }, s = le somme dal basso, da 0 al totale */
+function impila(P, parti) {
+  const tot = morbida(P), cc = parti[0].map((_, j) => morbida(P.map(([x], i) => [x, parti[i][j]])));
+  return tot.map((c, i) => { const n = Math.max(8, Math.ceil((c[4] - P[i][0]) / 3)); return Array.from({ length: n + 1 }, (_, u) => { const t = u / n, T = bez(P[i][1], c, t), pp = cc.map((b, j) => Math.max(0, bez(parti[i][j], b[i], t))), S = somma(pp, (v) => v), s = [0]; pp.forEach((v) => s.push(s.at(-1) + (S ? v * T / S : 0))); s[pp.length] = T; return { x: P[i][0] + (c[4] - P[i][0]) * t, s }; }); });
+}
+function areaSaldo(svg, { assoluto, comp, mese, manca, q }) {
+  const { a, an } = k(), [w, h] = misura(svg); if (!w || h < 60) { svg.innerHTML = ""; return 0; }
+  const si = an?.si ?? 0, mm = an ? an.mesi : [], ff = q || comp ? fasce() : null, fermo = q === +comp, vv = mm.filter(Boolean).map((t) => t.a - si), minimo = Math.min(0, ...vv), massimo = Math.max(0, ...vv);
   let giu = minimo, su = massimo; if (su - giu < 1e4) if (su > -giu) su = giu + 1e4; else giu = su - 1e4;
-  const quante = Math.max(2, Math.min(8, (h - 35) / 28)), riga = 19, larghezza = (n) => n * 7 + 6, segnata = (t) => (assoluto ? nf((t + si) / 100) : (t > 0 ? "+" : "") + nf(t / 100)), linee = () => (assoluto ? tacche(giu + si, su + si, quante).map((t) => t - si) : tacche(giu, su, quante));  // sempre distanze dalla linea di fine anno prima
-  const passoDi = (dx) => (w - dx) / 12, dx = an ? larghezza(Math.max(...linee().map((t) => segnata(t).length), segnata(0).length, 3)) : 0, pw = w - dx, passo = passoDi(dx), larghi = passo >= 50 && !perGiorni && !!an, top = 8, bot = larghi ? 38 : 21, ph = h - top - bot, fine = top + ph;
+  let giuC = Math.min(-si, minimo), suC = Math.max(massimo, giuC + 1e4);  // con la composizione: da 0 €, o dal saldo più basso se è sotto zero
+  const [g0, s0] = comp ? [giuC, suC] : [giu, su], quante = Math.max(2, Math.min(8, (h - 35) / 28)), riga = 19, segnata = (t) => (assoluto ? nf((t + si) / 100) : (t > 0 ? "+" : "") + nf(t / 100)), linee = assoluto ? tacche(g0 + si, s0 + si, quante).map((t) => t - si) : tacche(g0, s0, quante);  // sempre distanze dalla linea di fine anno prima
+  const dx = an ? Math.max(...linee.map((t) => segnata(t).length), segnata(0).length, 3) * 7 + 6 : 0, pw = w - dx, passo = pw / 12, larghi = passo >= 50 && !!an, top = 8, bot = larghi ? 38 : 21, ph = h - top - bot, fine = top + ph;
   if (su >= -giu) giu = Math.min(giu, -su * riga / (ph - riga)); else su = Math.max(su, -giu * riga / (ph - riga));  // accanto alla linea resta il posto per scrivere quanto valeva
-  const chiaro = (...x) => testo(...x).replace("--muted", "--fg"), Y = (v) => top + (su - v + si) / (su - giu) * ph, z = Y(si), n = (x) => x.toFixed(1), pieni = [];  // pieni: dove c'è già qualcosa, le etichette stanno alla larga
+  suC += (suC - giuC) * 12 / (ph - 12); giu += (giuC - giu) * q; su += (suC - su) * q;  // con la composizione il posto per l'ultimo saldo sta sopra
+  const chiaro = (...x) => testo(...x).replace("--muted", "--fg"), Y = (v) => top + (su - v + si) / (su - giu) * ph, z = Y(si), base = comp ? Y(0) : z, n = (x) => x.toFixed(1), pieni = [];  // pieni: dove c'è già qualcosa, le etichette stanno alla larga
   const sfuma = (s, c, v) => `<linearGradient id="an-${s}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${n(Y(si + v))}" y2="${n(z)}"><stop stop-color="${c}" stop-opacity=".78"/><stop offset="1" stop-color="${c}" stop-opacity=".3"/></linearGradient>`;  // piena dove il saldo è più lontano, ma riconoscibile fino allo zero
-  const aree = (d, x0, altro = "") => ["sopra", "sotto"].map((s, i) => `<g clip-path="url(#an-${s})"><path d="${d}V${n(z)}H${n(x0)}Z" fill="url(#an-${i ? "ro" : "ve"})"${altro ? ' opacity=".5"' : ""}/><path d="${d}" fill="none" stroke="var(--${!minimo && !massimo ? "fg" : i ? "loss" : "gain"})" stroke-width="2" stroke-linejoin="round"${altro}/></g>`).join("");
+  const aree = (d, x0, altro = "") => ["sopra", "sotto"].map((s, i) => `<g clip-path="url(#an-${s})">${q < 1 ? `<path d="${d}V${n(z)}H${n(x0)}Z" fill="url(#an-${i ? "ro" : "ve"})"${altro || q ? ` opacity="${(altro ? .5 : 1) * (1 - q)}"` : ""}/>` : ""}<path d="${d}" fill="none" stroke="var(--${!minimo && !massimo ? "fg" : i ? "loss" : "gain"})" stroke-width="2" stroke-linejoin="round"${altro}/></g>`).join("");
   let o = `<defs>${sfuma("ve", "var(--gain)", massimo || 1)}${sfuma("ro", "var(--loss)", minimo || -1)}<clipPath id="an-sopra"><rect y="-2" width="${w}" height="${n(z + 2)}"/></clipPath><clipPath id="an-sotto"><rect y="${n(z)}" width="${w}" height="${n(h - z)}"/></clipPath></defs>`;
   const nomeMese = (i, scelto) => `<text x="${n((i + .5) * passo)}" y="${h - (larghi ? 21 : 5)}" text-anchor="middle" font-size="${passo < 25 ? 11 : 12}" fill="var(${scelto ? "--fg" : "--muted"})" ${scelto ? 'font-weight="600"' : ""} ${a.mesi[i] ? "" : 'opacity=".6"'}>${passo < 22 ? MES[i][0] : MES[i]}</text>`;
-  if (mese && !unMese) o += `<rect x="${n((mese - 1) * passo)}" y="${an ? top - 2 : h - 24}" width="${n(passo)}" height="${an ? h - top + 2 : 24}" rx="6" fill="var(--raised)"/>`;
-  if (an) for (const t of linee()) if (t && (!assoluto || Math.abs(Y(t + si) - z) > 13)) { const y = Y(t + si); o += `<line x1="0" x2="${n(pw)}" y1="${n(y)}" y2="${n(y)}" stroke="var(--line)"/>` + testo(w, y + 4, segnata(t), "end"); }
-  if (perGiorni && !unMese) for (let i = 1; i < 12; i++) o += `<line x1="${n(i * passo)}" x2="${n(i * passo)}" y1="${top}" y2="${n(fine)}" stroke="var(--line)" opacity=".5"/>`;
-  const alone = 'paint-order="stroke" stroke="var(--bg)" stroke-width="4" stroke-linejoin="round"', tra = (x0, y0, x1, y1) => pieni.push([x0, Math.min(y0, y1, z), x1, Math.max(y0, y1, z)]); let geo = null, arrivo = null, punti = "", pallini = [];  // arrivo: l'ultimo saldo { x, y, v }
+  const colonna = (come) => `<rect x="${n((mese - 1) * passo)}" y="${an ? top - 2 : h - 24}" width="${n(passo)}" height="${an ? h - top + 2 : 24}" rx="6" ${come}/>`; if (mese) o += colonna('fill="var(--raised)"');
+  if (an) for (const t of linee) { const y = Y(t + si); if (t && y > top - 4 && y < fine + 4 && (!assoluto || Math.abs(y - z) > 13)) o += `<line x1="0" x2="${n(pw)}" y1="${n(y)}" y2="${n(y)}" stroke="var(--line)"/>` + testo(w, y + 4, segnata(t), "end"); }
+  const alone = 'paint-order="stroke" stroke="var(--bg)" stroke-width="4" stroke-linejoin="round"', tra = (x0, y0, x1, y1) => pieni.push([x0, Math.min(y0, y1, base), x1, Math.max(y0, y1, base)]); let arrivo = null, punti = "", pallini = [], curva = "", dentro = [];  // arrivo: l'ultimo saldo { x, y, v }; dentro: i punti dove le parti si vedono
 
-  if (perGiorni) {
-    const nMese = (i) => new Date(S.anno, i + 1, 0).getDate(), X = (i) => { const d = an.giorni[primo + i]?.d; return unMese ? (i / nMese(mese - 1)) * pw : d ? (meseDi(d) - 1 + (+d.slice(8) - 1) / nMese(meseDi(d) - 1)) * passo : (meseDi(gg.at(-1).d) - 1 + +gg.at(-1).d.slice(8) / nMese(meseDi(gg.at(-1).d) - 1)) * passo; };
-    let d = `M0 ${n(Y(da))}`; gg.forEach((x, i) => { if (x.v !== (gg[i - 1]?.v ?? da)) d += `H${n(X(i))}V${n(Y(x.v))}`; tra(X(i), Y(x.v), X(i + 1), Y(gg[i - 1]?.v ?? da)); }); o += aree(d + `H${n(X(gg.length))}`, 0);
-    if (unMese) for (const g of [1, 5, 10, 15, 20, 25, nMese(mese - 1)]) o += testo((g - .5) / nMese(mese - 1) * pw, h - 5, String(g), "middle"); else for (let i = 0; i < 12; i++) o += nomeMese(i);
-    const u = gg.at(-1); arrivo = { x: X(gg.length), y: Y(u.v), v: u.v };
-    geo = { primo, n: gg.length, X: (i) => (X(i) + X(i + 1)) / 2, Y, giorno: (x) => { let i = 0; while (i < gg.length - 1 && X(i + 1) <= x) i++; return i; }, top, fine };
-  } else {
-    const P = [[0, z]]; mm.forEach((t, i) => { if (t) P.push([(i < a.fino ? i + 1 : i + +a.al.slice(8) / new Date(S.anno, i + 1, 0).getDate()) * passo, Y(t.a)]); });
-    let d = "M0 " + n(z); morbida(P).forEach((c, i) => { const [x0, y0] = P[i], [, y1, , y2, x, y] = c, C1 = "C" + c.map(n).join(" "), su = (q) => (1 - q) ** 3 * y0 + 3 * (1 - q) ** 2 * q * y1 + 3 * (1 - q) * q * q * y2 + q ** 3 * y;
-      if (i < a.fino) d += C1; else { if (i) o += aree(d, 0); o += aree(`M${n(x0)} ${n(y0)}` + C1, x0, ' stroke-dasharray="3 3"'); d = ""; }
-      for (let q = 0; q < 8; q++) tra(x0 + (x - x0) * q / 8, su(q / 8), x0 + (x - x0) * (q + 1) / 8, su((q + 1) / 8));
-      if (a.mesi[i]) { pallini.push([x, y]); punti += `<circle cx="${n(x)}" cy="${n(y)}" r="${i + 1 === mese ? 4 : 2.5}" fill="var(${i + 1 === mese ? "--accent" : "--fg"})"/>`; } arrivo = { x, y, v: mm[i].a }; });
-    if (d) o += aree(d, 0);
-    for (let i = 0; i < 12; i++) { const t = a.mesi[i] && mm[i]; o += nomeMese(i, i + 1 === mese) + (larghi && t ? testo((i + .5) * passo, h - 4, sgnE(t.a - t.da, 0).replace("\u00a0€", ""), "middle").replace("--muted", t.a < t.da ? "--loss" : "--muted") : ""); }
+  const P = [[0, si]], parti = ff ? [ff.map((f) => f.di(an.parti))] : []; mm.forEach((t, i) => { if (t) { P.push([(i < a.fino ? i + 1 : i + +a.al.slice(8) / new Date(S.anno, i + 1, 0).getDate()) * passo, t.a]); if (ff) parti.push(ff.map((f) => f.di(t.parti))); } });
+  const tratti = P.length > 1 ? morbida(P.map(([x, v]) => [x, Y(v)])) : [], tratto1 = (i) => "C" + tratti[i].map(n).join(" "), M = (i) => `M${n(P[i][0])} ${n(Y(P[i][1]))}`;
+  let d = "M0 " + n(z); tratti.forEach((c, i) => { const [x0] = P[i], y0 = Y(P[i][1]), x = c[4], y = c[5];
+    if (i < a.fino) d += tratto1(i); else { if (i) curva += aree(d, 0); curva += aree(M(i) + tratto1(i), x0, ' stroke-dasharray="3 3"'); d = ""; }
+    for (let u = 0; u < 8; u++) tra(x0 + (x - x0) * u / 8, bez(y0, c, u / 8), x0 + (x - x0) * (u + 1) / 8, bez(y0, c, (u + 1) / 8));
+    if (a.mesi[i]) { pallini.push([x, y]); punti += `<circle cx="${n(x)}" cy="${n(y)}" r="${i + 1 === mese ? 4 : 2.5}" fill="var(${i + 1 === mese ? "--accent" : "--fg"})"/>`; } arrivo = { x, y, v: mm[i].a }; });
+  if (d && an) curva += aree(d, 0);
+  if (ff && q) {  // le fasce, dalla più alta alla più bassa: ognuna copre fino allo zero e quella sotto le sta sopra, così tra due tinte non resta un filo di fondo
+    const pila = impila(P, parti), intero = (i) => !divisibile(ff, i ? mm[i - 1].parti : an.parti) || !divisibile(ff, mm[i].parti), gruppi = []; pila.forEach((pp, i) => { const g = gruppi.at(-1), no = intero(i), meno = i >= a.fino; if (!g || g.no !== no || g.meno !== meno) gruppi.push({ da: i, no, meno, pp: [...pp] }); else g.pp.push(...pp.slice(1)); if (!no) dentro.push(...pp); });
+    o += `<g opacity="${q}">` + gruppi.map(({ da, no, meno, pp }, g) => { const quanti = (gruppi[g + 1]?.da ?? tratti.length) - da, sopra = M(da) + Array.from({ length: quanti }, (_, i) => tratto1(da + i)).join(""), giuBase = `V${n(base)}H${n(pp[0].x)}Z`, linea = (j) => pp.map((p, i) => `${i ? "L" : "M"}${n(p.x)} ${n(Y(p.s[j]))}`).join("");
+      if (no) return `<path d="${sopra}${giuBase}" fill="color-mix(in oklch, var(--muted) 45%, var(--bg))"${meno ? ' opacity=".55"' : ""}/>`;
+      return `<g${meno ? ' opacity=".55"' : ""}>` + ff.map((f, j) => `<path class="fascia" data-f="${j}" d="${j === ff.length - 1 ? sopra : linea(j + 1)}${giuBase}" fill="${f.tinta}"/>`).reverse().join("") + ff.slice(1).map((_, j) => (pp.some((p) => Y(p.s[j]) - Y(p.s[j + 1]) > .7) ? `<path d="${linea(j + 1)}" fill="none" stroke="var(--bg)" stroke-opacity=".75" stroke-width="1" stroke-dasharray="3 3"/>` : "")).join("") + "</g>"; }).join("") + "</g>";
+    if (mese) o += `<g opacity="${q}">${colonna('fill="var(--fg)" fill-opacity=".1"')}</g>`;
   }
+  o += curva; if (an) for (let i = 0; i < 12; i++) { const t = a.mesi[i] && mm[i]; o += nomeMese(i, i + 1 === mese) + (larghi && t ? testo((i + .5) * passo, h - 4, sgnE(t.a - t.da, 0).replace("\u00a0€", ""), "middle").replace("--muted", t.a < t.da ? "--loss" : "--muted") : ""); } else for (let i = 0; i < 12; i++) o += nomeMese(i, i + 1 === mese);
   if (an) {
-    o += `<line x1="0" x2="${n(pw)}" y1="${n(z)}" y2="${n(z)}" stroke="var(--fg)" stroke-opacity=".75" stroke-width="1.25"/>` + chiaro(w, z + 4, segnata(0), "end", 'font-weight="600"') + punti;
+    if (comp) o += `<line x1="0" x2="${n(pw)}" y1="${n(base)}" y2="${n(base)}" stroke="var(--fg)" stroke-opacity=".75" stroke-width="1.25"/>`;
+    o += `<line x1="0" x2="${n(pw)}" y1="${n(z)}" y2="${n(z)}" stroke="var(--fg)" stroke-opacity="${comp ? .55 : .75}" stroke-width="${comp ? 1 : 1.25}"/>` + chiaro(w, z + 4, segnata(0), "end", 'font-weight="600"') + punti;
     if (arrivo) o += `<circle cx="${n(arrivo.x)}" cy="${n(arrivo.y)}" r="3.5" fill="var(--fg)"/>`;
     const spazio = pw - (arrivo?.x ?? 0) - 10; if (manca && ph > 60 && spazio > 48) (spazio > 90 ? manca : manca.join(" ").replace(/^\d+ \S+ /, "").split(" ")).forEach((l, i) => { o += testo(arrivo.x + 10, fine - 21 + i * 15, l); pieni.push([arrivo.x + 10, fine - 34, pw, fine]); });  // la parte dell'anno che manca lo dice nel posto dove manca
-    /* le due etichette si posano nel primo punto libero: la linea sempre, l'ultimo saldo solo se non finisce sull'area */
-    const libero = (x, y, l) => x >= 0 && x + l <= pw && y >= 11 && y <= fine - 2 && !pieni.some(([a0, b0, a1, b1]) => a0 < x + l + 5 && a1 > x - 5 && b0 < y + 3 && b1 > y - 11);
-    if (arrivo) { const v = arrivo.v, s = assoluto ? eur(v, 0) : sgnE(v - si, 0), l = s.length * 7, { x, y } = arrivo, qui = [[x + 7, y + 4], ...(v >= si ? [y - 7, y + 17] : [y + 17, y - 7]).flatMap((q) => [[Math.min(x, pw) - l, q], [Math.min(x, pw) - l - passo, q]])].find(([a0, b0]) => libero(a0, b0, l) && Math.abs(b0 - 4 - z) > 9);
-      if (qui) { o += chiaro(qui[0], qui[1], s, "start", alone + ' font-weight="600"'); pieni.push([qui[0], qui[1] - 11, qui[0] + l, qui[1] + 3]); } }
-    const lati = (su >= -giu ? [z + 14, z - 6] : [z - 6, z + 14]).filter((y) => y > 11), corto = `fine ${S.anno - 1}: ${eur(si, 0)}`, coperto = (x, y, l) => somma(pieni, ([a0, b0, a1, b1]) => (b0 < y + 3 && b1 > y - 11 ? Math.max(0, Math.min(a1, x + l) - Math.max(a0, x)) : 0)) + 1e4 * pallini.filter(([c, r]) => c > x - 8 && c < x + l + 8 && r > y - 16 && r < y + 8).length; let qui = null, meno = 1 / 0;
+    if (fermo) o += scritte();
+  }
+  /* le etichette si posano nel primo punto libero: la linea di fine anno prima sempre, l'ultimo saldo solo se non finisce sull'area, i nomi delle parti dove la fascia è alta abbastanza */
+  function scritte() {
+    const libero = (x, y, l) => x >= 0 && x + l <= pw && y >= 11 && y <= fine - 2 && !pieni.some(([a0, b0, a1, b1]) => a0 < x + l + 5 && a1 > x - 5 && b0 < y + 3 && b1 > y - 11), corto = `fine ${S.anno - 1}: ${eur(si, 0)}`; let r = "";
+    if (arrivo) { const v = arrivo.v, s = assoluto ? eur(v, 0) : sgnE(v - si, 0), l = s.length * 7, { x, y } = arrivo, qui = [[x + 7, y + 4], ...(v >= si ? [y - 7, y + 17] : [y + 17, y - 7]).flatMap((t) => [[Math.min(x, pw) - l, t], [Math.min(x, pw) - l - passo, t]]), ...(comp ? [[Math.min(x, pw) - l, Math.min(...pieni.filter(([, , a1]) => a1 > Math.min(x, pw) - l - 6).map(([, b0]) => b0)) - 7]] : [])].find(([a0, b0]) => libero(a0, b0, l) && Math.abs(b0 - 4 - z) > 9);
+      if (qui) { r += chiaro(qui[0], qui[1], s, "start", alone + ' font-weight="600"'); pieni.push([qui[0], qui[1] - 11, qui[0] + l, qui[1] + 3]); } }
+    if (comp) return r + nomiFasce(libero, corto);
+    const lati = (su >= -giu ? [z + 14, z - 6] : [z - 6, z + 14]).filter((y) => y > 11), coperto = (x, y, l) => somma(pieni, ([a0, b0, a1, b1]) => (b0 < y + 3 && b1 > y - 11 ? Math.max(0, Math.min(a1, x + l) - Math.max(a0, x)) : 0)) + 1e4 * pallini.filter(([c, r]) => c > x - 8 && c < x + l + 8 && r > y - 16 && r < y + 8).length; let qui = null, meno = 1 / 0;
     for (const s of ["saldo di " + corto, corto]) { const l = s.length * 6.4; for (const y of lati) for (let x = 2; !qui && x + l <= pw; x += 6) { if (libero(x, y, l)) qui = [x, y, s]; } }
     if (!qui) { const l = corto.length * 6.4; let p = null; for (const y of lati) for (let x = 4; x + l < pw; x += 6) { const c = coperto(x, y, l); if (c < meno) { meno = c; p = [x, y, corto]; } }  // nessun posto libero: dove copre meno e, se si può, nessun saldo di fine mese, su un fondo suo
-      if ((qui = p)) o += `<rect x="${n(qui[0] - 4)}" y="${n(qui[1] - 12)}" width="${n(l + 8)}" height="16" rx="4" fill="var(--bg)" opacity=".88"/>`; }
-    if (qui) o += chiaro(...qui, "start", alone);
+      if ((qui = p)) r += `<rect x="${n(qui[0] - 4)}" y="${n(qui[1] - 12)}" width="${n(l + 8)}" height="16" rx="4" fill="var(--bg)" opacity=".88"/>`; }
+    return qui ? r + chiaro(...qui, "start", alone) : r;
   }
-  svg.innerHTML = o + '<g class="mirino"></g>'; const serie = perGiorni || !an ? gg.map((x) => x.v) : mm.filter(Boolean).map((t) => t.a);
-  svg.setAttribute("aria-label", !an ? "Andamento del saldo non disponibile" : `Saldo complessivo, ${cosaSaldo(an)}, ${unMese ? aMese(mese) : "nel"} ${S.anno}: da ${eur(da, 0)} a ${eur(serie.at(-1), 0)}, ${sgnE(serie.at(-1) - da, 0)}. Minimo ${eur(Math.min(da, ...serie), 0)}, massimo ${eur(Math.max(da, ...serie), 0)}. Verde sopra il saldo di fine ${S.anno - 1}, ${eur(si, 0)}, rosso sotto`);
-  return { dx, geo };
+  function nomiFasce(libero, corto) {
+    const presi = [], lista = ff.map((f, j) => ({ ...f, j })), scrivi = (x, y, s, f) => testo(x, y, s, "start", f ? 'font-weight="500"' : "").replace("var(--muted)", f?.scritta || "var(--fg)");
+    const striscia = (j, x, l) => { let su = -1 / 0, giu = 1 / 0; for (const p of dentro) if (p.x > x - 7 && p.x < x + l + 7) { su = Math.max(su, Y(p.s[j + 1])); giu = Math.min(giu, Y(p.s[j])); } return x + l > (dentro.at(-1)?.x ?? 0) - 4 || !tutto(x, l) ? [0, 0] : [su + (j === ff.length - 1 ? 3 : 1), giu - 1]; };  // la striscia dritta che sta tutta nella fascia
+    const tutto = (x, l) => { let da = 0; for (const p of dentro) if (p.x > x - 4 && p.x < x + l + 4) { if (da && p.x - da > 5) return false; da = p.x; } return da > 0; };  // dentro non ha buchi: i mesi non divisi non hanno fasce
+    const sgombro = (x, y, l, lontano = 0) => !presi.some(([a0, b0, a1, b1]) => a0 < x + l + 6 + lontano && a1 > x - 6 - lontano && b0 < y + 4 + lontano && b1 > y - 11 - lontano); let r = "";
+    const posti = (j, l, alta, prova) => { let m = null; for (let x = 6; x + l < pw; x += 4) { const [s, g] = striscia(j, x, l); for (const [s1, g1] of z > s && z < g ? [[s, z - 2], [z + 2, g]] : [[s, g]]) if (g1 - s1 >= alta) { const p = prova(x, s1, g1), voto = p && Math.min(g1 - s1, 30) - Math.abs(x + l / 2 - pw / 2) / passo; if (p && (!m || voto > m.voto)) m = { ...p, voto }; } } return m; };  // il posto più comodo, vicino al centro
+    const suo = (f, lontano) => posti(f.j, f.nome.length * 6.9, 13, (x, s, g) => { const y = (s + g) / 2 + 4; return sgombro(x, y, f.nome.length * 6.9, lontano) ? { x, y } : null; }), sottili = lista.filter((f) => !suo(f, 0));
+    for (const f of sottili) {  // troppo sottile per il suo nome: lo scrive la fascia accanto, lontano dal nome di quella, con un filo che arriva alla sua; se non c'è posto resta la tinta nel prospetto
+      const l = f.nome.length * 6.9 + 9; let p = null; for (const [j, verso] of [[f.j + 1, 1], [f.j - 1, -1]]) if (!p && ff[j]) p = posti(j, l, 17, (x, s, g) => { const c = dentro.reduce((m, q) => (Math.abs(q.x - x) < Math.abs(m.x - x) ? q : m)), a0 = Y(c.s[f.j + 1]), b0 = Y(c.s[f.j]), y = verso > 0 ? g - 6 : s + 14, punto = (a0 + b0) / 2; return b0 - a0 > 2.5 && Math.abs(punto - y) < 40 && sgombro(x, y, l, 18) && !presi.some(([a1, b1, a2, b2]) => x > a1 - 6 && x < a2 + 6 && Math.min(y, punto) < b2 && Math.max(y, punto) > b1) ? { x, y, j, punto } : null; });
+      if (p) { const col = ff[p.j].scritta; r += `<path d="M${n(p.x + 5)} ${n(p.y - 4)}H${n(p.x)}V${n(p.punto)}" fill="none" stroke="${col}"/><circle cx="${n(p.x)}" cy="${n(p.punto)}" r="2" fill="${f.scritta}"/>` + scrivi(p.x + 9, p.y, f.nome, ff[p.j]); presi.push([p.x, p.y - 11, p.x + l, p.y + 3], [p.x - 2, Math.min(p.y, p.punto), p.x + 2, Math.max(p.y, p.punto)]); } }
+    for (const f of lista) if (!sottili.includes(f)) { const p = suo(f, 18) || suo(f, 0); if (p) { r += scrivi(p.x, p.y, f.nome, f); presi.push([p.x, p.y - 11, p.x + f.nome.length * 6.9, p.y + 3]); } }
+    const l = corto.length * 6.4; for (const y of [z + 14, z - 6]) for (let x = 4; x + l < pw; x += 6) { if (libero(x, y, l)) return r + chiaro(x, y, corto, "start", alone); const f = lista.find((f) => { const [s, g] = striscia(f.j, x, l); return s < y - 11 && g > y + 3; }); if (f && sgombro(x, y, l)) return r + scrivi(x, y, corto, { scritta: f.scritta }).replace('font-weight="500"', ""); }
+    return r;  // se non c'è posto basta il valore in neretto sull'asse
+  }
+  svg.innerHTML = o; const serie = mm.filter(Boolean).map((t) => t.a);
+  svg.setAttribute("aria-label", !an ? "Andamento del saldo non disponibile" : `Saldo complessivo, ${cosaSaldo(an)}, nel ${S.anno}: da ${eur(si, 0)} a ${eur(serie.at(-1), 0)}, ${sgnE(serie.at(-1) - si, 0)}. Minimo ${eur(Math.min(si, ...serie), 0)}, massimo ${eur(Math.max(si, ...serie), 0)}. ` + (comp ? `Diviso in parti. Al 1° gennaio: ${diCosa(ff, an.parti)}. Adesso: ${diCosa(ff, mm.filter(Boolean).at(-1).parti)}` : `Verde sopra il saldo di fine ${S.anno - 1}, ${eur(si, 0)}, rosso sotto`));
+  return dx;
 }
-let GEO = null;  // la vista per giorni com'è disegnata: primo e ultimo giorno, e come si passa da un giorno a un punto e viceversa
-function graficoConto() {
-  const { an, nuovi } = k(), box = $("#an-g"), perGiorni = !!an && AN.vista === "giorni", unMese = perGiorni && AN.mese, nu = nuovi.length;
-  $("#an-no").hidden = !!an; $("#an-gg").hidden = !perGiorni; $("#an-mm").hidden = !!unMese; $("#an-mm").classList.toggle("base", perGiorni);
-  const { dx, geo } = areaSaldo($("svg", box), { vista: AN.vista, assoluto: AN.assoluto, mese: AN.mese, manca: nu ? [conta(nu, "estratto", "estratti"), "da leggere"] : null });
-  GEO = geo; box.style.setProperty("--asse", dx + "px"); if (GEO) leggiGiorno(AN.giorno == null ? null : AN.giorno - GEO.primo, false);
+let giroSaldo = 0;
+function graficoConto(q = +AN.comp) {
+  const { an, nuovi } = k(), box = $("#an-g"), nu = nuovi.length; cancelAnimationFrame(giroSaldo); AN.q = q; $("#an-no").hidden = !!an;
+  box.style.setProperty("--asse", areaSaldo($("svg", box), { assoluto: AN.assoluto, comp: AN.comp, q, mese: AN.mese, manca: nu ? [conta(nu, "estratto", "estratti"), "da leggere"] : null }) + "px");
 }
-function leggiGiorno(i, scrivi = true) {  // i: giorno dentro la vista; null: nessuno
-  if (!GEO) return; const q = i == null ? null : Math.max(0, Math.min(GEO.n - 1, i)), el = $("#an-gg"); AN.giorno = q == null ? null : GEO.primo + q;
-  const x = k().an.giorni[AN.giorno ?? GEO.primo + GEO.n - 1], X = GEO.X(q ?? 0).toFixed(1); if (scrivi) leggiSaldo();
-  $("#an-g .mirino").innerHTML = q == null ? "" : `<line x1="${X}" x2="${X}" y1="${GEO.top}" y2="${GEO.fine.toFixed(1)}" stroke="var(--accent)"/><circle cx="${X}" cy="${GEO.Y(x.v).toFixed(1)}" r="4.5" fill="var(--accent)" stroke="var(--bg)" stroke-width="2"/>`;
-  el.setAttribute("aria-valuemin", 1); el.setAttribute("aria-valuemax", GEO.n); el.setAttribute("aria-valuenow", (q ?? GEO.n - 1) + 1);
-  el.setAttribute("aria-valuetext", `${lunga(x.d)}: saldo ${eur(x.v, 0)}, entrate ${eur(x.ent, 0)}, uscite ${eur(-x.usc, 0)}${x.neu ? `, altri movimenti ${sgnE(x.neu, 0)}` : ""}`);
+function passaSaldo() {  // accendendo o spegnendo la composizione l'asse scivola fino a zero e le tinte affiorano, un quarto di secondo
+  const da = AN.q; analisi(); const a = +AN.comp; if (da === a || matchMedia("(prefers-reduced-motion: reduce)").matches) return; let t0 = 0;
+  const passa = (t) => { t0 ||= t; const u = Math.min(1, (t - t0) / 240), e = 1 - (1 - u) ** 3; graficoConto(u < 1 ? da + (a - da) * e : a); if (u < 1) giroSaldo = requestAnimationFrame(passa); }; giroSaldo = requestAnimationFrame(passa);
 }
 /* ---- sotto il grafico: le uscite per categoria e gli investimenti dell'anno */
 const BREVI = { "Ristoranti e bar": "Risto\u00adranti", "Tempo libero e viaggi": "Tempo libero", "Commissioni bancarie": "Banca", Trasporti: "Tra\u00adsporti", Abbonamenti: "Abbo\u00adna\u00admenti", Acquisti: "Acqui\u00adsti", Contanti: "Con\u00adtanti" }, breveCat = (c, largo) => (largo && c in BREVI && / /.test(c) ? c : BREVI[c] || c);
@@ -886,7 +916,7 @@ function mostraScheda(vaiDolce) {
 function segnaScheda() { const f = fineSchede(); if (f) $("#an-tab").style.setProperty("--p", ($("#an-schede").scrollLeft / f).toFixed(4)); $$("#an-tab button").forEach((b) => b.setAttribute("aria-current", +b.dataset.carta === AN.carta)); }
 $("#an-schede").addEventListener("scroll", (e) => { const f = fineSchede(); if (f > 1) AN.carta = Math.round(e.target.scrollLeft / f); segnaScheda(); }, { passive: true });
 
-const scegliMese = (m) => { AN.mese = m; AN.giorno = null; analisi(); if (m && AN.vista === "giorni" && (document.activeElement === document.body || $("#an-mm").contains(document.activeElement))) $("#an-gg").focus({ preventScroll: true }); };  // per giorni i nomi dei mesi lasciano il posto ai giorni
+const scegliMese = (m) => { AN.mese = m; analisi(); };
 
 /* il risultato spiegato: ogni conto da/a, poi perché entrate meno uscite non bastano. Gli investimenti sono al costo in tutt'e due le date: la differenza è di soldi messi da parte, non di prezzi */
 function foglioRisultato() {
@@ -938,23 +968,15 @@ $("#s-analisi").addEventListener("click", (e) => {
   if ((b = p("[data-carta]"))) { AN.carta = +b.dataset.carta; return mostraScheda(true); }
   if ((b = p("[data-mm]"))) return scegliMese(+b.dataset.mm === AN.mese ? 0 : +b.dataset.mm);
   if (p("[data-tuttomesi]")) return scegliMese(0);
-  if ((b = p("[data-v]"))) { AN.vista = b.dataset.v; AN.giorno = null; return analisi(); }
-  if (p("#an-ass")) { AN.assoluto = !AN.assoluto; LS.scrivi("mm:conti-asse", AN.assoluto ? "saldo" : null); return analisi(); }
+  if (p("#an-comp")) { AN.comp = !AN.comp; if (AN.comp) { AN.prima = AN.assoluto; AN.assoluto = true; } else AN.assoluto = AN.prima; return passaSaldo(); }  // le parti si impilano solo in euro da zero: accendendola si accendono anche i valori assoluti, spegnendola tornano com'erano
+  if (p("#an-ass")) { AN.assoluto = !AN.assoluto; AN.comp = false; LS.scrivi("mm:conti-asse", AN.assoluto ? "saldo" : null); return passaSaldo(); }
   if ((b = p("[data-acat]"))) { AN.da = b.dataset.acat; return filtra(AN.da ? { cat: AN.da, mese: AN.mese || "" } : { tipo: "usc", mese: AN.mese || "" }); }
   if (p("[data-investito]")) return foglioInvestito();
   if (p("[data-risultato]")) return foglioRisultato();
 });
-/* per mesi il mouse legge il mese; per giorni il mouse, il dito o le frecce leggono il giorno. Il dito lascia il giorno segnato finché non tocca altrove */
-$("#an-mm").addEventListener("pointerover", (e) => { const b = e.target.closest("[data-mm]"); if (!GEO && e.pointerType === "mouse" && b && !b.disabled) leggiSaldo(+b.dataset.mm); });
-$("#an-mm").addEventListener("pointerleave", () => { if (!GEO) leggiSaldo(); });
-for (const t of ["pointerdown", "pointermove"]) $("#an-g").addEventListener(t, (e) => { if (!GEO) return; const r = e.currentTarget.getBoundingClientRect(), i = GEO.giorno(e.clientX - r.left); if (GEO.primo + i !== AN.giorno) leggiGiorno(i); });
-$("#an-g").addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") leggiGiorno(null); });
-document.addEventListener("pointerdown", (e) => { if (AN.giorno != null && !e.target.closest("#an-g")) leggiGiorno(null); });
-$("#an-gg").addEventListener("blur", () => leggiGiorno(null));
-$("#an-gg").addEventListener("keydown", (e) => {
-  if (!GEO) return; const ora = AN.giorno == null ? GEO.n : AN.giorno - GEO.primo, passi = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -7, PageUp: 7 }, i = e.key === "Home" ? 0 : e.key === "End" ? GEO.n - 1 : e.key in passi ? ora + passi[e.key] : null;
-  if (i == null) return; e.preventDefault(); leggiGiorno(i);
-});
+/* il mouse legge il mese su cui passa; il dito e la tastiera lo scelgono */
+$("#an-mm").addEventListener("pointerover", (e) => { const b = e.target.closest("[data-mm]"); if (e.pointerType === "mouse" && b && !b.disabled) leggiSaldo(+b.dataset.mm); });
+$("#an-mm").addEventListener("pointerleave", () => leggiSaldo());
 
 /* =====================================================================
    6. ESTRATTO CONTO: quanto per ogni categoria, i filtri, i movimenti e la scheda per cambiare categoria
@@ -1323,7 +1345,7 @@ foglio.addEventListener("close", () => { if (history.state?.foglio) history.back
 addEventListener("popstate", () => {
   if (history.state?.foglio) return; if (foglio.open) foglio.close(); else dopoFoglio();
 });
-function scegliAnno(a) { sceltoTu = true; $("#avviso").hidden = true; Object.assign(FILTRI, NESSUNO); AN.mese = 0; AN.giorno = null; sceltoMov = null; S = dallAnno(a); carica(); disegna(); }
+function scegliAnno(a) { sceltoTu = true; $("#avviso").hidden = true; Object.assign(FILTRI, NESSUNO); AN.mese = 0; sceltoMov = null; S = dallAnno(a); carica(); disegna(); }
 $("#anno").addEventListener("change", (e) => scegliAnno(+e.target.value));
 document.addEventListener("click", async (e) => {  // lasciare la pagina interrompe ciò che sta facendo
   if (!e.target.closest?.('a[href="portafoglio.html"]')) return;

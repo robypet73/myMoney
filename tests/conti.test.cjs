@@ -8,7 +8,7 @@ const mv = (data, importo, nome, categoria, altro = {}) => ({ data, valuta: data
 const doc = (o) => JSON.stringify({ tipo_documento: "estratto_conto", banca: "Banca Prova", ultime_cifre: "IT00 1234", saldo_iniziale: null, saldo_finale: null, totale_carta: null, data_addebito: null, ...o });
 const Q1 = (altri = []) => doc({ dal: "2026-01-01", al: "2026-03-31", saldo_iniziale: 1000, saldo_finale: 2149.7, movimenti: [mv("2026-01-05", -50.1, "Supermercato", "Spesa"), mv("2026-01-27", 1500, "Stipendio", "Stipendio"), mv("2026-02-10", -100.2, "Saldo carta di credito", "Giroconti"), mv("2026-03-02", -200, "Deposito titoli", "Investimenti"), ...altri] });
 const CARTA = (o = {}) => doc({ tipo_documento: "estratto_carta", ultime_cifre: "9999", dal: "2026-01-01", al: "2026-01-31", totale_carta: -100.2, data_addebito: "2026-02-10", movimenti: [mv("2026-01-12", -80.1, "Scarpe Online", "Acquisti"), mv("2026-01-20", -30, "Libreria", "Tempo libero e viaggi"), mv("2026-01-25", 9.9, "Reso Libreria", "Rimborsi")], ...o });
-const torna = (m) => { const r = C.riepilogo(m); assert.equal(r.si + r.ent + r.usc + r.neu + r.manca, r.sf); assert.equal(C.saldoGiorni(m).at(-1).v, r.sf); return r; };
+const torna = (m) => { const r = C.riepilogo(m); assert.equal(r.si + r.ent + r.usc + r.neu + r.manca, r.sf); return r; };
 
 test("conto: saldi, totali e file riletto senza perdere nulla", () => {
   const m = C.vuoto(2026); C.metti(m, pdf("conto T1.pdf"), C.interpreta(Q1()));
@@ -113,7 +113,9 @@ test("analisi con il portafoglio: investito e titoli sono i suoi se è lo stesso
 test("andamento: il saldo complessivo parte da fine anno prima, per giorno e per mese, e comprare titoli non lo abbassa", () => {
   const somme = (m, a) => {
     const n = C.andamento(m, a); let v = n.si; for (const g of n.giorni) { assert.equal(g.v, v + g.ent + g.usc + g.neu + g.manca); v = g.v; } assert.equal(v, n.sf);
-    v = n.si; for (const g of n.mesi.filter(Boolean)) { assert.equal(g.da, v); assert.equal(g.a, g.da + g.ent + g.usc + g.neu + g.manca); v = g.a; } assert.equal(v, n.sf); return n;
+    v = n.si; for (const g of n.mesi.filter(Boolean)) { assert.equal(g.da, v); assert.equal(g.a, g.da + g.ent + g.usc + g.neu + g.manca); v = g.a; } assert.equal(v, n.sf);
+    const tot = (p) => p.conti.reduce((s, x) => s + x, 0) + (p.investito || 0); assert.equal(tot(n.parti), n.si); for (const g of n.mesi.filter(Boolean)) assert.equal(tot(g.parti), g.a);  // la composizione dà sempre il saldo
+    assert.deepEqual(n.mesi.filter(Boolean).at(-1).parti, { conti: a.conti.map((c) => c.sf), investito: n.conInvestito ? a.investito : null }); return n;
   };
   const m = C.vuoto(2026); C.metti(m, pdf("c.pdf"), C.interpreta(doc({ dal: "2026-01-01", al: "2026-02-28", saldo_iniziale: 5000, saldo_finale: 4710, movimenti: [mv("2026-01-10", 1000, "Stipendio", "Stipendio"), mv("2026-01-12", -1008, "Acquisto ETF BETA", "Investimenti"),
     mv("2026-02-03", 610, "Vendita ETF BETA", "Investimenti"), mv("2026-02-10", -900, "Affitto", "Casa"), mv("2026-02-15", 8, "Dividendo BETA", "Investimenti")] })));
