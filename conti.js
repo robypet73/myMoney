@@ -309,6 +309,13 @@ ${differenza ? `\nAttenzione: in una lettura precedente di questo stesso documen
     return e.sf - e.si - suoi - carte;
   }
   const movimenti = (m) => { const a = String(m.anno); return m.mov.filter((x) => !x.doppio && !x.attesa && x.data.startsWith(a)); };  // contano solo quelli dell'anno
+  /* il tipo di operazione, dalle parole con cui la banca comincia la descrizione. Le prime che combaciano vincono: «Commissione prelievo» è una commissione, non un prelievo */
+  const TIPI_OP = [["Commissioni e imposte", /^(commissione|canone|boll[oi]\b|impost[ae]|addebito impost|f24\b|tasse|spese\b)/], ["Stipendio", /^accredito (stipendio|pensione)/], ["Titoli", /^(compravendita|cedole|dividend|acquisto titoli|vendita titoli)/],
+    ["Giroconti", /^giroconto/], ["Bonifici", /^((accredito )?bonifico|trasferimento in)/], ["Addebiti diretti", /^(rimborso )?(addebito diretto|addebito sepa|sdd\b)/], ["Prelievi", /^prelievo/], ["Carta di debito", /^(pagamento (con )?carta|pagobancomat|pos\b)/]];
+  const OPERAZIONI = ["Carta di debito", "Carta di credito", "Bonifici", "Addebiti diretti", "Prelievi", "Stipendio", "Giroconti", "Titoli", "Commissioni e imposte", "Altre operazioni"];
+  const tipoOp = (x) => (x.conto === "carta" ? "Carta di credito" : (TIPI_OP.find(([, re]) => re.test(x.testo.trim().toLowerCase())) || ["Altre operazioni"])[0]);
+  /* l'estratto conto: i movimenti che rispondono a tutti i filtri dati. da e al sono giorni contabili, compresi; tipo è usc, ent, neu oppure una voce di OPERAZIONI. Con gli stessi giorni i totali sono quelli della Panoramica */
+  const filtra = (m, mm, { da, al, cat, tipo, conto, file, incerte } = {}) => mm.filter((x) => (!da || x.data >= da) && (!al || x.data <= al) && (!cat || x.cat === cat) && (!tipo || (OPERAZIONI.includes(tipo) ? tipoOp(x) : tipoCat(m, x.cat)) === tipo) && (!conto || x.conto === conto) && (!file || x.file === file) && (!incerte || x.inc));
   function totali(m, mm) { const t = { ent: 0, usc: 0, neu: 0 }; mm.forEach((x) => { t[tipoCat(m, x.cat)] += x.importo; }); return t; }  // uscite col segno: negative
   function saldi(m) {  // del conto principale: saldo al 1° gennaio e all'ultimo giorno letto dell'anno: dagli estratti, altrimenti quelli scritti nel file
     const ee = delConto(m).filter((e) => e.si != null && e.sf != null && e.dal && e.al), inizio = m.anno + "-01-01", fine = m.anno + "-12-31";
@@ -420,6 +427,6 @@ ${differenza ? `\nAttenzione: in una lettura precedente di questo stesso documen
     return [...pdf.map((p) => riga(m.estratti.find((e) => e.file === p.nome), p)), ...m.estratti.filter((e) => !nomi.has(e.file)).map((e) => riga(e, null))].sort((a, b) => a.file.localeCompare(b.file, "it", { numeric: true }));
   }
 
-  radice.CONTI = { MODELLO, CAT, TUTTE, Err, vuoto, daTesto, inTesto, richiesta, richiestaProva, interpreta, testoRisposta, erroreGemini, leggiPdf, provaChiave, metti, togli, aggiungiMovimento, togliMovimento, tipoCat, catDi, simili, impostaCategoria, manca, movimenti, riepilogo, problemi, mesiLetti, perMese, categorie, analisi, impostaInvestito, andamento, statoEstratti, euroTesto };
+  radice.CONTI = { MODELLO, CAT, TUTTE, Err, vuoto, daTesto, inTesto, richiesta, richiestaProva, interpreta, testoRisposta, erroreGemini, leggiPdf, provaChiave, metti, togli, aggiungiMovimento, togliMovimento, tipoCat, OPERAZIONI, tipoOp, filtra, catDi, simili, impostaCategoria, manca, movimenti, riepilogo, problemi, mesiLetti, perMese, categorie, analisi, impostaInvestito, andamento, statoEstratti, euroTesto };
   if (typeof module !== "undefined" && module.exports) module.exports = radice.CONTI;
 })(typeof window !== "undefined" ? window : globalThis);

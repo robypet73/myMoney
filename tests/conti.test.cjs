@@ -156,3 +156,21 @@ test("lettura: rilegge se i saldi non tornano, ritenta se occupato, si ferma sul
   await assert.rejects(C.leggiPdf(m, "c.pdf", async () => ({ status: 400, corpo: '[{"error":{"message":"API key not valid.","details":[{"reason":"API_KEY_INVALID"}]}}]' }), null, subito), (e) => e.chiave === true);
   await assert.rejects(C.leggiPdf(m, "c.pdf", async () => ({ status: 200, corpo: '{"status":"incomplete","steps":[]}' }), null, subito), /troppo lungo/);
 });
+
+test("tipo di operazione: dalle parole della banca, la carta di credito dal conto", () => {
+  const op = (testo, conto = "conto") => C.tipoOp({ testo, conto });
+  for (const [t, v] of [["Pagamento Carta: SUPERMERCATO", "Carta di debito"], ["Bonifico In Uscita: affitto", "Bonifici"], ["Accredito Bonifico Estero", "Bonifici"], ["Accredito Stipendio/Pensione", "Stipendio"], ["Commissione Prelievo Europa", "Commissioni e imposte"], ["Prelievo Carta", "Prelievi"],
+    ["Imposta Di Bollo Trading", "Commissioni e imposte"], ["F24", "Commissioni e imposte"], ["Rimborso Addebito Diretto", "Addebiti diretti"], ["Compravendita Titoli: ETF", "Titoli"], ["Cedole/Dividendi/Premi Estr.", "Titoli"], ["Giroconto a Conto", "Giroconti"], ["Storno Scrittura", "Altre operazioni"], ["", "Altre operazioni"]]) assert.equal(op(t), v, t);
+  assert.equal(op("Commissione estero", "carta"), "Carta di credito"); for (const v of ["Bonifici", "Altre operazioni"]) assert.ok(C.OPERAZIONI.includes(v));
+});
+
+test("filtri dell'estratto conto: i totali sono quelli della Panoramica, per categoria, mese e tipo", () => {
+  const m = C.vuoto(2026); C.metti(m, pdf("conto.pdf"), C.interpreta(Q1())); C.metti(m, pdf("carta.pdf"), C.interpreta(CARTA()));
+  const mm = C.movimenti(m), tot = (f) => C.filtra(m, mm, f).reduce((s, x) => s + x.importo, 0), a = C.analisi(m, null);
+  assert.equal(C.filtra(m, mm).length, mm.length); assert.equal(C.filtra(m, mm, { da: "", al: "", cat: "", tipo: "", conto: "", file: "", incerte: false }).length, mm.length);
+  for (const t of ["usc", "ent", "neu"]) for (const c of C.categorie(m, t)) { assert.equal(tot({ cat: c.nome }), c.tot, c.nome); [31, 28, 31].forEach((g, i) => assert.equal(tot({ cat: c.nome, da: `2026-0${i + 1}-01`, al: `2026-0${i + 1}-${g}` }), c.mesi[i], c.nome + " " + (i + 1))); }
+  assert.deepEqual([tot({ tipo: "usc" }), tot({ tipo: "ent" })], [a.anno.usc, a.anno.ent]);
+  assert.equal(C.OPERAZIONI.reduce((n, o) => n + C.filtra(m, mm, { tipo: o }).length, 0), mm.length);  // ogni movimento ha un tipo solo
+  assert.deepEqual(C.filtra(m, mm, { tipo: "Carta di credito" }).map((x) => x.file), Array(3).fill("carta.pdf")); assert.ok(C.filtra(m, mm, { tipo: "Carta di credito" }).every((x) => x.data === "2026-02-10"));  // contano nel giorno dell'addebito
+  assert.equal(C.filtra(m, mm, { conto: "carta", file: "conto.pdf" }).length, 0); assert.equal(C.filtra(m, mm, { incerte: true }).length, mm.filter((x) => x.inc).length);
+});
