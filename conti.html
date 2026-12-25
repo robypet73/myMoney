@@ -552,7 +552,7 @@
       </div>
       <div class="letto" id="an-letto"></div>
       <div class="an-saldo">
-        <div class="an-testa"><div><h2>Saldo complessivo</h2><p class="an-sub" id="an-cosa"></p></div><div class="seg" id="an-vista" role="group" aria-label="Saldo per giorni o per mesi"><button type="button" data-v="giorni">Giorni</button><button type="button" data-v="mesi">Mesi</button></div></div>
+        <div class="an-testa"><div><h2>Saldo complessivo</h2><p class="an-sub" id="an-cosa"></p></div><div class="seg" id="an-vista" role="group" aria-label="Saldo per mesi o per giorni"><button type="button" data-v="mesi">Mesi</button><button type="button" data-v="giorni">Giorni</button></div></div>
         <div class="an-asse" id="an-asse" role="group" aria-label="Asse del grafico"><button type="button" data-asse="var">Variazione</button><button type="button" data-asse="saldo">Saldo</button></div>
         <div class="disegno" id="an-g"><svg role="img"></svg><p class="nota" id="an-no" hidden>Gli estratti letti non riportano i saldi: senza, l’andamento non si può disegnare.</p><div class="an-gg" id="an-gg" role="slider" tabindex="0" aria-label="Giorno da leggere"></div><div class="an-mm" id="an-mm" role="group" aria-label="Mesi: scegline uno per filtrare le uscite"></div></div>
       </div>
@@ -779,7 +779,7 @@ const misura = (svg) => { const b = svg.parentElement.getBoundingClientRect(), w
 const testo = (x, y, s, anc = "start", extra = "") => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anc}" fill="var(--muted)" font-size="12" style="font-variant-numeric:tabular-nums" ${extra}>${esc(s)}</text>`;
 const bordo = () => Math.max(16, parseFloat(getComputedStyle($(".marchio")).paddingLeft) || 16);
 
-/* il saldo complessivo di Analisi, per giorni e come variazione da fine anno prima: stessa funzione, stessi numeri */
+/* il saldo complessivo di Analisi, per mesi e come variazione da fine anno prima: stessa funzione, stessi numeri */
 function saldoApertura() {
   const { an } = k(), svg = $("#ini-g1"), et = $("#ini-g1-t"); et.hidden = !an; if (!an) { svg.innerHTML = ""; return; }
   const v = an.sf - an.si, nu = k().nuovi.length;
@@ -854,7 +854,7 @@ $("#carica-f").addEventListener("change", async (ev) => {
 /* =====================================================================
    5. ANALISI: patrimonio, anno, mesi e categorie. I numeri sono di CONTI.analisi e CONTI.categorie, qui si disegnano soltanto
    ===================================================================== */
-const AN = { carta: 0, tipo: "usc", mese: 0, cat: "", ord: "importo", elenco: false, vista: "giorni", giorno: null, asse: LS.leggi("mm:conti-asse") === "saldo" ? "saldo" : "var" };  // carta: la scheda a vista sul telefono; tipo: le categorie nel foglio; mese 0: dal 1° gennaio a oggi; vista: per giorni a ogni apertura; asse: la variazione, finché non scegli il saldo; elenco: sotto i 1100px l'elenco di una categoria copre la pagina; giorno: quello che si sta leggendo nel grafico
+const AN = { carta: 0, tipo: "usc", mese: 0, cat: "", ord: "importo", elenco: false, vista: "mesi", giorno: null, asse: LS.leggi("mm:conti-asse") === "saldo" ? "saldo" : "var" };  // carta: la scheda a vista sul telefono; tipo: le categorie nel foglio; mese 0: dal 1° gennaio a oggi; vista: per mesi a ogni apertura; asse: la variazione, finché non scegli il saldo; elenco: sotto i 1100px l'elenco di una categoria copre la pagina; giorno: quello che si sta leggendo nel grafico
 const posa = (el, h) => { if (el.dataset.h !== segno(h)) { el.innerHTML = h; el.dataset.h = segno(h); } };  // se non cambia niente non si ridisegna: restano fuoco e scorrimento
 const COL = { usc: "var(--uscita)", ent: "var(--gain)", neu: "var(--muted)" }, TIT = { usc: "Uscite", ent: "Entrate", neu: "Non contano" };
 const FRECCIA = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>', CROCE = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg>';
@@ -913,10 +913,17 @@ function leggiSaldo(sopra = 0) {  // il giorno puntato, il mese sotto il mouse (
   posa(box, `<div class="an-periodo"><h3>${g ? lunga(g.d) : maiu(MESI[i - 1]) + (i > a.fino && a.al ? `, fino al ${+a.al.slice(8)}` : "")}</h3>${AN.mese ? '<button class="link" type="button" data-tuttomesi>Tutti i mesi</button>' : ""}</div><dl class="ind num" style="--n:${voci.length}">${voci.map(([n, v]) => `<div><dt>${n}</dt><dd>${v}</dd></div>`).join("")}</dl>`);
   const dl = $("dl", box); dl.classList.remove("stretto"); dl.classList.toggle("stretto", dl.scrollWidth > dl.clientWidth + 1);  // importi a sei cifre su un telefono stretto: si toglie il simbolo dell'euro
 }
+/* una curva morbida per tutti i punti [x, y]: cubica monotona di Fritsch e Carlson, con le pendenze di Steffen. Tra due punti vicini non esce mai dai loro valori, così non mostra un saldo più alto o più basso di quelli veri. → per ogni tratto i due punti di controllo e l'arrivo */
+function morbida(P) {
+  const s = P.slice(1).map(([x, y], i) => (y - P[i][1]) / (x - P[i][0])), l = P.slice(1).map(([x], i) => x - P[i][0]), u = s.length - 1;
+  const m = P.map((_, i) => (i && i <= u ? (Math.sign(s[i - 1]) + Math.sign(s[i])) * Math.min(Math.abs(s[i - 1]), Math.abs(s[i]), Math.abs(s[i - 1] * l[i] + s[i] * l[i - 1]) / (l[i - 1] + l[i]) / 2) : 0));
+  m[0] = u > 0 ? (3 * s[0] - m[1]) / 2 : s[0]; m[u + 1] = u > 0 ? (3 * s[u] - m[u]) / 2 : s[u];
+  return s.map((_, i) => { const [x0, y0] = P[i], [x, y] = P[i + 1], q = l[i] / 3; return [x0 + q, y0 + m[i] * q, x - q, y - m[i + 1] * q, x, y]; });
+}
 /* il disegno, uno solo per Analisi e apertura: linea e area sfumata, verde sopra il saldo di fine anno prima e rossa sotto. Variazione e Saldo hanno la stessa forma, cambia che cosa dicono i numeri dell'asse: la distanza da quella linea oppure gli euro.
-   Per giorni: il saldo a fine giornata, a gradini. Per mesi: i saldi di fine mese, uniti; il mese in corso è tratteggiato. I dodici mesi sono larghi uguali in tutte e due le viste, così passando dall'una all'altra restano al loro posto.
+   Per giorni: il saldo a fine giornata, a gradini. Per mesi: una curva morbida che passa dai saldi veri di fine mese; il mese in corso è tratteggiato. I dodici mesi sono larghi uguali in tutte e due le viste, così passando dall'una all'altra restano al loro posto.
    id: prefisso per sfumature e ritagli; voci: larghezza già occupata in alto a sinistra; manca: righe da scrivere nella parte dell'anno non ancora letta. → { dx, geo } per chi deve leggerci sopra */
-function areaSaldo(svg, id, { vista = "giorni", assoluto = false, mese = 0, voci = 0, manca = null } = {}) {
+function areaSaldo(svg, id, { vista = "mesi", assoluto = false, mese = 0, voci = 0, manca = null } = {}) {
   const { a, an } = k(), [w, h] = misura(svg), perGiorni = !!an && vista === "giorni", unMese = perGiorni && mese; if (!w || h < 60) { svg.innerHTML = ""; return { dx: 0, geo: null }; }
   const gg = !an ? [] : unMese ? an.giorni.filter((x) => meseDi(x.d) === mese) : an.giorni, primo = gg.length ? an.giorni.indexOf(gg[0]) : 0, si = an?.si ?? 0, da = primo ? an.giorni[primo - 1].v : si;
   const mm = an ? an.mesi : [], vv = (perGiorni ? [da, ...gg.map((x) => x.v)] : mm.filter(Boolean).map((t) => t.a)).map((v) => v - si), minimo = Math.min(0, ...vv), massimo = Math.max(0, ...vv);
@@ -926,13 +933,13 @@ function areaSaldo(svg, id, { vista = "giorni", assoluto = false, mese = 0, voci
   if (su >= -giu) giu = Math.min(giu, -su * riga / (ph - riga)); else su = Math.max(su, -giu * riga / (ph - riga));  // accanto alla linea resta il posto per scrivere quanto valeva
   const chiaro = (...x) => testo(...x).replace("--muted", "--fg"), Y = (v) => top + (su - v + si) / (su - giu) * ph, z = Y(si), n = (x) => x.toFixed(1), pieni = voci ? [[0, 0, voci, 22]] : [];  // pieni: dove c'è già qualcosa, le etichette stanno alla larga
   const sfuma = (s, c, v) => `<linearGradient id="${id}-${s}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${n(Y(si + v))}" y2="${n(z)}"><stop stop-color="${c}" stop-opacity=".78"/><stop offset="1" stop-color="${c}" stop-opacity=".3"/></linearGradient>`;  // piena dove il saldo è più lontano, ma riconoscibile fino allo zero
-  const aree = (d, x0, altro = "") => ["sopra", "sotto"].map((s, i) => `<g clip-path="url(#${id}-${s})"><path d="${d}V${n(z)}H${n(x0)}Z" fill="url(#${id}-${i ? "ro" : "ve"})"${altro ? ' opacity=".5"' : ""}/><path d="${d}" fill="none" stroke="var(--${i ? "loss" : "gain"})" stroke-width="2" stroke-linejoin="round"${altro}/></g>`).join("");
+  const aree = (d, x0, altro = "") => ["sopra", "sotto"].map((s, i) => `<g clip-path="url(#${id}-${s})"><path d="${d}V${n(z)}H${n(x0)}Z" fill="url(#${id}-${i ? "ro" : "ve"})"${altro ? ' opacity=".5"' : ""}/><path d="${d}" fill="none" stroke="var(--${!minimo && !massimo ? "fg" : i ? "loss" : "gain"})" stroke-width="2" stroke-linejoin="round"${altro}/></g>`).join("");
   let o = `<defs>${sfuma("ve", "var(--gain)", massimo || 1)}${sfuma("ro", "var(--loss)", minimo || -1)}<clipPath id="${id}-sopra"><rect y="-2" width="${w}" height="${n(z + 2)}"/></clipPath><clipPath id="${id}-sotto"><rect y="${n(z)}" width="${w}" height="${n(h - z)}"/></clipPath></defs>`;
   const nomeMese = (i, scelto) => `<text x="${n((i + .5) * passo)}" y="${h - (larghi ? 21 : 5)}" text-anchor="middle" font-size="${passo < 25 ? 11 : 12}" fill="var(${scelto ? "--fg" : "--muted"})" ${scelto ? 'font-weight="600"' : ""} ${a.mesi[i] ? "" : 'opacity=".6"'}>${passo < 22 ? MES[i][0] : MES[i]}</text>`;
   if (mese && !unMese) o += `<rect x="${n((mese - 1) * passo)}" y="${an ? top - 2 : h - 24}" width="${n(passo)}" height="${an ? h - top + 2 : 24}" rx="6" fill="var(--raised)"/>`;
   if (an) for (const t of linee()) if (t && (!assoluto || Math.abs(Y(t + si) - z) > 13)) { const y = Y(t + si); o += `<line x1="0" x2="${n(pw)}" y1="${n(y)}" y2="${n(y)}" stroke="var(--line)"/>` + testo(w, y + 4, segnata(t), "end"); }
   if (perGiorni && !unMese) for (let i = 1; i < 12; i++) o += `<line x1="${n(i * passo)}" x2="${n(i * passo)}" y1="${top}" y2="${n(fine)}" stroke="var(--line)" opacity=".5"/>`;
-  const alone = 'paint-order="stroke" stroke="var(--bg)" stroke-width="4" stroke-linejoin="round"', tra = (x0, y0, x1, y1) => pieni.push([x0, Math.min(y0, y1, z), x1, Math.max(y0, y1, z)]); let geo = null, arrivo = null, punti = "";  // arrivo: l'ultimo saldo { x, y, v }
+  const alone = 'paint-order="stroke" stroke="var(--bg)" stroke-width="4" stroke-linejoin="round"', tra = (x0, y0, x1, y1) => pieni.push([x0, Math.min(y0, y1, z), x1, Math.max(y0, y1, z)]); let geo = null, arrivo = null, punti = "", pallini = [];  // arrivo: l'ultimo saldo { x, y, v }
 
   if (perGiorni) {
     const nMese = (i) => new Date(S.anno, i + 1, 0).getDate(), X = (i) => { const d = an.giorni[primo + i]?.d; return unMese ? (i / nMese(mese - 1)) * pw : d ? (meseDi(d) - 1 + (+d.slice(8) - 1) / nMese(meseDi(d) - 1)) * passo : (meseDi(gg.at(-1).d) - 1 + +gg.at(-1).d.slice(8) / nMese(meseDi(gg.at(-1).d) - 1)) * passo; };
@@ -941,12 +948,12 @@ function areaSaldo(svg, id, { vista = "giorni", assoluto = false, mese = 0, voci
     const u = gg.at(-1); arrivo = { x: X(gg.length), y: Y(u.v), v: u.v };
     geo = { primo, n: gg.length, X: (i) => (X(i) + X(i + 1)) / 2, Y, giorno: (x) => { let i = 0; while (i < gg.length - 1 && X(i + 1) <= x) i++; return i; }, top, fine };
   } else {
-    let x0 = 0, y0 = z, d = `M0 ${n(z)}`; const parte = () => (x0 ? aree(d, 0) : "");
-    mm.forEach((t, i) => { if (!t) return; const intero = i < a.fino, x = (intero ? i + 1 : i + +a.al.slice(8) / new Date(S.anno, i + 1, 0).getDate()) * passo, y = Y(t.a);
-      if (intero) d += `L${n(x)} ${n(y)}`; else { o += parte() + aree(`M${n(x0)} ${n(y0)}L${n(x)} ${n(y)}`, x0, ' stroke-dasharray="3 3"'); d = ""; }
-      for (let q = 0; q < 6; q++) tra(x0 + (x - x0) * q / 6, y0 + (y - y0) * q / 6, x0 + (x - x0) * (q + 1) / 6, y0 + (y - y0) * (q + 1) / 6);
-      if (a.mesi[i]) punti += `<circle cx="${n(x)}" cy="${n(y)}" r="${i + 1 === mese ? 4 : 2.5}" fill="var(${i + 1 === mese ? "--accent" : "--fg"})"/>`; x0 = x; y0 = y; arrivo = { x, y, v: t.a }; });
-    if (d) o += parte();
+    const P = [[0, z]]; mm.forEach((t, i) => { if (t) P.push([(i < a.fino ? i + 1 : i + +a.al.slice(8) / new Date(S.anno, i + 1, 0).getDate()) * passo, Y(t.a)]); });
+    let d = "M0 " + n(z); morbida(P).forEach((c, i) => { const [x0, y0] = P[i], [, y1, , y2, x, y] = c, C1 = "C" + c.map(n).join(" "), su = (q) => (1 - q) ** 3 * y0 + 3 * (1 - q) ** 2 * q * y1 + 3 * (1 - q) * q * q * y2 + q ** 3 * y;
+      if (i < a.fino) d += C1; else { if (i) o += aree(d, 0); o += aree(`M${n(x0)} ${n(y0)}` + C1, x0, ' stroke-dasharray="3 3"'); d = ""; }
+      for (let q = 0; q < 8; q++) tra(x0 + (x - x0) * q / 8, su(q / 8), x0 + (x - x0) * (q + 1) / 8, su((q + 1) / 8));
+      if (a.mesi[i]) { pallini.push([x, y]); punti += `<circle cx="${n(x)}" cy="${n(y)}" r="${i + 1 === mese ? 4 : 2.5}" fill="var(${i + 1 === mese ? "--accent" : "--fg"})"/>`; } arrivo = { x, y, v: mm[i].a }; });
+    if (d) o += aree(d, 0);
     for (let i = 0; i < 12; i++) { const t = a.mesi[i] && mm[i]; o += nomeMese(i, i + 1 === mese) + (larghi && t ? testo((i + .5) * passo, h - 4, sgnE(t.a - t.da, 0).replace("\u00a0€", ""), "middle").replace("--muted", t.a < t.da ? "--loss" : "--muted") : ""); }
   }
   if (an) {
@@ -957,13 +964,13 @@ function areaSaldo(svg, id, { vista = "giorni", assoluto = false, mese = 0, voci
     const libero = (x, y, l) => x >= 0 && x + l <= pw && y >= 11 && y <= fine - 2 && !pieni.some(([a0, b0, a1, b1]) => a0 < x + l + 5 && a1 > x - 5 && b0 < y + 3 && b1 > y - 11);
     if (arrivo) { const v = arrivo.v, s = assoluto ? eur(v, 0) : sgnE(v - si, 0), l = s.length * 7, { x, y } = arrivo, qui = [[x + 7, y + 4], ...(v >= si ? [y - 7, y + 17] : [y + 17, y - 7]).flatMap((q) => [[Math.min(x, pw) - l, q], [Math.min(x, pw) - l - passo, q]])].find(([a0, b0]) => libero(a0, b0, l) && Math.abs(b0 - 4 - z) > 9);
       if (qui) { o += chiaro(qui[0], qui[1], s, "start", alone + ' font-weight="600"'); pieni.push([qui[0], qui[1] - 11, qui[0] + l, qui[1] + 3]); } }
-    const lati = (su >= -giu ? [z + 14, z - 6] : [z - 6, z + 14]).filter((y) => y > (voci ? 33 : 11)), corto = `fine ${S.anno - 1}: ${eur(si, 0)}`, coperto = (x, y, l) => somma(pieni, ([a0, b0, a1, b1]) => (b0 < y + 3 && b1 > y - 11 ? Math.max(0, Math.min(a1, x + l) - Math.max(a0, x)) : 0)); let qui = null, meno = 1 / 0;
+    const lati = (su >= -giu ? [z + 14, z - 6] : [z - 6, z + 14]).filter((y) => y > (voci ? 33 : 11)), corto = `fine ${S.anno - 1}: ${eur(si, 0)}`, coperto = (x, y, l) => somma(pieni, ([a0, b0, a1, b1]) => (b0 < y + 3 && b1 > y - 11 ? Math.max(0, Math.min(a1, x + l) - Math.max(a0, x)) : 0)) + 1e4 * pallini.filter(([c, r]) => c > x - 8 && c < x + l + 8 && r > y - 16 && r < y + 8).length; let qui = null, meno = 1 / 0;
     for (const s of ["saldo di " + corto, corto]) { const l = s.length * 6.4; for (const y of lati) for (let x = 2; !qui && x + l <= pw; x += 6) { if (libero(x, y, l)) qui = [x, y, s]; } }
-    if (!qui) { const l = corto.length * 6.4; let p = null; for (const y of lati) for (let x = 4; x + l < pw; x += 6) { const c = coperto(x, y, l); if (c < meno) { meno = c; p = [x, y, corto]; } }  // nessun posto libero: dove copre meno, su un fondo suo
+    if (!qui) { const l = corto.length * 6.4; let p = null; for (const y of lati) for (let x = 4; x + l < pw; x += 6) { const c = coperto(x, y, l); if (c < meno) { meno = c; p = [x, y, corto]; } }  // nessun posto libero: dove copre meno e, se si può, nessun saldo di fine mese, su un fondo suo
       if ((qui = p)) o += `<rect x="${n(qui[0] - 4)}" y="${n(qui[1] - 12)}" width="${n(l + 8)}" height="16" rx="4" fill="var(--bg)" opacity=".88"/>`; }
     if (qui) o += chiaro(...qui, "start", alone);
   }
-  svg.innerHTML = o + '<g class="mirino"></g>'; const serie = gg.map((x) => x.v);
+  svg.innerHTML = o + '<g class="mirino"></g>'; const serie = perGiorni || !an ? gg.map((x) => x.v) : mm.filter(Boolean).map((t) => t.a);
   svg.setAttribute("aria-label", !an ? "Andamento del saldo non disponibile" : `Saldo complessivo, ${cosaSaldo(an)}, ${unMese ? aMese(mese) : "nel"} ${S.anno}: da ${eur(da, 0)} a ${eur(serie.at(-1), 0)}, ${sgnE(serie.at(-1) - da, 0)}. Minimo ${eur(Math.min(da, ...serie), 0)}, massimo ${eur(Math.max(da, ...serie), 0)}. Verde sopra il saldo di fine ${S.anno - 1}, ${eur(si, 0)}, rosso sotto`);
   return { dx, geo };
 }
