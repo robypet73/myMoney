@@ -166,9 +166,9 @@
 
   @media (hover: hover) and (pointer: fine) {
     .btn:not(.sec, :disabled):hover { background: oklch(from var(--accent) calc(l + .05) c h); }
-    .btn.sec:not(:disabled):hover { border-color: var(--muted); }
+    .btn.sec:not(:disabled):hover { border-color: var(--muted); } button.voce:hover { background: color-mix(in oklch, var(--fg) 4%, transparent); border-radius: 12px; }
     .seg button:hover, .info:hover, .nav-pc a:hover, .chiudi:hover, .switch:hover, .ec-tipi button:hover { color: var(--fg); }
-    :is(.sp-g button, .toglimese, .ec-voce):hover { border-color: var(--muted); } .an-mm button:hover, .cols > button:hover { background: color-mix(in oklch, var(--fg) 5%, transparent); } button.voce:hover::after { background: color-mix(in oklch, var(--accent) 9%, transparent); }
+    :is(.sp-g button, .toglimese, .ec-voce):hover { border-color: var(--muted); } .an-mm button:hover, .cols > button:hover { background: color-mix(in oklch, var(--fg) 5%, transparent); }
     .link:hover { text-decoration: underline; text-underline-offset: 3px; }
     :is(.mov, .restr, .carta-t, .mat tbody tr):hover { background: color-mix(in oklch, var(--surface) 75%, transparent); }
   }
@@ -181,6 +181,8 @@
     & #anno { appearance: none; -webkit-appearance: none; min-height: 44px; padding: 0 24px 0 0; border: 0; border-radius: 6px; background: no-repeat right 3px center / 14px 14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238e9bb0' stroke-width='1.8'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E"); font: 600 19px/1.2 var(--display);
       & option { background: var(--surface); font: 15px var(--text); } }
     & .stato { grid-area: stato; min-width: 0; max-width: 100%; color: var(--muted); &.warn { color: var(--warn); } font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    & .stato:has(.toglimese) { display: flex; align-items: center; overflow: visible; color: var(--fg); font-size: 13px; & > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; } & > button { flex: none; } }
+    @media (width < 1100px) { &:has(#fai:not([hidden])):has(.toglimese) { & #fai::after { bottom: 0; } & .toglimese { z-index: 1; &::after { inset: -2px -8px -20px; } } } }  /* uno sopra l'altro: ognuno il suo posto sotto il dito */
     & #fai { grid-area: fare; max-width: 100%; min-height: 22px; align-self: end; font-size: 13px; line-height: 18px; &::after { inset: -11px 0 -11px -20px; } & span { min-width: 0; overflow: hidden; text-overflow: ellipsis; } & svg { flex: none; } }
     &:has(#fai[hidden]) { grid-template: "id stato" 44px / auto minmax(0, 1fr); }
     &:has(#fai:not([hidden])) .stato:empty { display: none; } &:has(.stato:empty):not(:has(#fai[hidden])) { grid-template: "id fare" 44px / auto minmax(0, 1fr); & #fai { align-self: center; } }
@@ -202,30 +204,28 @@
   }
 
   /* --- Panoramica ---
-     telefono: il prospetto (tre colonne in comune tra le due righe), il grafico del saldo e sotto due schede che si scorrono col dito. Da 700px le due schede stanno affiancate.
+     telefono: il prospetto (un riquadro solo, celle tutte uguali), il grafico del saldo e sotto due schede che si scorrono col dito. Da 700px le due schede stanno affiancate.
      I due riquadri dei grafici hanno un'altezza minima: finché ci stanno la vista è ferma, sotto si scorre in verticale invece di schiacciarsi */
-  #s-analisi { --lato: max(var(--pad), var(--dx), var(--sx)); display: grid; gap: 8px 10px; grid-template: "ris ris ris" max-content "del del del" max-content "saldo saldo saldo" minmax(165px, 1.25fr) "due due due" minmax(158px, 1fr) / max-content minmax(0, 1fr) minmax(0, 1fr);
+  #s-analisi { --lato: max(var(--pad), var(--dx), var(--sx)); display: grid; row-gap: 8px; grid-template: "su" max-content "saldo" minmax(165px, 1.25fr) "due" minmax(158px, 1fr) / minmax(0, 1fr);
     margin: 0 calc(-1 * var(--lato)) -4px; padding: 0 var(--lato) 4px; overflow: hidden auto; overscroll-behavior-y: contain;
-    & > * { min-width: 0; min-height: 0; } & > .an-ris { grid-area: ris; } & > :is(.an-delta, .letto) { grid-area: del; } & > .an-saldo { grid-area: saldo; } & > .an-due { grid-area: due; } }
-  :is(.an-ris, .an-delta) { display: grid; grid-template-columns: subgrid; }
-  .voce { position: relative; display: grid; align-content: space-between; justify-items: start; min-width: 0; padding: 0; border: 0; background: none; text-align: left; -webkit-tap-highlight-color: transparent;
-    & > * { max-width: 100%; white-space: nowrap; } & .k { display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: 12.5px; line-height: 17px; & > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; } & svg { flex: none; color: var(--accent); } }
-    & .v { font: 600 14.5px/19px var(--display); &.manca { font: 400 12.5px/19px var(--text); color: var(--warn); } }
-    .an-ris & .v { font-size: 17px; line-height: 23px; } .an-ris &:first-child .v { font-size: 30px; line-height: 34px; letter-spacing: -.025em; } .an-ris &:not(:first-child) { padding-bottom: 2px; }
-    &:is(button)::after { content: ""; position: absolute; inset: -6px -8px -5px; border-radius: 8px; } .an-delta &:is(button)::after { inset: -4px -6px; } &:focus-visible { outline: 0; &::after { outline: 2px solid var(--accent); outline-offset: -1px; } } }
-  #s-analisi.stretto { & .an-ris .voce { & .v { font-size: 15px; & i { display: none; } } &:first-child .v { font-size: 24px; & i { display: inline; } } } }  /* importi a sei cifre su un telefono stretto */
-  .voce i, .letto i { font-style: normal; }
-
-  /* il mese che si legge nel grafico: due righe al posto delle differenze, sopra il dito, e restano in vista anche quando la pagina è scorsa */
-  .letto { container-type: inline-size; position: relative; z-index: 1; background: var(--bg); &[data-vuoto] { display: none; }
-    & .an-periodo { display: flex; align-items: baseline; gap: 0 10px; font-size: 12.5px; line-height: 18px; color: var(--muted); white-space: nowrap; & h3 { font: 500 13px/18px var(--text); color: var(--fg); } & .link { min-height: 18px; &::after { inset: -14px -8px -12px; } } }
-    & .ind { line-height: 17px; & dt { color: var(--muted); font-size: 12.5px; white-space: nowrap; } & dd { font: 600 16px/20px var(--display); white-space: nowrap; } &.stretto i { display: none; } &.soli dt .nome { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } } }
-  .tinta { display: inline-block; flex: none; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: var(--t); vertical-align: .06em; forced-color-adjust: none; }
-  @media (width < 700px) {
-    #s-analisi > .letto { grid-row: del / saldo; align-self: start; position: sticky; top: 0; z-index: 2; min-height: 36px; padding-bottom: 1px; & .largo { display: none; }
-      & .ind { display: flex; justify-content: space-between; gap: 8px; & div { display: flex; align-items: baseline; gap: 4px; &:last-child:not(:first-child) { position: absolute; top: 0; right: 0; & dd { font-size: 15px; } } } & dd { font-size: 14px; line-height: 18px; } } }
-    @supports (container-type: scroll-state) { #s-analisi > .letto { container-type: inline-size scroll-state; } @container scroll-state(stuck: top) { .letto .ind { padding-bottom: 19px; } } }  /* a pagina scorsa copre per intero le due righe del titolo, non a metà */
-  }
+    & > * { min-width: 0; min-height: 0; } & > .an-su { grid-area: su; } & > .an-saldo { grid-area: saldo; } & > .an-due { grid-area: due; } }
+  /* il prospetto: celle identiche divise da un filo. In ogni riga i numeri poggiano sulla stessa base, qualunque sia il corpo: la riga la fa .v, il numero dentro non la sposta.
+     Il mese scelto riempie le stesse celle, quindi niente cambia posto */
+  .an-su { --et: 13px; --su1: 12px; --su2: 10px; --n1: 17px; --ris: clamp(20px, 5.5vw, 24px); --n2: 15px; margin-bottom: 8px; border-radius: 12px; background: var(--surface); text-align: center;
+    & > div { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } }
+  .voce { position: relative; display: grid; align-content: center; justify-items: center; gap: 5px; min-width: 0; padding: var(--su1) 0 calc(var(--su1) - 1px); border: 0; background: none; -webkit-tap-highlight-color: transparent;
+    .an-delta & { gap: 2px; padding: var(--su2) 0 calc(var(--su2) + 1px); }
+    & > * { max-width: 100%; white-space: nowrap; }
+    & .k { position: relative; color: color-mix(in oklch, var(--fg) 45%, var(--muted)); font-size: var(--et); line-height: 18px; & > span { display: block; overflow: hidden; text-overflow: ellipsis; } & .corto { display: none; } & svg { position: absolute; left: calc(100% + 2px); top: 4.5px; width: 10px; height: 10px; color: var(--muted); } }
+    & .v { position: relative; font: 600 var(--n1)/24px var(--display); & b { display: inline-block; font-weight: 600; line-height: 0; font-kerning: none; } & i { font-style: normal; font-size: .82em; } }
+    .an-ris &:first-child b { font-size: var(--ris); } .an-delta & .v { font-size: var(--n2); line-height: 21px; } & .manca { color: var(--warn); & b { font: 400 13px/0 var(--text); } } & .vuoto { color: var(--muted); }
+    & .tinta { position: absolute; right: calc(100% + 6px); top: calc(50% - 4px); }
+    & + &::before { content: ""; position: absolute; inset: 14px auto 14px 0; width: var(--filo-w); background: var(--line); }
+    &:focus-visible { outline-offset: -4px; border-radius: 12px; } &:is(button):active { background: color-mix(in oklch, var(--fg) 5%, transparent); border-radius: 12px; } }
+  .an-delta { position: relative; &::before { content: ""; position: absolute; inset: 0 12px auto; height: var(--filo-w); background: var(--line); } }
+  .corte .k { & .lungo { display: none; } & .corto { display: block; } }  /* carattere ingrandito o nomi lunghi */
+  .an-su.strette { --n1: 15px; --ris: 18px; --n2: 14px; } .an-su.senza-euro .v i { display: none; }  /* importi a sei cifre su un telefono stretto: prima un corpo più piccolo, poi senza il simbolo dell'euro, tutti insieme */
+  .tinta { width: 8px; height: 8px; border-radius: 50%; background: var(--t); forced-color-adjust: none; }
 
   /* il saldo complessivo */
   .an-testa { flex: none; display: flex; align-items: center; gap: 4px 12px; & h2 { font-size: 16px; line-height: 20px; white-space: nowrap; } }
@@ -264,32 +264,30 @@
   .an-invito { margin-block: auto; padding-bottom: 12px; text-align: center; & p { max-width: 34ch; margin: 0 auto 8px; color: var(--muted); font-size: 13.5px; } & span { color: var(--accent); font-weight: 500; } }
 
   @media (width < 700px) and (height < 800px) {  /* telefono basso: lo spazio va ai grafici */
-    #s-analisi { row-gap: 6px; }
+    #s-analisi { row-gap: 6px; } @media (height < 600px) { #s-analisi { grid-template-rows: max-content minmax(150px, 1.25fr) minmax(149px, 1fr); } .an-su { --su1: 7px; --su2: 6px; margin-bottom: 6px; } }
     .nav-mob { padding-block: 2px max(2px, var(--giu)); & a { min-height: 48px; gap: 1px; } }
     dialog .corpo:has(.sp-g) { gap: 8px; } .sp-testo { -webkit-line-clamp: 1; } .sp-capo .d-imp { font-size: 20px; } .sp-g { gap: 6px !important; }
   }
   @media (width >= 700px) {
-    #s-analisi { row-gap: clamp(8px, 2dvh, 22px); grid-template: "ris" max-content "del" max-content "saldo" minmax(165px, 1.2fr) "due" minmax(158px, 1fr) / minmax(0, 1fr); }
-    :is(.an-ris, .an-delta) { display: flex; align-items: flex-end; gap: clamp(28px, 4vw, 64px); }
-    .voce { & .k { font-size: 13px; line-height: 18px; } & .v { font-size: 16px; line-height: 21px; } .an-ris & .v { font-size: 22px; line-height: 28px; } .an-ris &:first-child .v { font-size: clamp(36px, 3.2vw, 50px); line-height: 1.05; } }
-    .letto { display: flex; align-items: center; gap: 28px; & .an-periodo { flex: none; flex-direction: column; } & .ind { flex: 0 1 470px; min-width: 0; display: grid; grid-template-columns: repeat(var(--n), auto); justify-content: space-between; gap: 0 8px; } &[data-vuoto] .nota { display: none; } }
+    #s-analisi { row-gap: clamp(8px, 2dvh, 22px); }
+    .an-su { --et: 13.5px; --n1: 20px; --ris: 27px; --n2: 17px; --su1: 14px; --su2: 12px; margin: 0; } .voce { & .v { line-height: 30px; } .an-delta & .v { line-height: 24px; } }
     .an-saldo > .an-testa { margin-bottom: 6px; & .an-sub { flex: 1; } & .switch + .switch { margin-left: 16px; } min-height: 28px; }
     .an-due { grid-template: minmax(0, 1fr) / minmax(0, 1fr); } .an-tab, .an-widget .di { display: none; }
     .an-schede { grid-auto-columns: minmax(0, 1fr); column-gap: var(--gap); margin: 0; padding: 0; overflow: visible; & > * { padding: 0; border-radius: 0; background: none; & > .an-testa { display: flex; } } }
     .an-testa h2 { font-size: 17px; line-height: 22px; }
   }
   @media (width >= 700px) and (width < 1100px) and (height < 560px) {  /* telefono girato: grafico e schede uno accanto all'altro */
-    #s-analisi { grid-template: "ris del" max-content "saldo due" minmax(165px, 1fr) / minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; } :is(.an-ris, .an-delta) { gap: 16px; } .an-ris .voce:first-child .v { font-size: 30px; } .letto { gap: 14px; & .largo { display: none; } & .ind { flex: 1; min-width: 0; & dd { font-size: 14px; } } }
+    #s-analisi { grid-template: "su su" max-content "saldo due" minmax(165px, 1fr) / minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; } .an-su { --n1: 17px; --ris: 20px; --n2: 16px; --su1: 4px; --riga: 22px; --sotto: 2px; }
     .an-due { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); } .an-tab { display: grid; } .an-schede { grid-auto-columns: 100%; overflow: auto hidden; & > * > .an-testa { display: none !important; } } }
   @media (width < 700px), (width < 1100px) and (height < 560px) {  /* titolo sopra, i due interruttori sotto: il bersaglio si allarga verso il titolo, i mesi restano liberi */
     .an-saldo > .an-testa { display: grid; grid-template: "t c c" 22px "p p a" 24px / auto minmax(0, 1fr) auto; margin: 0; padding-bottom: 2px; & h2 { grid-area: t; } & .an-sub { grid-area: c; justify-self: end; max-width: 100%; } & .switch { margin: 0 !important; &::after { inset: -18px -8px -6px; } } & #an-comp { grid-area: p; justify-self: start; } & #an-ass { grid-area: a; } } }
-  @media (width >= 1100px) {  /* le due righe del prospetto diventano una fascia sola */
-    #s-analisi { grid-template: "ris del" max-content "saldo saldo" minmax(165px, 1.25fr) "due due" minmax(158px, 1fr) / auto minmax(0, 1fr); }
-    .an-ris, .an-delta { padding-bottom: clamp(8px, 1.6dvh, 16px); border-bottom: var(--filo-w) solid var(--line); margin-inline: 0 -10px; } .an-delta { justify-content: flex-end; margin: 0; }
+  @media (width >= 1100px), (width >= 700px) and (height < 560px) {  /* le due righe del prospetto diventano una fascia sola: celle ancora tutte uguali, e il filo tra i due gruppi va da bordo a bordo */
+    .an-su { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); & > div { display: contents; } }
+    .an-su .voce.voce { gap: var(--sotto, 5px); padding-block: var(--su1); & .v { font-size: var(--n1); line-height: var(--riga, 30px); } } .an-delta b { font-size: var(--n2); }
+    .an-delta .voce:first-child::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--filo-w); background: var(--line); }
   }
-  @media (width >= 1280px) {  /* qui c'è posto accanto al titolo: le differenze restano in vista */
-    #s-analisi > .letto { grid-area: saldo; align-self: start; justify-self: end; justify-content: flex-end; min-height: 40px; margin-top: -6px; width: min(100% - 660px, 640px); margin-right: 340px; &[data-vuoto] { display: flex; & .nota { display: block; } } }
-  }
+  @media (width >= 1100px) { .an-su { --n1: 22px; --ris: 30px; --n2: 18px; --su1: clamp(7px, 1.5dvh, 15px); } }
+  #an-come { display: none; @media (width >= 1280px) { display: block; margin-right: 24px; } }
 
   /* la scheda di un movimento: le 19 categorie tutte in vista, un tocco solo; i dettagli sotto */
   .sp-capo { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; & .d-imp { font-size: 24px; } }
@@ -465,11 +463,9 @@
 
   <main class="cont" id="cont">
     <section id="s-analisi" aria-label="Panoramica">
-      <div class="an-ris num" id="an-ris"></div>
-      <div class="an-delta num" id="an-delta"></div>
-      <div class="letto" id="an-letto"></div>
+      <div class="an-su num" id="an-su"><div class="an-ris" id="an-ris"></div><div class="an-delta" id="an-delta"></div></div>
       <div class="an-saldo">
-        <div class="an-testa"><h2>Saldo complessivo</h2><p class="an-sub" id="an-cosa"></p><button class="switch" type="button" role="switch" id="an-comp" aria-label="Composizione: il saldo diviso tra conti e investimenti, in euro">Composizione<i></i></button><button class="switch" type="button" role="switch" id="an-ass" aria-label="Valori assoluti: gli euro del saldo invece della differenza dal 1° gennaio">Valori assoluti<i></i></button></div>
+        <div class="an-testa"><h2>Saldo complessivo</h2><p class="an-sub" id="an-cosa"></p><p class="nota" id="an-come">Scegli un mese per filtrare le uscite</p><button class="switch" type="button" role="switch" id="an-comp" aria-label="Composizione: il saldo diviso tra conti e investimenti, in euro">Composizione<i></i></button><button class="switch" type="button" role="switch" id="an-ass" aria-label="Valori assoluti: gli euro del saldo invece della differenza dal 1° gennaio">Valori assoluti<i></i></button></div>
         <div class="disegno" id="an-g"><svg role="img"></svg><p class="nota" id="an-no" hidden>Gli estratti letti non riportano i saldi: senza, l’andamento non si può disegnare.</p><div class="an-mm" id="an-mm" role="group" aria-label="Mesi: scegline uno per filtrare le uscite"></div></div>
       </div>
       <div class="an-due">
@@ -735,44 +731,55 @@ function conInvestimenti(m) {
 const voceConto = (c, i) => (i ? (c.tipo === "deposito" && S.m.altri.filter((z) => z.tipo === "deposito").length === 1 ? "Conto deposito" : c.nome) : "Conto corrente");
 function vociConti() { const cc = k().a.conti.map((c, i) => ({ nome: voceConto(c, i), qui: [i] })); return cc.length > (LARGO.matches ? 4 : 2) ? [cc[0], { nome: `Altri ${cc.length - 1} conti`, qui: cc.slice(1).map((c) => c.qui[0]), insieme: true }] : cc; }  // sul telefono c'è posto per tre voci: gli altri conti stanno insieme, uno per uno nel foglio del risultato
 /* di che cosa è fatto il saldo: le stesse voci della seconda riga del prospetto, dal basso in alto. di(parti) → centesimi. null se non c'è niente da dividere */
+const nomeCorto = (c) => ({ "Conto corrente": "Conto", "Conto deposito": "Deposito" })[c.nome] || (c.insieme ? "Altri" : c.nome);
 function fasce() {
-  const { an } = k(); if (!an) return null; const ff = vociConti().map((c, i) => ({ nome: c.nome, corto: { "Conto corrente": "Conto", "Conto deposito": "Deposito" }[c.nome] || (c.insieme ? "Altri" : c.nome), tinta: `var(--parte-${i + 1})`, scritta: "var(--bg)", di: (p) => somma(c.qui, (j) => p.conti[j]) }));
-  if (an.conInvestito) ff.push({ nome: "Investimenti", corto: "Investito", tinta: "var(--parte-inv)", scritta: "var(--fg)", di: (p) => p.investito });
+  const { an } = k(); if (!an) return null; const ff = vociConti().map((c, i) => ({ nome: c.nome, tinta: `var(--parte-${i + 1})`, scritta: "var(--bg)", di: (p) => somma(c.qui, (j) => p.conti[j]) }));
+  if (an.conInvestito) ff.push({ nome: "Investimenti", tinta: "var(--parte-inv)", scritta: "var(--fg)", di: (p) => p.investito });
   return ff.filter((f) => [an.parti, ...an.mesi.filter(Boolean).map((t) => t.parti)].some((p) => f.di(p))).length < 2 ? null : ff;
 }
 const divisibile = (ff, p) => ff.every((f) => f.di(p) >= 0), pallino = (f) => (f ? `<span class="tinta" style="--t:${f.tinta}"></span>` : "");  // con una parte sotto zero le altre insieme superano il saldo: impilarle direbbe il falso
 
-/* il prospetto in alto: risultato, entrate e uscite dal 1° gennaio, poi quanto è cambiato ogni conto. Il risultato è l'unico numero colorato: un conto che scende di solito sono soldi passati altrove */
-const senzaEuro = (s) => s.replace("\u00a0€", "<i>\u00a0€</i>"), LARGO = matchMedia("(width >= 700px) and (height >= 560px), (width >= 1100px)");
-function prospetto() {
-  const { a } = k(), m = S.m, v = a.risultato, nd = '<span class="v muted">n.d.</span>', ff = AN.comp ? fasce() : null, val = (x, segno, f) => (x == null ? nd : `<span class="v">${pallino(f)}${senzaEuro(segno ? sgnE(x, 0) : eur(x, 0))}</span>`);
-  const voce = (nome, dentro, az = "", dice = "") => `<${az ? `button type="button" ${az} aria-label="${dice}"` : "div"} class="voce"><span class="k"><span>${esc(nome)}</span>${az ? FRECCIA : ""}</span>${dentro}</${az ? "button" : "div"}>`;
-  const soli = a.haSaldi && !a.conInvestito, nome = soli ? (m.altri.length ? "Risultato dei conti" : "Risultato del conto") : "Risultato", dal = "dal 1° gennaio" + (a.al ? ` al ${lunga(a.al)}` : "");
-  posa($("#an-ris"), voce(nome, v == null ? nd : `<span class="v ${v > 0 ? "gain" : v < 0 ? "loss" : ""}">${senzaEuro(sgnE(v, 0))}</span>`, "data-risultato", `${nome} ${dal}: ${v == null ? "non disponibile" : sgnE(v, 0)}. Vedi da dove viene`) + voce("Entrate", val(a.anno.ent)) + voce("Uscite", val(-a.anno.usc)));
-  const inv = a.inv0 == null ? null : a.investito - a.inv0, dd = a.anno.delta.conti;  // con la composizione accesa la tinta accanto al numero fa da legenda al grafico
-  posa($("#an-delta"), vociConti().map((c, i) => voce(c.nome, val(c.qui.some((j) => dd[j] == null) ? null : somma(c.qui, (j) => dd[j]), true, ff?.[i]), ...(c.insieme ? ["data-risultato", `${c.nome}: vedili uno per uno`] : []))).join("")
-    + voce("Investimenti", inv != null ? val(inv, true, ff?.at(-1)) : '<span class="v manca">da scrivere</span>', "data-investito", `Investimenti: ${inv != null ? `${sgnE(inv, 0)} ${dal}, ` : "manca quanto avevi investito al 1° gennaio, "}investito ${eur(a.investito, 0)}. Vedi i titoli e il conto`));
-  const s = $("#s-analisi"); s.classList.remove("stretto"); s.classList.toggle("stretto", $$(".voce", s).some((x) => x.lastElementChild.scrollWidth > x.clientWidth + 1));
+/* il prospetto in alto: risultato, entrate e uscite dal 1° gennaio, poi quanto è cambiato ogni conto. Il risultato è l'unico numero colorato: un conto che scende di solito sono soldi passati altrove.
+   Con un mese scelto, o sotto il mouse (sopra), le stesse celle dicono quel mese. Con i valori assoluti, e quindi con la composizione, al posto delle differenze ci sono i saldi a fine mese, come nel grafico */
+const LARGO = matchMedia("(width >= 1100px)"), SEGNO = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>';
+function prospetto(sopra = 0) {
+  const { a, an } = k(), i = sopra || AN.mese, t = i ? (an ? an.mesi[i - 1] : a.mesi[i - 1]) : null, saldi = !!t && !!an && AN.assoluto, ff = AN.comp ? fasce() : null, dal = "dal 1° gennaio" + (a.al ? ` al ${lunga(a.al)}` : "");
+  const val = (x, { segno, tinta, c = "" } = {}) => (x == null ? '<span class="v vuoto"><b>n.d.</b></span>' : `<span class="v ${c}">${tinta ? pallino(tinta) : ""}<b>${(segno ? sgnE : eur)(x, 0).replace("\u00a0€", "<i>\u00a0€</i>")}</b></span>`), verso = (x) => (x > 0 ? "gain" : x < 0 ? "loss" : "");
+  const voce = (nome, corto, dentro, az = "", dice = "") => `<${az ? `button type="button" ${az} aria-label="${dice}"` : "div"} class="voce"><span class="k"><span class="lungo">${esc(nome)}</span><span class="corto">${esc(corto)}</span>${az ? SEGNO : ""}</span>${dentro}</${az ? "button" : "div"}>`;
+  const vc = vociConti(), nomi = vc.map((c) => [c.nome, nomeCorto(c)]), somme = (c, conti) => (c.qui.some((j) => conti[j] == null) ? null : somma(c.qui, (j) => conti[j])); let su, giu;
+  if (t) {
+    const p = an && t.parti, p0 = an && (an.mesi.slice(0, i - 1).filter(Boolean).at(-1) || an).parti, mes = MES[i - 1], al = an?.giorni.filter((x) => meseDi(x.d) === i).at(-1), meno = (x, y) => (x == null || y == null ? null : x - y);
+    su = (saldi ? voce(`Saldo al ${breve(al.d)}`, `Saldo ${mes}`, val(t.a)) : voce(`Risultato di ${mes}`, `Risultato ${mes}`, an ? val(t.a - t.da, { segno: 1, c: verso(t.a - t.da) }) : val(null))) + voce("Entrate", "Entrate", val(t.ent)) + voce("Uscite", "Uscite", val(-t.usc));
+    const parte = (di) => (!p ? null : saldi ? di(p) : meno(di(p), di(p0))); giu = vc.map((c, j) => voce(...nomi[j], val(parte((q) => somme(c, q.conti)), { segno: !saldi, tinta: ff?.[j] }))).join("") + voce("Investimenti", "Investito", val(parte((q) => q.investito), { segno: !saldi, tinta: ff?.at(-1) }));
+  } else {
+    const v = a.risultato, inv = a.inv0 == null ? null : a.investito - a.inv0, soli = a.haSaldi && !a.conInvestito, nome = soli ? (S.m.altri.length ? "Risultato dei conti" : "Risultato del conto") : "Risultato";
+    su = voce(nome, "Risultato", val(v, { segno: 1, c: verso(v) }), "data-risultato", `${nome} ${dal}: ${v == null ? "non disponibile" : sgnE(v, 0)}. Vedi da dove viene`) + voce("Entrate", "Entrate", val(a.anno.ent)) + voce("Uscite", "Uscite", val(-a.anno.usc));
+    giu = vc.map((c, j) => voce(...nomi[j], val(somme(c, a.anno.delta.conti), { segno: 1, tinta: ff?.[j] }), ...(c.insieme ? ["data-risultato", `${c.nome}: vedili uno per uno`] : []))).join("")  // con la composizione accesa la tinta accanto al numero fa da legenda al grafico
+      + voce("Investimenti", "Investito", inv != null ? val(inv, { segno: 1, tinta: ff?.at(-1) }) : '<span class="v manca"><b>da scrivere</b></span>', "data-investito", `Investimenti: ${inv != null ? `${sgnE(inv, 0)} ${dal}, ` : "manca quanto avevi investito al 1° gennaio, "}investito ${eur(a.investito, 0)}. Vedi i titoli e il conto`);
+  }
+  posa($("#an-ris"), su); posa($("#an-delta"), giu); $("#an-come").hidden = !!t; const box = $("#an-su"); box.style.setProperty("--n", 4 + vc.length); periodo(t ? i : 0);
+  const stanno = (q, margine, dove) => $$(q, dove).every((x) => { const c = x.closest(".voce"); return !x.offsetWidth || x.scrollWidth + 2 * margine(c) <= c.clientWidth; }); box.classList.remove("strette", "senza-euro");  // le celle non si allargano: si adatta il testo, in tutte insieme
+  for (const r of box.children) { r.classList.remove("corte"); r.classList.toggle("corte", !stanno(".k > span", (c) => ($("svg", c) ? 14 : 7), r)); }
+  const numeri = () => stanno(".v b", (c) => ($(".tinta", c) ? 17 : 7), box); if (!numeri()) { box.classList.add("strette"); if (!numeri()) box.classList.add("senza-euro"); }
+}
+/* in alto a destra c'è il periodo dei numeri: l'anno fino a oggi, o il mese con il modo di tornare a tutti. Se lì c'è un avviso resta l'avviso: il mese è scritto anche nella prima cella */
+let detto = "";
+function periodo(i) {
+  const st = $("#stato"), { a } = k(); if (st.classList.contains("warn") || S.salva || L.attiva) return;
+  st.innerHTML = i ? `<span>${i > a.fino && a.al && +a.al.slice(8) > 1 ? `1–${+a.al.slice(8)} ${MESI[i - 1]}` : maiu(MESI[i - 1])}</span>${AN.mese ? `<button class="toglimese" type="button" data-tuttomesi aria-label="Togli il mese scelto e torna a tutto l’anno">Tutti ${CROCE}</button>` : ""}` : esc(detto);
 }
 function analisi() {
   const { a, an, letti } = k(); const ff = fasce(); if (!letti[AN.mese - 1]) AN.mese = 0; if (AN.comp && !ff) { AN.comp = false; AN.assoluto = AN.prima; }
   prospetto(); const intero = AN.comp && [an.parti, ...an.mesi.filter(Boolean).map((t) => t.parti)].some((p) => !divisibile(ff, p));
-  $("#an-cosa").textContent = intero ? "grigio: un conto è sotto zero" : an ? cosaSaldo(an) : ""; $("#an-ass").hidden = !an; $("#an-comp").hidden = !ff; $("#an-ass").setAttribute("aria-checked", AN.assoluto); $("#an-comp").setAttribute("aria-checked", AN.comp);
+  $("#an-ass").hidden = !an; $("#an-comp").hidden = !ff; $("#an-ass").setAttribute("aria-checked", AN.assoluto); $("#an-comp").setAttribute("aria-checked", AN.comp);
+  const cosa = $("#an-cosa"), scrivi = (t) => { cosa.textContent = t; return cosa.scrollWidth <= cosa.clientWidth; }; if (!scrivi(intero ? "grigio: un conto è sotto zero" : an ? cosaSaldo(an) : "")) scrivi(intero ? "un conto è sotto zero" : cosaSaldo(an).replace(/ al costo|, senza investito/, ""));  // col carattere ingrandito
   posa($("#an-mm"), a.mesi.map((x, i) => { const t = x && (an ? an.mesi[i] : x); return `<button type="button" data-mm="${i + 1}"${x ? ` aria-label="${maiu(MESI[i])}${i >= a.fino ? ", mese non completo" : ""}${t ? `: entrate ${eur(t.ent, 0)}, uscite ${eur(-t.usc, 0)}${t.neu ? `, altri movimenti ${sgnE(t.neu, 0)}` : ""}${an ? `, saldo da ${eur(t.da, 0)} a ${eur(t.a, 0)}${AN.comp ? `: ${diCosa(ff, t.parti)}` : ""}` : ""}` : ""}"` : ` disabled aria-label="${maiu(MESI[i])}: non ancora letto"`}></button>`; }).join(""));
   $$("#an-mm button").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.mm === AN.mese));
-  leggiSaldo(); graficoConto(); uscite(); investimenti(); mostraScheda();
+  graficoConto(); uscite(); investimenti(); mostraScheda();
 }
 /* ---- il saldo complessivo, da quello di fine anno prima. I numeri sono di CONTI.andamento */
 const cosaSaldo = (an) => (an.conInvestito ? `${S.m.altri.length ? "conti" : "conto"} e investito al costo` : `solo ${S.m.altri.length ? "i conti" : "il conto"}, senza investito`);
 const diCosa = (ff, p) => ff.map((f) => `${f.nome.toLowerCase()} ${eur(f.di(p), 0)}`).join(", ");
-function leggiSaldo(sopra = 0) {  // il mese sotto il mouse (sopra) o quello scelto: sotto i 1280px prende il posto delle differenze, più in là sta accanto al titolo del grafico
-  const { a, an } = k(), i = sopra || AN.mese, t = i ? (an ? an.mesi[i - 1] : a.mesi[i - 1]) : null, box = $("#an-letto"), ff = AN.comp && t ? fasce() : null;
-  box.toggleAttribute("data-vuoto", !t); if (!t) return posa(box, '<p class="nota">Scegli un mese per filtrare le uscite</p>');
-  const al = an?.giorni.filter((x) => meseDi(x.d) === i).at(-1), E = (v, f = eur) => senzaEuro(f(v, 0));
-  const voci = [...(ff ? ff.map((f) => [`${pallino(f)}<span class="nome">${esc(LARGO.matches ? f.nome : f.corto)}</span>`, E(f.di(t.parti))]) : [["Entrate", E(t.ent)], ["Uscite", E(-t.usc)], ['Altri<span class="largo"> movimenti</span>', E(t.neu, sgnE)], ...(t.manca ? [["Da chiarire", E(t.manca, sgnE)]] : [])]), ...(al ? [[`Saldo<span class="largo"> al ${breve(al.d)}</span>`, E(t.a)]] : [])];  // con la composizione accesa il mese dice di che cosa è fatto il suo saldo
-  posa(box, `<div class="an-periodo"><h3>${maiu(MESI[i - 1]) + (i > a.fino && a.al ? `, fino al ${+a.al.slice(8)}` : "")}</h3>${AN.mese ? '<button class="link" type="button" data-tuttomesi>Tutti i mesi</button>' : ""}</div><dl class="ind num" style="--n:${voci.length}">${voci.map(([n, v]) => `<div><dt>${n}</dt><dd>${v}</dd></div>`).join("")}</dl>`);
-  const dl = $("dl", box), largo = () => dl.scrollWidth > dl.clientWidth + 1; dl.classList.remove("stretto", "soli"); dl.classList.toggle("stretto", largo()); if (ff) dl.classList.toggle("soli", largo());  // importi a sei cifre su un telefono stretto: si toglie il simbolo dell'euro, poi i nomi e restano le tinte
-}
 /* una curva morbida per tutti i punti [x, y]: cubica monotona di Fritsch e Carlson, con le pendenze di Steffen. Tra due punti vicini non esce mai dai loro valori, così non mostra un saldo più alto o più basso di quelli veri. → per ogni tratto i due punti di controllo e l'arrivo */
 function morbida(P) {
   const s = P.slice(1).map(([x, y], i) => (y - P[i][1]) / (x - P[i][0])), l = P.slice(1).map(([x], i) => x - P[i][0]), u = s.length - 1;
@@ -975,8 +982,9 @@ $("#s-analisi").addEventListener("click", (e) => {
   if (p("[data-risultato]")) return foglioRisultato();
 });
 /* il mouse legge il mese su cui passa; il dito e la tastiera lo scelgono */
-$("#an-mm").addEventListener("pointerover", (e) => { const b = e.target.closest("[data-mm]"); if (e.pointerType === "mouse" && b && !b.disabled) leggiSaldo(+b.dataset.mm); });
-$("#an-mm").addEventListener("pointerleave", () => leggiSaldo());
+$("#an-mm").addEventListener("pointerover", (e) => { const b = e.target.closest("[data-mm]"); if (e.pointerType === "mouse" && b && !b.disabled) prospetto(+b.dataset.mm); });
+$("#an-mm").addEventListener("pointerleave", () => prospetto());
+$("#stato").addEventListener("click", (e) => { if (!e.target.closest("[data-tuttomesi]")) return; const m = AN.mese; scegliMese(0); $(`#an-mm [data-mm="${m}"]`).focus({ preventScroll: true }); });  // il pulsante sparisce: il fuoco torna al mese
 
 /* =====================================================================
    6. ESTRATTO CONTO: quanto per ogni categoria, i filtri, i movimenti e la scheda per cambiare categoria
@@ -1322,7 +1330,7 @@ function disegna(tieni) {
   $("#anno").innerHTML = aa.map((a) => `<option value="${a}"${a === S.anno ? " selected" : ""}>Conti ${a}</option>`).join(""); $("#anno").disabled = L.attiva;
   const agg = maiu(aggiornati(q.r) || " ").trim(), copia = q.ha && S.m.aggiornato ? `: ultima copia del ${quando(S.m.aggiornato)}` : "";
   const st = $("#stato"); st.classList.toggle("warn", q.ha && !!(S.errore || (S.info && !S.info.collegata)));
-  st.textContent = S.salva && !L.attiva ? `Salvo in ${S.anno}.json…` : S.rotto ? "" : q.ha && S.errore ? "Cartella non raggiungibile" + copia : q.ha && S.info && !S.info.collegata ? "Nessuna cartella collegata" + copia : L.attiva ? `Leggo il file ${L.passo} di ${L.quanti}` : !q.ha ? "" : vista === "conti" ? maiu(finOggi() || " ").trim() : agg;
+  st.textContent = S.salva && !L.attiva ? `Salvo in ${S.anno}.json…` : S.rotto ? "" : q.ha && S.errore ? "Cartella non raggiungibile" + copia : q.ha && S.info && !S.info.collegata ? "Nessuna cartella collegata" + copia : L.attiva ? `Leggo il file ${L.passo} di ${L.quanti}` : !q.ha ? "" : vista === "conti" ? maiu(finOggi() || " ").trim() : agg; detto = st.textContent;
   $("#nav-n").textContent = nu; $("#nav-n").hidden = !nu || !!S.rotto || vista !== "conti";
   /* un comando solo in alto a destra: nella Panoramica c'è se qualcosa aspetta te, nell'Estratto conto porta ai file */
   const f = $("#fai"), aa2 = g || S.rotto ? [] : avvisi(), qui = vista === "movimenti" ? aa2.filter((x) => !/categori/.test(x.t)) : aa2, primo = qui[0]; f.hidden = !!g || vista === "estratti" || (vista === "conti" && !primo); f.classList.toggle("warn", !!primo?.storto);
@@ -1395,6 +1403,7 @@ function avvisa(t, fai, nome = "Annulla") { const a = $("#avviso"), b = $("butto
 /* =====================================================================
    10. AVVIO
    ===================================================================== */
+document.fonts?.ready.then(() => { if ($("#an-ris").childElementCount) prospetto(); });  // i caratteri arrivati dopo cambiano le misure
 let rid = 0; addEventListener("resize", () => { cancelAnimationFrame(rid); rid = requestAnimationFrame(() => { if (vista === "conti" || (vista === "movimenti" && !$("#s-movimenti").contains(document.activeElement))) disegna(true); }); });
 addEventListener("storage", (e) => { if (e.key === "mm:cvd") daltonici(); if (e.key === "mm:riepilogo" && vista === "conti") disegna(true); });
 addEventListener("pageshow", (e) => { if (e.persisted) { daltonici(); disegna(true); } });
