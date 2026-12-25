@@ -174,3 +174,11 @@ test("filtri dell'estratto conto: i totali sono quelli della Panoramica, per cat
   assert.deepEqual(C.filtra(m, mm, { tipo: "Carta di credito" }).map((x) => x.file), Array(3).fill("carta.pdf")); assert.ok(C.filtra(m, mm, { tipo: "Carta di credito" }).every((x) => x.data === "2026-02-10"));  // contano nel giorno dell'addebito
   assert.equal(C.filtra(m, mm, { conto: "carta", file: "conto.pdf" }).length, 0); assert.equal(C.filtra(m, mm, { incerte: true }).length, mm.filter((x) => x.inc).length);
 });
+
+test("il mutuo è una categoria a parte, anche nei file di prima", () => {
+  const riga = (id, nome, categoria_da, categoria = "Casa") => ({ id, data: "2026-02-03", importo: -500, nome, descrizione: "Bonifico In Uscita", categoria, categoria_da, da_controllare: false });
+  const m = C.daTesto(JSON.stringify({ anno: 2026, saldo_iniziale: 5000, saldo_finale: 3000, estratti: [], movimenti: [riga("a", "Bonifico per mutuo", "claude"), riga("b", "Rata mutuo", "gemini"), riga("c", "Rata mutuo", "tu"), riga("d", "Affitto", "gemini")] }), 2026);
+  assert.deepEqual(m.mov.map((x) => x.cat), ["Mutuo", "Mutuo", "Casa", "Casa"]);  // la scelta fatta a mano resta
+  assert.equal(torna(m).usc, -200000); assert.ok(JSON.stringify(C.richiesta(m)).includes("Mutuo (le rate"));
+  const t = C.inTesto(m); assert.equal(C.inTesto(C.daTesto(t, 2026)), t);
+});

@@ -13,7 +13,7 @@
   const VERSIONE = 1, A_MANO = "Aggiunto a mano", PAG_CARTA = "carta di credito", INTERNI = "Trasferimenti interni";
   const CAT = {
     ent: ["Stipendio", "Rimborsi", "Altre entrate"],
-    usc: ["Casa", "Bollette", "Spesa", "Ristoranti e bar", "Trasporti", "Salute", "Acquisti", "Tempo libero e viaggi", "Abbonamenti", "Tasse", "Commissioni bancarie", "Contanti", "Altro"],
+    usc: ["Casa", "Mutuo", "Bollette", "Spesa", "Ristoranti e bar", "Trasporti", "Salute", "Acquisti", "Tempo libero e viaggi", "Abbonamenti", "Tasse", "Commissioni bancarie", "Contanti", "Altro"],
     neu: ["Trasferimenti interni", "Giroconti", "Investimenti"],
   };
   const TUTTE = [...CAT.ent, ...CAT.usc, ...CAT.neu];
@@ -60,9 +60,9 @@
     ];
     const leggi = (attesa, altroConto) => (x, i) => {
       if (!x || !dataOk(x.data) || !Number.isFinite(+x.importo) || x.importo === null) throw rotto(`ha un movimento senza data o importo validi (numero ${i + 1}): correggilo o spostalo dalla cartella.`);
-      const nota = TUTTE.includes(x.categoria);
+      const nota = TUTTE.includes(x.categoria), mutuo = x.categoria === "Casa" && !["tu", "regola"].includes(x.categoria_da) && /\bmutuo\b/i.test(`${x.nome} ${x.descrizione}`);  // nei file di prima il mutuo stava in Casa
       return { id: String(x.id || (altroConto || (attesa ? "a" : "x")) + "-" + i), conto: altroConto || (x.pagato_con === PAG_CARTA ? "carta" : "conto"), data: x.data, valuta: d(x.valuta) || x.data, acquisto: d(x.data_acquisto) || d(x.valuta) || x.data, importo: cent(x.importo), nome: pulito(x.nome, 80) || pulito(x.descrizione, 40) || "Movimento", testo: String(x.descrizione || "").slice(0, 2000),
-        cat: nota ? x.categoria : "Altro", chi: ["tu", "regola", "claude"].includes(x.categoria_da) ? x.categoria_da : "gemini", inc: x.da_controllare === true || !nota, file: x.file ? String(x.file) : "", doppio: false, attesa, coppia: x.abbinato_a ? String(x.abbinato_a) : "", altro: resto(x, CAMPI_MOV) };
+        cat: mutuo ? "Mutuo" : nota ? x.categoria : "Altro", chi: ["tu", "regola", "claude"].includes(x.categoria_da) ? x.categoria_da : "gemini", inc: x.da_controllare === true || !nota, file: x.file ? String(x.file) : "", doppio: false, attesa, coppia: x.abbinato_a ? String(x.abbinato_a) : "", altro: resto(x, CAMPI_MOV) };
     };
     m.mov = [...j.movimenti.map(leggi(false)), ...(j.in_attesa || []).map(leggi(true))];
     (j.altri_conti || []).forEach((c, i) => {
@@ -141,7 +141,7 @@ Regole:
 
 Categorie, scelte leggendo la descrizione:
 - Entrate: Stipendio (stipendi, pensioni, tredicesima); Rimborsi (rimborsi, storni, resi); Altre entrate (il resto, compresi interessi e bonifici ricevuti da altri).
-- Uscite: Casa (affitto, mutuo, condominio, lavori, mobili); Bollette (luce, gas, acqua, telefono, internet); Spesa (supermercati e alimentari); Ristoranti e bar; Trasporti (carburante, treni, pedaggi, parcheggi, auto); Salute (farmacie, medici, assicurazione sanitaria); Acquisti (negozi e acquisti online); Tempo libero e viaggi; Abbonamenti (streaming, palestra, servizi periodici); Tasse (F24, bollo, imposte, PagoPA per tributi); Commissioni bancarie (canoni e commissioni); Contanti (prelievi); Altro (quello che non riesci a collocare).
+- Uscite: Casa (affitto, condominio, lavori, mobili; mai il mutuo); Mutuo (le rate del mutuo, anche pagate con un bonifico); Bollette (luce, gas, acqua, telefono, internet); Spesa (supermercati e alimentari); Ristoranti e bar; Trasporti (carburante, treni, pedaggi, parcheggi, auto); Salute (farmacie, medici, assicurazione sanitaria); Acquisti (negozi e acquisti online); Tempo libero e viaggi; Abbonamenti (streaming, palestra, servizi periodici); Tasse (F24, bollo, imposte, PagoPA per tributi); Commissioni bancarie (canoni e commissioni); Contanti (prelievi); Altro (quello che non riesci a collocare).
 - Non sono né entrate né uscite: Giroconti (trasferimenti tra conti della stessa persona, ricariche di una propria carta, addebito periodico sul conto della carta di credito); Investimenti (acquisto o vendita di titoli, ETF e fondi, versamenti a un deposito titoli o a un fondo pensione, cedole e dividendi).
 - Se la descrizione non basta, scegli la più probabile e metti sicura = false.
 ${differenza ? `\nAttenzione: in una lettura precedente di questo stesso documento la somma dei movimenti e i saldi (o il totale della carta) differivano di ${euroTesto(differenza)}. Cerca il movimento saltato, letto due volte o con il segno sbagliato.\n` : ""}`;
