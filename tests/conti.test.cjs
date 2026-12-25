@@ -80,12 +80,12 @@ test("conto deposito: saldi insieme, trasferimenti che si annullano, coppia ritr
   m.altri[0].sf += 100; assert.equal(torna(m).manca, 100); assert.equal(C.problemi(m)[0].tipo, "altro conto");
 });
 
-test("analisi: patrimonio con l'investito, dividendi esclusi, indicatori fino all'ultimo mese completo", () => {
+test("analisi: patrimonio con l'investito, dividendi esclusi, ultimo mese completo", () => {
   const m = C.vuoto(2026); C.metti(m, pdf("c.pdf"), C.interpreta(doc({ dal: "2026-01-01", al: "2026-03-20", saldo_iniziale: 1000, saldo_finale: 1550, movimenti: [mv("2026-01-10", 1000, "Stipendio", "Stipendio"), mv("2026-01-12", -300, "Acquisto ETF", "Investimenti"),
     mv("2026-02-10", -200, "Affitto", "Casa"), mv("2026-02-12", 100, "Vendita ETF", "Investimenti"), mv("2026-02-15", 10, "Dividendo ETF", "Investimenti"), mv("2026-03-05", -60, "Bar", "Ristoranti e bar")] })));
   C.impostaInvestito(m, 800000); const a = C.analisi(m);
   assert.deepEqual([a.liquido, a.investito, a.patrimonio, a.proventi], [155000, 820000, 975000, 1000]);
-  assert.deepEqual([a.fino, a.n, a.ent, a.usc, a.risparmio, a.tasso, a.mediaUsc, a.positivi], [2, 2, 100000, -20000, 80000, 0.8, -10000, 1]);
+  assert.equal(a.fino, 2);
   assert.equal(C.categorie(m, "usc", a.fino).find((c) => c.nome === "Ristoranti e bar").tot, 0); assert.equal(C.categorie(m, "usc").find((c) => c.nome === "Ristoranti e bar").tot, -6000);
   const t = C.inTesto(m); assert.equal(JSON.parse(t).investito_iniziale, 8000); assert.equal(C.inTesto(C.daTesto(t, 2026)), t);
 });
@@ -118,10 +118,14 @@ test("andamento: il saldo complessivo parte da fine anno prima, per giorno e per
   const m = C.vuoto(2026); C.metti(m, pdf("c.pdf"), C.interpreta(doc({ dal: "2026-01-01", al: "2026-02-28", saldo_iniziale: 5000, saldo_finale: 4710, movimenti: [mv("2026-01-10", 1000, "Stipendio", "Stipendio"), mv("2026-01-12", -1008, "Acquisto ETF BETA", "Investimenti"),
     mv("2026-02-03", 610, "Vendita ETF BETA", "Investimenti"), mv("2026-02-10", -900, "Affitto", "Casa"), mv("2026-02-15", 8, "Dividendo BETA", "Investimenti")] })));
   m.altri = [{ id: "alt1", nome: "Deposito", tipo: "deposito", si: 200000, sf: 200000, altro: {} }];
+  const torna = (x, conInv) => {  // entrate, uscite e il resto fanno il risultato; le differenze dei conti e dell'investito pure
+    const s = (xx) => xx.reduce((t, v) => t + v, 0); assert.equal(x.anno.ent + x.anno.usc + s(Object.values(x.anno.altro)), x.risultato); assert.equal(s(x.anno.delta.conti) + (x.anno.delta.investito || 0), x.risultato);
+    assert.deepEqual([x.conInvestito, x.anno.altro.manca], [conInv, 0]); if (conInv) assert.equal(x.risultato, x.variazione); };
+  torna(C.analisi(m), false);
   const soli = somme(m, C.analisi(m)); assert.deepEqual([soli.conInvestito, soli.si, soli.sf, soli.giorni.length], [false, 700000, 671000, 59]);  // investito di partenza sconosciuto: i soli conti
   C.impostaInvestito(m, 0); const a = C.analisi(m), n = somme(m, a); assert.deepEqual([n.conInvestito, n.si, n.sf], [true, a.patrimonio0, a.patrimonio]); assert.deepEqual(n.mesi.slice(2), Array(10).fill(null));
   assert.equal(n.giorni.at(-1).manca, 0); assert.equal(n.mesi[0].neu, 0); assert.equal(n.giorni.find((g) => g.d === "2026-01-12").v, 800000);
-  const pf = { nome: "P V1", titoli: [], anni: { 2026: { inizio: 0, acquisti: 100000, vendite: 61800, costoVenduto: 60000, fine: 40000 } } }; const b = C.analisi(m, pf), q = somme(m, b);
+  const pf = { nome: "P V1", titoli: [], anni: { 2026: { inizio: 0, acquisti: 100000, vendite: 61800, costoVenduto: 60000, fine: 40000 } } }; const b = C.analisi(m, pf), q = somme(m, b); torna(a, true); torna(b, true); assert.equal(a.anno.altro.commissioni, 0); assert.ok(b.anno.altro.commissioni < 0);
   assert.deepEqual([b.investito, q.sf, q.giorni.at(-1).manca], [40000, 511000 - 40000 + 200000 + 40000, 0]); assert.equal(q.mesi[0].neu + q.mesi[1].neu, -1600 + 1800 + 800);  // commissioni, guadagno, dividendo
   m.estratti[0].sf += 500; assert.equal(somme(m, C.analisi(m)).mesi[1].manca, 500);
   assert.equal(C.andamento(C.vuoto(2026), C.analisi(C.vuoto(2026))), null);

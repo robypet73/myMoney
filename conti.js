@@ -371,17 +371,25 @@ ${differenza ? `\nAttenzione: in una lettura precedente di questo stesso documen
      il guadagno o la perdita delle vendite (realizzato) e i dividendi restano fuori. patrimonio0: lo stesso al 1° gennaio, null se non si conosce inv0.
      pf, facoltativo: gli investimenti come li conosce la pagina del portafoglio (investitoPerAnno), cioè ai prezzi di borsa, senza le commissioni che la banca somma negli addebiti.
      Vale solo se è lo stesso portafoglio dei conti: lo scarto deve stare nel 3%. Allora investito, titoli, acquisti e vendite sono i suoi, e portafoglio ne dice il nome.
-     Gli indicatori vanno da gennaio all'ultimo mese completo (fino, 1-12; 0 se non ce n'è): il mese in corso non ha ancora tutte le spese */
+     risultato: quanto è cambiato il patrimonio dal 1° gennaio (senza inv0, solo i conti: conInvestito false). anno lo spiega: ent e usc fino a oggi, altro con ciò che non è né entrata né uscita
+     (giroconti con conti che non si vedono, dividendi, guadagno delle vendite, commissioni di borsa, differenze non spiegate) e delta, quanto è cambiato ogni conto e l'investito.
+     fino: l'ultimo mese completo, 1-12; 0 se non ce n'è */
   const vicini = (x, y) => x > 0 && y > 0 && Math.abs(x - y) <= 0.03 * Math.max(x, y);
   function analisi(m, pf) {
     const r = riepilogo(m), inv = movimenti(m).filter((x) => x.cat === "Investimenti"), k = inv.filter((x) => !provento(x)), acquisti = -somma(k.filter((x) => x.importo < 0), (x) => x.importo), vendite = somma(k.filter((x) => x.importo > 0), (x) => x.importo);
     const suo = titoli(m, k), calcolato = (m.inv0 || 0) + acquisti - suo.costoVenduto, p = pf?.anni?.[m.anno], ok = !!p && ["inizio", "acquisti", "vendite", "costoVenduto", "fine"].every((c) => Number.isInteger(p[c])) && Array.isArray(pf.titoli) && (m.inv0 == null ? vicini(p.acquisti, acquisti) : vicini(p.fine, calcolato));
-    const t = ok ? { lista: pf.titoli, costoVenduto: p.costoVenduto, incerte: 0 } : suo, inv0 = ok ? p.inizio : m.inv0, investito = ok ? p.fine : calcolato, comprati = ok ? p.acquisti : acquisti, incassati = ok ? p.vendite : vendite;
+    const t0 = ok ? { lista: pf.titoli, costoVenduto: p.costoVenduto, incerte: 0 } : suo, inv0 = ok ? p.inizio : m.inv0, investito = ok ? p.fine : calcolato, comprati = ok ? p.acquisti : acquisti, incassati = ok ? p.vendite : vendite;
     const patrimonio = r.sf + investito, patrimonio0 = inv0 == null || !r.haSaldi ? null : r.si + inv0;
+    const con = patrimonio0 != null, risultato = !r.haSaldi ? null : con ? patrimonio - patrimonio0 : r.sf - r.si;
     const mesi = perMese(m), fine = r.al ? (giornoDopo(r.al).slice(5, 7) === r.al.slice(5, 7) ? +r.al.slice(5, 7) - 1 : +r.al.slice(5, 7)) : 0;
-    const pieni = mesi.slice(0, fine).filter(Boolean), n = pieni.length, ent = somma(pieni, (x) => x.ent), usc = somma(pieni, (x) => x.usc);
-    return { conti: r.conti, al: r.al, haSaldi: r.haSaldi, liquido: r.sf, liquido0: r.haSaldi ? r.si : null, investito, inv0, portafoglio: ok ? String(pf.nome || "") : null, acquisti: comprati, vendite: incassati, costoVenduto: t.costoVenduto, realizzato: incassati - t.costoVenduto, incerte: t.incerte, titoli: t.lista, proventi: somma(inv.filter(provento), (x) => x.importo),
-      patrimonio, patrimonio0, variazione: patrimonio0 == null ? null : patrimonio - patrimonio0, mesi, fino: fine, n, ent, usc, risparmio: ent + usc, tasso: ent > 0 ? (ent + usc) / ent : null, mediaEnt: n ? ent / n : 0, mediaUsc: n ? usc / n : 0, positivi: pieni.filter((x) => x.ent + x.usc > 0).length };
+    function quadra() {  // da inizio anno a oggi: ent + usc + altro = risultato, al centesimo
+      const t = totali(m, movimenti(m)), giro = somma(movimenti(m).filter((x) => tipoCat(m, x.cat) === "neu" && x.cat !== "Investimenti"), (x) => x.importo), proventi = somma(inv.filter(provento), (x) => x.importo);
+      const altro = con ? { giroconti: giro, proventi, realizzato: incassati - t0.costoVenduto, commissioni: investito - inv0 - (acquisti - vendite) - (incassati - t0.costoVenduto) } : { giroconti: giro, proventi, titoli: vendite - acquisti };
+      altro.manca = risultato == null ? 0 : risultato - t.ent - t.usc - somma(Object.values(altro), (x) => x);
+      return { ent: t.ent, usc: t.usc, altro, delta: { conti: r.conti.map((c) => (c.sf == null || c.si == null ? null : c.sf - c.si)), investito: con ? investito - inv0 : null } };
+    }
+    return { conti: r.conti, al: r.al, haSaldi: r.haSaldi, liquido: r.sf, liquido0: r.haSaldi ? r.si : null, investito, inv0, portafoglio: ok ? String(pf.nome || "") : null, acquisti: comprati, vendite: incassati, costoVenduto: t0.costoVenduto, realizzato: incassati - t0.costoVenduto, incerte: t0.incerte, titoli: t0.lista, proventi: somma(inv.filter(provento), (x) => x.importo),
+      patrimonio, patrimonio0, variazione: patrimonio0 == null ? null : patrimonio - patrimonio0, risultato, conInvestito: con, anno: quadra(), mesi, fino: fine };
   }
   function impostaInvestito(m, c) { if (c != null && (!Number.isInteger(c) || c < 0)) throw Err("Scrivi un importo valido."); m.inv0 = c; m.aggiornato = new Date().toISOString(); }  // centesimi, o null per toglierlo
   function saldoGiorni(m) {  // saldo a fine giornata, dal 1° gennaio all'ultimo giorno letto: [{d, v}]
