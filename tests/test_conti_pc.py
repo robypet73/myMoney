@@ -46,7 +46,7 @@ class ContiPcTest(unittest.TestCase):
         self.assertEqual(os.listdir(self.d), [])
 
     def test_tutti_gli_anni(self):
-        self.assertEqual(self.c.anni(), {})
+        self.assertEqual(self.c.anni(), {"anni": {}, "posta": None})
         for a in (2024, 2025):
             self.c.salva(a, json.dumps({**DOC, "anno": a}))
         (self.d / "2025").mkdir()
@@ -55,16 +55,18 @@ class ContiPcTest(unittest.TestCase):
         os.utime(dentro, (4e9, 4e9))
         (self.d / "2023").mkdir()  # solo PDF: non c'è ancora il suo file
         (self.d / "Demo_V1.json").write_text("{}", encoding="utf-8")
-        a = self.c.anni()
+        (self.d / "email-ing.json").write_text("email", encoding="utf-8")
+        self.assertEqual(self.c.anni()["posta"], "email")
+        a = self.c.anni()["anni"]
         self.assertEqual((sorted(a), json.loads(a["2024"])["anno"], a["2025"]), (["2024", "2025"], 2024, "più recente"))
 
     def test_drive_online(self):
         chiamate = []
         self.pf.remoto = ("https://script", "k")
-        self.c.chiama = lambda b, k, corpo=None: chiamate.append(corpo) or {"files": [{"name": "Demo_V1.json", "text": "{}"}, {"name": "2026.json", "text": "vecchio", "mtime": 1}, {"name": "2026.json", "text": "nuovo", "mtime": 2}]}
+        self.c.chiama = lambda b, k, corpo=None: chiamate.append(corpo) or {"files": [{"name": "Demo_V1.json", "text": "{}"}, {"name": "2026.json", "text": "vecchio", "mtime": 1}, {"name": "2026.json", "text": "nuovo", "mtime": 2}, {"name": "email-ing.json", "text": "email", "mtime": 1}]}
         e = self.c.elenco("2026")
         self.assertEqual((e["json"], e["anni"], e["pdf"]), ("nuovo", ["2026"], []))
-        self.assertEqual(self.c.anni(), {"2026": "nuovo"})
+        self.assertEqual(self.c.anni(), {"anni": {"2026": "nuovo"}, "posta": "email"})
         self.c.salva("2026", json.dumps(DOC))
         self.assertEqual(chiamate[-1]["write"][0]["name"], "2026.json")
 
@@ -110,6 +112,10 @@ class ContiPcTest(unittest.TestCase):
             self.assertEqual(json.load(r)["jsonIn"], "radice")
         with prendi("/api/conti/anni") as r:
             self.assertIn("anni", json.load(r))
+        with prendi("/api/conti/script") as r:
+            s = json.load(r)
+            self.assertIn("function installa()", s["codice"])
+            self.assertIn("gmail.readonly", s["permessi"])
         with prendi("/api/conti/salva", {"anno": 2026, "testo": json.dumps({**DOC, "y": 2})}) as r:
             self.assertEqual(json.load(r), {"ok": True})
         self.assertEqual(json.loads((self.d / "2026.json").read_text())["y"], 2)

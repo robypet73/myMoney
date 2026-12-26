@@ -12,6 +12,8 @@ dati = [
     (os.path.join(radice, "fineco_gratis.json"), "."),
     (os.path.join(radice, "portafogli", "schema.json"), "portafogli"),
     (os.path.join(radice, "drive", "mymoney_drive.gs"), "drive"),
+    (os.path.join(radice, "drive", "mymoney_email.gs"), "drive"),
+    (os.path.join(radice, "drive", "mymoney_email_appsscript.json"), "drive"),
     (os.path.join(radice, "icons", "myMoney.ico"), "icons"),
     (os.path.join(radice, "icons", "myMoney-256.png"), "icons"),
 ]

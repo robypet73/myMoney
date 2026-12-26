@@ -541,6 +541,7 @@
   }
   // ---- conti personali (conti.html): PDF e 2026.json nella sottocartella dell'anno, chiave e chiamata a Gemini nel plugin
   async function contiApi(percorso, r) {
+    if (percorso === "/api/conti/script") return await (await FETCH("script-email.json")).json();  // lo mette nell'app prepara.py
     const P = plug("MyMoneyConti"); if (!P) throw Err("I conti funzionano solo nell'app installata.");
     if (percorso === "/api/conti") {
       const o = await P.elenco({ anno: String(r.anno || new Date().getFullYear()) }), c = cartellaAttiva();
