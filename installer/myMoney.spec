@@ -17,6 +17,9 @@ dati = [
     (os.path.join(radice, "icons", "myMoney.ico"), "icons"),
     (os.path.join(radice, "icons", "myMoney-256.png"), "icons"),
 ]
+iniziali = os.path.join(radice, "dati-iniziali")  # i propri conti e portafogli, se ci sono (fuori da git)
+if os.path.isdir(iniziali):
+    dati += [(os.path.join(iniziali, n), "dati-iniziali") for n in sorted(os.listdir(iniziali)) if n.lower().endswith(".json")]
 nascosti = ["tkinter", "tkinter.filedialog", "zoneinfo", "tzdata", "pystray", "pystray._win32", "PIL.Image"]
 icona = os.path.join(radice, "icons", "myMoney.ico")
 

@@ -131,7 +131,7 @@
   pre.json { margin: 0; font: 12px/1.6 ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; & b { color: var(--fg); font-weight: 400; } }
 
   #spiega { inset: auto; margin: 0; width: min(340px, calc(100vw - 24px)); padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--raised); color: var(--fg); font-size: 13.5px; line-height: 1.5; box-shadow: 0 12px 32px oklch(0% 0 0 / .4);
-    & dl { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin-top: 8px; } & dt { color: var(--muted); } & dd { text-align: right; } }
+    & p + p { margin-top: 8px; } & .link + .link { margin-left: 24px; } }
 
   #avviso { position: fixed; z-index: 5; left: 50%; bottom: calc(76px + var(--giu)); translate: -50% 0; display: flex; align-items: center; gap: 16px; width: max-content; max-width: calc(100vw - 24px); padding: 4px 6px 4px 14px; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); box-shadow: 0 12px 32px oklch(0% 0 0 / .4); font-size: 13.5px;
     & button { flex: none; min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--accent); font-weight: 600; }
@@ -145,7 +145,7 @@
     .seg button:hover, .info:hover, .nav-pc a:hover, .cartella:hover, .chiudi:hover, .switch:hover { color: var(--fg); }
     :is(.sp-g button, .toglimese):hover { border-color: var(--muted); } .an-mm button:hover, .cols > button:hover, .anni-g button:not([aria-pressed="true"], :disabled):hover { background: color-mix(in oklch, var(--fg) 5%, transparent); }
     .link:hover { text-decoration: underline; text-underline-offset: 3px; }
-    :is(.mov, .restr):hover { background: color-mix(in oklch, var(--surface) 75%, transparent); } :is(.cella, .menu button):hover { background: color-mix(in oklch, var(--fg) 4%, transparent); } .cella:hover svg { color: var(--fg); }
+    :is(.mov, .restr, .scar button:enabled):hover { background: color-mix(in oklch, var(--surface) 75%, transparent); } :is(.cella, .menu button):hover { background: color-mix(in oklch, var(--fg) 4%, transparent); } .cella:hover svg { color: var(--fg); }
   }
 }
 
@@ -328,6 +328,22 @@
     & svg { grid-area: 1 / 2 / 3; color: var(--muted); } & small { grid-column: 1; color: var(--muted); font-size: 13px; line-height: 1.4; &.nuovo { color: var(--accent); } } }
   @media (width >= 700px) { dialog:has(.anni-g) { width: 340px; margin: calc(var(--su) + 56px) auto auto max(var(--pad), var(--sx)); background: var(--surface); &::backdrop { background: oklch(10% .02 257 / .4); } } }
 
+  /* --- caricare e scaricare ---
+     le scelte: l'elenco scorre tra il titolo e il pulsante finale, che restano fermi. Di ogni periodo le due versioni una sotto l'altra, o affiancate dove c'è posto; quella scartata si spegne */
+  dialog .corpo:has(> .sc) { overflow: hidden; gap: 0; }
+  .sc { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 14px; padding-bottom: 6px; overflow: hidden auto; overscroll-behavior: contain; & > * { flex: none; } & > .dati { grid-template-columns: 80px minmax(0, 1fr); margin-block: -6px; font-variant-numeric: tabular-nums; } & > .azioni .btn { min-height: 44px; padding: 0 8px; &[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in oklch, var(--accent) 16%, transparent); font-weight: 600; } } & h3 { font: 600 15px/1.35 var(--text); } & small { display: block; color: var(--muted); font-size: 12.5px; line-height: 17px; &.warn { display: flex; gap: 6px; margin-top: 2px; color: var(--warn); & svg { flex: none; margin-top: 1px; } } } }
+  .diff { padding: 14px 0 6px; border-top: 1px solid var(--line); content-visibility: auto; contain-intrinsic-block-size: auto 170px; & > small { margin-top: 1px; } }
+  .dati + ul > .diff:first-child { border-top: 0; padding-top: 4px; }
+  .ver { display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: start; gap: 0 12px; min-height: 48px; padding: 9px 0; cursor: pointer; -webkit-tap-highlight-color: transparent; & input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--accent); } & + & { border-top: var(--filo-w) solid var(--filo); }
+    & .t, & .r { display: flex; justify-content: space-between; gap: 14px; font-size: 15px; line-height: 21px; } & .t { color: var(--muted); font-size: 13px; } & .r { margin-top: 2px; & > :first-child { min-width: 0; overflow-wrap: anywhere; } } & .link { min-height: 32px; margin-top: 2px; } &:has(:checked) { & .t { color: var(--accent); font-weight: 500; } & .r .muted { color: var(--fg); } } }
+  .diff:has(:checked) .ver:not(:has(:checked)) { & .r, & .r .num { color: var(--muted); } }
+  .diff .arrivo { border: 0; & summary { grid-template-columns: auto 16px; justify-content: start; min-height: 44px; color: var(--accent); font-size: 14px; } & .tit { padding: 0; } & b { color: var(--fg); font-weight: 500; } }
+  .sc-fine { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); & .btn { min-height: 48px; white-space: normal; text-wrap: balance; } & .warn { font-size: 13.5px; } }
+  @media (width >= 700px) { dialog:has(.sc) { width: min(820px, calc(100vw - 48px)); } .diff { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; & > :not(.ver) { grid-column: 1 / -1; } } .ver + .ver { border-top: 0; } }
+  .scar { margin-block: -6px; & li { border-bottom: var(--filo-w) solid var(--filo); } & button { display: grid; grid-template-columns: 92px minmax(0, 1fr) 20px; align-items: center; width: 100%; min-height: 48px; padding: 0; border: 0; background: none; text-align: left; font-size: 15px; -webkit-tap-highlight-color: transparent; & .muted { font-size: 13px; } & svg { justify-self: end; color: var(--accent); } &:disabled svg { color: var(--muted); } &:focus-visible { outline-offset: -2px; border-radius: 6px; } } }
+  .passa { font-weight: 600; font-size: 15px; }
+  p + .esiti { margin-top: 4px; } .esiti { & .n::first-letter { text-transform: none; } & li { min-height: 48px; align-content: center; } & .v { align-self: center; } & small.warn { color: var(--warn); } }
+
   /* --- Estratto conto ---
      quattro comandi in un riquadro come quello della Panoramica, poi l'elenco: righe tutte uguali, scorre solo lui */
   #s-movimenti { display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr); margin-bottom: -8px; }
@@ -384,7 +400,7 @@
     &.avv { & .f { white-space: normal; } & .s { grid-column: 1 / -1; } }
   }
   .col-est { display: none; }
-  .fare { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); & .btn { width: 100%; min-height: 48px; } & .corso { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; min-height: 48px; align-items: center; & > span:first-child { min-width: 0; & small { display: block; font-size: 12.5px; color: var(--muted); } } } }
+  .fare { display: flex; flex-direction: column; gap: 10px; padding-top: 10px; border-top: 1px solid var(--line); & .btn { width: 100%; min-height: 48px; } & .corso { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; min-height: 48px; align-items: center; & > span:first-child { min-width: 0; & small { display: block; font-size: 12.5px; color: var(--muted); } } } }
   .fermati { flex: none; }
   .file-json { display: none; }
   @container (width >= 640px) {
@@ -398,7 +414,7 @@
     .restr { min-height: 32px; }
     .fare { border-top: 0; padding: 0 0 20px; }
     .file-json { display: flex; flex-direction: column; gap: 10px; min-height: 0; & pre { flex: 1 1 0; min-height: 0; overflow: auto; } & .testa { border-top: var(--filo-w) solid var(--line); padding-top: 14px; } & .btn { flex: none; } }
-    #apri-json { display: none; }
+    #apri-json, .fare > .azioni { display: none; }
   }
 
   /* --- primi passi: una cosa sola da fare --- */
@@ -409,7 +425,7 @@
 @layer utilita {
   [hidden] { display: none !important; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
-  @media (forced-colors: active) { .avanza i, .cols i, .an-tab::after, .pila .zero { background: CanvasText !important; } .cols i.st { background: none !important; &::before { border-color: CanvasText; } &::after { background: CanvasText; forced-color-adjust: none; } } :is(.seg, .sp-g, .anni-g, .pila) [aria-pressed="true"] { border: 1px solid Highlight !important; } .switch[aria-checked="true"]::before { background: Highlight !important; } }
+  @media (forced-colors: active) { .avanza i, .cols i, .an-tab::after, .pila .zero { background: CanvasText !important; } .cols i.st { background: none !important; &::before { border-color: CanvasText; } &::after { background: CanvasText; forced-color-adjust: none; } } :is(.seg, .sp-g, .anni-g, .pila, .azioni) [aria-pressed="true"] { border: 1px solid Highlight !important; } .switch[aria-checked="true"]::before { background: Highlight !important; } }
 }
 </style>
 </head>
@@ -469,10 +485,10 @@
     </section>
 
     <section id="s-estratti" aria-label="File ed estratti">
-      <div class="testa"><button class="indietro" type="button" id="est-indietro" aria-label="Indietro"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>File ed estratti<button type="button" class="info" data-i="cartella" aria-label="Spiegazione: cartella dell’anno">i</button></h2><button class="link" type="button" id="apri-json"></button></div>
+      <div class="testa"><button class="indietro" type="button" id="est-indietro" aria-label="Indietro"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>File ed estratti<button type="button" class="info" data-i="cartella" aria-label="Spiegazione: dove stanno i conti e i PDF">i</button></h2><button class="link" type="button" id="apri-json">Vedi i dati</button></div>
       <div class="elenco" id="est-elenco"></div>
       <div class="fare" id="est-fare"></div>
-      <div class="file-json" id="est-json"><div class="testa"><h2 id="json-t"></h2><span class="nota num" id="json-quando"></span></div><pre class="json" id="json-lato" tabindex="0" aria-label="Contenuto del file dei conti, in breve"></pre><button class="btn sec" type="button" data-az="carica"></button></div>
+      <div class="file-json" id="est-json"><div class="testa"><h2 id="json-t"></h2><span class="nota num" id="json-quando"></span></div><pre class="json" id="json-lato" tabindex="0" aria-label="I dati dell’anno, in breve"></pre><div class="azioni"><button class="btn sec" type="button" data-az="carica">Carica i conti</button><button class="btn sec" type="button" data-az="scarica">Scarica i conti</button></div></div>
     </section>
 
     <section id="s-guida" aria-live="polite"></section>
@@ -487,7 +503,7 @@
 
 <dialog id="foglio" aria-labelledby="foglio-t"><div class="corpo" id="foglio-c"></div></dialog>
 <div id="spiega" popover></div>
-<input type="file" id="carica-f" accept=".json,application/json" hidden>
+<input type="file" id="carica-f" accept=".json,application/json" multiple hidden>
 <div id="avviso" role="status" hidden><span></span><button type="button" hidden>Annulla</button></div>
 
 <script src="conti.js"></script>
@@ -519,7 +535,8 @@ const LS = { leggi(k) { try { return localStorage.getItem(k); } catch (e) { retu
 const daltonici = () => document.documentElement.toggleAttribute("data-cvd", LS.leggi("mm:cvd") === "1"); daltonici();
 
 /* =====================================================================
-   2. DATI: l'anno a schermo dalla cartella (che ha ragione) e, intanto, dall'ultima copia sul dispositivo; poi, tutti insieme, gli altri anni
+   2. DATI: stanno dentro myMoney, un file per anno; l'ultimo ha anche una copia in localStorage, per averlo a schermo subito.
+   Dalla cartella collegata arrivano solo i PDF degli estratti e le email di ING
    ===================================================================== */
 async function api(url, corpo) {
   let r; try { r = await fetch(url, { cache: "no-store", ...(corpo ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) } : {}) }); } catch (e) { throw new Error("myMoney non risponde: controlla la connessione e riprova."); }
@@ -557,7 +574,7 @@ const ferma = () => !!POSTA && Date.now() - Date.parse(POSTA.aggiornato) > 2 * 8
 
 /* testo: l'ultimo contenuto noto del file; m: gli stessi dati più le modifiche in attesa (pend) di essere scritte */
 function annoNuovo(a) {
-  const st = { anno: a, m: C.vuoto(a), testo: null, scritti: new Set(), scrittoAlle: 0, info: null, errore: "", rotto: "", cerca: false, lento: false, salva: false, pend: [], coda: Promise.resolve(), letti: new Map(), errori: new Map() };
+  const st = { anno: a, m: C.vuoto(a), testo: null, scritti: new Set(), info: null, errore: "", rotto: "", cerca: false, lento: false, salva: false, pend: [], coda: Promise.resolve(), letti: new Map(), errori: new Map() };
   const t = LS.leggi("mm:conti:" + a); if (t) try { st.m = C.daTesto(t, a); st.testo = t; } catch (e) { LS.scrivi("mm:conti:" + a, null); }
   return st;
 }
@@ -567,34 +584,33 @@ function primoAnno() {  // l'anno in corso; se non ha ancora una copia, l'ultimo
   let con = []; try { con = Object.keys(localStorage).map((k) => /^mm:conti:(\d{4})$/.exec(k)?.[1]).filter(Boolean).map(Number); } catch (e) {}
   return con.length ? Math.max(...con) : annoOggi();
 }
-/* sul dispositivo resta la copia dell'ultimo anno soltanto: tutte insieme riempirebbero la memoria dell'app, dove stanno anche i portafogli */
+/* in localStorage resta la copia dell'ultimo anno soltanto: tutte insieme lo riempirebbero, e lì stanno anche i portafogli */
 const conserva = (st, t) => LS.scrivi("mm:conti:" + st.anno, anniNoti().some((a) => a > st.anno && (FOTO[a] || ANNI[a]?.testo)) ? null : t);
-function accogli(st, j) {  // la risposta della cartella
+function accogli(st, j) {  // la risposta di /api/conti
   const t = norma(j.json); st.info = { ...j, json: undefined, haJson: t !== null, pdf: j.pdf || [], anni: j.anni || [] }; st.errore = "";
   if (t !== null) {
     if (t === st.testo) { st.rotto = ""; return; }
     accogliTesto(st, t);
   } else {
     st.rotto = "";
-    if (j.collegata && st.testo !== null && !st.pend.length && Date.now() - st.scrittoAlle > 6e4) { st.m = C.vuoto(st.anno); ristima(); st.testo = null; delete FOTO[st.anno]; LS.scrivi("mm:conti:" + st.anno, null); }
+    if (st.testo !== null && !st.pend.length) { st.m = C.vuoto(st.anno); ristima(); st.testo = null; delete FOTO[st.anno]; LS.scrivi("mm:conti:" + st.anno, null); }
   }
 }
 function accogliTesto(st, t) {
-  if (t === st.testo || st.scritti.has(segno(t))) return;  // già noto, o una versione che ho già superato: Drive non ha ancora finito di aggiornarsi
+  if (t === st.testo || st.scritti.has(segno(t))) return;  // già noto, o una versione già superata: una risposta partita prima dell'ultimo salvataggio
   let m; try { m = C.daTesto(t, st.anno); } catch (e) { st.rotto = e.message; throw Object.assign(e, { rotto: true }); }
   const prima = st.m; st.m = m; ristima(); try { st.pend.forEach((v) => { v.esito = v.op(m); }); } catch (e) { st.m = prima; ristima(); throw e; } if (st.pend.length) ristima(); st.testo = t; st.rotto = ""; conserva(st, t);
 }
 /* ---- tutti gli anni: arrivano con una richiesta sola, dopo quello a schermo. Servono al grafico degli anni, e a cambiare anno senza aspettare.
    FOTO: di ogni anno la fotografia di fine anno (CONTI.fotografia); l'ultima resta sul dispositivo, così il grafico c'è già all'apertura */
-let FOTO = {}, fotoScritte = LS.leggi("mm:conti-anni"), anniAlle = 0; try { FOTO = JSON.parse(fotoScritte) || {}; } catch (e) {}
+let FOTO = {}, fotoScritte = LS.leggi("mm:conti-anni"), anniAlle = 0, anniLetti = false; try { FOTO = JSON.parse(fotoScritte) || {}; } catch (e) {}
 const anniNoti = () => [...new Set([...(S?.info?.anni || []), ...Object.keys(FOTO), ...Object.keys(ANNI).filter((a) => ANNI[a].testo || ANNI[a].m.stima)].map(Number))].sort((a, b) => a - b);
 async function leggiAnni() {
-  if (Date.now() - anniAlle < 3e5) return; anniAlle = Date.now(); const qui = ANNI;
+  if (Date.now() - anniAlle < 3e5) return; anniAlle = Date.now();
   let j; try { j = await api("/api/conti/anni"); } catch (e) { anniAlle = 0; return; }  // resta quello che si sapeva
-  if (qui !== ANNI) return;  // intanto è cambiata la cartella
-  const trovati = Object.keys(j.anni || {}); for (const a of trovati) try { accogliTesto(dallAnno(+a), norma(j.anni[a])); } catch (e) { delete FOTO[a]; }
+  const trovati = Object.keys(j.anni || {}); anniLetti = true; for (const a of trovati) try { accogliTesto(dallAnno(+a), norma(j.anni[a])); } catch (e) { delete FOTO[a]; }
   for (const a of Object.keys(FOTO)) if (!trovati.includes(a) && +a !== S.anno) delete FOTO[a];
-  accogliPosta(norma(j.posta)); postaVista = true; ristima();
+  if (!j.avviso) { accogliPosta(norma(j.posta)); postaVista = true; } ristima();  // se la cartella non risponde restano le email di prima
   const max = Math.max(...trovati.map(Number)); trovati.forEach((a) => { if (+a < max) LS.scrivi("mm:conti:" + a, null); });
   const ora = ANNI[annoOggi()]; if (!sceltoTu && !L.attiva && ora?.m.stima && S.anno < ora.anno) { S = ora; carica(); }  // a gennaio l'anno in corso c'è già, anche se è solo stimato
   disegna(true);
@@ -618,30 +634,30 @@ function carica() {
     if (st.info) st.vuota = !st.info.pdf.length && (!st.info.haJson || (!st.rotto && !st.m.mov.length && !st.m.estratti.length));  // un file con dentro solo le categorie scelte per le stime non è ancora un anno di conti
     const aa = [...(st.info?.anni || []), ...Object.keys(ANNI).filter((a) => ANNI[a].m.stima)].map(Number).filter((a) => a <= annoOggi() && (!ANNI[a]?.vuota || ANNI[a].m.stima)), giusto = aa.length ? Math.max(...aa) : st.anno;  // l'anno in corso; finché non ha niente, l'ultimo che ha qualcosa
     if (!sceltoTu && !st.errore && !L.attiva && giusto !== st.anno) { S = dallAnno(giusto); S.info = null; carica(); }
-    else if (st.info?.collegata) leggiAnni();
+    else if (st.info) leggiAnni();
     disegna(true);
   });
   return st.coda;
 }
-function modifica(op, st = S) {  // applica subito a schermo, poi scrive nella cartella; se lì il file è cambiato riparte da quello e ripete la modifica
+function modifica(op, st = S) {  // applica subito a schermo, poi salva; se intanto l'anno è cambiato (un'altra finestra) riparte da quello e ripete la modifica
   if (st.rotto) throw C.Err(st.rotto);
   const v = { op, esito: op(st.m) }; ristima(); st.pend.push(v); st.salva = true;
   const fatto = new Promise((ok, no) => { v.ok = ok; v.no = no; }); fatto.catch(() => {});
   st.coda = st.coda.then(() => scrivi(st)); return { v, fatto };
 }
+const vuoto = (m) => !m.estratti.length && !m.mov.some((x) => !x.stima) && !Object.keys(m.stime).length;
 async function scrivi(st) {
   if (!st.pend.length) return; let lotto = [], errore = null;
   try {
     const j = await api("/api/conti?anno=" + st.anno);
-    if (!j.collegata) throw C.Err("Nessuna cartella collegata: sceglila in «File ed estratti», toccando l’anno in alto, e riprova.");
     accogli(st, j); lotto = st.pend.splice(0);
     let ora = new Date(); if (ora.toISOString() <= (st.m.aggiornato || "")) ora = new Date((Date.parse(st.m.aggiornato) || +ora) + 1);
-    st.m.aggiornato = ora.toISOString(); const testo = C.inTesto(st.m);
+    st.m.aggiornato = ora.toISOString(); const testo = vuoto(st.m) ? null : C.inTesto(st.m);  // un anno senza più niente dentro si toglie
     await api("/api/conti/salva", { anno: st.anno, testo });
-    if (!st.info.haJson) Object.assign(st.info, { haJson: true, jsonIn: j.trovata ? "anno" : "radice" });
-    if (st.testo) st.scritti.add(segno(st.testo)); st.testo = testo; st.scrittoAlle = Date.now(); conserva(st, testo);
+    st.info.haJson = testo !== null; if (testo === null) delete FOTO[st.anno];
+    if (st.testo) st.scritti.add(segno(st.testo)); st.testo = testo; conserva(st, testo);
     lotto.forEach((v) => v.ok(v.esito));
-  } catch (e) {  // non scritto: a schermo torna quello che c'è davvero nel file
+  } catch (e) {  // non salvato: a schermo torna quello che c'è davvero
     errore = e; if (!lotto.length) lotto = st.pend.splice(0);
     st.m = st.testo ? C.daTesto(st.testo, st.anno) : C.vuoto(st.anno); ristima();
     st.pend = st.pend.filter((v) => { try { v.esito = v.op(st.m); return true; } catch (er) { v.no(er); return false; } }); if (st.pend.length) ristima();
@@ -661,9 +677,6 @@ const daLeggere = (f) => !f.assente && (f.stato === "nuovo" || f.stato === "camb
 const CARTA = "Carta di credito", nomeConto = (id = "conto") => S.m.altri.find((c) => c.id === id)?.nome || S.m.nome || "Conto";
 const sigla = (id) => { const c = S.m.altri.find((z) => z.id === id); return c && c.tipo === "deposito" && S.m.altri.filter((z) => z.tipo === c.tipo).length === 1 ? "Deposito" : c ? c.nome : ""; };  // il nome corto di un altro conto; vuoto per il principale e la carta
 const pagato = (id) => (id === "carta" ? CARTA : sigla(id) || (S.m.altri.length ? "Conto corrente" : "Conto"));
-/* 2026.json può stare nella cartella dei portafogli o nella sottocartella dell'anno, dove stanno i PDF */
-const inCima = (i = S.info) => (i.haJson ? i.jsonIn === "radice" : !i.trovata), nomeCartella = (i = S.info) => (i.cartella ? `«${i.cartella}»` : "dei portafogli");
-const doveJson = () => (!S.info?.collegata ? "" : inCima() ? `nella cartella ${nomeCartella()}` : `nella cartella ${S.anno}`);
 
 /* =====================================================================
    3. DISEGNO: quello che serve a tutti i grafici, e gli investimenti come li scrive la pagina del portafoglio
@@ -678,56 +691,151 @@ function tacche(lo, hi, n) { if (!(hi > lo)) return []; const g = (hi - lo) / n,
    4. PRIMI PASSI: cosa manca per vedere i conti, una cosa alla volta
    ===================================================================== */
 function guida(v) {  // → null, oppure { t: titolo, p: spiegazione, az: [testo, azione], altre: [[testo, azione]] }
-  const q = k(), i = S.info, a = S.anno, nu = q.nuovi.length, dove = i ? `«${i.cartella}»` : "", altra = ["Cambia cartella", "cartella"];
-  if (S.rotto) return { t: `Il file ${a}.json non si può usare`, p: S.rotto, p2: "Finché non è a posto non lo modifico e non leggo altri estratti.", az: ["Cerca di nuovo", "cerca"], altre: [altra] };
-  if (v === "estratti" && (S.m.estratti.length || (i && i.collegata && i.trovata && i.pdf.length))) return null;
+  const q = k(), i = S.info, a = S.anno, nu = q.nuovi.length, con = [...new Set([...Object.keys(FOTO).map(Number), ...scaricabili()])].filter((x) => x !== a).sort((x, y) => y - x), apri2 = con.slice(0, 2).map((x) => ["Apri il " + x, "anno:" + x]);
+  if (S.rotto) return { t: `I conti del ${a} non si leggono`, p: senzaNome(S.rotto, a), p2: `Carica di nuovo ${a}.json: prende il posto dei dati che non si leggono. Gli altri anni non cambiano.`, az: ["Carica i conti", "carica"], altre: [["Riprova", "cerca"], ...apri2] };
+  if (v === "estratti" && (S.m.estratti.length || i?.pdf.length)) return null;
   if (q.ha) return null;
   if (L.attiva) return { t: "Leggo gli estratti conto", p: "I movimenti compaiono qui appena il primo file è letto.", az: ["Vedi l’avanzamento", "file"] };
-  if (S.errore) return { t: "Non riesco ad aprire la cartella dei conti", p: S.errore, az: ["Riprova", "cerca"], altre: i ? [altra] : [] };
-  if (!i) return { t: `Apro la cartella ${a}`, p: S.lento ? "Google Drive può metterci qualche secondo." : "" };
-  if (!i.collegata) return { t: "Collega la cartella dei conti", p: `Scegli la cartella dei portafogli. Il file dei conti ${a}.json può stare lì oppure nella sua sottocartella «${a}»; i PDF degli estratti conto stanno nella sottocartella «${a}».`, ...(window.MOTORE ? { az: ["Scegli la cartella su Google Drive", "drive"], altre: [["Usa una cartella del telefono", "telefono"]] } : { az: ["Scegli la cartella", "cartella"] }) };
-  const file = `${a}.json`, porta = [`Carica ${file}`, "carica"];
-  if (!i.trovata) { const aa = i.anni.filter((x) => +x !== a); return { t: `Non ci sono ancora i conti del ${a}`, p: `Se hai già il file ${file}, caricalo da qui: lo salvo nella cartella ${dove}. Va bene anche metterlo lì a mano, o nella sua sottocartella «${a}».`, p2: `In alternativa crea in ${dove} una sottocartella che si chiama esattamente «${a}», mettici i PDF degli estratti conto e cerca di nuovo.`, az: porta, altre: [["Cerca di nuovo", "cerca"], ...aa.slice(-3).reverse().map((x) => ["Apri il " + x, "anno:" + x]), altra] }; }
-  if (!i.pdf.length) return { t: `Nella cartella ${a} non ci sono ancora i conti`, p: `Se hai già il file ${file}, caricalo da qui: lo salvo nella sottocartella «${a}» di ${dove}. Se lo metti a mano va bene anche direttamente in ${dove}.`, p2: `In alternativa metti i PDF degli estratti conto nella sottocartella «${a}», poi cerca di nuovo.`, az: porta, altre: [["Cerca di nuovo", "cerca"], altra] };
-  if (!nu && S.m.estratti.some((e) => e.tipo === "carta")) return { t: "Manca l’estratto del conto", p: `Gli estratti della carta sono letti: entrano nei totali con l’estratto del conto su cui sono addebitati. Metti il suo PDF nella cartella «${a}» dentro ${dove}, poi cerca di nuovo.`, az: ["Cerca di nuovo", "cerca"], altre: [["Vedi i file", "file"], porta] };
-  if (!nu) return { t: "Nessun estratto conto tra i PDF letti", p: `I PDF della cartella ${a} sono letti, ma in nessuno ci sono movimenti di un conto o di una carta.`, az: ["Vedi i file", "file"], altre: [porta] };
-  return { t: `${conta(nu, "estratto", "estratti")} da leggere`, p: "I PDF vengono inviati a Google Gemini, che trascrive i movimenti e propone le categorie. Ogni file può richiedere qualche minuto: tieni aperta l’app." + (i.chiave ? "" : " Serve una tua chiave: te la chiedo quando premi il pulsante."), p2: `Se hai già il file ${file}, caricalo: non serve leggere i PDF.`, az: [leggiTesto(nu), "leggi"], altre: [porta, ["Vedi i file", "file"]] };
+  if (S.errore) return { t: "Non riesco a leggere i conti", p: S.errore, az: ["Riprova", "cerca"] };
+  if (!i) return { t: "Apro i conti", p: S.lento ? "La cartella collegata può metterci qualche secondo a rispondere." : "" };
+  const porta = ["Carica i conti", "carica"], pdf = nu ? [[`Vedi ${conta(nu, "PDF", "PDF")} da leggere`, "file"]] : [];
+  if (S.m.estratti.some((e) => e.tipo === "carta") && !nu) return { t: "Manca l’estratto del conto", p: `Gli estratti della carta sono letti: entrano nei totali con l’estratto del conto su cui sono addebitati. Metti il suo PDF nella sottocartella «${a}» della cartella collegata, poi cerca di nuovo.`, az: ["Cerca di nuovo", "cerca"], altre: [["Vedi i file", "file"], porta] };
+  if (!con.length) return { t: "Carica i tuoi conti", p: `Scegli i file dei conti, uno per anno: ${a}.json, ${a - 1}.json e così via. Puoi prenderli tutti insieme.`, p2: "Restano dentro myMoney, su questo dispositivo.", az: ["Scegli i file", "carica"], altre: [...pdf, ["Ho solo i PDF della banca", "cartella"], ...(i.collegata && !nu ? [["Cerca nuovi PDF", "cerca"]] : [])] };
+  return { t: `Non ci sono ancora i conti del ${a}`, p: `Carica ${a}.json, o altri anni insieme: finiscono ognuno al suo posto.`, p2: nu ? "" : i.collegata ? `Se hai i PDF della banca, mettili nella sottocartella «${a}» della cartella collegata e cercali da qui.` : "", az: porta, altre: [...pdf, ...(i.collegata && !nu ? [["Cerca nuovi PDF", "cerca"]] : []), ...apri2] };
 }
+/* il testo di un errore di C.daTesto senza il nome del file, che accanto c'è già */
+const senzaNome = (t, a) => maiu(t.replace(a + ".json ", ""));
 const leggiTesto = (n) => (n === 1 ? "Leggi 1 estratto nuovo" : `Leggi ${n} estratti nuovi`);
 function vistaGuida(g) {
-  $("#s-guida").innerHTML = `<h2>${esc(g.t)}</h2>${g.p ? `<p>${esc(g.p)}</p>` : ""}${g.p2 ? `<p class="muted">${esc(g.p2)}</p>` : ""}${g.az ? `<button class="btn" type="button" data-az="${esc(g.az[1])}"${S.cerca ? " disabled" : ""}>${S.cerca ? "Cerco nella cartella…" : esc(g.az[0])}</button>` : ""}${S.cerca && S.lento && g.az ? '<p class="nota">Google Drive può metterci qualche secondo.</p>' : ""}${g.altre && g.altre.length && !S.cerca ? `<div class="altre">${g.altre.map(([t, z]) => `<button class="link" type="button" data-az="${esc(z)}">${esc(t)}</button>`).join("")}</div>` : ""}`;
+  $("#s-guida").innerHTML = `<h2>${esc(g.t)}</h2>${g.p ? `<p>${esc(g.p)}</p>` : ""}${g.p2 ? `<p class="muted">${esc(g.p2)}</p>` : ""}${g.az ? `<button class="btn" type="button" data-az="${esc(g.az[1])}"${S.cerca && g.az[1] === "cerca" ? " disabled" : ""}>${S.cerca && g.az[1] === "cerca" ? "Cerco…" : esc(g.az[0])}</button>` : ""}${g.altre && g.altre.length ? `<div class="altre">${g.altre.map(([t, z]) => `<button class="link" type="button" data-az="${esc(z)}">${esc(t)}</button>`).join("")}</div>` : ""}`;
 }
 async function azione(z) {
   if ($("#spiega").matches(":popover-open")) $("#spiega").hidePopover();
-  if (z === "carica") return scegliFile(); if (z === "cerca") return cercaPdf(); if (z === "leggi") return leggi(); if (z === "gemini") return foglioGemini(); if (z === "stima") return foglioStima(); if (z === "collega") return foglioCollega(); if (z === "file") return chiudi(() => { location.hash = "estratti"; });
+  if (z === "carica") return scegliFile(); if (z === "scarica") return foglioScarica(); if (z === "cerca") return cercaPdf(); if (z === "leggi") return leggi(); if (z === "gemini") return foglioGemini(); if (z === "stima") return foglioStima(); if (z === "collega") return foglioCollega(); if (z === "file") return chiudi(() => { location.hash = "estratti"; });
   if (z.startsWith("anno:")) return L.attiva && +z.slice(5) !== S.anno ? avvisa("La lettura è in corso: cambia anno quando ha finito.") : chiudi(() => { if (+z.slice(5) !== S.anno) scegliAnno(+z.slice(5)); });
   if (z === "cartella") return foglioCartella(); return cambiaCartella({ azione: z === "drive" ? "drive" : "scegli" });
 }
-async function cercaPdf() { anniAlle = 0; const st = S, aveva = k().ha, prima = new Set(k().nuovi.map((f) => f.file)), c = carica(); disegna(true); await c; if (st !== S || st.errore || st.rotto) return st === S && st.errore && k().ha ? avvisa(st.errore) : undefined; const n = k().nuovi.filter((f) => !prima.has(f.file)).length; avvisa(!aveva && k().ha ? `Trovato ${S.anno}.json: ${conta(k().mov.length, "movimento", "movimenti")}.` : n ? `${conta(n, "PDF nuovo trovato", "PDF nuovi trovati")}.` : S.info?.trovata ? `Cercato ora: nessun PDF nuovo nella cartella ${S.anno}.` : `Cercato ora: la sottocartella ${S.anno} per i PDF non c’è ancora.`); }
-
-/* ---- 2026.json scelto dal dispositivo: controllato, confrontato con quello della cartella, poi salvato come ogni altra modifica */
-function scegliFile() {
-  if (L.attiva) return avvisa("La lettura è in corso: carica il file quando ha finito."); if (S.rotto) return avvisa(S.rotto);
-  const f = $("#carica-f"); f.value = ""; f.click();
+async function cercaPdf() {
+  anniAlle = 0; const st = S, prima = new Set(k().nuovi.map((f) => f.file)), c = carica(); disegna(true); await c; if (st !== S || st.rotto) return; if (st.errore) return k().ha ? avvisa(st.errore) : undefined;
+  const n = k().nuovi.filter((f) => !prima.has(f.file)).length, i = S.info; avvisa(n ? `${conta(n, "PDF nuovo trovato", "PDF nuovi trovati")}.` : i.avviso ? i.avviso : i.trovata ? `Nessun PDF nuovo nella sottocartella ${S.anno}.` : `Nella cartella collegata non c’è ancora la sottocartella ${S.anno}.`);
 }
-$("#carica-f").addEventListener("change", async (ev) => {
-  const f = ev.target.files[0], st = S, a = st.anno, nome = a + ".json"; if (!f) return;
-  const errore = (t) => apri(testata("File non caricato") + `<p class="warn">${esc(t)}</p><p>Nella cartella non è cambiato niente.</p><button class="btn" type="button" data-az="carica">Scegli un altro file</button>`);
-  let testo, nuovo;
-  try { testo = norma(await f.text()); nuovo = C.daTesto(testo, a); } catch (e) { return errore(e.utente ? e.message.replace(nome, `«${f.name}»`).replace(/: (?:correggilo|spostalo).*$/, ".") : `Non riesco a leggere «${f.name}»: riprova.`); }
-  avvisa("Controllo la cartella…"); await carica(); await st.coda; $("#avviso").hidden = true; if (st !== S) return;
-  if (st.errore || st.rotto) return errore(st.errore || st.rotto); if (!st.info?.collegata) return errore("Nessuna cartella collegata: scegli quella dei portafogli, poi riprova.");
-  const letti = (m) => m.mov.filter((x) => !x.stima).length, prima = letti(st.m), dopo = letti(nuovo), mie = st.m.mov.filter((x) => x.chi === "tu").length, al = (m) => C.riepilogo(m).al;
-  const salva = () => {
-    const x = prova(() => modifica((m) => { if (letti(m) !== prima && letti(m) !== dopo) throw C.Err(`${nome} nella cartella è cambiato proprio adesso: riprova.`); return Object.assign(m, C.daTesto(testo, a)); }, st)); if (!x) return;
-    x.fatto.then(() => { st.letti.clear(); st.errori.clear(); disegna(); avvisa(`${nome} caricato: ${conta(dopo, "movimento", "movimenti")}.`); }, nonScritto("File non caricato"));
-    Object.assign(FILTRI, NESSUNO); AN.mese = 0; chiudi(); disegna();
+
+/* ---- caricare: uno o più file dei conti scelti dal dispositivo, ognuno nel suo anno. Le regole sono di CONTI.confronta e CONTI.unisci; qui si legge, si chiede e si salva.
+   Un file senza domande entra subito; dove negli stessi giorni i dati sono diversi si aspetta la scelta */
+function scegliFile() {
+  if (L.attiva || carico) return avvisa(carico ? "Sto ancora caricando i file di prima." : "La lettura è in corso: carica i file quando ha finito.");
+  const f = $("#carica-f"); if (window.MOTORE) f.accept = "application/json,text/plain,application/octet-stream,.json";  // su Android molti JSON di Drive arrivano con un tipo generico, e sarebbero grigi
+  f.value = ""; f.click();
+}
+async function leggiFile(files) {  // → [{ nome, anno, n: i dati del file } oppure { nome, errore }], dal primo anno all'ultimo
+  const out = []; for (const f of files) try { const t = norma(await f.text()), anno = C.annoDi(t); out.push({ nome: f.name, anno, n: C.daTesto(t, anno) }); } catch (e) { out.push({ nome: f.name, errore: e.utente ? senzaNome(e.message, /^\d{4}(?=\.json )/.exec(e.message)) : "Non riesco a leggerlo: riprova." }); }
+  return out.sort((a, b) => (a.anno || 0) - (b.anno || 0));
+}
+async function importa(v, scelte = {}) {  // v: { anno, n }; → { c: com'era il confronto, aggiunti, tolti, annulla }
+  const st = dallAnno(v.anno); if (st.rotto) {  // quello che c'era non si legge: il file ne prende il posto
+    await api("/api/conti/salva", { anno: v.anno, testo: C.inTesto(v.n) }); accogli(st, await api("/api/conti?anno=" + v.anno)); return { c: C.confronta(C.vuoto(v.anno), v.n), aggiunti: v.n.mov.length, tolti: 0, annulla: null };
+  }
+  const c = C.confronta(st.m, v.n); if (c.invariato) return { c, aggiunti: 0, tolti: 0, annulla: null };
+  const prima = C.senzaStime(st.m), copia = vuoto(prima) ? null : C.inTesto(prima), x = modifica((m) => C.unisci(m, v.n, scelte), st), r = await x.fatto; st.letti.clear(); st.errori.clear();
+  return { c, ...r, annulla: () => modifica((m) => Object.assign(m, copia ? C.daTesto(copia, v.anno) : C.vuoto(v.anno)), st).fatto };
+}
+let carico = false;
+async function caricaFile(files) {  // un foglio solo dall'inizio alla fine: a che punto è, le domande se ce ne sono, com'è andata
+  if (carico) return; carico = true; const esiti = [], pausa = () => new Promise((r) => setTimeout(r, 20));
+  const sali = (t, q, nuovo) => { if (!nuovo && !foglio.open) return; if (nuovo || !$("#carico")) apri(testata("Carico i conti") + '<p id="carico" role="status"></p><div class="avanza"><i></i></div>'); $("#carico").textContent = t; $("#foglio-c .avanza i").style.setProperty("--q", q); };  // chi chiude il foglio non ferma il caricamento
+  try {
+    await quieto(); sali(files.length === 1 ? `Leggo «${files[0].name}»` : `Leggo ${files.length} file`, 0, true); const vv = await leggiFile(files); anniAlle = 0; await leggiAnni();  // il confronto va fatto con quello che c'è davvero
+    for (const [i, v] of vv.entries()) {
+      if (v.errore) { esiti.push(v); continue; }
+      sali(`Carico il ${v.anno}`, (i + .5) / vv.length); await pausa();
+      try {
+        const st = dallAnno(v.anno), c = C.confronta(st.rotto ? C.vuoto(v.anno) : st.m, v.n), scelte = c.conflitti.length ? await chiediScelte(v.nome, v.anno, c, vv.length > 1 ? `, file ${i + 1} di ${vv.length}` : "") : {};
+        if (scelte) { sali(`Salvo il ${v.anno}`, (i + .8) / vv.length); await pausa(); } esiti.push(scelte ? { ...v, scelte, ...(await importa(v, scelte)) } : { ...v, saltato: true });
+      } catch (e) { esiti.push({ ...v, errore: e.message }); }
+    }
+    const ok = esiti.filter((x) => x.c), ultimo = Math.max(...ok.map((x) => x.anno)); if (ok.length && (!k().ha || ok.length === 1) && S.anno !== ultimo) scegliAnno(ultimo);
+    Object.assign(FILTRI, NESSUNO); AN.mese = 0; disegna(); await quieto(); if (esiti.every((x) => x.saltato)) avvisa(`${esiti.length === 1 ? `Il ${esiti[0].anno} resta com’è` : "I conti restano come sono"}: non hai scelto quali dati tenere.`); else foglioEsito(esiti, ok.length ? C.confini(Object.values(ANNI).map((st) => st.m)) : []);
+  } finally { carico = false; }
+}
+$("#carica-f").addEventListener("change", (ev) => { const ff = [...ev.target.files]; if (ff.length) caricaFile(ff); });
+
+const CAMPI = { nome: ["Nome", (x) => x.nome], descrizione: ["Descrizione", (x) => x.testo], categoria: ["Categoria", (x) => x.cat], investito: ["Investito", (x) => nf(x.altro.variazione_investito, 2) + "\u00a0€"] };
+/* chiede, per ogni conflitto, quale versione tenere → { id: "memoria" | "file" }, oppure null se si lascia tutto com'è. fila: a che punto è tra i file da caricare; manca quando il file è un PDF appena letto */
+async function chiediScelte(nome, anno, c, fila) {
+  await quieto(); const cc = c.conflitti, pdf = fila == null, dove = { memoria: "In myMoney", file: pdf ? "Nel PDF" : "Nel file" }, sc = {}, nn = c.nuovi, det = cc.find((z) => z.tipo === "dettagli"), altri = dallAnno(anno).m.altri;
+  const versione = (z, q, dentro, destra = "") => `<label class="ver"><input type="radio" name="${z.id}" value="${q}"><span><span class="t"><span>${dove[q]}</span>${destra}</span>${dentro}</span></label>`;
+  const riga = (z) => (x) => { const s = [z.dal !== z.al && breve(x.data), x.conto === "carta" ? "carta di credito" : x.conto !== "conto" && (altri.find((a) => a.id === x.conto)?.nome || "altro conto")].filter(Boolean).join(", "); return `<span class="r"><span>${esc(x.nome || x.testo)}${s ? `<small>${esc(s)}</small>` : ""}</span><span class="num ${x.importo > 0 ? "gain" : ""}">${sgnE(x.importo)}</span></span>`; };
+  const periodo = (z, i) => (q) => { const mm = z[q], tot = q === "file" ? z.totFile : z.totMemoria, su = mm.length > 4 ? 3 : 4; return versione(z, q, (mm.length ? mm.slice(0, su).map(riga(z)).join("") + (mm.length > su ? `<button class="link" type="button" data-resto="${i} ${q} ${su}">Vedi altri ${nf(mm.length - su)}</button>` : "") : '<span class="r"><span class="muted">Nessun movimento in più</span></span>') + (z.storto[q] ? `<small class="warn">${ICO.no}<span>Scegliendo questi i conti non tornano di ${eur(Math.abs(z.storto[q]))}</span></small>` : ""), mm.length > 1 ? `<span class="num">in tutto ${sgnE(tot)}</span>` : ""); };
+  const campi = det ? Object.keys(CAMPI).filter((f) => det.coppie.some((p) => p.campi.includes(f))) : [];
+  const blocco = (z, i) => z.tipo === "periodo" ? `<li class="diff" role="radiogroup" aria-label="${maiu(tratto(z.dal, z.al))}"><h3>${maiu(z.dal === z.al ? lunga(z.dal) : `dal ${giornoIt(z.dal)} al ${giornoIt(z.al)}`)}</h3>${["memoria", "file"].map(periodo(z, i)).join("")}</li>`
+    : z.tipo === "investito" ? `<li class="diff" role="radiogroup" aria-label="Investito al 1° gennaio"><h3>Investito al 1° gennaio</h3>${["memoria", "file"].map((q) => versione(z, q, `<span class="r"><span class="num">${eur(z[q])}</span></span>`)).join("")}</li>`
+    : `<li class="diff" role="radiogroup" aria-label="Dettagli dei movimenti uguali"><h3>${conta(z.coppie.length, "movimento uguale", "movimenti uguali")}, dettagli diversi</h3><small>${z.coppie.length === 1 ? "Cambia" : "Cambiano"}: ${campi.map((f) => CAMPI[f][0].toLowerCase()).join(", ")}. Data e importo sono gli stessi.</small><details class="arrivo"><summary>Vedi le differenze<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></summary><ul class="tit num"></ul></details>${["memoria", "file"].map((q) => versione(z, q, `<span class="r"><span>${q === "memoria" ? "Restano come sono" : `Si aggiornano con quelli del ${pdf ? "PDF" : "file"}`}</span></span>`)).join("")}</li>`;
+  const giorni = nn.periodi.length > 2 ? `, in ${nn.periodi.length} periodi` : nn.periodi.length ? `, ${nn.periodi.map((p) => tratto(p.dal, p.al)).join(" e ")}` : "";
+  return new Promise((ok) => {
+    apri(testata(`Quali dati tieni per il ${anno}?`) + `<div class="sc"><p class="nota">${esc(nome)}${fila || ""}</p><p>Negli stessi giorni ci sono dati diversi. Qui vedi solo quello che cambia; se chiudi, il ${anno} resta com’è.</p>
+      <dl class="dati">${nn.n ? `<dt>Nuovi</dt><dd>${conta(nn.n, "movimento", "movimenti")}${giorni}: ${nn.n === 1 ? "entra" : "entrano"} in ogni caso</dd>` : ""}<dt>Uguali</dt><dd>${c.uguali ? `${conta(c.uguali, "movimento", "movimenti")}: ${c.uguali === 1 ? "resta com’è" : "restano come sono"}` : "nessuno"}${c.categorie ? `</dd><dt>Categorie</dt><dd>${conta(c.categorie, "scelta", "scelte")} da te nel ${pdf ? "PDF" : "file"}: ${c.categorie === 1 ? "entra" : "entrano"} in ogni caso` : ""}</dd></dl>
+      ${cc.length > 1 ? `<div class="azioni" role="group" aria-label="Una scelta per tutti"><button class="btn sec" type="button" data-tutti="memoria" aria-pressed="false">Tutto da myMoney</button><button class="btn sec" type="button" data-tutti="file" aria-pressed="false">Tutto dal ${pdf ? "PDF" : "file"}</button></div>` : ""}<ul>${cc.map(blocco).join("")}</ul></div>
+      <div class="sc-fine"><p class="warn" id="sc-storto" role="status" hidden></p><button class="btn" type="button" id="sc-ok" disabled></button></div>`);
+    attesa = () => ok(null);
+    const box = $("#foglio-c .sc"), b = $("#sc-ok"), conSc = (q) => cc.filter((z) => sc[z.id] === q);
+    const agg = () => {  // il pulsante dice che cosa succede
+      const manca = cc.filter((z) => !sc[z.id]).length, dalF = conSc("file"), per = dalF.filter((z) => z.tipo === "periodo"), piu = nn.n + somma(per, (z) => z.file.length), meno = somma(per, (z) => z.memoria.length), det2 = dalF.includes(det) ? det.coppie.length : 0, st = somma(cc, (z) => (z.storto && sc[z.id] ? z.storto[sc[z.id]] : 0));
+      const parti = [[piu, "aggiungi"], [meno, "togli"], [det2, "aggiorna"]].filter(([n]) => n).map(([n, v], i) => `${v} ${i ? nf(n) : conta(n, "movimento", "movimenti")}`); if (dalF.some((z) => z.tipo === "investito")) parti.push("cambia l’investito"); if (!parti.length && c.categorie) parti.push(`aggiorna ${conta(c.categorie, "categoria", "categorie")}`);
+      b.disabled = manca > 0; b.textContent = manca ? (cc.length === 1 ? "Scegli quali dati tenere" : `Scegli ancora ${manca === 1 ? "in 1 punto" : `in ${nf(manca)} punti`}`) : parti.length ? maiu(parti.join(", ")) : "Tieni i conti come sono";
+      $$("[data-tutti]", box).forEach((x) => x.setAttribute("aria-pressed", conSc(x.dataset.tutti).length === cc.length)); const w = $("#sc-storto"); w.hidden = !st || cc.length === 1; w.textContent = st ? `Con queste scelte i conti del ${anno} non tornano di ${eur(Math.abs(st))}.` : "";
+    }; agg();
+    box.onchange = (e) => { if (e.target.name) { sc[e.target.name] = e.target.value; agg(); } };
+    box.onclick = (e) => {
+      const t = e.target.closest("[data-tutti]"), r = e.target.closest("[data-resto]");
+      if (t) { cc.forEach((z) => { sc[z.id] = t.dataset.tutti; }); $$("input", box).forEach((x) => { x.checked = x.value === t.dataset.tutti; }); agg(); }
+      if (r) { const [i, q, su] = r.dataset.resto.split(" "); e.preventDefault(); r.outerHTML = cc[i][q].slice(+su).map(riga(cc[i])).join(""); }
+    };
+    if (det) $("details", box).ontoggle = (e) => { const ul = $("ul", e.target); if (!ul.childElementCount) ul.innerHTML = det.coppie.map((p) => `<li><span class="n">${esc(p.memoria.nome)}<small>${breve(p.memoria.data)}</small>${p.campi.map((f) => `<small>${CAMPI[f][0]}: <b>${esc(CAMPI[f][1](p.memoria))}</b> in myMoney, <b>${esc(CAMPI[f][1](p.file))}</b> ${dove.file.toLowerCase().replace("pdf", "PDF")}</small>`).join("")}</span><span class="v">${sgnE(p.memoria.importo)}</span></li>`).join(""); };
+    b.onclick = () => { attesa = null; if (pdf) chiudi(() => ok(sc)); else ok(sc); };
+  });
+}
+/* com'è andata, un file per riga; e i saldi che tra un anno e l'altro non coincidono */
+function foglioEsito(esiti, confini) {
+  const ok = esiti.filter((x) => x.c), cambia = (x) => !x.c.invariato && !!(x.c.vuoto || x.aggiunti || x.tolti || x.c.categorie || x.c.nuovi.periodi.length || Object.values(x.scelte).includes("file")), nuovi = ok.filter(cambia), uno = esiti.length === 1, disfa = ok.filter((x) => x.annulla), al = (x) => x.c.nuovi.periodi.at(-1)?.al;
+  const dice = (x) => {
+    if (x.errore) return x.errore; if (x.saltato) return "Lasciato com’era: non hai scelto quali dati tenere"; if (x.c.invariato) return "C’era già tutto, non è cambiato niente"; if (!cambia(x)) return "Restano i dati che c’erano"; if (x.c.vuoto) return `${conta(x.aggiunti, "movimento", "movimenti")}${al(x) ? `, fino al ${dataIt(al(x))}` : ""}`;
+    const pp = [x.aggiunti && `${conta(x.aggiunti, "movimento aggiunto", "movimenti aggiunti")}${x.c.nuovi.n && al(x) ? `, fino al ${dataIt(al(x))}` : ""}`, x.tolti && conta(x.tolti, "tolto", "tolti"), x.c.uguali && `${nf(x.c.uguali)} già presenti`, x.c.categorie && conta(x.c.categorie, "categoria aggiornata", "categorie aggiornate")].filter(Boolean); return maiu(pp.join(", ") || "aggiornato");
   };
-  if (!prima) return salva();
-  const voce = (m) => `${conta(m.mov.length, "movimento", "movimenti")}${al(m) ? `, fino al ${dataIt(al(m))}` : ""}`;
-  apri(testata(`Sostituire ${nome}?`) + `<p>${st.info.haJson ? esc(maiu(doveJson())) : "Sul dispositivo"} c’è già ${nome}. Se continui viene sostituito con il file scelto.</p><dl class="dati"><dt>Adesso</dt><dd>${voce(C.senzaStime(st.m))}</dd><dt>File scelto</dt><dd>${voce(nuovo)}</dd></dl>${mie ? `<p class="warn">Quello di adesso contiene ${conta(mie, "movimento sistemato", "movimenti sistemati")} da te: nel file scelto potrebbero non esserci.</p>` : ""}<div class="azioni"><button class="btn sec" type="button" data-chiudi>Annulla</button><button class="btn" type="button" id="carica-ok">Sostituisci</button></div>`);
-  $("#carica-ok").onclick = salva;
-});
+  const titolo = !ok.length ? (uno ? "File non caricato" : "Nessun file caricato") : !nuovi.length ? (ok.every((x) => x.c.invariato) ? "C’era già tutto" : "Non è cambiato niente") : uno ? `Conti del ${ok[0].anno} caricati` : ok.length === esiti.length ? "Conti caricati" : `Caricati ${ok.length} file su ${esiti.length}`;
+  const voce = (v) => (v === "conto" ? "conto corrente" : v), riga = (x) => `<li><span class="n">${x.errore ? esc(x.nome) : x.anno}<small${x.errore || x.saltato ? ' class="warn"' : ""}>${esc(dice(x))}</small></span><span class="v">${x.errore || x.saltato ? "" : ICO.ok}</span></li>`;
+  apri(testata(titolo) + `<ul class="tit num esiti">${esiti.map(riga).join("")}</ul>`
+    + (confini.length ? `<div><p class="warn">Tra un anno e l’altro ${confini.length === 1 ? "un saldo non coincide" : "alcuni saldi non coincidono"}: la fine di un anno dovrebbe essere l’inizio di quello dopo.</p><ul class="tit num esiti">${confini.map((z) => `<li><span class="n">${esc(maiu(voce(z.voce)))}<small>fine ${z.anno}: ${eur(z.fine)}</small><small>inizio ${z.anno + 1}: ${eur(z.inizio)}</small></span><span class="v warn">${sgnE(z.inizio - z.fine)}</span></li>`).join("")}</ul></div>` : "")
+    + (!ok.length ? `<button class="btn" type="button" data-az="carica">Scegli ${uno ? "un altro file" : "altri file"}</button>` : `<div class="azioni">${disfa.length ? '<button class="btn sec" type="button" id="es-annulla">Annulla</button>' : ""}<button class="btn" type="button" id="es-ok">Vai ai conti</button></div>`));
+  if (!ok.length) return; $("#es-ok").onclick = () => chiudi(() => { if (vista !== "conti") location.hash = "conti"; });
+  if (disfa.length) $("#es-annulla").onclick = async (e) => {  // dall'ultimo al primo: due file dello stesso anno si disfano in ordine inverso
+    $$("#foglio-c .azioni button").forEach((b) => { b.disabled = true; }); e.target.textContent = "Annullo…";
+    try { for (const x of [...disfa].reverse()) await x.annulla(); const con = scaricabili(); if (!k().ha && con.length) scegliAnno(con.at(-1)); chiudi(); disegna(); avvisa("Caricamento annullato: i conti sono quelli di prima."); } catch (er) { chiudi(); disegna(); avvisa("Non ho annullato tutto: " + er.message); }
+  };
+}
+
+/* ---- scaricare: un file per anno, con lo stesso formato con cui si carica. Le stime restano fuori */
+async function scarica(anni) {  // → i nomi dei file salvati
+  const fatti = []; for (const a of anni) {
+    const nome = a + ".json", testo = C.inTesto(dallAnno(a).m);
+    if (window.MOTORE) { await api("/api/conti/scarica", { nome, testo }); fatti.push(nome); continue; }
+    const l = document.createElement("a"); l.href = URL.createObjectURL(new Blob([testo], { type: "application/json" })); l.download = nome; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 6e4); fatti.push(nome);
+    await new Promise((r) => setTimeout(r, 250));  // più file di fila: il browser li perde se arrivano insieme
+  }
+  return fatti;
+}
+const scaricabili = () => Object.values(ANNI).filter((st) => st.testo).map((st) => st.anno).sort((a, b) => a - b);
+async function foglioScarica() {
+  const capo = testata("Scarica i conti"); if (!anniLetti) { apri(capo + '<p class="nota">Raccolgo gli anni…</p>'); anniAlle = 0; await leggiAnni(); if (!foglio.open) return; }
+  const aa = scaricabili().reverse(), al = (a) => C.riepilogo(C.senzaStime(dallAnno(a).m)).al; if (!aa.length) return apri(capo + `<p>${anniLetti ? "Non ci sono ancora conti da scaricare." : "myMoney non risponde: riprova tra poco."}</p>`);
+  apri(capo + `<p>Un file per anno. Tienili come copia di sicurezza: i conti stanno solo su questo dispositivo, e telefono e PC non si aggiornano tra loro.</p>
+    <ul class="scar num">${aa.map((a) => `<li><button type="button" data-scar="${a}" aria-label="Scarica ${a}.json"><span>${a}.json</span><span class="muted">${al(a) ? `fino al ${dataIt(al(a))}` : ""}</span>${GIU}</button></li>`).join("")}</ul>${aa.length > 1 ? `<button class="btn" type="button" data-scar="tutti">Scarica tutti e ${nf(aa.length)}</button>` : ""}<p class="nota" id="scar-esito" role="status">${S.m.stima || STIMA ? "I movimenti stimati dalle email non sono nei file." : ""}</p>`);
+  const bb = $$("#foglio-c [data-scar]"), es = $("#scar-esito"), dico = (t, cl) => { es.className = cl; es.textContent = t; };
+  bb.forEach((b) => { b.onclick = async () => {
+    const quali = b.dataset.scar === "tutti" ? aa : [+b.dataset.scar]; bb.forEach((x) => { x.disabled = true; }); dico(quali.length > 1 ? `Scarico ${quali.length} file…` : `Scarico ${quali[0]}.json…`, "nota");
+    try { const ff = await scarica(quali), n = ff.length; dico((n === 1 ? ff[0] + " è" : `${n} file sono`) + ` ${window.MOTORE ? "in Download" : "tra i download del browser"}.` + (n > 1 && !window.MOTORE ? " Se ne manca qualcuno, consenti al browser di scaricare più file e riprova." : ""), "passa"); bb.forEach((x) => { if (quali.includes(+x.dataset.scar)) $("svg", x).outerHTML = ICO.ok; }); } catch (e) { dico("Non scaricato: " + e.message, "warn"); }
+    bb.forEach((x) => { x.disabled = false; }); b.focus({ preventScroll: true });
+  }; });
+}
 
 /* =====================================================================
    5. PANORAMICA, la casa dell'app: risultato, saldo, uscite, entrate e investimenti. I numeri sono di CONTI.analisi, andamento e categorie, qui si disegnano soltanto
@@ -735,7 +843,7 @@ $("#carica-f").addEventListener("change", async (ev) => {
 const AN = { carta: 0, mese: 0, assoluto: LS.leggi("mm:conti-asse") === "saldo", comp: false, prima: false, q: 0, da: null };  // carta: la scheda a vista sul telefono, 0 sono gli anni e 1 le uscite; mese 0: dal 1° gennaio a oggi; assoluto: spento finché non lo accendi; comp: il saldo diviso nelle sue parti, spento a ogni apertura; prima: com'era assoluto prima di accendere comp; q: quanto il disegno è già passato alla composizione, da 0 a 1; da: la barra, [usc o ent, categoria], da cui si è passati all'estratto conto
 const posa = (el, h) => { const s = segno(h); if (el.dataset.h === s) return false; el.innerHTML = h; el.dataset.h = s; return true; };  // se non cambia niente non si ridisegna: restano fuoco e scorrimento
 const TIT = { usc: "Uscite", ent: "Entrate", neu: "Non contano" };
-const FRECCIA = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>', CROCE = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg>';
+const FRECCIA = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>', SU = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5V4.5M7.5 9L12 4.5 16.5 9M4.5 15v4.5h15V15"/></svg>', GIU = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5v11M7.5 11l4.5 4.5 4.5-4.5M4.5 15v4.5h15V15"/></svg>', CROCE = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg>';
 const aMese = (m) => (/^a/.test(MESI[m - 1]) ? "ad " : "a ") + MESI[m - 1];
 const passato = () => S.anno < annoOggi(), finito = () => passato() && !S.m.stima && k().quanti === 12 && k().r.al >= S.anno + "-12-31";  // un anno passato: «oggi» e «adesso» non valgono più; finito: letto per intero, fino al 31 dicembre
 const finOggi = () => { const { r, quanti, n } = k(), ultimo = r.al || k().mov[0]?.data; return !ultimo ? "" : finito() ? `nel ${S.anno}` : quanti < n ? `in ${conta(quanti, "mese letto", "mesi letti")}, fino al ${breve(ultimo)}` : meseDi(ultimo) === 1 ? `dal 1° al ${lunga(ultimo)}` : `dal 1° gennaio al ${breve(ultimo)}`; };  // uscite, categorie e movimenti arrivano a oggi, mese in corso compreso: ogni totale lo dice
@@ -1005,7 +1113,7 @@ function anni() {
     const dice = `${eur(f.totale, 0)}${f.chiuso ? "" : `, ${conStima ? "in parte stimato" : "provvisorio"}, al ${lunga(f.al)}`}: ${pp.map((p) => `${p[1]} ${eur(p[2](f), 0)}`).join(", ")}`;
     return `<button type="button" class="${f.chiuso ? "" : conStima ? "stimata" : "provvisorio"}" data-az="anno:${f.anno}" title="${dice}" aria-label="${f.anno}, ${dice}"><span class="p" style="--z:${pc(-lo)};--su:${pc(s)}">${pezzi}${giro}<span class="zero"></span><span class="v">${scrivi(f.totale)}</span></span><span class="n">${nome}${riga(f.chiuso ? "\u00a0" : (lc < 50 ? "" : "al ") + breve(f.al))}</span></button>`;
   };
-  posa(box, tutti.map(colonna).join("") + (tutti.length === 1 ? `<p class="nota">Con i conti di un altro anno nella cartella, per esempio ${tutti[0].anno - 1}.json, qui li confronti.</p>` : ""));
+  posa(box, tutti.map(colonna).join("") + (tutti.length === 1 ? `<p class="nota">Carica anche un altro anno, per esempio ${tutti[0].anno - 1}.json: qui li confronti.</p>` : ""));
   $$("button", box).forEach((b) => b.setAttribute("aria-pressed", b.dataset.az === "anno:" + S.anno));
   const voci = `<span class="voci">${pp.map((p) => `<span><i class="tinta" style="--t:var(${p[3]})"></i>${p[0]}</span>`).join("")}</span>`, titolo = !$(".an-anni .an-testa").offsetWidth;  // il titolo sta già sopra dove le schede sono tutte in vista
   for (const t of inMila ? [...(titolo ? ["Patrimonio a fine anno, in migliaia di €", "A fine anno, in migliaia di €"] : []), "In migliaia di €"] : titolo ? ["Patrimonio a fine anno", "A fine anno", ""] : [""]) { posa(leg, (t ? `<span>${t}</span>` : "") + voci); if ($(".voci", leg).offsetTop === leg.firstChild.offsetTop) break; }
@@ -1228,6 +1336,7 @@ function statoFile(f) {  // → [classe, icona, testo]
   if (S.errori.has(f.file)) return ["manca lungo", ICO.no, S.errori.get(f.file).startsWith("letto,") ? maiu(S.errori.get(f.file)) : "Non letto: " + S.errori.get(f.file)];
   if (f.stato === "nuovo") return ["nuovo", ICO.nu, "Nuovo, non ancora letto"];
   if (f.stato === "cambiato") return ["nuovo", ICO.nu, "Il PDF è cambiato, da rileggere"];
+  if (f.stato === "coperto") return ["", ICO.ok, "I suoi movimenti c’erano già"];
   if (f.stato === "altro") return ["", "", "Non è un estratto conto"];
   if (f.stato === "differenza") return ["manca", ICO.no, `${f.e.tipo === "carta" ? "Totale" : "Saldi"}: differenza di ${eur(Math.abs(f.differenza))}`];
   if (f.stato === "attesa") return ["", ICO.at, "Letto, aspetta l’addebito sul conto"];
@@ -1238,26 +1347,24 @@ function vistaEstratti() {
   const { file, prob, nuovi, assenti } = k(), a = S.anno, i = S.info, box = $("#est-elenco"), y = box.scrollTop;
   const ordine = (f) => (L.attiva && L.file === f.file ? -1 : daLeggere(f) || S.errori.has(f.file) ? 0 : f.stato === "differenza" ? 1 : f.stato === "altro" ? 3 : 2), fine = (f) => f.e?.al || "";
   const ff = [...file].sort((p, q) => ordine(p) - ordine(q) || (ordine(p) === 0 ? 0 : fine(p) < fine(q) ? 1 : fine(p) > fine(q) ? -1 : 0));
-  $("#apri-json").textContent = $("#json-t").textContent = a + ".json"; $("#apri-json").hidden = $("#est-json").hidden = !S.testo;
-  const soloJson = !!i?.haJson && !i.pdf.length && S.m.estratti.length > 0;  // in cartella c'è il JSON già scritto e nessun PDF: va bene così
+  $("#json-t").textContent = "Dati del " + a; $("#apri-json").hidden = $("#json-lato").hidden = !S.testo; const giu = scaricabili().length > 0; $("#est-json [data-az=scarica]").hidden = !giu;
   const avv = prob.map((p, n) => [p, n]).filter(([p]) => ["buco", "sovrapposti", "altro conto"].includes(p.tipo)).map(([p, n]) => p.tipo === "altro conto" ? `<li><button class="restr avv" type="button" data-prob="${n}"><span class="f">I movimenti non spiegano il saldo: ${esc(p.nome)}</span><span class="s manca">${ICO.no}<span>differenza di ${eur(Math.abs(p.importo))}</span></span></button></li>` : `<li><button class="restr avv" type="button" data-prob="${n}"><span class="f">${p.tipo === "buco" ? (p.dal <= p.al ? "Manca un estratto del conto" : "Saldi non uguali tra due estratti del conto") : "Due estratti del conto si sovrappongono"}</span><span class="s ${p.tipo === "buco" ? "manca" : ""}">${p.tipo === "buco" ? ICO.no : ""}<span>${p.dal <= p.al ? tratto(p.dal, p.al) : `differenza di ${eur(Math.abs(p.importo))}`}</span></span></button></li>`).join("");
   const vede = (S.m.stima || !Object.values(ANNI).some((st) => st.anno > S.anno && st.m.mov.length)) && (POSTA || postaRotta || (postaVista && i?.collegata)), nSt = S.m.mov.filter((x) => x.stima).length;  // le email riguardano solo l'ultimo anno
   const [ecl, eic, et] = postaRotta ? ["manca", ICO.no, "Il file delle email non si legge"] : !POSTA ? ["nuovo", ICO.nu, "Per stimare i movimenti dopo l’ultimo estratto"] : ferma() ? ["manca", ICO.no, `Ferme al ${lette()}`] : !stimeAccese() ? ["", ICO.ok, `Lette il ${lette()}, stime spente`] : ["", ICO.ok, `Lette il ${lette()}`];
   const posta = !vede ? "" : `<li><button class="restr" type="button" data-az="${POSTA || postaRotta ? "stima" : "collega"}"><span class="f">${POSTA || postaRotta ? "Email di ING" : "Collega le email di ING"}</span><span class="s ${ecl}">${eic}<span>${et}</span></span><span class="v num">${nSt ? `${nf(nSt)}<span class="u"> ${nSt === 1 ? "stimato" : "stimati"}</span>` : ""}</span><span class="a"></span><span class="z"></span></button></li>`;
   box.innerHTML = '<div class="col-est" aria-hidden="true"><span>File</span><span>Movimenti</span><span>Saldo iniziale</span><span>Saldo finale</span><span>Stato</span></div><ul>' + avv + posta + ff.map((f) => { const [cl, ic, t] = statoFile(f), e = f.e && f.e.tipo === "estratto" ? f.e : null, sal = (v) => (e ? (v == null ? "n.d." : eur(v)) : "");
-    return `<li><button class="restr" type="button" data-file="${esc(f.file)}"><span class="f" title="${esc(f.file)}">${esc(f.file)}</span><span class="s ${cl}">${ic}<span>${esc(t)}</span></span><span class="v num">${f.e && f.e.tipo !== "altro" ? `${nf(f.n)}<span class="u"> ${f.n === 1 ? "movimento" : "movimenti"}</span>` : ""}</span><span class="a num">${sal(e?.si)}</span><span class="z num">${sal(e?.sf)}</span></button></li>`; }).join("") + "</ul>" + (i?.trovata && assenti && !soloJson ? `<p class="nota">${assenti === 1 ? "Un estratto già letto non è più tra i PDF" : `${nf(assenti)} estratti già letti non sono tra i PDF`} della cartella: i movimenti restano in ${a}.json.</p>` : ""); box.scrollTop = y;
-  const n = nuovi.length, box2 = $("#est-fare"), nota = (t, gem) => `<p class="nota">${t}${gem && i.chiave ? ' <button class="link" type="button" data-az="gemini">Chiave di Gemini</button>' : ""}</p>`, bott = (t, z, sec) => `<button class="btn${sec ? " sec" : ""}" type="button" data-az="${z}"${S.cerca ? " disabled" : ""}>${S.cerca ? "Cerco nella cartella…" : t}</button>`;
+    return `<li><button class="restr" type="button" data-file="${esc(f.file)}"><span class="f" title="${esc(f.file)}">${esc(f.file)}</span><span class="s ${cl}">${ic}<span>${esc(t)}</span></span><span class="v num">${f.e && f.e.tipo !== "altro" ? `${nf(f.n)}<span class="u"> ${f.n === 1 ? "movimento" : "movimenti"}</span>` : ""}</span><span class="a num">${sal(e?.si)}</span><span class="z num">${sal(e?.sf)}</span></button></li>`; }).join("") + "</ul>" + (i?.pdf.length && assenti ? `<p class="nota">${assenti === 1 ? "Un estratto già letto non è" : `${nf(assenti)} estratti già letti non sono`} tra i PDF della cartella: non servono, i movimenti sono nei conti.</p>` : ""); box.scrollTop = y;
+  const n = nuovi.length, box2 = $("#est-fare"), link = (t, z) => ` <button class="link" type="button" data-az="${z}"${S.cerca && z === "cerca" ? " disabled" : ""}>${S.cerca && z === "cerca" ? "Cerco…" : t}</button>`, nota = (t, ...ll) => `<p class="nota">${t}${ll.map((l) => link(...l)).join("")}</p>`, cerca = ["Cerca nuovi PDF", "cerca"];
   const ko = k().file.filter((f) => S.errori.has(f.file)).length;
   if (L.attiva) box2.innerHTML = `<div class="corso"><span role="status">Leggo il file ${L.passo} di ${L.quanti}<small>Tieni aperta l’app fino alla fine</small></span><span class="muted num" id="l-tempo">${tempo()}</span></div><div class="avanza"><i style="--q:${(L.passo - 1) / L.quanti}"></i></div><button class="btn sec fermati" type="button" data-ferma${L.ferma ? " disabled" : ""}>${L.ferma ? "Mi fermo dopo questo file" : "Interrompi dopo questo file"}</button>`;
-  else if (S.errore) box2.innerHTML = `<p class="warn">${esc(S.errore)}</p>` + bott("Cerca di nuovo", "cerca", true);
-  else if (!i) box2.innerHTML = nota("Cerco i PDF nella cartella…");
-  else if (!i.collegata) box2.innerHTML = nota("Nessuna cartella collegata: qui vedi l’ultima copia dei conti.") + bott("Scegli la cartella", "cartella");
-  else if (!i.trovata) box2.innerHTML = stimaDi()?.tutta ? nota(`Il ${a} non ha ancora estratti conto: quello che vedi è stimato dalle email di ING. Per aggiungerne uno crea nella cartella ${esc(nomeCartella())} la sottocartella «${a}» e mettici il PDF, oppure carica ${a}.json.`) + `<div class="azioni">${bott(`Carica ${a}.json`, "carica", true)}${bott("Cerca di nuovo", "cerca", true)}</div>`
-    : i.haJson ? nota(`I conti sono in ${a}.json, ${esc(doveJson())}. Per aggiungere un estratto conto crea lì la sottocartella «${a}» e mettici il PDF.`) + bott("Cerca nuovi PDF", "cerca", true)
-    : nota(`Non trovo ${a}.json ${esc(doveJson())}: qui vedi l’ultima copia dei conti.`) + bott("Cerca di nuovo", "cerca", true);
-  else if (n) box2.innerHTML = (ko ? nota(`${conta(ko, "file non letto", "file non letti")}: tocca il file per sapere perché.`, true) : nota("I PDF vengono inviati a Google Gemini, che legge i movimenti e propone le categorie." + (i.chiave ? "" : " La prima volta serve una tua chiave."), true)) + bott(leggiTesto(n), "leggi") + (S.testo ? "" : bott(`Carica ${a}.json`, "carica", true));
-  else box2.innerHTML = nota(soloJson ? `${esc(maiu(doveJson()))} c’è ${a}.json senza i PDF da cui è stato scritto: per vedere i conti basta quello.` : i.pdf.length ? "Tutti i PDF della cartella sono letti." : "Nella cartella non ci sono PDF.") + bott("Cerca nuovi PDF", "cerca", true);
-  if (S.testo) { $("#json-quando").textContent = S.m.aggiornato ? "scritto il " + quando(S.m.aggiornato) : ""; $("#json-lato").innerHTML = jsonBreve(); $("#est-json .btn").textContent = `Carica ${a}.json`; }
+  else {  // prima i PDF, poi i due comandi dei conti: sul PC questi stanno sotto i dati
+    const [c1, c2] = S.errore ? [`<p class="warn">${esc(S.errore)}${link("Riprova", "cerca")}</p>`] : !i ? [nota("Cerco i PDF nella cartella…")] : i.avviso ? [`<p class="warn">${esc(i.avviso)} I conti ci sono lo stesso.${link("Riprova", "cerca")}</p>`]
+      : !i.collegata ? [nota("Per leggere i PDF della banca e le email di ING serve una cartella.", ["Collega una cartella", "cartella"])]
+      : n ? [ko ? nota(`${conta(ko, "file non letto", "file non letti")}: tocca il file per sapere perché.`, ...(i.chiave ? [["Chiave di Gemini", "gemini"]] : [])) : nota("I PDF vengono inviati a Google Gemini, che legge i movimenti e propone le categorie." + (i.chiave ? "" : " La prima volta serve una tua chiave."), ...(i.chiave ? [["Chiave di Gemini", "gemini"]] : [])), `<button class="btn" type="button" data-az="leggi"${S.cerca ? " disabled" : ""}>${leggiTesto(n)}</button>`]
+      : i.pdf.length ? [nota("Tutti i PDF della cartella sono letti.", cerca)] : [nota(`${stimaDi()?.tutta ? `Il ${a} è ancora tutto stimato dalle email di ING. ` : ""}I PDF nuovi vanno nella sottocartella «${a}».`, cerca)];
+    box2.innerHTML = c1 + (c2 || "") + `<div class="azioni"><button class="btn sec" type="button" data-az="carica">Carica i conti</button>${giu ? '<button class="btn sec" type="button" data-az="scarica">Scarica i conti</button>' : ""}</div>`;
+  }
+  $("#json-quando").textContent = S.testo && S.m.aggiornato ? "modificati il " + quando(S.m.aggiornato) : ""; if (S.testo) $("#json-lato").innerHTML = jsonBreve();
 }
 const tempo = () => { const s = Math.max(0, Math.floor((Date.now() - L.da) / 1000)); return `${Math.floor(s / 60)}:${due(s % 60)}`; };
 function jsonBreve() {  // il testo vero del file, accorciando gli elenchi lunghi
@@ -1295,17 +1402,26 @@ async function leggi(soli) {
       let g = st.letti.get(p.nome); if (g && (g.byte !== p.byte || g.modificato !== p.modificato)) g = null;  // già letto ma non salvato: non lo si paga due volte
       if (!g) { g = { d: await C.leggiPdf(st.m, p.nome, chiedi, (t) => { L.fase = t; disegna(true); }), byte: p.byte, modificato: p.modificato }; st.letti.set(p.nome, g); }
       L.fase = "Salvo i movimenti"; disegna(true); salvo = true;
-      const x = modifica((m) => C.metti(m, p, g.d), st); await x.fatto; st.letti.delete(p.nome); ok++; mov += g.d.mov.length;
+      let op = (m) => C.metti(m, p, g.d);
+      if (g.d.tipo === "conto" && !st.m.estratti.some((e) => e.file === p.nome && e.tipo === "estratto")) {  // un PDF nuovo segue la regola dei file: se copre giorni che ci sono già non si contano due volte, e dove è diverso si chiede
+        const n = C.daPdf(st.m, p, g.d), c = C.confronta(st.m, n);
+        if (c.uguali || c.conflitti.length) {
+          const scelte = Object.fromEntries(c.conflitti.filter((z) => z.tipo === "dettagli").map((z) => [z.id, "memoria"])), dubbi = c.conflitti.filter((z) => z.tipo !== "dettagli");  // le stesse righe trascritte con altre parole: restano quelle di prima
+          if (dubbi.length) { L.fase = "Aspetto la tua scelta"; disegna(true); const s = await chiediScelte(p.nome, st.anno, { ...c, conflitti: dubbi }); if (!s) throw C.Err("letto, ma non aggiunto: negli stessi giorni ci sono dati diversi e non hai scelto quali tenere.", { rinuncia: true }); Object.assign(scelte, s); }
+          op = (m) => C.unisci(m, n, scelte);
+        }
+      }
+      const x = modifica(op, st), q = await x.fatto; st.letti.delete(p.nome); ok++; mov += q?.aggiunti ?? g.d.mov.length;
       const f = C.statoEstratti(st.m, st.info.pdf).find((z) => z.file === p.nome); if (f?.stato === "differenza") storti++; if (f?.stato === "altro") altri++;
     } catch (e) {
-      st.errori.set(p.nome, salvo ? "letto, ma non salvato. " + e.message : e.message || "errore sconosciuto");
-      if (e.chiave) { chiaveNo = e; break; } if (salvo) { stop = "La lettura si è fermata: non riesco a scrivere nella cartella."; break; }
+      st.errori.set(p.nome, salvo && !e.rinuncia ? "letto, ma non salvato. " + e.message : e.message || "errore sconosciuto");
+      if (e.chiave) { chiaveNo = e; break; } if (salvo && !e.rinuncia) { stop = "La lettura si è fermata: non riesco a salvare i movimenti."; break; }
     }
     if (L.ferma) break;
   }
   clearInterval(orologio); Object.assign(L, { attiva: false, file: null, coda: [] }); try { schermo?.release(); } catch (e) {} schermo = null;
   disegna(true); if (chiaveNo) return foglioGemini(chiaveNo.message);
-  const ko = st.errori.size, inc = k().r.incerti, parti = [ok ? `${ok === 1 ? "Letto 1 file" : `Letti ${ok} file`}, ${conta(mov, "movimento", "movimenti")}.` : "", storti ? `In ${storti} i conti non tornano.` : "", altri ? `${conta(altri, "file non è un estratto conto", "file non sono estratti conto")}.` : "", stop || (ko ? `${conta(ko, "file non letto", "file non letti")}.` : "")].filter(Boolean);
+  const ko = st.errori.size, inc = k().r.incerti, parti = [ok ? `${ok === 1 ? "Letto 1 file" : `Letti ${ok} file`}, ${mov ? conta(mov, "movimento", "movimenti") : "nessun movimento nuovo"}.` : "", storti ? `In ${storti} i conti non tornano.` : "", altri ? `${conta(altri, "file non è un estratto conto", "file non sono estratti conto")}.` : "", stop || (ko ? ([...st.errori.values()].every((t) => t.startsWith("letto,")) ? `${conta(ko, "file non aggiunto", "file non aggiunti")}.` : `${conta(ko, "file non letto", "file non letti")}.`) : "")].filter(Boolean);
   avvisa(parti.join(" "), ok && inc && !storti && !ko ? () => filtra({ incerte: true }) : null, `Controlla ${inc}`);
 }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible") return; if (L.attiva) tieniAcceso(); else if (S && !S.cerca && !S.pend.length && Date.now() - (S.quando || 0) > 6e4) carica(); });
@@ -1316,14 +1432,15 @@ const totaliFile = (m, mm) => { const t = { ent: 0, usc: 0, neu: 0 }; mm.forEach
 const ESITO_DIFF = (d, carta) => `${carta ? "Le righe lette non fanno il totale dell’estratto" : "I saldi non tornano"}: la differenza è ${sgnE(d)}.`;
 function foglioFile(nome) {
   const f = k().file.find((x) => x.file === nome); if (!f) return; const e = f.e, titolo = testata(esc(f.file)), err = S.errori.get(nome), qui = !f.assente && S.info && !L.attiva, rileggi = (t, sec = true) => (qui ? `<button class="btn${sec ? " sec" : ""}" type="button" data-rileggi="${esc(nome)}">${t}</button>` : "");
-  if (daLeggere(f) || !e) return apri(titolo + (err ? `<p class="warn">${esc(maiu(err))}</p>` : f.stato === "cambiato" ? "<p>Questo PDF è diverso da quello letto l’ultima volta. Rileggilo per aggiornare i movimenti: le categorie scelte da te restano.</p>" : "<p>Questo PDF è nella cartella ma non è ancora letto: i suoi movimenti non sono nei totali.</p>") + `<p class="nota">Per leggerlo viene inviato a Google Gemini.</p>` + rileggi(err ? "Riprova a leggerlo" : "Leggi solo questo", false));
+  if (daLeggere(f) || !e) return apri(titolo + (err ? `<p class="warn">${esc(maiu(err))}</p>` : f.stato === "cambiato" ? "<p>Questo PDF è diverso da quello letto l’ultima volta. Rileggilo per aggiornare i movimenti: le categorie scelte da te restano.</p>" : "<p>Questo PDF è nella cartella ma non è ancora letto: i suoi movimenti non sono nei totali.</p>") + (S.letti.has(nome) ? rileggi("Riprova ad aggiungerlo", false) : '<p class="nota">Per leggerlo viene inviato a Google Gemini.</p>' + rileggi(err ? "Riprova a leggerlo" : "Leggi solo questo", false)));
+  if (e.coperto) return apri(titolo + `<p>I movimenti di questo PDF c’erano già nei conti del ${S.anno}: non li ho aggiunti una seconda volta. Non devi fare niente.</p>${err ? `<p class="warn">${esc(maiu(err))}</p>` : ""}`);
   if (e.tipo === "altro") return apri(titolo + `<p>In questo PDF non ci sono movimenti di un conto o di una carta, quindi non entra nei totali.</p>${err ? `<p class="warn">${esc(maiu(err))}</p>` : ""}` + rileggi("Rileggi il PDF"));
   const d = f.differenza, carta = e.tipo === "carta", suoi = S.m.mov.filter((x) => x.file === nome), t = totaliFile(S.m, suoi), visti = k().mov.filter((x) => x.file === nome).length, s = (v) => (v == null ? "n.d." : eur(v));
   apri(titolo + (err ? `<p class="warn">${esc(maiu(err))}</p>` : "") + (d ? `<p class="warn">${ESITO_DIFF(d, carta)}</p><p>Di solito è un movimento saltato, letto due volte o con il segno sbagliato. ${qui ? "Rileggi il PDF, oppure cerca lì" : "Cerca nel PDF"} il movimento che manca e aggiungilo.</p>` : "")
     + (e.attesa ? `<p>I suoi movimenti entrano nei totali quando si legge l’estratto del conto che contiene l’addebito${e.addebito ? " del " + lunga(e.addebito) : ""}. Non devi fare niente.</p>` : "")
     + `<dl class="dati importi"><dt>${carta ? "Pagato con" : "Conto"}</dt><dd>${carta ? CARTA : esc(nomeConto())}</dd><dt>Periodo</dt><dd class="num">${tratto(e.dal, e.al)}</dd>${carta ? `<dt>Addebito</dt><dd class="num">${e.addebito ? dataIt(e.addebito) : "non ancora sul conto"}</dd>` : `<dt>Saldo iniziale</dt><dd class="num">${s(e.si)}</dd>`}<dt>${carta ? "Rimborsi" : "Entrate"}</dt><dd class="num">${sgnE(t.ent)}</dd><dt>Uscite</dt><dd class="num">${sgnE(t.usc)}</dd><dt>Non contano</dt><dd class="num">${sgnE(t.neu)}</dd>${d ? `<dt class="warn">Differenza</dt><dd class="num warn">${sgnE(d)}</dd>` : ""}<dt>${carta ? "Totale" : "Saldo finale"}</dt><dd class="num">${s(carta ? e.importo : e.sf)}</dd></dl>`
     + (!carta && (e.si == null || e.sf == null) ? '<p class="nota">Questo PDF non riporta i saldi: i movimenti contano tra entrate e uscite, ma non posso controllare che ci siano tutti.</p>' : "")
-    + (f.assente ? `<p class="nota">Il PDF non è nella cartella: i movimenti restano in ${S.anno}.json.</p>` : "")
+    + (f.assente ? "<p class=\"nota\">Il PDF non è nella cartella, e non serve: i movimenti sono nei conti.</p>" : "")
     + (visti < suoi.length && !e.attesa ? `<p class="nota">${conta(suoi.length - visti, "movimento non conta", "movimenti non contano")} nei totali: di un altro anno, o già in un altro estratto.</p>` : "")
     + (d ? `<button class="btn" type="button" data-aggiungi="${esc(nome)}">Aggiungi il movimento mancante</button><div class="azioni">${rileggi("Rileggi il PDF")}${visti ? `<button class="btn sec" type="button" data-movdi="${esc(nome)}">Vedi ${conta(visti, "movimento", "movimenti")}</button>` : ""}</div>`
       : `<div class="azioni">${f.assente ? `<button class="btn sec" type="button" data-toglifile="${esc(nome)}">Togli dai conti</button>` : rileggi("Rileggi il PDF")}${visti ? `<button class="btn sec" type="button" data-movdi="${esc(nome)}">Vedi ${conta(visti, "movimento", "movimenti")}</button>` : ""}</div>`));
@@ -1335,9 +1452,9 @@ function togliFile(b) {
 function foglioProblema(i) {
   const p = k().prob[i]; if (!p) return; if (p.tipo === "differenza") return foglioFile(p.file);
   const a = S.anno, due2 = `<dl class="dati"><dt>Primo</dt><dd class="banca">${esc(p.altro)}</dd><dt>Secondo</dt><dd class="banca">${esc(p.file)}</dd></dl>`, conto = "del conto";
-  if (p.tipo === "altro conto") return apri(testata("Il saldo non torna") + `<p>I movimenti di «${esc(p.nome)}» non bastano a spiegare il suo saldo: la differenza è ${sgnE(p.importo)}. Di solito manca un movimento o un importo è sbagliato.</p><p>Saldi e movimenti di questo conto si correggono in ${a}.json, poi il file si carica di nuovo.</p><div class="azioni"><button class="btn sec" type="button" data-delconto="${esc(p.conto)}">Vedi i suoi movimenti</button><button class="btn" type="button" data-az="carica">Carica ${a}.json</button></div>`);
+  if (p.tipo === "altro conto") return apri(testata("Il saldo non torna") + `<p>I movimenti di «${esc(p.nome)}» non bastano a spiegare il suo saldo: la differenza è ${sgnE(p.importo)}. Di solito manca un movimento o un importo è sbagliato.</p><p>Se hai un file ${a}.json più completo, caricalo: dove è diverso scegli tu quali dati tenere.</p><div class="azioni"><button class="btn sec" type="button" data-delconto="${esc(p.conto)}">Vedi i movimenti</button><button class="btn" type="button" data-az="carica">Carica</button></div>`);
   if (p.tipo === "sovrapposti") return apri(testata("Due estratti si sovrappongono") + `<p>Coprono entrambi ${p.dal === p.al ? "il giorno" : "i giorni"} ${tratto(p.dal, p.al).replace(/^il /, "")} ${conto}. I movimenti in comune contano una volta sola: non devi fare niente.</p>` + due2);
-  if (p.dal <= p.al) return apri(testata(`Manca un estratto ${conto}`) + `<p>Tra questi due estratti non ce n’è nessuno ${tratto(p.dal, p.al)}.${p.importo ? ` In quei giorni il saldo è cambiato di ${sgnE(p.importo)}.` : ""}</p>` + due2 + `<p>Metti il PDF che manca nella cartella ${a}, poi cerca di nuovo.</p><button class="btn" type="button" data-cerca2>Cerca nuovi PDF</button>`);
+  if (p.dal <= p.al) return apri(testata(`Manca un estratto ${conto}`) + `<p>Tra questi due estratti non ce n’è nessuno ${tratto(p.dal, p.al)}.${p.importo ? ` In quei giorni il saldo è cambiato di ${sgnE(p.importo)}.` : ""}</p>` + due2 + `<p>Carica un file dei conti che copra quei giorni${S.info?.collegata ? `, oppure metti il PDF che manca nella sottocartella «${a}» della cartella collegata e cercalo` : ""}.</p><div class="azioni">${S.info?.collegata ? '<button class="btn sec" type="button" data-cerca2>Cerca nuovi PDF</button>' : ""}<button class="btn" type="button" data-az="carica">Carica</button></div>`);
   apri(testata("Saldi non uguali tra due estratti") + `<p>Il saldo finale del primo e quello iniziale del secondo dovrebbero essere uguali, invece la differenza è ${sgnE(p.importo)}. Confrontali con i PDF e fai rileggere quello sbagliato.</p>` + due2 + `<div class="azioni"><button class="btn sec" type="button" data-rileggi="${esc(p.altro)}">Rileggi il primo</button><button class="btn sec" type="button" data-rileggi="${esc(p.file)}">Rileggi il secondo</button></div>`);
 }
 function centesimi(s) {  // "1.234,56", "1234.56" e "12,5" → centesimi; null se non è un importo
@@ -1373,7 +1490,7 @@ function foglioGemini(motivo) {
     <button class="btn" type="submit" id="gem-ok">${c ? "Prova la chiave" : "Salva e prova la chiave"}</button>
     ${c ? '<button class="btn sec" type="button" id="gem-togli">Togli la chiave</button>' : ""}
     <p class="nota">La chiave resta su questo dispositivo e non va su Drive. I PDF che leggi vengono inviati a Google Gemini.</p>
-    <p class="nota">Google sconsiglia di mandare dati personali al servizio gratuito: meglio una chiave con la fatturazione attiva. Quando ${S.anno}.json è scritto, Gemini non serve più.</p></form>`);
+    <p class="nota">Google sconsiglia di mandare dati personali al servizio gratuito: meglio una chiave con la fatturazione attiva. Una volta letti i PDF, Gemini non serve più.</p></form>`);
   const campo = $("#gem-k"), es = $("#gem-esito"), ok = $("#gem-ok"), dico = (t, cl = "nota") => { if (!es.isConnected) return; es.className = cl; es.textContent = t; };
   campo.oninput = () => { ok.textContent = campo.value.trim() || !S.info?.chiave ? "Salva e prova la chiave" : "Prova la chiave"; };
   $("#gem-vedi").onclick = (ev) => { const v = campo.type === "password"; campo.type = v ? "text" : "password"; ev.target.textContent = v ? "Nascondi" : "Mostra"; ev.target.setAttribute("aria-pressed", v); };
@@ -1392,12 +1509,12 @@ function foglioGemini(motivo) {
 }
 async function foglioCartella() {
   if (L.attiva) return avvisa("La lettura è in corso: cambia cartella quando ha finito.");
-  apri(testata("Cartella dei portafogli e dei conti") + '<p class="nota">Leggo la cartella in uso…</p>'); const c = $("#foglio-c");
-  let j; try { j = await api("/api/cartella"); } catch (e) { c.innerHTML = testata("Cartella dei portafogli e dei conti") + `<p class="warn">${esc(e.message)}</p>`; return; }
-  const dr = (j.suggerite || []).find((x) => x.tipo === "drive"), inUso = `<dl class="dati"><dt>In uso</dt><dd>${esc(j.cartella)}</dd></dl><p class="nota">La cartella è una sola: cambiandola qui cambia anche per gli investimenti.</p><p class="warn" id="ca-err" role="alert"></p>`;
-  if (j.nativo) c.innerHTML = testata("Cartella dei portafogli e dei conti") + inUso + '<button class="btn" type="button" data-az="drive">Scegli su Google Drive</button><button class="btn sec" type="button" data-az="telefono">Scegli una cartella del telefono</button>';
+  apri(testata("Cartella collegata") + '<p class="nota">Leggo la cartella in uso…</p>'); const c = $("#foglio-c");
+  let j; try { j = await api("/api/cartella"); } catch (e) { c.innerHTML = testata("Cartella collegata") + `<p class="warn">${esc(e.message)}</p>`; return; }
+  const dr = (j.suggerite || []).find((x) => x.tipo === "drive"), inUso = `<dl class="dati"><dt>In uso</dt><dd>${esc(j.cartella || "nessuna")}</dd></dl><p>Qui stanno i portafogli e le email di ING. I PDF degli estratti conto vanno in una sua sottocartella per ogni anno, per esempio «${S.anno}».</p><p class="nota">I conti sono dentro myMoney e non si spostano. Cambiando cartella cambia anche per gli investimenti.</p><p class="warn" id="ca-err" role="alert"></p>`;
+  if (j.nativo) c.innerHTML = testata("Cartella collegata") + inUso + '<button class="btn" type="button" data-az="drive">Scegli su Google Drive</button><button class="btn sec" type="button" data-az="telefono">Scegli una cartella del telefono</button>';
   else {
-    c.innerHTML = testata("Cartella dei portafogli e dei conti") + inUso + (dr ? `<button class="btn" type="button" id="ca-dr">Usa Google Drive</button><p class="nota">${esc(dr.percorso)}</p>` : "")
+    c.innerHTML = testata("Cartella collegata") + inUso + (dr ? `<button class="btn" type="button" id="ca-dr">Usa Google Drive</button><p class="nota">${esc(dr.percorso)}</p>` : "")
       + `<label class="campo"><span class="et">Percorso della cartella</span><input id="ca-p" autocomplete="off" spellcheck="false"></label><div class="azioni"><button class="btn sec" type="button" id="ca-s">Sfoglia…</button><button class="btn${dr ? " sec" : ""}" type="button" id="ca-ok">Usa questa cartella</button></div>`;
     $("#ca-p").value = j.tipo === "predefinita" ? "" : j.cartella || "";
     if (dr) $("#ca-dr").onclick = () => cambiaCartella({ cartella: dr.percorso, crea: true });
@@ -1408,7 +1525,7 @@ async function foglioCartella() {
 async function cambiaCartella(corpo) {
   if (L.attiva) return; const st = S; st.cerca = true; st.lento = true; disegna(true); await st.coda;
   try { await api("/api/cartella", corpo); } catch (e) { st.cerca = false; disegna(true); const er = $("#ca-err"); if (er) er.textContent = e.message; else avvisa("Cartella non cambiata: " + e.message); return; }
-  ANNI = {}; FOTO = {}; anniAlle = 0; accogliPosta(null); postaVista = false; S = dallAnno(S.anno); ristima(); S.info = null; chiudi(); carica(); disegna();
+  anniAlle = 0; accogliPosta(null); postaVista = false; ristima(); Object.values(ANNI).forEach((x) => { x.info = null; }); chiudi(); carica(); disegna();  // i conti restano: con la cartella cambiano i PDF e le email
 }
 
 /* =====================================================================
@@ -1423,8 +1540,8 @@ function disegna(tieni) {
   $$(".nav-mob a, .nav-pc a").forEach((a) => (a.hash === "#" + vista ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
   sceltaAnno();
   const copia = q.ha && S.m.aggiornato ? `: ultima copia del ${quando(S.m.aggiornato)}` : "";
-  const st = $("#stato"); male = q.ha && !!(S.errore || (S.info && !S.info.collegata)); st.classList.toggle("warn", male);
-  st.textContent = S.salva && !L.attiva ? `Salvo in ${S.anno}.json…` : S.rotto ? "" : q.ha && S.errore ? "Cartella non raggiungibile" + copia : q.ha && S.info && !S.info.collegata ? "Nessuna cartella collegata" + copia : L.attiva ? `Leggo il file ${L.passo} di ${L.quanti}` : !q.ha ? "" : vista === "conti" ? (finito() ? "Saldi al 31 dicembre" : maiu(finOggi() || " ").trim()) : ""; detto = st.textContent;
+  const st = $("#stato"); male = q.ha && !!S.errore; st.classList.toggle("warn", male);
+  st.textContent = S.salva && !L.attiva ? "Salvo…" : S.rotto ? "" : q.ha && S.errore ? "myMoney non risponde" + copia : L.attiva ? `Leggo il file ${L.passo} di ${L.quanti}` : !q.ha ? "" : vista === "conti" ? (finito() ? "Saldi al 31 dicembre" : maiu(finOggi() || " ").trim()) : ""; detto = st.textContent;
   $("#nav-n").textContent = nu; $("#nav-n").hidden = !nu || !!S.rotto || vista !== "conti";
   /* un comando solo in alto a destra, e solo se qualcosa aspetta te: nell'Estratto conto porta ai file */
   const f = $("#fai"), aa2 = g || S.rotto ? [] : avvisi(), qui = vista === "movimenti" ? aa2.filter((x) => !/categori/.test(x.t)) : aa2, primo = qui[0]; f.hidden = !!g || vista === "estratti" || !primo; f.classList.toggle("warn", !!primo?.storto);
@@ -1442,9 +1559,11 @@ function vai() {
 }
 addEventListener("hashchange", vai);
 const foglio = $("#foglio");
-function apri(html) { $("#foglio-c").innerHTML = html; if (!foglio.open) { foglio.showModal(); history.pushState({ passo, da: history.state?.da, foglio: 1 }, ""); } $("#foglio-c").scrollTop = 0; }
+let attesa = null;  // chi aspetta una risposta dal foglio aperto: se il foglio si chiude o cambia contenuto senza una risposta, lo viene a sapere
+const lascia = () => { const f = attesa; attesa = null; f?.(); }, quieto = () => new Promise((ok) => { if (foglio.open || !history.state?.foglio) ok(); else { const p = poi; poi = () => { p?.(); ok(); }; } });  // quieto: un foglio appena chiuso sta ancora tornando indietro di un passo
+function apri(html) { lascia(); $("#foglio-c").innerHTML = html; if (!foglio.open) { foglio.showModal(); history.pushState({ passo, da: history.state?.da, foglio: 1 }, ""); } $("#foglio-c").scrollTop = 0; }
 function chiudi(dopo) { if (!foglio.open) { dopo?.(); return; } poi = dopo || null; foglio.close(); }
-const dopoFoglio = () => { const f = poi; poi = null; f?.(); };
+const dopoFoglio = () => { const f = poi; poi = null; f?.(); lascia(); };
 foglio.addEventListener("close", () => { segnaMov(); if (history.state?.foglio) history.back(); else dopoFoglio(); });
 addEventListener("popstate", () => {
   if (history.state?.foglio) return; if (foglio.open) foglio.close(); else dopoFoglio();
@@ -1454,9 +1573,9 @@ function sceltaAnno() {  // in alto: l'anno a schermo, che apre il foglio; su PC
   const aa = anniScelta(); $("#anno b span").textContent = S.anno; $(".barra-su").classList.toggle("in-linea", !TEL.matches && aa.length > 1 && innerWidth >= 940 + 52 * aa.length);
   posa($("#anni"), aa.map((x) => bottoneAnno(x).replace(/ aria-pressed="\w+"/, "")).join("")); $$("#anni button").forEach((b) => b.setAttribute("aria-pressed", +b.textContent === S.anno)); $("#anni-file").toggleAttribute("aria-current", vista === "estratti");
 }
-function menuConti() {  // gli anni e i file da cui vengono i conti
-  const { r, nuovi } = k(), a = S.anno, nu = nuovi.length, leggo = L.attiva, sotto = leggo ? `Leggo il file ${L.passo} di ${L.quanti}` : nu && !S.rotto ? RIGHE_ESTRATTI(nu) : S.m.stima && !S.m.stima.dal ? `Ancora nessun estratto conto del ${a}` : ((al) => `I PDF della banca e ${a}.json${al ? `, aggiornati al ${dataIt(al)}` : ""}`)(S.m.stima?.dal || r.al);
-  apri(testata("Scegli l’anno") + `<div class="anni-g">${anniScelta().map(bottoneAnno).join("")}</div><div class="menu"><button type="button" data-az="file"><span>File ed estratti</span>${FRECCIA}<small${leggo || nu ? ' class="nuovo"' : ""}>${sotto}</small></button></div>`);
+function menuConti() {  // gli anni, i due comandi dei conti e i file da cui vengono
+  const { r, nuovi } = k(), a = S.anno, nu = nuovi.length, leggo = L.attiva, al = S.m.stima?.dal || r.al, sotto = leggo ? `Leggo il file ${L.passo} di ${L.quanti}` : nu && !S.rotto ? RIGHE_ESTRATTI(nu) : S.m.stima && !S.m.stima.dal ? `Ancora nessun estratto conto del ${a}` : al ? `Conti aggiornati al ${dataIt(al)}` : "I PDF della banca e le email di ING", voce = (z, t, s, ic, cl = "") => `<button type="button" data-az="${z}"><span>${t}</span>${ic}<small${cl}>${s}</small></button>`;
+  apri(testata("Scegli l’anno") + `<div class="anni-g">${anniScelta().map(bottoneAnno).join("")}</div><div class="menu">${voce("carica", "Carica i conti", "Un file per anno, anche tutti insieme", SU)}${scaricabili().length ? voce("scarica", "Scarica i conti", "In JSON, da tenere anche come copia", GIU) : ""}${voce("file", "File ed estratti", sotto, FRECCIA, leggo || nu ? ' class="nuovo"' : "")}</div>`);
   $('#foglio-c [aria-pressed="true"]').focus({ preventScroll: true });
 }
 $("#anno").addEventListener("click", menuConti);
@@ -1464,7 +1583,7 @@ function scegliAnno(a) { sceltoTu = true; S.fotoDi = null; $("#avviso").hidden =
 document.addEventListener("click", async (e) => {  // lasciare la pagina interrompe ciò che sta facendo
   if (!e.target.closest?.('a[href="portafoglio.html"]')) return;
   if (L.attiva) { e.preventDefault(); return apri(testata("Lettura in corso") + "<p>Se apri gli investimenti adesso la lettura si interrompe. I file già letti restano salvati, quello in corso va riletto.</p><div class=\"azioni\"><button class=\"btn sec\" type=\"button\" data-esci>Interrompi ed esci</button><button class=\"btn\" type=\"button\" data-chiudi>Resta qui</button></div>"); }
-  if (S.pend.length || S.salva) { e.preventDefault(); avvisa(`Salvo in ${S.anno}.json, poi apro gli investimenti…`); await S.coda; location.href = "portafoglio.html"; }
+  if (S.pend.length || S.salva) { e.preventDefault(); avvisa("Salvo, poi apro gli investimenti…"); await S.coda; location.href = "portafoglio.html"; }
 });
 
 document.addEventListener("click", (ev) => {
@@ -1487,14 +1606,14 @@ document.addEventListener("click", (ev) => {
   if (p("[data-cerca2]")) return chiudi(cercaPdf);
   if (p("[data-ferma]")) { L.ferma = true; return disegna(true); }
   if (p("[data-esci]")) { L.attiva = false; location.href = "portafoglio.html"; return; }
-  if (p("#apri-json")) return apri(testata(S.anno + ".json") + `<p class="nota">${S.m.aggiornato ? `Scritto il ${quando(S.m.aggiornato)}` : S.info?.haJson ? "È" : "Ultima copia"}${S.info?.haJson ? (S.m.aggiornato ? ", " : " ") + esc(doveJson()) : ""}: per vedere i conti basta questo file. Gli elenchi lunghi qui sono accorciati.</p><pre class="json">${jsonBreve()}</pre><button class="btn sec" type="button" data-az="carica">Carica ${S.anno}.json</button>`);
+  if (p("#apri-json")) return apri(testata("Dati del " + S.anno) + `<p class="nota">${S.m.aggiornato ? `Modificati il ${quando(S.m.aggiornato)}. ` : ""}È il contenuto di ${S.anno}.json quando lo scarichi; gli elenchi lunghi qui sono accorciati.</p><pre class="json">${jsonBreve()}</pre>`);
   if (p("[data-invmov]")) return chiudi(() => filtra({ cat: "Investimenti" }));
   if (p("[data-stimati]")) return chiudi(() => filtra({ stimati: true }));
   if (p("[data-incerti]")) return chiudi(() => filtra({ incerte: true }));
 });
 function spiega(b) {
   const s = $("#spiega"), a = S.anno;
-  s.innerHTML = { cartella: () => `<p>${S.info?.haJson ? `I conti stanno in ${a}.json, ${esc(doveJson())}.` : `I conti stanno in ${a}.json, nella cartella dei portafogli o nella sua sottocartella ${a}.`} I PDF degli estratti conto vanno nella sottocartella ${a}: da qui puoi leggere quelli nuovi e unire i loro movimenti.</p>${S.info?.chiave ? '<button class="link" type="button" data-az="gemini" style="margin-top:10px">Chiave di Gemini</button>' : ""}` }[b.dataset.i]?.() || "";
+  s.innerHTML = { cartella: () => `<p>I conti stanno dentro myMoney, solo su questo dispositivo: «Carica» aggiunge i file di uno o più anni, «Scarica» li salva fuori.</p><p>I PDF della banca si leggono dalla sottocartella «${a}» della cartella collegata.</p><p><button class="link" type="button" data-az="cartella">Cartella collegata</button>${S.info?.chiave ? '<button class="link" type="button" data-az="gemini">Chiave di Gemini</button>' : ""}</p>` }[b.dataset.i]?.() || "";
   s.showPopover(); const q = b.getBoundingClientRect(), w = s.offsetWidth, h = s.offsetHeight;
   s.style.left = Math.max(12, Math.min(innerWidth - w - 12, q.left - 24)) + "px"; s.style.top = (q.bottom + 10 + h < innerHeight ? q.bottom + 10 : Math.max(12, q.top - h - 10)) + "px";
 }

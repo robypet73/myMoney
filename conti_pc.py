@@ -1,13 +1,16 @@
 """conti_pc: i conti personali sul PC, per conti.html. Fa le stesse cose di MyMoneyContiPlugin.java nell'app Android (stesse risposte):
-- legge e scrive «2026.json», che sta nella cartella dei portafogli oppure nella sua sottocartella «2026», accanto ai PDF degli estratti conto: vale il più recente;
-- legge «email-ing.json», le email di ING raccolte da drive/mymoney_email.gs, per i movimenti stimati;
+- tiene i conti dentro myMoney, un file per anno (conti/2026.json nella cartella dei dati dell'utente): entrano caricandoli dalla pagina, escono scaricandoli;
+- elenca i PDF degli estratti conto, nella sottocartella «2026» della cartella dei portafogli;
+- legge da quella cartella «email-ing.json», le email di ING raccolte da drive/mymoney_email.gs, per i movimenti stimati;
 - custodisce la chiave di Gemini nella cartella dell'utente (su Windows cifrata con il profilo dell'utente) e non la dà mai alla pagina;
 - fa la chiamata a Gemini per leggere un PDF, inserendo qui il contenuto del file al posto di "@PDF".
-Con la cartella su Google Drive online (script di Google) si leggono e scrivono i JSON, ma non i PDF: lo script non li vede."""
+Con la cartella su Google Drive online (script di Google) si leggono le email ma non i PDF: lo script non li vede.
+Se la cartella non risponde i conti ci sono lo stesso: la risposta porta «avviso»."""
 import base64
 import json
 import os
 import re
+import shutil
 import urllib.error
 import urllib.request
 
@@ -15,8 +18,32 @@ GEMINI = "https://generativelanguage.googleapis.com/v1beta/interactions"
 ANNO = re.compile(r"[0-9]{4}")
 ANNO_JSON = re.compile(r"([0-9]{4})\.json")
 EMAIL = "email-ing.json"
+INIZIALI = "dati-iniziali"  # cartella fuori da git con i propri file (2026.json, Nome_V1.json…): il programma costruito da lì parte con quei dati
+FILE_PF = re.compile(r"[A-Za-z0-9]{1,30}_V[0-9]{1,3}\.json")
 MAX_PDF = 50 * 1024 * 1024
 MAX_JSON = 20 * 1024 * 1024
+
+
+def dati_iniziali(cartella):
+    """I file della cartella dei dati iniziali: ({nome_Vn.json: portafoglio}, {anno: conti}); vuoti se la cartella non c'è. ValueError se un file non è un portafoglio né i conti di un anno."""
+    pf, conti = {}, {}
+    for n in sorted(os.listdir(cartella)) if os.path.isdir(cartella) else []:
+        if not n.lower().endswith(".json"):
+            continue
+        try:
+            with open(os.path.join(cartella, n), encoding="utf-8-sig") as fh:
+                d = json.load(fh)
+        except ValueError:
+            raise ValueError(f"{n}: non è un JSON valido.")
+        a = ANNO_JSON.fullmatch(n)
+        if a and isinstance(d, dict) and str(d.get("anno")) == a[1] and isinstance(d.get("movimenti"), list) and isinstance(d.get("estratti"), list):
+            conti[a[1]] = d
+        elif FILE_PF.fullmatch(n) and isinstance(d, dict) and isinstance(d.get("titoli"), list):
+            d.pop("$schema", None)
+            pf[n] = d
+        else:
+            raise ValueError(f"{n}: non è un portafoglio (nome_V1.json) né il file dei conti di un anno (2026.json).")
+    return pf, conti
 
 
 def _cifra(dati, avanti):
@@ -41,7 +68,22 @@ class Conti:
     """portafogli: chi conosce la cartella scelta (dir) e quella online (remoto); chiama(base, chiave, corpo): la chiamata allo script di Google Drive."""
 
     def __init__(self, portafogli, dati, chiama):
-        self.pf, self.file_chiave, self.chiama = portafogli, os.path.join(dati, "gemini.key"), chiama
+        self.pf, self.file_chiave, self.chiama, self.dir = portafogli, os.path.join(dati, "gemini.key"), chiama, os.path.join(dati, "conti")
+
+    def semina(self, cartella):
+        """La prima volta, quando dentro myMoney non c'è ancora nessun conto, mette quelli dei dati iniziali. Dopo non li guarda più: cambiano solo caricandoli dalla pagina."""
+        if os.path.isdir(self.dir):
+            return
+        conti = dati_iniziali(cartella)[1]
+        if not conti:
+            return
+        tmp = self.dir + ".tmp"  # tutti gli anni o nessuno
+        shutil.rmtree(tmp, ignore_errors=True)
+        os.makedirs(tmp)
+        for a, d in conti.items():
+            with open(os.path.join(tmp, a + ".json"), "w", encoding="utf-8", newline="\n") as fh:
+                json.dump(d, fh, ensure_ascii=False)
+        os.replace(tmp, self.dir)
 
     # ---- cartella
     @staticmethod
@@ -51,69 +93,62 @@ class Conti:
             raise ValueError("anno non valido")
         return a
 
-    def _json(self, anno):
-        """(percorso, "anno" | "radice") del più recente «anno.json»; (None, None) se non c'è."""
-        trovati = []
-        for dove, p in (("anno", os.path.join(self.pf.dir, anno, anno + ".json")), ("radice", os.path.join(self.pf.dir, anno + ".json"))):
-            if os.path.isfile(p):
-                trovati.append((os.path.getmtime(p), dove == "anno", p, dove))
-        return max(trovati)[2:] if trovati else (None, None)
+    def _miei(self):
+        """{anno: testo} dei conti tenuti dentro myMoney."""
+        o = {}
+        for e in sorted(os.listdir(self.dir)) if os.path.isdir(self.dir) else []:
+            if ANNO_JSON.fullmatch(e):
+                with open(os.path.join(self.dir, e), encoding="utf-8") as fh:
+                    o[e[:4]] = fh.read()
+        return o
 
     def _pdf(self, anno):
         d = os.path.join(self.pf.dir, anno)
         return [e for e in os.scandir(d) if e.is_file() and e.name.lower().endswith(".pdf")] if os.path.isdir(d) else []
 
     def elenco(self, anno):
-        anno, o = self._anno(anno), {"json": None}
-        if self.pf.remoto:
-            files = [f for f in self.chiama(*self.pf.remoto).get("files") or [] if isinstance(f, dict) and ANNO_JSON.fullmatch(str(f.get("name")))]
-            mio = max((f for f in files if f["name"] == anno + ".json"), key=lambda f: f.get("mtime") or 0, default=None)
-            if mio:
-                o = {"json": mio.get("text"), "jsonIn": "radice"}
-            return {**o, "anno": anno, "collegata": True, "cartella": "Google Drive (online)", "trovata": False, "anni": sorted({f["name"][:4] for f in files}), "pdf": [], "chiave": self.chiave() is not None}
-        p, dove = self._json(anno)
-        if p:
-            with open(p, encoding="utf-8-sig") as fh:
-                o = {"json": fh.read(), "jsonIn": dove}
-        anni = {e.name[:4] for e in os.scandir(self.pf.dir) if (ANNO.fullmatch(e.name) and e.is_dir()) or (ANNO_JSON.fullmatch(e.name) and e.is_file())}
-        pdf = [{"nome": e.name, "byte": e.stat().st_size, "modificato": int(e.stat().st_mtime * 1000)} for e in self._pdf(anno)]
-        return {**o, "anno": anno, "collegata": True, "cartella": self.pf.dir, "trovata": os.path.isdir(os.path.join(self.pf.dir, anno)), "anni": sorted(anni), "pdf": pdf, "chiave": self.chiave() is not None}
+        """L'anno dentro myMoney (json, None se non c'è) e i PDF della sua sottocartella."""
+        anno, miei = self._anno(anno), self._miei()
+        o = {"anno": anno, "json": miei.get(anno), "collegata": True, "cartella": "Google Drive (online)" if self.pf.remoto else self.pf.dir, "trovata": False, "pdf": [], "anni": sorted(miei), "chiave": self.chiave() is not None}
+        if not self.pf.remoto:
+            try:
+                o["trovata"] = os.path.isdir(os.path.join(self.pf.dir, anno))
+                o["pdf"] = [{"nome": e.name, "byte": e.stat().st_size, "modificato": int(e.stat().st_mtime * 1000)} for e in self._pdf(anno)]
+                o["anni"] = sorted({*miei, *(e.name for e in os.scandir(self.pf.dir) if ANNO.fullmatch(e.name) and e.is_dir())})
+            except OSError as e:
+                o["avviso"] = f"Non riesco ad aprire la cartella: {e.strerror or e}"
+        return o
 
     def anni(self):
-        """{"anni": {anno: testo di «anno.json»} per tutti gli anni che ce l'hanno, "posta": testo di email-ing.json o None}: per il grafico degli anni e per le stime basta una richiesta sola."""
-        if self.pf.remoto:
-            files = sorted((f for f in self.chiama(*self.pf.remoto).get("files") or [] if isinstance(f, dict) and isinstance(f.get("text"), str)), key=lambda f: f.get("mtime") or 0)
-            tutti = {str(f.get("name")): f["text"] for f in files}  # con lo stesso nome vale il più recente
-            return {"anni": {n[:4]: t for n, t in tutti.items() if ANNO_JSON.fullmatch(n)}, "posta": tutti.get(EMAIL)}
-        o, posta = {}, None
-        for a in sorted({e.name[:4] for e in os.scandir(self.pf.dir) if (ANNO.fullmatch(e.name) and e.is_dir()) or ANNO_JSON.fullmatch(e.name)}):
-            p = self._json(a)[0]
-            if p:
-                try:
-                    with open(p, encoding="utf-8-sig") as fh:
-                        o[a] = fh.read()
-                except (OSError, ValueError):
-                    continue  # un file che non si legge non ferma gli altri
+        """{"anni": {anno: testo} di tutti gli anni dentro myMoney, "posta": testo di email-ing.json o None}: per il grafico degli anni e per le stime basta una richiesta sola.
+        Se la cartella delle email non risponde c'è «avviso» al posto di «posta»: la pagina tiene quelle che aveva."""
+        o = {"anni": self._miei(), "posta": None}
         try:
-            with open(os.path.join(self.pf.dir, EMAIL), encoding="utf-8-sig") as fh:
-                posta = fh.read()
-        except (OSError, ValueError):
+            if self.pf.remoto:
+                files = sorted((f for f in self.chiama(*self.pf.remoto).get("files") or [] if isinstance(f, dict) and f.get("name") == EMAIL and isinstance(f.get("text"), str)), key=lambda f: f.get("mtime") or 0)
+                o["posta"] = files[-1]["text"] if files else None  # con lo stesso nome vale il più recente
+            else:
+                with open(os.path.join(self.pf.dir, EMAIL), encoding="utf-8-sig") as fh:
+                    o["posta"] = fh.read()
+        except FileNotFoundError:
             pass
-        return {"anni": o, "posta": posta}
+        except (OSError, ValueError, RuntimeError) as e:
+            del o["posta"]
+            o["avviso"] = str(e)
+        return o
 
     def salva(self, anno, testo):
-        """Riscrive «anno.json» dov'è; se non c'è lo crea accanto ai PDF, o nella cartella dei portafogli se manca quella dell'anno."""
+        """Riscrive l'anno dentro myMoney; con testo None lo toglie."""
         anno = self._anno(anno)
+        p = os.path.join(self.dir, anno + ".json")
+        if testo is None:
+            if os.path.exists(p):
+                os.remove(p)
+            return
         j = json.loads(testo) if isinstance(testo, str) else None
         if not isinstance(j, dict) or str(j.get("anno")) != anno or not isinstance(j.get("movimenti"), list):
             raise ValueError("Il contenuto da salvare non è quello dei conti del " + anno + ".")
-        if self.pf.remoto:
-            self.chiama(*self.pf.remoto, {"write": [{"name": anno + ".json", "text": testo}], "trash": []})
-            return
-        p = self._json(anno)[0]
-        if not p:
-            d = os.path.join(self.pf.dir, anno)
-            p = os.path.join(d if os.path.isdir(d) else self.pf.dir, anno + ".json")
+        os.makedirs(self.dir, exist_ok=True)
         tmp = p + ".tmp"
         try:
             with open(tmp, "w", encoding="utf-8", newline="\n") as fh:

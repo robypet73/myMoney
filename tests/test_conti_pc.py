@@ -24,51 +24,71 @@ class ContiPcTest(unittest.TestCase):
         self.pf = types.SimpleNamespace(dir=str(self.d), remoto=None)
         self.c = conti_pc.Conti(self.pf, self.t.name, None)
 
-    def test_json_nella_cartella_o_accanto_ai_pdf(self):
-        self.c.salva(2026, json.dumps(DOC))  # senza la sottocartella: nella cartella dei portafogli
-        self.assertEqual(self.c.elenco("2026")["jsonIn"], "radice")
+    def test_conti_dentro_mymoney(self):
+        (self.d / "2026.json").write_text(json.dumps({**DOC, "x": 9}), encoding="utf-8")  # quello nella cartella non conta e non si tocca
+        self.assertIsNone(self.c.elenco("2026")["json"])
         (self.d / "2026").mkdir()
         (self.d / "2026" / "EC Q1 2026.pdf").write_bytes(b"%PDF")
-        self.c.salva(2026, json.dumps({**DOC, "x": 1}))  # si riscrive dov'è
-        self.assertFalse((self.d / "2026" / "2026.json").exists())
+        (self.d / "2023").mkdir()  # solo PDF: l'anno si può scegliere, il file non c'è ancora
+        self.c.salva(2026, json.dumps({**DOC, "x": 1}))
         e = self.c.elenco("2026")
-        self.assertEqual((json.loads(e["json"])["x"], e["trovata"], e["anni"], [p["nome"] for p in e["pdf"]]), (1, True, ["2026"], ["EC Q1 2026.pdf"]))
-        altro = self.d / "2026" / "2026.json"
-        altro.write_text(json.dumps(DOC), encoding="utf-8")
-        os.utime(altro, (4e9, 4e9))  # ce ne sono due: vale il più recente
-        self.assertEqual(self.c.elenco("2026")["jsonIn"], "anno")
-        self.assertEqual(sorted(os.listdir(self.d)), ["2026", "2026.json"])
+        self.assertEqual((json.loads(e["json"])["x"], e["trovata"], e["anni"], [p["nome"] for p in e["pdf"]]), (1, True, ["2023", "2026"], ["EC Q1 2026.pdf"]))
+        self.assertEqual(json.loads((self.d / "2026.json").read_text())["x"], 9)
+        self.assertEqual(os.listdir(self.c.dir), ["2026.json"])
+        self.c.salva(2026, None)
+        self.assertIsNone(self.c.elenco("2026")["json"])
+        self.c.salva(2026, None)  # già tolto
+
+    def test_dati_iniziali(self):
+        s = Path(self.t.name) / "dati-iniziali"
+        self.c.semina(str(s))  # niente cartella: si parte vuoti
+        self.assertFalse(os.path.exists(self.c.dir))
+        s.mkdir()
+        (s / "2025.json").write_text(json.dumps({**DOC, "anno": 2025}), encoding="utf-8")
+        (s / "2026.json").write_text(json.dumps({**DOC, "x": "è"}), encoding="utf-8")
+        (s / "Prova_V3.json").write_text(json.dumps({"$schema": "schema.json", "nome": "Prova", "titoli": []}), encoding="utf-8")
+        self.assertEqual(conti_pc.dati_iniziali(str(s))[0], {"Prova_V3.json": {"nome": "Prova", "titoli": []}})
+        self.c.semina(str(s))
+        self.assertEqual((sorted(self.c.anni()["anni"]), json.loads(self.c.elenco("2026")["json"])["x"]), (["2025", "2026"], "è"))
+        self.c.salva(2026, json.dumps({**DOC, "x": 2}))
+        self.c.salva(2025, None)
+        self.c.semina(str(s))  # dopo la prima volta non si toccano
+        self.assertEqual({a: json.loads(t)["x"] for a, t in self.c.anni()["anni"].items()}, {"2026": 2})
+        (s / "altro.json").write_text("{}", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "altro.json"):
+            conti_pc.dati_iniziali(str(s))
 
     def test_non_salva_altro(self):
-        for anno, testo in (("../x", "{}"), ("2026", "non json"), ("2026", json.dumps({**DOC, "anno": 2025})), ("2026", None)):
+        for anno, testo in (("../x", "{}"), ("2026", "non json"), ("2026", json.dumps({**DOC, "anno": 2025})), ("2026", 5)):
             with self.subTest(testo=testo), self.assertRaises(ValueError):
                 self.c.salva(anno, testo)
-        self.assertEqual(os.listdir(self.d), [])
+        self.assertFalse(os.path.exists(self.c.dir))
 
     def test_tutti_gli_anni(self):
         self.assertEqual(self.c.anni(), {"anni": {}, "posta": None})
         for a in (2024, 2025):
             self.c.salva(a, json.dumps({**DOC, "anno": a}))
-        (self.d / "2025").mkdir()
-        dentro = self.d / "2025" / "2025.json"
-        dentro.write_text("più recente", encoding="utf-8")
-        os.utime(dentro, (4e9, 4e9))
-        (self.d / "2023").mkdir()  # solo PDF: non c'è ancora il suo file
-        (self.d / "Demo_V1.json").write_text("{}", encoding="utf-8")
         (self.d / "email-ing.json").write_text("email", encoding="utf-8")
-        self.assertEqual(self.c.anni()["posta"], "email")
-        a = self.c.anni()["anni"]
-        self.assertEqual((sorted(a), json.loads(a["2024"])["anno"], a["2025"]), (["2024", "2025"], 2024, "più recente"))
+        r = self.c.anni()
+        self.assertEqual((r["posta"], sorted(r["anni"]), json.loads(r["anni"]["2024"])["anno"]), ("email", ["2024", "2025"], 2024))
+        self.pf.dir = str(self.d / "sparita")  # senza la cartella i conti restano
+        self.assertEqual(sorted(self.c.anni()["anni"]), ["2024", "2025"])
+        self.assertIsNotNone(self.c.elenco("2025")["json"])
+        self.assertIn("avviso", self.c.elenco("2025"))
 
     def test_drive_online(self):
-        chiamate = []
         self.pf.remoto = ("https://script", "k")
-        self.c.chiama = lambda b, k, corpo=None: chiamate.append(corpo) or {"files": [{"name": "Demo_V1.json", "text": "{}"}, {"name": "2026.json", "text": "vecchio", "mtime": 1}, {"name": "2026.json", "text": "nuovo", "mtime": 2}, {"name": "email-ing.json", "text": "email", "mtime": 1}]}
-        e = self.c.elenco("2026")
-        self.assertEqual((e["json"], e["anni"], e["pdf"]), ("nuovo", ["2026"], []))
-        self.assertEqual(self.c.anni(), {"anni": {"2026": "nuovo"}, "posta": "email"})
         self.c.salva("2026", json.dumps(DOC))
-        self.assertEqual(chiamate[-1]["write"][0]["name"], "2026.json")
+        self.c.chiama = lambda b, k, corpo=None: {"files": [{"name": "2026.json", "text": "altro", "mtime": 9}, {"name": "email-ing.json", "text": "vecchia", "mtime": 1}, {"name": "email-ing.json", "text": "email", "mtime": 2}]}
+        e = self.c.elenco("2026")
+        self.assertEqual((json.loads(e["json"]), e["anni"], e["pdf"]), (DOC, ["2026"], []))
+        self.assertEqual(self.c.anni()["posta"], "email")
+
+        def giu(*a):
+            raise RuntimeError("Non riesco a raggiungere Google Drive")
+        self.c.chiama = giu
+        r = self.c.anni()
+        self.assertEqual((list(r["anni"]), "posta" in r, "avviso" in r), (["2026"], False, True))
 
     def test_gemini_e_chiave(self):
         (self.d / "2026").mkdir()
@@ -109,7 +129,7 @@ class ContiPcTest(unittest.TestCase):
         with prendi("/conti.js") as r:
             self.assertIn("javascript", r.headers["Content-Type"])
         with prendi("/api/conti?anno=2026") as r:
-            self.assertEqual(json.load(r)["jsonIn"], "radice")
+            self.assertIsNone(json.load(r)["json"])
         with prendi("/api/conti/anni") as r:
             self.assertIn("anni", json.load(r))
         with prendi("/api/conti/script") as r:
@@ -118,7 +138,9 @@ class ContiPcTest(unittest.TestCase):
             self.assertIn("gmail.readonly", s["permessi"])
         with prendi("/api/conti/salva", {"anno": 2026, "testo": json.dumps({**DOC, "y": 2})}) as r:
             self.assertEqual(json.load(r), {"ok": True})
-        self.assertEqual(json.loads((self.d / "2026.json").read_text())["y"], 2)
+        with prendi("/api/conti?anno=2026") as r:
+            self.assertEqual(json.loads(json.load(r)["json"])["y"], 2)
+        self.assertNotIn("y", json.loads((self.d / "2026.json").read_text()))
         self.assertEqual(pf.elenco(), [])  # 2026.json non è un portafoglio
         with self.assertRaises(urllib.error.HTTPError) as e:
             prendi("/api/conti/salva", {"anno": 2026}, Origin="http://altrove.example")
