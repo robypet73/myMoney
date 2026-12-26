@@ -183,7 +183,7 @@
   }
 
   /* --- Panoramica ---
-     telefono: il prospetto (un riquadro solo, celle tutte uguali), il grafico del saldo e sotto tre schede che si scorrono col dito: uscite, entrate, investimenti. Dove c'è posto stanno affiancate, sul tablet in verticale su due righe.
+     telefono: il prospetto (un riquadro solo, celle tutte uguali), il grafico del saldo e sotto quattro schede che si scorrono col dito: anni, uscite, entrate, investimenti. Dove c'è posto stanno affiancate, sul tablet in verticale su due righe.
      I due riquadri dei grafici hanno un'altezza minima: finché ci stanno la vista è ferma, sotto si scorre in verticale invece di schiacciarsi */
   #s-analisi { --lato: max(var(--pad), var(--dx), var(--sx)); display: grid; row-gap: 8px; grid-template: "su" max-content "saldo" minmax(138px, 1fr) "due" minmax(172px, 1.2fr) / minmax(0, 1fr);
     margin: 0 calc(-1 * var(--lato)) -4px; padding: 0 var(--lato) 4px; overflow: hidden auto; overscroll-behavior-y: contain;
@@ -280,8 +280,8 @@
     #s-analisi { grid-template: "su su su" max-content "saldo saldo anni" minmax(150px, 1fr) "usc ent inv" minmax(160px, 1.08fr) / minmax(0, 1.45fr) minmax(0, .75fr) minmax(0, 1.2fr); column-gap: var(--gap); }
     .an-due, .an-schede { display: contents; } .an-usc { grid-area: usc; } .an-ent { grid-area: ent; } .an-inv { grid-area: inv; } .an-anni { grid-area: anni; padding-top: 3px; }
   }
-  @media (width >= 700px) and (width < 960px) and (height >= 800px) {  /* tablet in verticale: due per riga */
-    #s-analisi { grid-template-rows: max-content minmax(150px, 1fr) minmax(340px, 2fr); } .an-due { grid-template: minmax(0, 1fr) / minmax(0, 1fr); } .an-schede { grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 1.15fr) minmax(0, 1fr); grid-auto-flow: row; row-gap: clamp(8px, 2dvh, 22px); overflow: visible; }
+  @media (width >= 700px) and (width < 960px) and (height >= 800px) {  /* tablet in verticale: due per riga, anni e uscite sopra. La colonna più larga è quella delle uscite, che hanno più voci */
+    #s-analisi { grid-template-rows: max-content minmax(150px, 1fr) minmax(340px, 2fr); } .an-due { grid-template: minmax(0, 1fr) / minmax(0, 1fr); } .an-schede { grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 1fr) minmax(0, 1.15fr); grid-auto-flow: row; row-gap: clamp(8px, 2dvh, 22px); overflow: visible; }
   }
   @media (width < 700px), (width < 1100px) and (height < 560px) {  /* una riga sola: titolo a sinistra, interruttori a destra, sulla stessa base. Che cosa c'è nel saldo si scrive, sotto, solo se avverte di qualcosa */
     #an-capo { display: grid; grid-template-columns: minmax(max-content, 1fr) auto auto; align-items: baseline; gap: 0 18px; min-height: 0; margin: 0; padding-block: 4px;
@@ -420,8 +420,13 @@
         <div class="disegno" id="an-g"><svg role="img"></svg><p class="nota" id="an-no" hidden>Gli estratti letti non riportano i saldi: senza, l’andamento non si può disegnare.</p><div class="an-mm" id="an-mm" role="group" aria-label="Mesi: scegline uno per filtrare entrate e uscite"></div></div>
       </div>
       <div class="an-due">
-        <div class="an-tab" id="an-tab" role="group" aria-label="Schede"><button type="button" data-carta="0">Uscite<span class="vh"> per categoria</span></button><button type="button" data-carta="1">Entrate<span class="vh"> per categoria</span></button><button type="button" data-carta="2">Investimenti</button><button type="button" data-carta="3">Anni<span class="vh">: il patrimonio a fine anno</span></button></div>
+        <div class="an-tab" id="an-tab" role="group" aria-label="Schede"><button type="button" data-carta="0">Anni<span class="vh">: il patrimonio a fine anno</span></button><button type="button" data-carta="1">Uscite<span class="vh"> per categoria</span></button><button type="button" data-carta="2">Entrate<span class="vh"> per categoria</span></button><button type="button" data-carta="3">Investimenti</button></div>
         <div class="an-schede" id="an-schede">
+          <div class="an-anni" role="region" aria-label="Patrimonio a fine anno">
+            <div class="an-testa"><h2>Patrimonio a fine anno</h2></div>
+            <p class="an-sub an-leg" id="an-leg"></p>
+            <div class="cols pila num" id="an-anni"></div>
+          </div>
           <div class="an-cat an-usc" role="region" aria-label="Uscite per categoria">
             <div class="an-testa"><h2>Uscite per categoria</h2></div>
             <p class="an-sub num" id="an-usc-tot"></p>
@@ -433,11 +438,6 @@
             <div class="cols num" id="an-barre-ent"></div>
           </div>
           <a class="an-inv" id="an-inv" href="portafoglio.html" draggable="false"></a>
-          <div class="an-anni" role="region" aria-label="Patrimonio a fine anno">
-            <div class="an-testa"><h2>Patrimonio a fine anno</h2></div>
-            <p class="an-sub an-leg" id="an-leg"></p>
-            <div class="cols pila num" id="an-anni"></div>
-          </div>
         </div>
       </div>
     </section>
@@ -694,7 +694,7 @@ $("#carica-f").addEventListener("change", async (ev) => {
 /* =====================================================================
    5. PANORAMICA, la casa dell'app: risultato, saldo, uscite, entrate e investimenti. I numeri sono di CONTI.analisi, andamento e categorie, qui si disegnano soltanto
    ===================================================================== */
-const AN = { carta: 0, mese: 0, assoluto: LS.leggi("mm:conti-asse") === "saldo", comp: false, prima: false, q: 0, da: null };  // carta: la scheda a vista sul telefono; mese 0: dal 1° gennaio a oggi; assoluto: spento finché non lo accendi; comp: il saldo diviso nelle sue parti, spento a ogni apertura; prima: com'era assoluto prima di accendere comp; q: quanto il disegno è già passato alla composizione, da 0 a 1; da: la barra, [usc o ent, categoria], da cui si è passati all'estratto conto
+const AN = { carta: 0, mese: 0, assoluto: LS.leggi("mm:conti-asse") === "saldo", comp: false, prima: false, q: 0, da: null };  // carta: la scheda a vista sul telefono, 0 sono gli anni e 1 le uscite; mese 0: dal 1° gennaio a oggi; assoluto: spento finché non lo accendi; comp: il saldo diviso nelle sue parti, spento a ogni apertura; prima: com'era assoluto prima di accendere comp; q: quanto il disegno è già passato alla composizione, da 0 a 1; da: la barra, [usc o ent, categoria], da cui si è passati all'estratto conto
 const posa = (el, h) => { const s = segno(h); if (el.dataset.h === s) return false; el.innerHTML = h; el.dataset.h = s; return true; };  // se non cambia niente non si ridisegna: restano fuoco e scorrimento
 const TIT = { usc: "Uscite", ent: "Entrate", neu: "Non contano" };
 const FRECCIA = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>', CROCE = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg>';
@@ -956,7 +956,7 @@ function anni() {
   const voci = `<span class="voci">${pp.map((p) => `<span><i class="tinta" style="--t:var(${p[3]})"></i>${p[0]}</span>`).join("")}</span>`, titolo = !$(".an-anni .an-testa").offsetWidth;  // il titolo sta già sopra dove le schede sono tutte in vista
   for (const t of inMila ? [...(titolo ? ["Patrimonio a fine anno, in migliaia di €", "A fine anno, in migliaia di €"] : []), "In migliaia di €"] : titolo ? ["Patrimonio a fine anno", "A fine anno", ""] : [""]) { posa(leg, (t ? `<span>${t}</span>` : "") + voci); if ($(".voci", leg).offsetTop === leg.firstChild.offsetTop) break; }
 }
-/* le quattro schede: scorrimento nativo, la riga delle linguette lo segue. Aprendo la Panoramica si parte dalle uscite; tornando dall'estratto conto, dalla scheda di prima */
+/* le quattro schede: scorrimento nativo, la riga delle linguette lo segue. Aprendo la Panoramica si parte dagli anni; tornando dall'estratto conto, dalla scheda di prima */
 const fineSchede = () => { const s = $("#an-schede"); return s.clientWidth ? Math.max(0, s.scrollWidth - s.clientWidth) : 0; };  // 0: le schede stanno affiancate, o non si vedono
 const quale = () => { const s = $("#an-schede"); return s.scrollLeft / fineSchede() * (s.childElementCount - 1); };  // la scheda a vista, da 0 a 3, con i decimali mentre si scorre
 function mostraScheda(vaiDolce) {
@@ -969,7 +969,7 @@ function segnaScheda() {  // la riga sotto le linguette passa da una all'altra i
 }
 $("#an-schede").addEventListener("scroll", () => { if (fineSchede() > 1) AN.carta = Math.round(quale()); segnaScheda(); }, { passive: true });
 
-const scegliMese = (m) => { AN.mese = m; analisi(); };
+const scegliMese = (m) => { AN.mese = m; analisi(); if (m && !AN.carta) { AN.carta = 1; mostraScheda(true); } };  // il mese filtra uscite ed entrate, gli anni no: da lì si passa alle uscite, dove si vede
 
 /* il risultato spiegato: ogni conto da/a, poi perché entrate meno uscite non bastano. Gli investimenti sono al costo in tutt'e due le date: la differenza è di soldi messi da parte, non di prezzi */
 function foglioRisultato() {
@@ -1335,7 +1335,7 @@ function vai() {
   const nuovo = !Number.isInteger(hs?.passo); passo = !nuovo ? hs.passo : vista === "conti" ? 0 : passo >= 0 ? passo + 1 : -1; if (nuovo || hs.foglio) history.replaceState({ passo, da: nuovo ? prima : hs.da }, "");  // da: la vista da cui si è arrivati
   if ($("#foglio").open) $("#foglio").close(); if ($("#spiega").matches(":popover-open")) $("#spiega").hidePopover(); disegna();
   if (vista === "movimenti" && prima === "estratti") $("#mov-elenco").scrollTop = yMov;
-  if (vista === "conti") { $("#an-schede").scrollLeft = 0; mostraScheda(); if (prima === "movimenti" && AN.da) $(`#an-schede [data-t="${AN.da[0]}"][data-acat="${CSS.escape(AN.da[1])}"]`)?.focus({ preventScroll: true }); }
+  if (vista === "conti") { $("#an-schede").scrollLeft = 0; mostraScheda(); if (prima === "movimenti" && AN.da) $(`#an-schede [data-t="${AN.da[0]}"][data-acat="${CSS.escape(AN.da[1])}"]`)?.focus({ preventScroll: true }); AN.da = null; }
 }
 addEventListener("hashchange", vai);
 const foglio = $("#foglio");
