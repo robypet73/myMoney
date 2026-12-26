@@ -113,6 +113,9 @@ class ContiPcTest(unittest.TestCase):
         pf = app.Portafogli(base, os.path.join(self.t.name, "ultimo.json"), dati=self.t.name)
         pf.dir = str(self.d)
         (self.d / "2026.json").write_text(json.dumps(DOC), encoding="utf-8")
+        vuota = patch.object(conti_pc, "INIZIALI", "dati-iniziali-assenti")  # non i dati veri di chi ha la cartella «dati-iniziali»
+        vuota.start()
+        self.addCleanup(vuota.stop)
         for porta in range(18800, 18850):
             try:
                 srv = app.crea_server(None, porta, pf)
