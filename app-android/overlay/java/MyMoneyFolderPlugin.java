@@ -126,7 +126,7 @@ public class MyMoneyFolderPlugin extends Plugin {
             JSArray files = new JSArray();
             for (DocumentFile f : r.listFiles()) {
                 String n = f.getName();
-                if (f.isFile() && n != null && n.endsWith(".json")) {
+                if (n != null && n.matches("[A-Za-z0-9]{1,30}_V[0-9]{1,3}\\.json") && f.isFile()) {  // solo i portafogli: 2026.json e gli altri file dei conti non si leggono da qui
                     JSObject o = new JSObject();
                     o.put("name", n);
                     o.put("text", read(f.getUri()));
