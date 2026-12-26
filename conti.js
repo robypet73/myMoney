@@ -37,10 +37,10 @@
   //                  {…, tipo: "carta", dal, al, importo, addebito: data sul conto o null, attesa}      un PDF della carta; attesa: il suo addebito non è ancora tra i movimenti del conto
   //                  {…, tipo: "altro"}],                                                               non è un estratto conto
   //       mov: [{id, conto: "conto"|"carta"|"alt1"…, data, valuta, acquisto, importo, nome, testo, cat, chi: "claude"|"gemini"|"tu"|"regola", inc, file, doppio, attesa, coppia: id della riga che la annulla, altro}] }
-  const vuoto = (anno) => ({ anno: +anno, nome: "", cifre: "", si0: null, sf0: null, al0: null, inv0: null, aggiornato: null, modello: null, regole: {}, altro: {}, altri: [], conti: [], estratti: [], mov: [] });
+  const vuoto = (anno) => ({ anno: +anno, nome: "", cifre: "", si0: null, sf0: null, al0: null, inv0: null, aggiornato: null, modello: null, regole: {}, stime: {}, stima: null, altro: {}, altri: [], conti: [], estratti: [], mov: [] });
   const resto = (o, noti) => Object.fromEntries(Object.entries(o).filter(([k]) => !noti.includes(k)));
   const mesePrima = (d) => { const x = new Date(d.slice(0, 7) + "-01T12:00:00Z"); x.setUTCDate(0); const al = x.toISOString().slice(0, 10); return { dal: al.slice(0, 8) + "01", al }; };
-  const CAMPI = ["versione", "anno", "tipo", "conto", "ultime_cifre", "valuta", "creato_il", "aggiornato", "aggiornato_al", "modello", "saldo_iniziale", "movimenti", "saldo_finale", "estratti", "addebiti_carta", "in_attesa", "altri_conti", "totale", "investito_iniziale", "altri_file", "regole"], CAMPI_CONTO = ["conto", "tipo", "saldo_iniziale", "movimenti", "saldo_finale", "variazione"];
+  const CAMPI = ["versione", "anno", "tipo", "conto", "ultime_cifre", "valuta", "creato_il", "aggiornato", "aggiornato_al", "modello", "saldo_iniziale", "movimenti", "saldo_finale", "estratti", "addebiti_carta", "in_attesa", "altri_conti", "totale", "investito_iniziale", "altri_file", "regole", "categorie_stimate"], CAMPI_CONTO = ["conto", "tipo", "saldo_iniziale", "movimenti", "saldo_finale", "variazione"];
   const CAMPI_MOV = ["id", "data", "valuta", "data_acquisto", "importo", "nome", "descrizione", "categoria", "categoria_da", "da_controllare", "pagato_con", "file", "abbinato_a", "saldo_dopo"];
 
   function daTesto(testo, anno) {  // 2026.json → m; Err se il file non è utilizzabile (mai sovrascriverlo in silenzio)
@@ -72,12 +72,13 @@
       m.mov.push(...mm);
     });
     Object.entries(j.regole || {}).forEach(([k, c]) => { if (TUTTE.includes(c)) m.regole[k] = c; });
+    Object.entries(j.categorie_stimate || {}).forEach(([k, c]) => { if (TUTTE.includes(c)) m.stime[k] = c; });
     sistema(m);
     return m;
   }
 
-  function inTesto(m) {  // m → 2026.json, un movimento per riga: si legge anche aprendolo a mano
-    const r = riepilogo(m), j = (x) => JSON.stringify(x), e = (c) => (c == null ? null : euro(c)), con = m.estratti.filter((x) => x.tipo === "estratto"), carte = m.estratti.filter((x) => x.tipo === "carta"), altri = m.estratti.filter((x) => x.tipo === "altro");
+  function inTesto(m) {  // m → 2026.json, un movimento per riga: si legge anche aprendolo a mano. Le voci stimate restano fuori
+    m = senzaStime(m); const r = riepilogo(m), j = (x) => JSON.stringify(x), e = (c) => (c == null ? null : euro(c)), con = m.estratti.filter((x) => x.tipo === "estratto"), carte = m.estratti.filter((x) => x.tipo === "carta"), altri = m.estratti.filter((x) => x.tipo === "altro");
     const lista = (a) => (a.length ? "[\n" + a.map((x) => "    " + j(x)).join(",\n") + "\n  ]" : "[]"), righe = (f) => m.mov.filter((x) => x.file === f).length;
     const base = (x) => ({ ...(x.byte ? { byte: x.byte } : {}), ...(x.modificato ? { modificato: x.modificato } : {}), ...(x.letto ? { letto_il: x.letto } : {}) });
     const voce = (x) => ({ id: x.id, data: x.data, valuta: x.valuta, data_acquisto: x.acquisto, importo: e(x.importo), nome: x.nome, descrizione: x.testo, categoria: x.cat, categoria_da: x.chi, da_controllare: x.inc, pagato_con: x.conto === "carta" ? PAG_CARTA : (altroDi(m, x) || { pag: "conto" }).pag, file: x.file || null, ...(x.coppia ? { abbinato_a: x.coppia } : {}), ...x.altro });
@@ -100,6 +101,7 @@
       ...(m.altri.length ? [["altri_conti", "[\n" + m.altri.map(altroConto).join(",\n") + "\n  ]"], ["totale", j({ saldo_iniziale: e(r.si), saldo_finale: e(r.sf) })]] : []),
       ...(sospesi.length ? [["in_attesa", lista(sospesi)]] : []), ...(altri.length ? [["altri_file", lista(altri.map((x) => ({ file: x.file, ...base(x) })))]] : []),
       ["regole", Object.keys(m.regole).length ? "{\n" + Object.entries(m.regole).map(([k, c]) => "    " + j(k) + ": " + j(c)).join(",\n") + "\n  }" : "{}"],
+      ...(Object.keys(m.stime).length ? [["categorie_stimate", j(m.stime)]] : []),
     ];
     return "{\n" + campi.map(([k, v]) => `  ${j(k)}: ${v}`).join(",\n") + "\n}\n";
   }
@@ -230,7 +232,7 @@ ${differenza ? `\nAttenzione: in una lettura precedente di questo stesso documen
   /* ===================== mettere i dati letti nell'anno ===================== */
   function metti(m, pdf, d) {  // pdf: {nome, byte, modificato}. Se il file era già letto lo sostituisce, tenendo le categorie scelte da te e i movimenti aggiunti a mano
     if (d.tipo === "conto" && m.cifre && d.cifre && m.cifre !== d.cifre) throw Err(`Questo estratto è di un altro conto (finisce con ${d.cifre}, il tuo con ${m.cifre}): myMoney per ora ne segue uno.`);
-    const mie = m.mov.filter((x) => x.file === pdf.nome && x.chi === "tu"), radiceId = impronta(pdf.nome);
+    spoglia(m); const mie = m.mov.filter((x) => x.file === pdf.nome && x.chi === "tu"), radiceId = impronta(pdf.nome);
     leva(m, pdf.nome);
     const e = { file: pdf.nome, byte: pdf.byte || 0, modificato: pdf.modificato || 0, letto: new Date().toISOString(), tipo: d.tipo === "conto" ? "estratto" : d.tipo, dal: d.dal, al: d.al };
     if (d.tipo === "conto") Object.assign(e, { si: d.si, sf: d.sf }); if (d.tipo === "carta") Object.assign(e, { importo: d.importo, addebito: d.addebito, attesa: true });
@@ -321,9 +323,13 @@ ${differenza ? `\nAttenzione: in una lettura precedente di questo stesso documen
   const OPERAZIONI = ["Carta di debito", "Carta di credito", "Bonifici", "Addebiti diretti", "Prelievi", "Stipendio", "Giroconti", "Titoli", "Commissioni e imposte", "Altre operazioni"];
   const tipoOp = (x) => (x.conto === "carta" ? "Carta di credito" : (TIPI_OP.find(([, re]) => re.test(x.testo.trim().toLowerCase())) || ["Altre operazioni"])[0]);
   /* l'estratto conto: i movimenti che rispondono a tutti i filtri dati. da e al sono giorni contabili, compresi; tipo è usc, ent, neu oppure una voce di OPERAZIONI. Con gli stessi giorni i totali sono quelli della Panoramica */
-  const filtra = (m, mm, { da, al, cat, tipo, conto, file, incerte } = {}) => mm.filter((x) => (!da || x.data >= da) && (!al || x.data <= al) && (!cat || x.cat === cat) && (!tipo || (OPERAZIONI.includes(tipo) ? tipoOp(x) : tipoCat(m, x.cat)) === tipo) && (!conto || x.conto === conto) && (!file || x.file === file) && (!incerte || x.inc));
+  const filtra = (m, mm, { da, al, cat, tipo, conto, file, incerte } = {}) => mm.filter((x) => (!da || x.data >= da) && (!al || x.data <= al) && (!cat || x.cat === cat) && (!tipo || (OPERAZIONI.includes(tipo) ? tipoOp(x) : tipoCat(m, x.cat)) === tipo) && (!conto || x.conto === conto) && (!file || x.file === file) && (!incerte || (x.inc && !x.stima)));
   function totali(m, mm) { const t = { ent: 0, usc: 0, neu: 0 }; mm.forEach((x) => { t[tipoCat(m, x.cat)] += x.importo; }); return t; }  // uscite col segno: negative
-  function saldi(m) {  // del conto principale: saldo al 1° gennaio e all'ultimo giorno letto dell'anno: dagli estratti, altrimenti quelli scritti nel file
+  function saldi(m) {  // quelli degli estratti e, se c'è la stima, fin dove arriva lei; un anno ancora senza estratti parte da dove finiva la stima di quello prima
+    if (!m.stima) return saldiLetti(m); const p = m.stima.partenza, q = p ? { si: p.si, sf: p.si } : saldiLetti(m);
+    return { si: q.si, sf: q.sf == null ? null : q.sf + somma(m.mov.filter((x) => x.stima), (x) => x.importo), al: m.stima.al };
+  }
+  function saldiLetti(m) {  // del conto principale: saldo al 1° gennaio e all'ultimo giorno letto dell'anno: dagli estratti, altrimenti quelli scritti nel file
     const ee = delConto(m).filter((e) => e.si != null && e.sf != null && e.dal && e.al), inizio = m.anno + "-01-01", fine = m.anno + "-12-31";
     if (!ee.length) { const al = [m.al0, ...delConto(m).map((e) => e.al), ...movimenti(m).filter((x) => !altroDi(m, x)).map((x) => x.data)].filter(Boolean).sort().pop() || null; return { si: m.si0, sf: m.si0 == null ? null : m.sf0, al }; }
     const nel = (e, f) => somma(m.mov.filter((x) => !x.attesa && !altroDi(m, x) && x.data >= e.dal && x.data <= e.al && f(x)), (x) => x.importo), primo = ee[0], ultimo = ee.reduce((s, e) => (e.al >= s.al ? e : s));
@@ -333,7 +339,7 @@ ${differenza ? `\nAttenzione: in una lettura precedente di questo stesso documen
      Se nessun estratto riporta i saldi, si e sf sono 0 e haSaldi è falso: a schermo il saldo non si mostra. conti: ogni conto con i suoi saldi, la somma è si e sf */
   function riepilogo(m) {
     const s = saldi(m), mm = movimenti(m), t = totali(m, mm), uno = s.si != null && s.sf != null, ha = uno && m.altri.every((c) => c.si != null && c.sf != null), si = ha ? s.si + somma(m.altri, (c) => c.si) : 0, sf = ha ? s.sf + somma(m.altri, (c) => c.sf) : 0;
-    return { si, sf, haSaldi: ha, ...t, fuori: 0, manca: ha ? sf - si - t.ent - t.usc - t.neu : 0, conti: m.estratti.length || m.mov.length ? [{ id: "conto", nome: m.nome || "Conto", tipo: "conto", si: uno ? s.si : null, sf: uno ? s.sf : null, al: s.al }, ...m.altri.map((c) => ({ id: c.id, nome: c.nome, tipo: c.tipo, si: c.si, sf: c.sf, al: s.al }))] : [], al: s.al, alMin: s.al, incerti: mm.filter((x) => x.inc).length, movimenti: mm.length };
+    return { si, sf, haSaldi: ha, ...t, fuori: 0, manca: ha ? sf - si - t.ent - t.usc - t.neu : 0, conti: m.estratti.length || m.mov.length ? [{ id: "conto", nome: m.nome || "Conto", tipo: "conto", si: uno ? s.si : null, sf: uno ? s.sf : null, al: s.al }, ...m.altri.map((c) => ({ id: c.id, nome: c.nome, tipo: c.tipo, si: c.si, sf: c.sf, al: s.al }))] : [], al: s.al, alMin: s.al, incerti: mm.filter((x) => x.inc && !x.stima).length, movimenti: mm.length };
   }
   function problemi(m) {  // cosa non torna, da mostrare: differenza in un estratto, estratto mancante tra due, periodi sovrapposti, carta senza il suo addebito
     const out = [], ee = delConto(m);
@@ -352,12 +358,12 @@ ${differenza ? `\nAttenzione: in una lettura precedente di questo stesso documen
     return out;
   }
   function mesiLetti(m) {  // [bool × 12]: mesi coperti da almeno un estratto
-    return Array.from({ length: 12 }, (_, k) => { const pre = `${m.anno}-${String(k + 1).padStart(2, "0")}`; return m.estratti.some((e) => e.tipo === "estratto" && e.dal && e.al && e.dal.slice(0, 7) <= pre && e.al.slice(0, 7) >= pre) || movimenti(m).some((x) => !altroDi(m, x) && x.data.startsWith(pre)); });
+    return Array.from({ length: 12 }, (_, k) => { const pre = `${m.anno}-${String(k + 1).padStart(2, "0")}`; return m.estratti.some((e) => e.tipo === "estratto" && e.dal && e.al && e.dal.slice(0, 7) <= pre && e.al.slice(0, 7) >= pre) || movimenti(m).some((x) => !altroDi(m, x) && x.data.startsWith(pre)) || (!!m.stima && pre >= (m.stima.dal || m.anno + "-01").slice(0, 7) && pre <= m.stima.al.slice(0, 7)); });
   }
   function perMese(m) { const l = mesiLetti(m), mm = movimenti(m); return l.map((si, k) => (si ? totali(m, mm.filter((x) => +x.data.slice(5, 7) === k + 1)) : null)); }
-  function categorie(m, t, fino = 12) {  // fino: solo i mesi da gennaio a quello (1-12) → [{nome, n, mesi: [12], tot, media, ultimo}] in ordine di importo; media sui mesi letti, ultimo = ultimo mese letto
+  function categorie(m, t, fino = 12) {  // fino: solo i mesi da gennaio a quello (1-12) → [{nome, n, mesi: [12], stime: [12], tot, media, ultimo}] in ordine di importo; media sui mesi letti, ultimo = ultimo mese letto
     const l = mesiLetti(m).map((x, k) => x && k < fino), quanti = l.filter(Boolean).length || 1, ult = l.lastIndexOf(true), mm = movimenti(m).filter((x) => +x.data.slice(5, 7) <= fino);
-    return catDi(m, t).map((nome) => { const suoi = mm.filter((x) => x.cat === nome), mesi = l.map((_, k) => somma(suoi.filter((x) => +x.data.slice(5, 7) === k + 1), (x) => x.importo)), tot = somma(mesi); return { nome, n: suoi.length, mesi, tot, media: tot / quanti, ultimo: ult < 0 ? 0 : mesi[ult] }; }).sort((a, b) => Math.abs(b.tot) - Math.abs(a.tot));
+    return catDi(m, t).map((nome) => { const suoi = mm.filter((x) => x.cat === nome), mesi = l.map((_, k) => somma(suoi.filter((x) => +x.data.slice(5, 7) === k + 1), (x) => x.importo)), tot = somma(mesi), stime = l.map((_, k) => somma(suoi.filter((x) => x.stima && +x.data.slice(5, 7) === k + 1), (x) => x.importo)); return { nome, n: suoi.length, mesi, stime, tot, media: tot / quanti, ultimo: ult < 0 ? 0 : mesi[ult] }; }).sort((a, b) => Math.abs(b.tot) - Math.abs(a.tot));
   }
   const provento = (x) => !cambia(x) && /dividend|cedol|provent/i.test(x.nome + " " + x.testo) && (x.importo > 0 || /storno/i.test(x.nome + " " + x.testo));  // rende, ma non cambia quanto hai investito (il rimborso di un fondo «Dividendo» invece sì)
   /* I titoli che possiedi ancora, al costo pagato (prezzo medio, commissioni comprese): quelli scritti in «investimenti_iniziali» più gli acquisti dell'anno, meno le vendite.
@@ -423,19 +429,19 @@ ${differenza ? `\nAttenzione: in una lettura precedente di questo stesso documen
       const noti = tt.length > 0 && tt.every((x) => cambia(x) != null), base = (x) => (noti ? cambia(x) : -x.importo), resta = a.investito - a.inv0 - somma(tt, base);
       tt.forEach((x) => cambi.set(giorno(x), (cambi.get(giorno(x)) || 0) + base(x))); if (noti) diviso(resta, tt); else { diviso(a.realizzato, vv); diviso(resta - (vv.length ? a.realizzato : 0), tt); }
     }
-    const giorni = [], mesi = Array(12).fill(null), conti = r.conti.map((c) => c.si); let v = si;
+    const giorni = [], mesi = Array(12).fill(null), conti = r.conti.map((c) => c.si); let v = si, vero = m.stima && !m.stima.dal ? { d: null, v: si, parti: { conti: [...conti], investito: con ? a.inv0 : null } } : null;
     for (let d = m.anno + "-01-01"; d <= r.al; d = giornoDopo(d)) {
       for (const x of suoi.get(d) || []) { const i = r.conti.findIndex((c) => c.id === x.conto); conti[Math.max(0, i)] += x.importo; }  // la carta sta nel conto che la paga
       const t = { ...zero(), ...totali(m, suoi.get(d) || []) }, k = +d.slice(5, 7) - 1, g = (mesi[k] = mesi[k] || { da: v, a: v, ...zero() });
       t.neu += cambi.get(d) || 0; v += t.ent + t.usc + t.neu; if (d === r.al) { t.manca = sf - v; v = sf; r.conti.forEach((c, i) => { conti[i] = c.sf; }); }
-      const investito = con ? v - somma(conti, (x) => x) : null; for (const c in t) g[c] += t[c]; g.a = v; g.parti = { conti: [...conti], investito }; giorni.push({ d, v, investito, ...t });
+      const investito = con ? v - somma(conti, (x) => x) : null; for (const c in t) g[c] += t[c]; g.a = v; g.parti = { conti: [...conti], investito }; giorni.push({ d, v, investito, ...t }); if (m.stima && m.stima.dal === d) vero = { d, v, parti: g.parti };
     }
-    return { conInvestito: con, si, sf, al: r.al, parti: { conti: r.conti.map((c) => c.si), investito: con ? a.inv0 : null }, giorni, mesi };  // parti: quelle di partenza
+    return { conInvestito: con, si, sf, al: r.al, parti: { conti: r.conti.map((c) => c.si), investito: con ? a.inv0 : null }, giorni, mesi, vero };  // parti: quelle di partenza; vero: con le stime, il punto dell'ultimo saldo degli estratti (d: null se l'anno è tutto stimato), altrimenti null
   }
   /* la fotografia di fine anno: di che cosa è fatto il patrimonio all'ultimo giorno letto. chiuso: l'anno è letto fino al 31 dicembre; prima è solo il punto a cui si è arrivati. null se mancano i saldi o l'investito */
   function fotografia(m, a = analisi(m)) {
     if (a.patrimonio0 == null || !a.al) return null;
-    return { anno: m.anno, al: a.al, chiuso: a.al >= m.anno + "-12-31", conti: a.conti.map((c) => ({ nome: c.nome, tipo: c.tipo, saldo: c.sf })), investito: a.investito, totale: a.patrimonio };
+    return { anno: m.anno, al: a.al, chiuso: a.al >= m.anno + "-12-31" && !m.stima, ...(m.stima ? { stima: true } : {}), conti: a.conti.map((c) => ({ nome: c.nome, tipo: c.tipo, saldo: c.sf })), investito: a.investito, totale: a.patrimonio };
   }
   function statoEstratti(m, pdf) {  // i PDF della cartella con il loro stato, più quelli letti e poi spariti dalla cartella
     // stato: nuovo | cambiato (il file è diverso da quello letto) | letto | differenza | attesa (carta il cui addebito non è ancora sul conto) | altro (non è un estratto conto); assente: true se il PDF non è più nella cartella
@@ -444,6 +450,124 @@ ${differenza ? `\nAttenzione: in una lettura precedente di questo stesso documen
     return [...pdf.map((p) => riga(m.estratti.find((e) => e.file === p.nome), p)), ...m.estratti.filter((e) => !nomi.has(e.file)).map((e) => riga(e, null))].sort((a, b) => a.file.localeCompare(b.file, "it", { numeric: true }));
   }
 
-  radice.CONTI = { MODELLO, CAT, TUTTE, Err, vuoto, daTesto, inTesto, richiesta, richiestaProva, interpreta, testoRisposta, erroreGemini, leggiPdf, provaChiave, metti, togli, aggiungiMovimento, togliMovimento, tipoCat, OPERAZIONI, tipoOp, filtra, catDi, simili, impostaCategoria, manca, movimenti, riepilogo, problemi, mesiLetti, perMese, categorie, analisi, impostaInvestito, andamento, fotografia, statoEstratti, euroTesto };
+  /* ===================== stima dalle email di ING =====================
+     Dopo l'ultimo giorno dell'ultimo estratto i movimenti si ricavano dalle email di avviso della banca, con regole fisse e senza AI. Le raccoglie drive/mymoney_email.gs, in «email-ing.json».
+     Le voci stimate stanno in m.mov con stima: true e contano in saldi, totali e grafici fino a m.stima.al; nel file dell'anno non finiscono mai (inTesto le lascia fuori), tranne le categorie scelte da te (categorie_stimate).
+     Quando l'estratto vero contiene un'operazione, la sua email non produce più niente: le due si riconoscono da importo, giorno e, se c'è, codice del bonifico.
+     Dalle email non si vedono commissioni, bolli, dividendi, compravendite di titoli e rate della carta: per questo è una stima */
+  const RITARDO = 6, CONTABILE = 2;  // giorni: oltre il primo un'autorizzazione che non è nell'estratto non arriverà più (annullata, o con un altro importo); di solito un pagamento con la carta è sul conto dopo il secondo
+  const GG = "(\\d\\d)/(\\d\\d)/(\\d{4})", EU = "([\\d.,]*\\d)\\s*(?:euro|eur|€)", E_ = "(?:è|e'|e’)", re = (s) => new RegExp(s, "i");
+  const soldi = (s) => { const d = /[.,](\d{1,2})$/.exec(s), i = (d ? s.slice(0, d.index) : s).replace(/\D/g, ""); return +i * 100 + (d ? +d[1].padEnd(2, "0") : 0); };
+  const giornoEmail = (iso) => { const d = new Date(iso); return isNaN(d) ? null : new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Rome", year: "numeric", month: "2-digit", day: "2-digit" }).format(d); };
+  /* ogni avviso con le parole che lo riconoscono → i campi dell'operazione. g: i pezzi trovati; le date sono sempre giorno, mese, anno di fila */
+  const quel = (g, i) => `${g[i + 2]}-${g[i + 1]}-${g[i]}`;
+  const AVVISI = [
+    [re(`autorizzato un pagamento con la tua Carta di Debito.*?termina con (\\d{4}).*?Importo: ${EU}.*?Esercente: (.*?) Data: ${GG}`), (g) => ({ tipo: "debito", carta: g[1], importo: -soldi(g[2]), chi: g[3], data: quel(g, 4) })],
+    [re(`prelievo contanti con Carta di Debito.*?(\\d{4}) di ${EU} avvenuto in data ${GG}(?:.*?Conto Corrente Arancio \\*+(\\d+))?`), (g) => ({ tipo: "prelievo", carta: g[1], importo: -soldi(g[2]), data: quel(g, 3), conto: g[6] })],
+    [re(`operazione ${E_} stata autorizzata: Carta di (Credito|Debito) n\\. \\*+(\\d{4}) ([\\d.,]*\\d) EUR (.*?) ${GG}`), (g) => ({ tipo: g[1].toLowerCase(), carta: g[2], importo: -soldi(g[3]), chi: g[4], data: quel(g, 5) })],
+    [re(`in data ${GG} ${E_} stato accreditato lo stipendio o la pensione di ${EU}(?:.*?Arancio (?:n\\. )?\\*+(\\d+))?`), (g) => ({ tipo: "stipendio", data: quel(g, 1), importo: soldi(g[4]), conto: g[5] })],
+    [re(`in data ${GG} ${E_} stato accreditato un bonifico.*? ${EU}(?:.*?Arancio (?:n\\. )?\\*+(\\d+))?`), (g) => ({ tipo: "entrata", data: quel(g, 1), importo: soldi(g[4]), conto: g[5] })],
+    [re(`in data ${GG} sono stati addebitati ${EU}(?:.*?Arancio (?:n\\. )?\\*+(\\d+))?.*?domiciliazione`), (g) => ({ tipo: "addebito", data: quel(g, 1), importo: -soldi(g[4]), conto: g[5] })],
+    [re(`${E_} stato eseguito un bonifico.*?Arancio (?:n\\. )?\\*+(\\d+).*?Beneficiario: (.*?) IBAN beneficiario: (\\w+).*?Importo: ${EU}(?:.*?TRN: (\\w+))?`), (g) => ({ tipo: "bonifico", conto: g[1], chi: g[2], iban: g[3], importo: -soldi(g[4]), trn: g[5] })],
+    [re(`giroconto richiesto dal tuo Conto Corrente Arancio ${E_} stato eseguito.*?Importo: ${EU}`), (g) => ({ tipo: "giroconto", importo: -soldi(g[1]) })],
+    [re(`richiesto il pagamento di un F24.*?importo di ${EU}`), (g) => ({ tipo: "f24", importo: -soldi(g[1]) })],
+  ];
+  const NIENTE = re(`non ${E_} stat[oa] (?:eseguit|autorizzat|addebitat|accreditat)|finalità promozionale`), FORSE = /addebit|accredit|pagament|bonific|preliev|operazione|giroconto|rimbors/i;
+  function leggiEmail(testo) {  // email-ing.json → { aggiornato, ops: [{id, data, tipo, importo, chi, …}] dalla più vecchia, ignote: [{data, oggetto}] avvisi con un importo che non so leggere }
+    let j; try { j = JSON.parse(testo); } catch (e) { throw Err("email-ing.json non è un JSON valido."); }
+    if (!j || j.tipo !== "email-ing" || !Array.isArray(j.email)) throw Err("email-ing.json non ha il formato atteso.");
+    const ops = [], ignote = [], visti = new Set();
+    for (const x of j.email) {
+      const il = x && giornoEmail(x.data), t = String((x && x.testo) || "").replace(/\s+/g, " "); if (!il || !x.id || visti.has(x.id) || NIENTE.test(t)) continue; visti.add(x.id);
+      let o = null; for (const [r, fai] of AVVISI) { const g = r.exec(t); if (g) { o = fai(g); break; } }
+      if (o && o.importo && dataOk(o.data || il)) {
+        if (!o.conto) o.conto = (/Ultime \d cifre Conto Corrente Arancio: \*?(\d+)/i.exec(t) || [])[1];
+        ops.push(Object.fromEntries(Object.entries({ id: String(x.id), ora: String(x.data), ...o, data: o.data || il, chi: o.chi && pulito(o.chi, 80) }).filter(([, v]) => v != null)));
+      } else if (FORSE.test(x.oggetto) && re(EU).test(t)) ignote.push({ data: il, oggetto: pulito(x.oggetto, 120) });
+    }
+    ops.sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : a.ora < b.ora ? -1 : 1));
+    const bis = (o, i) => o.chi && ops.slice(0, i).some((v) => v.tipo === o.tipo && v.carta === o.carta && v.importo === o.importo && v.chi.slice(0, 7) === o.chi.slice(0, 7) && Date.parse(o.ora) - Date.parse(v.ora) < 6e5);  // la stessa spesa autorizzata due volte in dieci minuti: la banca ne addebita una
+    return { aggiornato: String(j.aggiornato || ""), ops: ops.filter((o, i) => !bis(o, i)), ignote };
+  }
+
+  /* nome e categoria di un'operazione, guardando come sono finite quelle uguali negli estratti già letti */
+  const PREFISSI = /^(paypal|sumup|amzn mktp|wl|sp|sq|nyx)\s*\*+\s*/i, negozio = (s) => s.replace(PREFISSI, "").toLowerCase().replace(/[^a-z0-9àèéìòù]+/g, " ").trim();
+  const PAROLE = [["Salute", /farmaci|parafarm|pharma|apothe|medic|dentist|ospedal|clinic|casa di cura|ottic/], ["Spesa", /supermerc|conad|coop\b|carrefour|lidl|eurospin|esselunga|macelleri|pescheri|panetteri|panificio|alimentar|ortofrutt/], ["Trasporti", /\b(esso|eni\d*|agip|q8|ip|tamoil|shell|atac|trenitalia|italo|telepass|taxi|uber|bolt)\b|stazione serv|autostrad|parchegg|parking/], ["Ristoranti e bar", /ristorant|restaurant|starbucks|pizzeri|trattori|osteri|\bbar\b|caff|coffee|gelat|pasticceri|burger|sushi/], ["Abbonamenti", /netflix|spotify|disney|prime video|tidal|patreon|anthropic|openai|kindle|icloud/], ["Acquisti", /amazon|amzn|ebay|zalando|ikea|decathlon|ferrament|abbigliament/], ["Tempo libero e viaggi", /cinema|teatro|museo|hotel|booking|airbnb|airlines|ryanair|easyjet/]];
+  function memoria(mm) {  // mm: gli anni veri → (op) => [nome, categoria, sicura]
+    const st = mm.slice(-2).flatMap((m) => m.mov.filter((x) => !x.stima && !x.doppio && !altroDi(m, x))).sort((a, b) => (a.data > b.data ? -1 : a.data < b.data ? 1 : 0)), regole = Object.assign({}, ...mm.map((m) => m.regole));
+    const dove = st.filter((x) => x.importo < 0 && x.cat !== "Commissioni bancarie").map((x) => [negozio(x.conto === "carta" ? x.testo : (/ presso (.*?)(?: - Transazione|$)/i.exec(x.testo) || [])[1] || ""), x]).filter(([n]) => n), piu = (xx, f) => { const c = new Map(); xx.forEach((x) => c.set(f(x), (c.get(f(x)) || 0) + 1)); return [...c].sort((a, b) => b[1] - a[1])[0]; };
+    const uguale = (f) => { const x = st.find(f); return x && [x.nome, x.cat, true]; }, tipo = (t) => (x) => tipoOp(x) === t;
+    const inNegozio = (chi) => {
+      const n = negozio(chi), p = n.split(" ")[0], qui = dove.filter(([d]) => d === n || (Math.min(d.length, n.length) >= 5 && (n.startsWith(d) || d.startsWith(n)))).map(([, x]) => x); if (qui.length) return [qui[0].nome, piu(qui, (x) => x.cat)[0], true];
+      const simili = p.length < 4 ? [] : dove.filter(([d]) => d.split(" ")[0] === p).map(([, x]) => x), c = simili.length ? piu(simili, (x) => x.cat) : null, k = PAROLE.find(([, r]) => r.test(n));
+      const nome = simili.length > 1 && simili.every((x) => x.nome === simili[0].nome) ? simili[0].nome : pulito(chi.replace(PREFISSI, "").replace(/^\*+/, ""), 40); if (c && c[1] / simili.length > 0.6) return [nome, c[0], true];
+      return [nome, k ? k[0] : "Altro", !!k];
+    };
+    const trova = {
+      debito: (o) => inNegozio(o.chi || "Pagamento con carta"), credito: (o) => inNegozio(o.chi || "Pagamento con carta"), prelievo: () => ["Prelievo", "Contanti", true], f24: () => ["F24", "Tasse", true],
+      stipendio: () => uguale((x) => tipo("Stipendio")(x)) || ["Stipendio", "Stipendio", true],
+      entrata: (o) => { const f = (x) => tipo("Bonifici")(x) && x.importo === o.importo; return (st.filter(f).length > 1 && uguale(f)) || ["Bonifico ricevuto", "Altre entrate", false]; },  // l'email non dice da chi: ci si fida solo di un importo che si ripete
+      addebito: (o) => uguale((x) => tipo("Addebiti diretti")(x) && x.importo === o.importo) || ["Addebito diretto", "Bollette", false],
+      bonifico: (o) => uguale((x) => x.importo < 0 && tipo("Bonifici")(x) && o.iban && x.testo.includes(o.iban)) || [o.chi || "Bonifico", "Altro", false],
+      giroconto: () => { const x = uguale((x) => x.importo < 0 && tipo("Giroconti")(x)); return x ? [x[0], x[1], false] : ["Giroconto", "Giroconti", false]; },
+    };
+    return (o) => { const r = trova[o.tipo](o), c = regole[chiaveNome(r[0])]; return c ? [r[0], c, true] : r; };
+  }
+  const TESTI = { debito: "Pagamento carta di debito", credito: "Pagamento carta di credito", prelievo: "Prelievo con carta di debito", stipendio: "Accredito stipendio", entrata: "Accredito bonifico", addebito: "Addebito diretto", bonifico: "Bonifico in uscita", giroconto: "Giroconto", f24: "F24" };
+  const haDati = (m) => m.estratti.some((e) => e.tipo === "estratto") || m.mov.some((x) => !x.stima && !x.attesa), meno = (a, b) => (Date.parse(a) - Date.parse(b)) / 864e5;
+  const coda = (a, b) => { const n = Math.min(String(a).length, String(b).length); return n > 0 && String(a).slice(-n) === String(b).slice(-n); };
+  const stimeTue = (m) => ({ ...m.stime, ...Object.fromEntries(m.mov.filter((x) => x.stima && x.chi === "tu").map((x) => [x.id, x.cat])) });
+  function senzaStime(m) {  // una copia con solo quello che viene dagli estratti
+    if (!m.stima) return m; const v = m.stima.partenza;
+    return { ...m, mov: m.mov.filter((x) => !x.stima), stime: stimeTue(m), stima: null, ...(v ? { nome: "", cifre: "", altri: [], inv0: v.inv0 ? null : m.inv0 } : {}) };
+  }
+  const spoglia = (m) => { if (m.stima) { Object.assign(m, senzaStime(m)); sistema(m); } return m; };
+  function abbina(ops, pool) {  // → l'insieme degli id delle email la cui operazione è già tra i movimenti
+    const presi = new Set(), fatte = new Set(), pag = (o) => o.tipo === "debito" || o.tipo === "prelievo";
+    const giro = (va) => { for (const o of ops) { if (fatte.has(o.id)) continue; const x = pool.find((x) => !presi.has(x) && va(o, x)); if (x) { presi.add(x); fatte.add(o.id); } } };
+    const scarto = (o, x) => meno(pag(o) ? x.acquisto : x.data, o.data), sua = (o, x) => (pag(o) ? /^(Carta di debito|Prelievi|Altre operazioni)$/ : /^(?!Carta di debito|Prelievi)/).test(tipoOp(x));
+    giro((o, x) => o.trn && x.testo.includes(o.trn));
+    giro((o, x) => x.importo === o.importo && sua(o, x) && scarto(o, x) === 0);
+    giro((o, x) => x.importo === o.importo && sua(o, x) && scarto(o, x) >= -1 && scarto(o, x) <= 3);  // i negozi online addebitano alla spedizione
+    giro((o, x) => { if (o.tipo !== "debito" || !o.chi || x.importo >= 0 || x.importo < o.importo || !sua(o, x) || Math.abs(scarto(o, x)) > 3) return false; const d = negozio((/ presso (.*?)(?: - Transazione|$)/i.exec(x.testo) || [])[1] || ""), n = negozio(o.chi); return d.length >= 5 && n.length >= 5 && (n.startsWith(d) || d.startsWith(n)); });  // il distributore blocca più di quanto addebita
+    return fatte;
+  }
+  /* mette le stime negli anni dati (mm), togliendo prima quelle vecchie: si può richiamare quando si vuole. posta: quello che dà leggiEmail, null per spegnerla; oggi: AAAA-MM-GG.
+     Un anno senza ancora nessun estratto (il nuovo, a gennaio) parte da dove arriva la stima di quello prima; se manca in mm va creato vuoto: servono dice quali.
+     → null se non c'è niente da stimare, oppure { dal: l'ultimo giorno vero, al, n, servono: [anni], inArrivo: [{data, importo, mov}] spese con la carta di credito non ancora addebitate, altre: quante email di un altro conto } */
+  function stima(mm, posta, oggi) {
+    mm = [...mm].sort((a, b) => a.anno - b.anno); mm.forEach(spoglia); const veri = mm.filter(haDati), ultimo = veri.at(-1); if (!posta || !ultimo) return null;
+    const dal = saldi(ultimo).al, letta = giornoEmail(posta.aggiornato), al = !letta || letta > oggi ? oggi : letta; if (!dal || al < dal) return null;
+    const vere = veri.slice(-2).flatMap((m) => m.mov.filter((x) => !x.doppio && !x.attesa && !altroDi(m, x) && x.conto === "conto")), recenti = vere.filter((x) => meno(dal, x.data) <= RITARDO * 3);
+    let mie = [...veri].reverse().flatMap((m) => [m.cifre, ...m.mov.map((x) => (/\brapporto (\d{4,})/i.exec(x.testo) || [])[1])]).find(Boolean);  // le ultime cifre del conto: le dice il file, oppure l'addebito del bollo, oppure le email che si ritrovano nei movimenti
+    if (!mie) { const c = {}; posta.ops.forEach((o) => { if (o.conto && vere.some((x) => x.data === o.data && x.importo === o.importo)) c[o.conto] = (c[o.conto] || 0) + 1; }); mie = (Object.entries(c).sort((a, b) => b[1] - a[1])[0] || [])[0]; }
+    const nuove = posta.ops.filter((o) => meno(dal, o.data) <= (o.tipo === "credito" ? 45 : RITARDO * 2) && o.data <= al), sue = nuove.filter((o) => !mie || !o.conto || coda(mie, o.conto)), gia = abbina(sue.filter((o) => o.tipo !== "credito"), recenti);
+    const chi = memoria(veri), carte = veri.flatMap((m) => m.estratti.filter((e) => e.tipo === "carta")), attese = [], addebito = (d) => giornoDopo(d.slice(0, 7) + "-28", 4).slice(0, 7) + "-10", mov = [];
+    const voce = (o, data) => { const [nome, cat, sicura] = chi(o); return { id: "stima-" + o.id, conto: o.tipo === "credito" ? "carta" : "conto", data, valuta: o.data, acquisto: o.data, importo: o.importo, nome, testo: TESTI[o.tipo] + (o.chi ? ": " + o.chi : ""), cat, chi: "stima", inc: !sicura, file: "", doppio: false, attesa: false, coppia: "", altro: {}, stima: true }; };
+    const inConto = (d) => { const p = al > dal ? giornoDopo(dal) : dal; return d < p ? p : d > al ? al : d; };
+    for (const o of sue) {
+      if (o.tipo === "credito") { const il = addebito(o.data); if (il > dal && !carte.some((e) => (e.addebito ? e.addebito.slice(0, 7) >= il.slice(0, 7) : e.al && e.al >= o.data))) (il <= al ? mov : attese).push(voce(o, il)); }
+      else if (!gia.has(o.id) && meno(dal, o.data) <= RITARDO) mov.push(voce(o, inConto(giornoDopo(o.data, o.tipo === "debito" || o.tipo === "prelievo" ? CONTABILE : 0))));
+    }
+    for (const m of veri) for (const x of m.mov.filter((x) => x.attesa)) {  // l'estratto della carta c'è già, il suo addebito sul conto non ancora
+      const e = m.estratti.find((e) => e.file === x.file), il = (e && e.addebito) || addebito((e && e.al) || x.acquisto); if (il > dal) (il <= al ? mov : attese).push({ ...x, id: "stima-" + x.id, data: il, attesa: false, file: "", chi: "stima", stima: true });
+    }
+    const anno = +al.slice(0, 4), servono = []; let prima = ultimo;
+    for (let a = ultimo.anno; a <= anno; a++) {
+      const m = mm.find((x) => x.anno === a); if (!m) { servono.push(a); break; }
+      if (a === ultimo.anno ? dal >= a + "-12-31" : false) continue;
+      const s = (m.stima = { dal: a === ultimo.anno ? dal : null, al: al > a + "-12-31" ? a + "-12-31" : al, partenza: null });
+      if (a > ultimo.anno) {
+        const q = saldi(prima), inv0 = m.inv0 == null && prima.inv0 != null; s.partenza = { si: q.sf, inv0 };
+        m.nome = prima.nome; m.cifre = prima.cifre; m.altri = prima.altri.map((c) => ({ ...c, si: c.sf, altro: {} })); if (inv0) m.inv0 = analisi(prima).investito;
+      }
+      for (const x of mov.filter((x) => +x.data.slice(0, 4) === a)) { const c = m.stime[x.id]; m.mov.push(c ? { ...x, cat: c, chi: "tu", inc: false } : x); }
+      sistema(m); prima = m;
+    }
+    const perData_ = new Map(); attese.forEach((x) => perData_.set(x.data, [...(perData_.get(x.data) || []), x]));
+    return { dal, al, n: mov.length, servono, inArrivo: [...perData_].sort(([a], [b]) => (a < b ? -1 : 1)).map(([data, xx]) => ({ data, importo: somma(xx, (x) => x.importo), mov: xx })), altre: nuove.length - sue.length };
+  }
+
+  radice.CONTI = { MODELLO, CAT, TUTTE, Err, vuoto, daTesto, inTesto, richiesta, richiestaProva, interpreta, testoRisposta, erroreGemini, leggiPdf, provaChiave, metti, togli, aggiungiMovimento, togliMovimento, tipoCat, OPERAZIONI, tipoOp, filtra, catDi, simili, impostaCategoria, manca, movimenti, riepilogo, problemi, mesiLetti, perMese, categorie, analisi, impostaInvestito, andamento, fotografia, statoEstratti, euroTesto, leggiEmail, stima, senzaStime };
   if (typeof module !== "undefined" && module.exports) module.exports = radice.CONTI;
 })(typeof window !== "undefined" ? window : globalThis);

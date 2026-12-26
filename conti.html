@@ -518,6 +518,20 @@ const segno = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h 
 const norma = (s) => (s == null ? null : String(s).replace(/\r\n/g, "\n"));
 const annoOggi = () => new Date().getFullYear();
 let ANNI = {}, S = null, K = null;
+/* i movimenti dopo l'ultimo estratto, ricavati dalle email di ING (CONTI.stima): stanno insieme agli altri, con stima: true, e non finiscono mai nel file dell'anno.
+   POSTA: le operazioni lette dalle email, con una copia sul dispositivo; null se nella cartella non c'è email-ing.json. STIMA: quello che ne è venuto fuori, null se non c'è niente da stimare o se le stime sono spente */
+let POSTA = null, STIMA = null, postaRotta = ""; try { POSTA = JSON.parse(LS.leggi("mm:conti-posta")); } catch (e) {}
+const stimeAccese = () => LS.leggi("mm:conti-stime") !== "no";
+function accogliPosta(t) {  // t: il testo di email-ing.json, null se non c'è
+  postaRotta = ""; if (t == null) POSTA = null; else try { POSTA = C.leggiEmail(t); } catch (e) { postaRotta = e.message; return; }
+  LS.scrivi("mm:conti-posta", POSTA && JSON.stringify(POSTA));
+}
+function ristima() {  // da rifare ogni volta che cambiano gli estratti, le email o il giorno
+  const c = () => C.stima(Object.values(ANNI).map((st) => st.m), stimeAccese() ? POSTA : null, oggi()), prima = Object.values(ANNI).filter((st) => st.m.stima); STIMA = c();
+  while (STIMA?.servono.length) { STIMA.servono.forEach(dallAnno); STIMA = c(); }  // l'anno appena cominciato, senza ancora un file
+  [...prima, ...Object.values(ANNI).filter((st) => st.m.stima)].forEach((st) => { st.fotoDi = null; });
+}
+function accendiStime(si) { LS.scrivi("mm:conti-stime", si ? null : "no"); ristima(); disegna(true); }
 
 /* testo: l'ultimo contenuto noto del file; m: gli stessi dati più le modifiche in attesa (pend) di essere scritte */
 function annoNuovo(a) {
@@ -540,30 +554,32 @@ function accogli(st, j) {  // la risposta della cartella
     accogliTesto(st, t);
   } else {
     st.rotto = "";
-    if (j.collegata && st.testo !== null && !st.pend.length && Date.now() - st.scrittoAlle > 6e4) { st.m = C.vuoto(st.anno); st.testo = null; delete FOTO[st.anno]; LS.scrivi("mm:conti:" + st.anno, null); }
+    if (j.collegata && st.testo !== null && !st.pend.length && Date.now() - st.scrittoAlle > 6e4) { st.m = C.vuoto(st.anno); ristima(); st.testo = null; delete FOTO[st.anno]; LS.scrivi("mm:conti:" + st.anno, null); }
   }
 }
 function accogliTesto(st, t) {
   if (t === st.testo || st.scritti.has(segno(t))) return;  // già noto, o una versione che ho già superato: Drive non ha ancora finito di aggiornarsi
   let m; try { m = C.daTesto(t, st.anno); } catch (e) { st.rotto = e.message; throw Object.assign(e, { rotto: true }); }
-  st.pend.forEach((v) => { v.esito = v.op(m); }); st.m = m; st.testo = t; st.rotto = ""; conserva(st, t);
+  const prima = st.m; st.m = m; ristima(); try { st.pend.forEach((v) => { v.esito = v.op(m); }); } catch (e) { st.m = prima; ristima(); throw e; } if (st.pend.length) ristima(); st.testo = t; st.rotto = ""; conserva(st, t);
 }
 /* ---- tutti gli anni: arrivano con una richiesta sola, dopo quello a schermo. Servono al grafico degli anni, e a cambiare anno senza aspettare.
    FOTO: di ogni anno la fotografia di fine anno (CONTI.fotografia); l'ultima resta sul dispositivo, così il grafico c'è già all'apertura */
 let FOTO = {}, fotoScritte = LS.leggi("mm:conti-anni"), anniAlle = 0; try { FOTO = JSON.parse(fotoScritte) || {}; } catch (e) {}
-const anniNoti = () => [...new Set([...(S?.info?.anni || []), ...Object.keys(FOTO), ...Object.keys(ANNI).filter((a) => ANNI[a].testo)].map(Number))].sort((a, b) => a - b);
+const anniNoti = () => [...new Set([...(S?.info?.anni || []), ...Object.keys(FOTO), ...Object.keys(ANNI).filter((a) => ANNI[a].testo || ANNI[a].m.stima)].map(Number))].sort((a, b) => a - b);
 async function leggiAnni() {
   if (Date.now() - anniAlle < 3e5) return; anniAlle = Date.now(); const qui = ANNI;
   let j; try { j = await api("/api/conti/anni"); } catch (e) { anniAlle = 0; return; }  // resta quello che si sapeva
   if (qui !== ANNI) return;  // intanto è cambiata la cartella
   const trovati = Object.keys(j.anni || {}); for (const a of trovati) try { accogliTesto(dallAnno(+a), norma(j.anni[a])); } catch (e) { delete FOTO[a]; }
   for (const a of Object.keys(FOTO)) if (!trovati.includes(a) && +a !== S.anno) delete FOTO[a];
+  accogliPosta(norma(j.posta)); ristima();
   const max = Math.max(...trovati.map(Number)); trovati.forEach((a) => { if (+a < max) LS.scrivi("mm:conti:" + a, null); });
+  const ora = ANNI[annoOggi()]; if (!sceltoTu && !L.attiva && ora?.m.stima && S.anno < ora.anno) { S = ora; carica(); }  // a gennaio l'anno in corso c'è già, anche se è solo stimato
   disegna(true);
 }
 function fotografie() {  // → [fotografia] dal primo anno all'ultimo, con i dati a schermo in questo momento
   for (const st of Object.values(ANNI)) {
-    if (!st.testo) continue;
+    if (!st.testo && !st.m.stima) { if (st.fotoDi !== st.m) { delete FOTO[st.anno]; st.fotoDi = st.m; } continue; }
     if (st === S || st.fotoDi !== st.m || st.fotoInv !== INV?.at) { const f = C.fotografia(st.m, st === S ? k().a : analisiCon(st.m)[0]); if (f) FOTO[st.anno] = f; else delete FOTO[st.anno]; st.fotoDi = st.m; st.fotoInv = INV?.at; }
   }
   const t = JSON.stringify(FOTO); if (t !== fotoScritte) LS.scrivi("mm:conti-anni", fotoScritte = t);
@@ -578,7 +594,7 @@ function carica() {
     clearTimeout(t); st.cerca = false; st.quando = Date.now();
     if (st !== S) return;
     if (st.info) st.vuota = !st.info.haJson && !st.info.pdf.length;
-    const aa = (st.info?.anni || []).map(Number).filter((a) => a <= annoOggi() && !ANNI[a]?.vuota), giusto = aa.length ? Math.max(...aa) : st.anno;  // l'anno in corso; finché non ha niente, l'ultimo che ha qualcosa
+    const aa = [...(st.info?.anni || []), ...Object.keys(ANNI).filter((a) => ANNI[a].m.stima)].map(Number).filter((a) => a <= annoOggi() && (!ANNI[a]?.vuota || ANNI[a].m.stima)), giusto = aa.length ? Math.max(...aa) : st.anno;  // l'anno in corso; finché non ha niente, l'ultimo che ha qualcosa
     if (!sceltoTu && !st.errore && !L.attiva && giusto !== st.anno) { S = dallAnno(giusto); S.info = null; carica(); }
     else if (st.info?.collegata) leggiAnni();
     disegna(true);
@@ -587,7 +603,7 @@ function carica() {
 }
 function modifica(op, st = S) {  // applica subito a schermo, poi scrive nella cartella; se lì il file è cambiato riparte da quello e ripete la modifica
   if (st.rotto) throw C.Err(st.rotto);
-  const v = { op, esito: op(st.m) }; st.pend.push(v); st.salva = true;
+  const v = { op, esito: op(st.m) }; ristima(); st.pend.push(v); st.salva = true;
   const fatto = new Promise((ok, no) => { v.ok = ok; v.no = no; }); fatto.catch(() => {});
   st.coda = st.coda.then(() => scrivi(st)); return { v, fatto };
 }
@@ -605,8 +621,8 @@ async function scrivi(st) {
     lotto.forEach((v) => v.ok(v.esito));
   } catch (e) {  // non scritto: a schermo torna quello che c'è davvero nel file
     errore = e; if (!lotto.length) lotto = st.pend.splice(0);
-    st.m = st.testo ? C.daTesto(st.testo, st.anno) : C.vuoto(st.anno);
-    st.pend = st.pend.filter((v) => { try { v.esito = v.op(st.m); return true; } catch (er) { v.no(er); return false; } });
+    st.m = st.testo ? C.daTesto(st.testo, st.anno) : C.vuoto(st.anno); ristima();
+    st.pend = st.pend.filter((v) => { try { v.esito = v.op(st.m); return true; } catch (er) { v.no(er); return false; } }); if (st.pend.length) ristima();
     lotto.forEach((v) => v.no(e));
   }
   st.salva = st.pend.length > 0; if (st === S) disegna(true);
@@ -617,7 +633,7 @@ function k() {
   const pdf = S.info ? S.info.pdf : m.estratti.map((e) => ({ nome: e.file, byte: e.byte, modificato: e.modificato }));  // senza risposta dalla cartella nessun file risulta sparito
   const file = C.statoEstratti(m, pdf);
   const a = conInvestimenti(m);
-  return (K = { r, a, an: C.andamento(m, a), letti, mov, n: letti.lastIndexOf(true) + 1, quanti: letti.filter(Boolean).length, file, nuovi: file.filter(daLeggere), assenti: file.filter((f) => f.assente).length, prob: C.problemi(m), ha: mov.length > 0 || m.estratti.some((e) => e.tipo === "estratto") });
+  return (K = { r, a, an: C.andamento(m, a), letti, mov, n: letti.lastIndexOf(true) + 1, quanti: letti.filter(Boolean).length, file, nuovi: file.filter(daLeggere), assenti: file.filter((f) => f.assente).length, prob: C.problemi(m), ha: mov.length > 0 || !!m.stima || m.estratti.some((e) => e.tipo === "estratto") });
 }
 const daLeggere = (f) => !f.assente && (f.stato === "nuovo" || f.stato === "cambiato");
 const CARTA = "Carta di credito", nomeConto = (id = "conto") => S.m.altri.find((c) => c.id === id)?.nome || S.m.nome || "Conto";
@@ -665,7 +681,7 @@ async function azione(z) {
   if (z.startsWith("anno:")) return L.attiva && +z.slice(5) !== S.anno ? avvisa("La lettura è in corso: cambia anno quando ha finito.") : chiudi(() => { if (+z.slice(5) !== S.anno) scegliAnno(+z.slice(5)); });
   if (z === "cartella") return foglioCartella(); return cambiaCartella({ azione: z === "drive" ? "drive" : "scegli" });
 }
-async function cercaPdf() { const st = S, aveva = k().ha, prima = new Set(k().nuovi.map((f) => f.file)), c = carica(); disegna(true); await c; if (st !== S || st.errore || st.rotto) return st === S && st.errore && k().ha ? avvisa(st.errore) : undefined; const n = k().nuovi.filter((f) => !prima.has(f.file)).length; avvisa(!aveva && k().ha ? `Trovato ${S.anno}.json: ${conta(k().mov.length, "movimento", "movimenti")}.` : n ? `${conta(n, "PDF nuovo trovato", "PDF nuovi trovati")}.` : S.info?.trovata ? `Cercato ora: nessun PDF nuovo nella cartella ${S.anno}.` : `Cercato ora: la sottocartella ${S.anno} per i PDF non c’è ancora.`); }
+async function cercaPdf() { anniAlle = 0; const st = S, aveva = k().ha, prima = new Set(k().nuovi.map((f) => f.file)), c = carica(); disegna(true); await c; if (st !== S || st.errore || st.rotto) return st === S && st.errore && k().ha ? avvisa(st.errore) : undefined; const n = k().nuovi.filter((f) => !prima.has(f.file)).length; avvisa(!aveva && k().ha ? `Trovato ${S.anno}.json: ${conta(k().mov.length, "movimento", "movimenti")}.` : n ? `${conta(n, "PDF nuovo trovato", "PDF nuovi trovati")}.` : S.info?.trovata ? `Cercato ora: nessun PDF nuovo nella cartella ${S.anno}.` : `Cercato ora: la sottocartella ${S.anno} per i PDF non c’è ancora.`); }
 
 /* ---- 2026.json scelto dal dispositivo: controllato, confrontato con quello della cartella, poi salvato come ogni altra modifica */
 function scegliFile() {
@@ -679,15 +695,15 @@ $("#carica-f").addEventListener("change", async (ev) => {
   try { testo = norma(await f.text()); nuovo = C.daTesto(testo, a); } catch (e) { return errore(e.utente ? e.message.replace(nome, `«${f.name}»`).replace(/: (?:correggilo|spostalo).*$/, ".") : `Non riesco a leggere «${f.name}»: riprova.`); }
   avvisa("Controllo la cartella…"); await carica(); await st.coda; $("#avviso").hidden = true; if (st !== S) return;
   if (st.errore || st.rotto) return errore(st.errore || st.rotto); if (!st.info?.collegata) return errore("Nessuna cartella collegata: scegli quella dei portafogli, poi riprova.");
-  const prima = st.m.mov.length, dopo = nuovo.mov.length, mie = st.m.mov.filter((x) => x.chi === "tu").length, al = (m) => C.riepilogo(m).al;
+  const letti = (m) => m.mov.filter((x) => !x.stima).length, prima = letti(st.m), dopo = letti(nuovo), mie = st.m.mov.filter((x) => x.chi === "tu").length, al = (m) => C.riepilogo(m).al;
   const salva = () => {
-    const x = prova(() => modifica((m) => { if (m.mov.length !== prima && m.mov.length !== dopo) throw C.Err(`${nome} nella cartella è cambiato proprio adesso: riprova.`); return Object.assign(m, C.daTesto(testo, a)); }, st)); if (!x) return;
+    const x = prova(() => modifica((m) => { if (letti(m) !== prima && letti(m) !== dopo) throw C.Err(`${nome} nella cartella è cambiato proprio adesso: riprova.`); return Object.assign(m, C.daTesto(testo, a)); }, st)); if (!x) return;
     x.fatto.then(() => { st.letti.clear(); st.errori.clear(); disegna(); avvisa(`${nome} caricato: ${conta(dopo, "movimento", "movimenti")}.`); }, nonScritto("File non caricato"));
     Object.assign(FILTRI, NESSUNO); AN.mese = 0; chiudi(); disegna();
   };
   if (!prima) return salva();
   const voce = (m) => `${conta(m.mov.length, "movimento", "movimenti")}${al(m) ? `, fino al ${dataIt(al(m))}` : ""}`;
-  apri(testata(`Sostituire ${nome}?`) + `<p>${st.info.haJson ? esc(maiu(doveJson())) : "Sul dispositivo"} c’è già ${nome}. Se continui viene sostituito con il file scelto.</p><dl class="dati"><dt>Adesso</dt><dd>${voce(st.m)}</dd><dt>File scelto</dt><dd>${voce(nuovo)}</dd></dl>${mie ? `<p class="warn">Quello di adesso contiene ${conta(mie, "movimento sistemato", "movimenti sistemati")} da te: nel file scelto potrebbero non esserci.</p>` : ""}<div class="azioni"><button class="btn sec" type="button" data-chiudi>Annulla</button><button class="btn" type="button" id="carica-ok">Sostituisci</button></div>`);
+  apri(testata(`Sostituire ${nome}?`) + `<p>${st.info.haJson ? esc(maiu(doveJson())) : "Sul dispositivo"} c’è già ${nome}. Se continui viene sostituito con il file scelto.</p><dl class="dati"><dt>Adesso</dt><dd>${voce(C.senzaStime(st.m))}</dd><dt>File scelto</dt><dd>${voce(nuovo)}</dd></dl>${mie ? `<p class="warn">Quello di adesso contiene ${conta(mie, "movimento sistemato", "movimenti sistemati")} da te: nel file scelto potrebbero non esserci.</p>` : ""}<div class="azioni"><button class="btn sec" type="button" data-chiudi>Annulla</button><button class="btn" type="button" id="carica-ok">Sostituisci</button></div>`);
   $("#carica-ok").onclick = salva;
 });
 
@@ -699,7 +715,7 @@ const posa = (el, h) => { const s = segno(h); if (el.dataset.h === s) return fal
 const TIT = { usc: "Uscite", ent: "Entrate", neu: "Non contano" };
 const FRECCIA = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>', CROCE = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg>';
 const aMese = (m) => (/^a/.test(MESI[m - 1]) ? "ad " : "a ") + MESI[m - 1];
-const passato = () => S.anno < annoOggi(), finito = () => passato() && k().quanti === 12 && k().r.al >= S.anno + "-12-31";  // un anno passato: «oggi» e «adesso» non valgono più; finito: letto per intero, fino al 31 dicembre
+const passato = () => S.anno < annoOggi(), finito = () => passato() && !S.m.stima && k().quanti === 12 && k().r.al >= S.anno + "-12-31";  // un anno passato: «oggi» e «adesso» non valgono più; finito: letto per intero, fino al 31 dicembre
 const finOggi = () => { const { r, quanti, n } = k(), ultimo = r.al || k().mov[0]?.data; return !ultimo ? "" : finito() ? `nel ${S.anno}` : quanti < n ? `in ${conta(quanti, "mese letto", "mesi letti")}, fino al ${breve(ultimo)}` : meseDi(ultimo) === 1 ? `dal 1° al ${lunga(ultimo)}` : `dal 1° gennaio al ${breve(ultimo)}`; };  // uscite, categorie e movimenti arrivano a oggi, mese in corso compreso: ogni totale lo dice
 const nelTempo = () => (AN.mese ? aMese(AN.mese) : finOggi());
 /* l'investito e la scheda degli investimenti arrivano dal portafoglio, se è quello dei conti: vale l'ultimo aperto oppure, se è un altro, l'ultimo che combaciava */
@@ -938,7 +954,7 @@ function graficoCosto(svg, giorni) {  // a gradini: tra un acquisto e l'altro il
 /* il patrimonio alla fine di ogni anno, sempre tutti: l'anno a schermo è solo segnato, e toccando una colonna ci si va. I numeri sono le fotografie di CONTI. Dal basso conto, deposito e investito al costo, come nella composizione del saldo; un conto in rosso scende sotto lo zero e il totale scritto ne tiene conto */
 const PILA = [["Conto", "conto corrente", (f) => somma(f.conti.filter((c) => c.tipo !== "deposito"), (c) => c.saldo), "--parte-1"], ["Deposito", "conto deposito", (f) => somma(f.conti.filter((c) => c.tipo === "deposito"), (c) => c.saldo), "--parte-2"], ["Investito", "investito al costo", (f) => f.investito, "--parte-inv"]];
 function anni() {
-  const ff = fotografie(), con = new Set(ff.map((f) => f.anno)), senza = anniNoti().filter((a) => !con.has(a) && ANNI[a]?.testo), tutti = [...ff, ...senza.map((anno) => ({ anno }))].sort((a, b) => a.anno - b.anno), box = $("#an-anni"), leg = $("#an-leg"), w = box.clientWidth; if (!w) return;
+  const ff = fotografie(), con = new Set(ff.map((f) => f.anno)), senza = anniNoti().filter((a) => !con.has(a) && (ANNI[a]?.testo || ANNI[a]?.m.stima)), tutti = [...ff, ...senza.map((anno) => ({ anno }))].sort((a, b) => a.anno - b.anno), box = $("#an-anni"), leg = $("#an-leg"), w = box.clientWidth; if (!w) return;
   if (!ff.length) { posa(leg, ""); return posa(box, '<p class="nota">Per il patrimonio a fine anno servono i saldi degli estratti e quanto avevi investito al 1° gennaio.</p>'); }
   const pp = PILA.filter((p) => ff.some((f) => p[2](f))), su = (f) => somma(pp, (p) => Math.max(0, p[2](f))), giu = (f) => somma(pp, (p) => Math.min(0, p[2](f))), hi = Math.max(...ff.map(su)), lo = Math.min(0, ...ff.map(giu)), alto = hi - lo || 1, pc = (v) => (v / alto * 100).toFixed(2) + "%", lc = Math.min(112, tutti.length === 1 ? 96 : w / tutti.length);
   /* i totali per intero finché tra due vicini resta aria, poi più piccoli, poi in migliaia: si misurano nel posto dove andranno */
@@ -1305,7 +1321,7 @@ async function foglioCartella() {
 async function cambiaCartella(corpo) {
   if (L.attiva) return; const st = S; st.cerca = true; st.lento = true; disegna(true); await st.coda;
   try { await api("/api/cartella", corpo); } catch (e) { st.cerca = false; disegna(true); const er = $("#ca-err"); if (er) er.textContent = e.message; else avvisa("Cartella non cambiata: " + e.message); return; }
-  ANNI = {}; FOTO = {}; anniAlle = 0; S = dallAnno(S.anno); S.info = null; chiudi(); carica(); disegna();
+  ANNI = {}; FOTO = {}; anniAlle = 0; accogliPosta(null); S = dallAnno(S.anno); ristima(); S.info = null; chiudi(); carica(); disegna();
 }
 
 /* =====================================================================
@@ -1357,7 +1373,7 @@ function menuConti() {  // gli anni e i file da cui vengono i conti
   $('#foglio-c [aria-pressed="true"]').focus({ preventScroll: true });
 }
 $("#anno").addEventListener("click", menuConti);
-function scegliAnno(a) { sceltoTu = true; S.fotoDi = null; $("#avviso").hidden = true; Object.assign(FILTRI, NESSUNO); AN.mese = 0; S = dallAnno(a); carica(); disegna(); }
+function scegliAnno(a) { sceltoTu = true; S.fotoDi = null; $("#avviso").hidden = true; Object.assign(FILTRI, NESSUNO); AN.mese = 0; S = dallAnno(a); ristima(); carica(); disegna(); }
 document.addEventListener("click", async (e) => {  // lasciare la pagina interrompe ciò che sta facendo
   if (!e.target.closest?.('a[href="portafoglio.html"]')) return;
   if (L.attiva) { e.preventDefault(); return apri(testata("Lettura in corso") + "<p>Se apri gli investimenti adesso la lettura si interrompe. I file già letti restano salvati, quello in corso va riletto.</p><div class=\"azioni\"><button class=\"btn sec\" type=\"button\" data-esci>Interrompi ed esci</button><button class=\"btn\" type=\"button\" data-chiudi>Resta qui</button></div>"); }
@@ -1406,7 +1422,7 @@ document.fonts?.ready.then(() => { if ($("#an-ris").childElementCount) { prospet
 let rid = 0; addEventListener("resize", () => { cancelAnimationFrame(rid); rid = requestAnimationFrame(() => { sceltaAnno(); if (vista === "conti" || (vista === "movimenti" && !$("#s-movimenti").contains(document.activeElement))) disegna(true); }); });
 addEventListener("storage", (e) => { if (e.key === "mm:cvd") daltonici(); if (e.key === "mm:riepilogo" && vista === "conti") disegna(true); });
 addEventListener("pageshow", (e) => { if (e.persisted) { daltonici(); disegna(true); } });
-S = dallAnno(primoAnno()); carica(); vai();
+S = dallAnno(primoAnno()); ristima(); if (ANNI[annoOggi()]?.m.stima) S = ANNI[annoOggi()]; carica(); vai();
 document.fonts?.ready.then(() => { if (vista === "conti") disegna(true); });
 setTimeout(() => {  // i numeri degli investimenti si aggiornano dietro, quando la Panoramica è già a schermo
   if (window.MOTORE?.riepilogo) { try { Promise.resolve(window.MOTORE.riepilogo()).then(() => { if (vista === "conti") disegna(true); }, () => {}); } catch (e) {} return; }

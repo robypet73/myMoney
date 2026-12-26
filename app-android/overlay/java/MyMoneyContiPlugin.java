@@ -43,6 +43,7 @@ public class MyMoneyContiPlugin extends Plugin {
     private static final String PREFS = "mymoney_conti";
     private static final String ALIAS = "mymoney_gemini";
     private static final String GEMINI = "https://generativelanguage.googleapis.com/v1beta/interactions";
+    private static final String EMAIL = "email-ing.json";  // le email di ING raccolte da drive/mymoney_email.gs
     private static final String SEGNAPOSTO = "\"@PDF\"";
     private static final long MAX_PDF = 50L * 1024 * 1024;
 
@@ -175,16 +176,19 @@ public class MyMoneyContiPlugin extends Plugin {
         });
     }
 
-    /** → {anni: {"2025": testo di 2025.json, …}} per tutti gli anni che ce l'hanno: un solo elenco della cartella per il grafico degli anni */
+    /** → {anni: {"2025": testo di 2025.json, …}, posta: testo di email-ing.json, se c'è} per tutti gli anni che ce l'hanno: un solo elenco della cartella per il grafico degli anni e per le stime */
     @PluginMethod
     public void anni(PluginCall call) {
         esegui(call, () -> {
             JSObject o = new JSObject();
+            JSObject risposta = new JSObject();
             DocumentFile r = radice();
             if (r != null) {
+                DocumentFile posta = null;
                 TreeMap<String, DocumentFile> trovati = new TreeMap<>();
                 for (DocumentFile f : r.listFiles()) {
                     String n = f.getName();
+                    if (EMAIL.equals(n) && f.isFile()) posta = recente(posta, f);
                     if (n == null || !n.matches("[0-9]{4}(\\.json)?") || n.length() > 4 == f.isDirectory()) continue;
                     String a = n.substring(0, 4);
                     DocumentFile j = f.isDirectory() ? json(f.listFiles(), a) : f;
@@ -197,8 +201,12 @@ public class MyMoneyContiPlugin extends Plugin {
                         // un file che non si legge non ferma gli altri
                     }
                 }
+                try {
+                    if (posta != null) risposta.put("posta", testo(posta.getUri()));
+                } catch (IOException x) {
+                    // senza le email restano gli estratti
+                }
             }
-            JSObject risposta = new JSObject();
             risposta.put("anni", o);
             call.resolve(risposta);
         });
