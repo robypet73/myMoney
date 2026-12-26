@@ -22,6 +22,8 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyStore;
 import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -170,6 +172,35 @@ public class MyMoneyContiPlugin extends Plugin {
             }
             o.put("chiave", leggiChiave() != null);
             call.resolve(o);
+        });
+    }
+
+    /** → {anni: {"2025": testo di 2025.json, …}} per tutti gli anni che ce l'hanno: un solo elenco della cartella per il grafico degli anni */
+    @PluginMethod
+    public void anni(PluginCall call) {
+        esegui(call, () -> {
+            JSObject o = new JSObject();
+            DocumentFile r = radice();
+            if (r != null) {
+                TreeMap<String, DocumentFile> trovati = new TreeMap<>();
+                for (DocumentFile f : r.listFiles()) {
+                    String n = f.getName();
+                    if (n == null || !n.matches("[0-9]{4}(\\.json)?") || n.length() > 4 == f.isDirectory()) continue;
+                    String a = n.substring(0, 4);
+                    DocumentFile j = f.isDirectory() ? json(f.listFiles(), a) : f;
+                    if (j != null) trovati.put(a, recente(trovati.get(a), j));
+                }
+                for (Map.Entry<String, DocumentFile> e : trovati.entrySet()) {
+                    try {
+                        o.put(e.getKey(), testo(e.getValue().getUri()));
+                    } catch (IOException x) {
+                        // un file che non si legge non ferma gli altri
+                    }
+                }
+            }
+            JSObject risposta = new JSObject();
+            risposta.put("anni", o);
+            call.resolve(risposta);
         });
     }
 

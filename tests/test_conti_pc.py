@@ -45,12 +45,26 @@ class ContiPcTest(unittest.TestCase):
                 self.c.salva(anno, testo)
         self.assertEqual(os.listdir(self.d), [])
 
+    def test_tutti_gli_anni(self):
+        self.assertEqual(self.c.anni(), {})
+        for a in (2024, 2025):
+            self.c.salva(a, json.dumps({**DOC, "anno": a}))
+        (self.d / "2025").mkdir()
+        dentro = self.d / "2025" / "2025.json"
+        dentro.write_text("più recente", encoding="utf-8")
+        os.utime(dentro, (4e9, 4e9))
+        (self.d / "2023").mkdir()  # solo PDF: non c'è ancora il suo file
+        (self.d / "Demo_V1.json").write_text("{}", encoding="utf-8")
+        a = self.c.anni()
+        self.assertEqual((sorted(a), json.loads(a["2024"])["anno"], a["2025"]), (["2024", "2025"], 2024, "più recente"))
+
     def test_drive_online(self):
         chiamate = []
         self.pf.remoto = ("https://script", "k")
         self.c.chiama = lambda b, k, corpo=None: chiamate.append(corpo) or {"files": [{"name": "Demo_V1.json", "text": "{}"}, {"name": "2026.json", "text": "vecchio", "mtime": 1}, {"name": "2026.json", "text": "nuovo", "mtime": 2}]}
         e = self.c.elenco("2026")
         self.assertEqual((e["json"], e["anni"], e["pdf"]), ("nuovo", ["2026"], []))
+        self.assertEqual(self.c.anni(), {"2026": "nuovo"})
         self.c.salva("2026", json.dumps(DOC))
         self.assertEqual(chiamate[-1]["write"][0]["name"], "2026.json")
 
@@ -94,6 +108,8 @@ class ContiPcTest(unittest.TestCase):
             self.assertIn("javascript", r.headers["Content-Type"])
         with prendi("/api/conti?anno=2026") as r:
             self.assertEqual(json.load(r)["jsonIn"], "radice")
+        with prendi("/api/conti/anni") as r:
+            self.assertIn("anni", json.load(r))
         with prendi("/api/conti/salva", {"anno": 2026, "testo": json.dumps({**DOC, "y": 2})}) as r:
             self.assertEqual(json.load(r), {"ok": True})
         self.assertEqual(json.loads((self.d / "2026.json").read_text())["y"], 2)

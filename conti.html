@@ -142,8 +142,8 @@
   @media (hover: hover) and (pointer: fine) {
     .btn:not(.sec, :disabled):hover { background: oklch(from var(--accent) calc(l + .05) c h); }
     .btn.sec:not(:disabled):hover { border-color: var(--muted); } button.voce:hover { background: color-mix(in oklch, var(--fg) 4%, transparent); border-radius: 12px; }
-    .seg button:hover, .info:hover, .nav-pc a:hover, .chiudi:hover, .switch:hover { color: var(--fg); }
-    :is(.sp-g button, .toglimese):hover { border-color: var(--muted); } .an-mm button:hover, .cols > button:hover { background: color-mix(in oklch, var(--fg) 5%, transparent); }
+    .seg button:hover, .info:hover, .nav-pc a:hover, .cartella:hover, .chiudi:hover, .switch:hover { color: var(--fg); }
+    :is(.sp-g button, .toglimese):hover { border-color: var(--muted); } .an-mm button:hover, .cols > button:hover, .anni-g button:not([aria-pressed="true"], :disabled):hover { background: color-mix(in oklch, var(--fg) 5%, transparent); }
     .link:hover { text-decoration: underline; text-underline-offset: 3px; }
     :is(.mov, .restr):hover { background: color-mix(in oklch, var(--surface) 75%, transparent); } :is(.cella, .menu button):hover { background: color-mix(in oklch, var(--fg) 4%, transparent); } .cella:hover svg { color: var(--fg); }
   }
@@ -153,7 +153,11 @@
   #v-conti { height: 100dvh; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
   .barra-su { display: grid; grid-template: "id fare" minmax(22px, auto) "id stato" 22px / auto minmax(0, 1fr); align-items: center; justify-items: end; column-gap: 12px; padding: var(--su) max(var(--pad), var(--dx)) 0 max(var(--pad), var(--sx));
     & .id { grid-area: id; display: flex; align-items: center; gap: 2px; min-width: 0; }
-    & #anno { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0; border: 0; border-radius: 6px; background: none; font: 600 19px/1.2 var(--display); white-space: nowrap; -webkit-tap-highlight-color: transparent; & svg { flex: none; color: var(--muted); } }
+    & #anno { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; border-radius: 9px; background: none; font: 600 19px/1.2 var(--display); white-space: nowrap; -webkit-tap-highlight-color: transparent;
+      & b { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 7px 0 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); font-weight: 600; font-variant-numeric: tabular-nums; } & svg { flex: none; color: var(--accent); } &:active b { background: var(--raised); } & .et { @media (width < 350px) { display: none; } .stretta & { display: none; } } }
+    & .anni { display: none; align-items: center; gap: 10px; font: 600 19px/1.2 var(--display); & .seg { font: 400 14px/1.4 var(--text); } & .seg button { min-height: 32px; padding: 0 10px; font-size: 14px; font-variant-numeric: tabular-nums; } & .seg button:disabled { opacity: .5; }
+      & .cartella { display: grid; place-items: center; width: 40px; height: 40px; margin-left: -4px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); &[aria-current] { color: var(--fg); background: var(--surface); } } }
+    &.in-linea { & #anno { display: none; } & .anni { display: flex; } }
     & .stato { grid-area: stato; min-width: 0; max-width: 100%; color: var(--muted); &.warn { color: var(--warn); } font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     & .stato:has(button) { display: flex; align-items: center; overflow: visible; color: var(--fg); font-size: 13px; & > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; } & > button { flex: none; } }
     & .stato b { font: 600 15px/20px var(--display); } & .stato .link { min-height: 22px; margin-left: 12px; font-weight: 500; &::after { inset: -11px -8px; } }
@@ -214,11 +218,11 @@
   .an-mm { position: absolute; inset: 0 var(--asse, 40px) 0 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); touch-action: manipulation;
     & button { padding: 0; border: 0; border-radius: 6px; background: none; -webkit-tap-highlight-color: transparent; &:focus-visible { outline-offset: -2px; } } }
 
-  /* le tre schede: sul telefono una alla volta, larga quanto la colonna. Scorrono da un bordo all'altro dello schermo, distanti due margini: da ferme delle altre non si vede niente */
+  /* le quattro schede: sul telefono una alla volta, larga quanto la colonna. Scorrono da un bordo all'altro dello schermo, distanti due margini: da ferme delle altre non si vede niente */
   .an-due { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); row-gap: 7px; }
-  .an-tab { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); height: 32px; border-bottom: 1px solid var(--line);
+  .an-tab { position: relative; display: grid; grid-template-columns: repeat(4, auto); height: 32px; border-bottom: 1px solid var(--line);
     & button { position: relative; padding: 0; border: 0; background: none; color: var(--muted); font: 600 15px/30px var(--display); white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: color .15s; &::after { content: ""; position: absolute; inset: -7px 0 -6px; } &[aria-current="true"] { color: var(--fg); } &:focus-visible { outline-offset: -2px; border-radius: 6px; } }
-    &::after { content: ""; position: absolute; left: 0; bottom: -1px; width: calc(100% / 3); height: 2px; background: var(--accent); transform: translateX(calc(var(--p, 0) * 100%)); } }
+    &::after { content: ""; position: absolute; left: 0; bottom: -1px; width: 1px; height: 2px; background: var(--accent); transform-origin: 0 0; transform: translateX(var(--x, 0px)) scaleX(var(--w, 0)); } }  /* ogni linguetta è larga quanto la sua parola più una parte uguale dello spazio che avanza */
   .an-schede { display: grid; grid-template-rows: minmax(0, 1fr); grid-auto-flow: column; grid-auto-columns: 100%; column-gap: calc(2 * var(--lato, 0px)); min-height: 0; margin-inline: calc(-1 * var(--lato, 0px)); padding-inline: var(--lato, 0px); overflow: auto hidden; scroll-snap-type: x mandatory; scroll-padding-inline: var(--lato, 0px); overscroll-behavior-x: contain; scrollbar-width: none;
     & > * { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 8px 12px 6px; border-radius: 12px; background: var(--surface); scroll-snap-align: start; scroll-snap-stop: always; & > .an-testa { display: none; } } }
   .an-schede .an-testa { & h2 { display: flex; align-items: center; min-width: 0; max-width: 100%; gap: 6px; & > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font: 400 13px var(--text); } & svg { flex: none; color: var(--accent); } } }
@@ -235,11 +239,22 @@
     & .piu i { background: color-mix(in oklch, var(--barra) 42%, transparent); } & .piu .n { color: var(--accent); }
     & .nota { align-self: center; max-width: 34ch; text-align: center; } &:has(.nota) { grid-auto-columns: auto; } }
 
+  /* il patrimonio alla fine di ogni anno: le stesse colonne, impilate con le tinte della composizione. Le parti sopra lo zero salgono, un conto in rosso scende sotto la riga */
+  .an-leg { min-height: 20px; line-height: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; overflow: visible; & .voci { display: flex; gap: 10px; } & .voci > span { display: flex; align-items: center; gap: 5px; } }
+  .pila { --nomi: 12px; grid-auto-columns: minmax(0, 1fr); @media (width < 700px) { margin-inline: -6px; }
+    & > button { max-width: 112px; justify-self: center; width: 100%; grid-template-rows: minmax(0, 1fr) auto; &[aria-pressed="true"] { background: var(--raised); & .n { color: var(--fg); font-weight: 600; } } }
+    & .p { display: block; position: relative; margin-top: 17px; border: 0; & > * { position: absolute; } } & .zero { inset: auto 0 var(--z); height: 1px; background: var(--line); }
+    & .v { left: 50%; translate: -50% 0; bottom: calc(var(--su) + 1px); } &.fitte .v { font-size: 11px; }
+    & .t { left: calc(50% - min(31%, 22px)); width: min(62%, 44px); min-height: 1px; background: var(--t); box-shadow: inset 0 1px var(--surface); forced-color-adjust: none; } & .cima { border-radius: 2px 2px 0 0; box-shadow: none; }
+    & .provvisorio .t { opacity: .82; } & .n small { display: block; font-size: 11px; line-height: 13px; font-weight: 400; color: var(--muted); white-space: nowrap; } & .n { padding-bottom: 3px; overflow: visible; }
+    & > .nota { justify-self: start; } &:has(> .nota):has(> button) { grid-template-columns: 96px minmax(0, 1fr); } }
+
   /* gli investimenti dell'anno, come il widget: nome, valore, rendimenti, linea */
   .an-inv { -webkit-user-drag: none; -webkit-tap-highlight-color: transparent; &:focus-visible { outline-offset: -1px; } }
   .an-widget { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; margin-bottom: 4px; & > .v { font: 600 clamp(20px, 3dvh, 26px)/1.1 var(--display); letter-spacing: -.015em; }
     column-gap: 6px; & .di { display: flex; align-items: center; gap: 1px; margin-top: 2px; font: 400 12.5px/15px var(--text); letter-spacing: 0; color: var(--accent); & > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } & svg { flex: none; } }
     & > .v { min-width: 0; } & dl { flex: none; } & dl { font-size: 12.5px; line-height: 17px; text-align: right; & div { display: flex; justify-content: flex-end; gap: 5px; } & dt { order: 2; color: var(--muted); } & dd { font-weight: 600; } } }
+  .an-costo { flex: none; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; margin-bottom: 4px; color: var(--muted); font-size: 12.5px; line-height: 16px; & b { margin-right: 3px; color: var(--fg); font: 600 clamp(20px, 3dvh, 24px)/1.1 var(--display); letter-spacing: -.015em; } & .fg { color: var(--fg); font-weight: 600; } & .di { flex: 1 0 100%; display: flex; align-items: center; gap: 1px; & svg { flex: none; color: var(--accent); } } }
   .an-invito { margin-block: auto; padding-bottom: 12px; text-align: center; & p { max-width: 34ch; margin: 0 auto 8px; color: var(--muted); font-size: 13.5px; } & span { color: var(--accent); font-weight: 500; } }
 
   @media (width < 700px) and (height < 800px) {  /* telefono basso: lo spazio va ai grafici */
@@ -258,12 +273,15 @@
   @media (width >= 700px) and (width < 1100px) and (height < 560px) {  /* telefono girato: grafico e schede uno accanto all'altro */
     #s-analisi { grid-template: "su su" max-content "saldo due" minmax(150px, 1fr) / minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; } .an-su { --n1: 17px; --ris: 20px; --n2: 16px; --su1: 4px; --riga: 22px; --sotto: 1px; } .an-widget .di { display: none; }
   }
-  @media (width >= 1100px), (width >= 960px) and (height >= 560px), (width >= 700px) and (height >= 800px) {  /* affiancate: alle uscite, che hanno più voci, più spazio */
-    .an-due { grid-template: minmax(0, 1fr) / minmax(0, 1fr); } .an-tab, .an-widget .di, .an-cat .an-sub .pc { display: none; }
-    .an-schede { grid-template-columns: minmax(0, 1.45fr) minmax(0, .75fr) minmax(0, 1.2fr); overflow: visible; & > * > .an-testa { display: flex; } }
+  @media (width >= 1100px), (width >= 960px) and (height >= 560px), (width >= 700px) and (height >= 800px) {  /* tutte in vista: alle uscite, che hanno più voci, più spazio */
+    .an-tab, .an-widget .di, .an-costo .di, .an-cat .an-sub .pc { display: none; } .an-schede > * > .an-testa { display: flex; }
   }
-  @media (width >= 700px) and (width < 960px) and (height >= 800px) {  /* tablet in verticale: le uscite su tutta la riga, sotto entrate e investimenti */
-    #s-analisi { grid-template-rows: max-content minmax(150px, 1fr) minmax(340px, 2fr); } .an-schede { grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 1fr) minmax(0, 1.3fr); grid-auto-flow: row; row-gap: clamp(8px, 2dvh, 22px); } .an-usc { grid-column: 1 / -1; }
+  @media (width >= 1100px), (width >= 960px) and (height >= 560px) {  /* gli anni accanto al saldo, sopra gli investimenti: l'anno a sinistra, tutti gli anni a destra, sulle stesse colonne della riga sotto */
+    #s-analisi { grid-template: "su su su" max-content "saldo saldo anni" minmax(150px, 1fr) "usc ent inv" minmax(160px, 1.08fr) / minmax(0, 1.45fr) minmax(0, .75fr) minmax(0, 1.2fr); column-gap: var(--gap); }
+    .an-due, .an-schede { display: contents; } .an-usc { grid-area: usc; } .an-ent { grid-area: ent; } .an-inv { grid-area: inv; } .an-anni { grid-area: anni; padding-top: 3px; }
+  }
+  @media (width >= 700px) and (width < 960px) and (height >= 800px) {  /* tablet in verticale: due per riga */
+    #s-analisi { grid-template-rows: max-content minmax(150px, 1fr) minmax(340px, 2fr); } .an-due { grid-template: minmax(0, 1fr) / minmax(0, 1fr); } .an-schede { grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 1.15fr) minmax(0, 1fr); grid-auto-flow: row; row-gap: clamp(8px, 2dvh, 22px); overflow: visible; }
   }
   @media (width < 700px), (width < 1100px) and (height < 560px) {  /* una riga sola: titolo a sinistra, interruttori a destra, sulla stessa base. Che cosa c'è nel saldo si scrive, sotto, solo se avverte di qualcosa */
     #an-capo { display: grid; grid-template-columns: minmax(max-content, 1fr) auto auto; align-items: baseline; gap: 0 18px; min-height: 0; margin: 0; padding-block: 4px;
@@ -292,10 +310,12 @@
     & small { display: block; color: var(--muted); font-size: 12.5px; } & tfoot :is(th, td) { border-top: 1px solid var(--line); border-bottom: 0; font-weight: 600; } }
   .inv-f { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; &[hidden] { display: none; } & > .warn { grid-column: 1 / -1; } & .btn { min-height: 44px; } }
 
-  /* il menu dei conti: un foglio dal basso sul telefono, appeso al suo pulsante dove c'è posto. L'anno e, sotto, i file da cui vengono i numeri */
-  .menu { display: flex; flex-direction: column; margin-top: -8px; & button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 12px; width: calc(100% + 20px); min-height: 48px; margin-left: -10px; padding: 6px 10px; border: 0; border-radius: 10px; background: none; font-size: 16px; text-align: left; -webkit-tap-highlight-color: transparent; &:disabled { color: var(--muted); } }
-    & svg { color: var(--accent); } & small { grid-column: 1; color: var(--muted); font-size: 13px; line-height: 1.4; &.nuovo { color: var(--accent); } } & hr { width: 100%; height: var(--filo-w); margin: 8px 0; border: 0; background: var(--line); } & .file svg { grid-area: 1 / 2 / 3; color: var(--muted); } }
-  @media (width >= 700px) { dialog:has(.menu) { width: 340px; margin: calc(var(--su) + 56px) auto auto max(var(--pad), var(--sx)); background: var(--surface); &::backdrop { background: oklch(10% .02 257 / .4); } } }
+  /* la scelta dell'anno: un foglio dal basso sul telefono, appeso al suo pulsante dove c'è posto. Gli anni in fila come nel grafico, dal più vecchio, e sotto i file da cui vengono i numeri */
+  .anni-g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: -4px;
+    & button { min-height: 48px; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font: 500 17px/1 var(--display); font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; &[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in oklch, var(--accent) 16%, transparent); font-weight: 600; } &:disabled { color: var(--muted); } } }
+  .menu { display: flex; flex-direction: column; margin-block: -6px -8px; border-top: var(--filo-w) solid var(--line); padding-top: 6px; & button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 12px; width: calc(100% + 20px); min-height: 48px; margin-left: -10px; padding: 6px 10px; border: 0; border-radius: 10px; background: none; font-size: 16px; text-align: left; -webkit-tap-highlight-color: transparent; &:disabled { color: var(--muted); } }
+    & svg { grid-area: 1 / 2 / 3; color: var(--muted); } & small { grid-column: 1; color: var(--muted); font-size: 13px; line-height: 1.4; &.nuovo { color: var(--accent); } } }
+  @media (width >= 700px) { dialog:has(.anni-g) { width: 340px; margin: calc(var(--su) + 56px) auto auto max(var(--pad), var(--sx)); background: var(--surface); &::backdrop { background: oklch(10% .02 257 / .4); } } }
 
   /* --- Estratto conto ---
      quattro comandi in un riquadro come quello della Panoramica, poi l'elenco: righe tutte uguali, scorre solo lui */
@@ -374,7 +394,7 @@
 @layer utilita {
   [hidden] { display: none !important; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
-  @media (forced-colors: active) { .avanza i, .cols i, .an-tab::after { background: CanvasText !important; } :is(.seg, .sp-g) [aria-pressed="true"] { border-color: Highlight !important; } .switch[aria-checked="true"]::before { background: Highlight !important; } }
+  @media (forced-colors: active) { .avanza i, .cols i, .an-tab::after, .pila .zero { background: CanvasText !important; } :is(.seg, .sp-g, .anni-g, .pila) [aria-pressed="true"] { border: 1px solid Highlight !important; } .switch[aria-checked="true"]::before { background: Highlight !important; } }
 }
 </style>
 </head>
@@ -384,7 +404,8 @@
   <header class="barra-su">
     <div class="id">
       <h1 class="vh">myMoney</h1>
-      <button type="button" id="anno" aria-haspopup="dialog"><span></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
+      <button type="button" id="anno" aria-haspopup="dialog"><span class="et">Conti </span><b><span></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></b></button>
+      <div class="anni"><span>Conti</span><div class="seg" id="anni" role="group" aria-label="Anno dei conti"></div><button class="cartella" type="button" id="anni-file" data-az="file" aria-label="File ed estratti" title="File ed estratti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6h6l2 2.5h9V19h-17z"/></svg></button></div>
     </div>
     <nav class="nav-pc" aria-label="Pagine"><a href="#conti">Panoramica</a><a href="#movimenti">Estratto conto</a><a href="portafoglio.html">Investimenti</a></nav>
     <p class="stato" id="stato" role="status"></p>
@@ -399,7 +420,7 @@
         <div class="disegno" id="an-g"><svg role="img"></svg><p class="nota" id="an-no" hidden>Gli estratti letti non riportano i saldi: senza, l’andamento non si può disegnare.</p><div class="an-mm" id="an-mm" role="group" aria-label="Mesi: scegline uno per filtrare entrate e uscite"></div></div>
       </div>
       <div class="an-due">
-        <div class="an-tab" id="an-tab" role="group" aria-label="Schede"><button type="button" data-carta="0">Uscite<span class="vh"> per categoria</span></button><button type="button" data-carta="1">Entrate<span class="vh"> per categoria</span></button><button type="button" data-carta="2">Investimenti</button></div>
+        <div class="an-tab" id="an-tab" role="group" aria-label="Schede"><button type="button" data-carta="0">Uscite<span class="vh"> per categoria</span></button><button type="button" data-carta="1">Entrate<span class="vh"> per categoria</span></button><button type="button" data-carta="2">Investimenti</button><button type="button" data-carta="3">Anni<span class="vh">: il patrimonio a fine anno</span></button></div>
         <div class="an-schede" id="an-schede">
           <div class="an-cat an-usc" role="region" aria-label="Uscite per categoria">
             <div class="an-testa"><h2>Uscite per categoria</h2></div>
@@ -412,6 +433,11 @@
             <div class="cols num" id="an-barre-ent"></div>
           </div>
           <a class="an-inv" id="an-inv" href="portafoglio.html" draggable="false"></a>
+          <div class="an-anni" role="region" aria-label="Patrimonio a fine anno">
+            <div class="an-testa"><h2>Patrimonio a fine anno</h2></div>
+            <p class="an-sub an-leg" id="an-leg"></p>
+            <div class="cols pila num" id="an-anni"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -478,7 +504,7 @@ const LS = { leggi(k) { try { return localStorage.getItem(k); } catch (e) { retu
 const daltonici = () => document.documentElement.toggleAttribute("data-cvd", LS.leggi("mm:cvd") === "1"); daltonici();
 
 /* =====================================================================
-   2. DATI: un anno alla volta, dalla cartella (che ha ragione) e, intanto, dall'ultima copia sul dispositivo
+   2. DATI: l'anno a schermo dalla cartella (che ha ragione) e, intanto, dall'ultima copia sul dispositivo; poi, tutti insieme, gli altri anni
    ===================================================================== */
 async function api(url, corpo) {
   let r; try { r = await fetch(url, { cache: "no-store", ...(corpo ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) } : {}) }); } catch (e) { throw new Error("myMoney non risponde: controlla la connessione e riprova."); }
@@ -505,17 +531,43 @@ function primoAnno() {  // l'anno in corso; se non ha ancora una copia, l'ultimo
   let con = []; try { con = Object.keys(localStorage).map((k) => /^mm:conti:(\d{4})$/.exec(k)?.[1]).filter(Boolean).map(Number); } catch (e) {}
   return con.length ? Math.max(...con) : annoOggi();
 }
+/* sul dispositivo resta la copia dell'ultimo anno soltanto: tutte insieme riempirebbero la memoria dell'app, dove stanno anche i portafogli */
+const conserva = (st, t) => LS.scrivi("mm:conti:" + st.anno, anniNoti().some((a) => a > st.anno && (FOTO[a] || ANNI[a]?.testo)) ? null : t);
 function accogli(st, j) {  // la risposta della cartella
   const t = norma(j.json); st.info = { ...j, json: undefined, haJson: t !== null, pdf: j.pdf || [], anni: j.anni || [] }; st.errore = "";
   if (t !== null) {
     if (t === st.testo) { st.rotto = ""; return; }
-    if (st.scritti.has(segno(t))) return;  // è una versione che ho già superato: Drive non ha ancora finito di aggiornarsi
-    let m; try { m = C.daTesto(t, st.anno); } catch (e) { st.rotto = e.message; throw Object.assign(e, { rotto: true }); }
-    st.pend.forEach((v) => { v.esito = v.op(m); }); st.m = m; st.testo = t; st.rotto = ""; LS.scrivi("mm:conti:" + st.anno, t);
+    accogliTesto(st, t);
   } else {
     st.rotto = "";
-    if (j.collegata && st.testo !== null && !st.pend.length && Date.now() - st.scrittoAlle > 6e4) { st.m = C.vuoto(st.anno); st.testo = null; LS.scrivi("mm:conti:" + st.anno, null); }
+    if (j.collegata && st.testo !== null && !st.pend.length && Date.now() - st.scrittoAlle > 6e4) { st.m = C.vuoto(st.anno); st.testo = null; delete FOTO[st.anno]; LS.scrivi("mm:conti:" + st.anno, null); }
   }
+}
+function accogliTesto(st, t) {
+  if (t === st.testo || st.scritti.has(segno(t))) return;  // già noto, o una versione che ho già superato: Drive non ha ancora finito di aggiornarsi
+  let m; try { m = C.daTesto(t, st.anno); } catch (e) { st.rotto = e.message; throw Object.assign(e, { rotto: true }); }
+  st.pend.forEach((v) => { v.esito = v.op(m); }); st.m = m; st.testo = t; st.rotto = ""; conserva(st, t);
+}
+/* ---- tutti gli anni: arrivano con una richiesta sola, dopo quello a schermo. Servono al grafico degli anni, e a cambiare anno senza aspettare.
+   FOTO: di ogni anno la fotografia di fine anno (CONTI.fotografia); l'ultima resta sul dispositivo, così il grafico c'è già all'apertura */
+let FOTO = {}, fotoScritte = LS.leggi("mm:conti-anni"), anniAlle = 0; try { FOTO = JSON.parse(fotoScritte) || {}; } catch (e) {}
+const anniNoti = () => [...new Set([...(S?.info?.anni || []), ...Object.keys(FOTO), ...Object.keys(ANNI).filter((a) => ANNI[a].testo)].map(Number))].sort((a, b) => a - b);
+async function leggiAnni() {
+  if (Date.now() - anniAlle < 3e5) return; anniAlle = Date.now(); const qui = ANNI;
+  let j; try { j = await api("/api/conti/anni"); } catch (e) { anniAlle = 0; return; }  // resta quello che si sapeva
+  if (qui !== ANNI) return;  // intanto è cambiata la cartella
+  const trovati = Object.keys(j.anni || {}); for (const a of trovati) try { accogliTesto(dallAnno(+a), norma(j.anni[a])); } catch (e) { delete FOTO[a]; }
+  for (const a of Object.keys(FOTO)) if (!trovati.includes(a) && +a !== S.anno) delete FOTO[a];
+  const max = Math.max(...trovati.map(Number)); trovati.forEach((a) => { if (+a < max) LS.scrivi("mm:conti:" + a, null); });
+  disegna(true);
+}
+function fotografie() {  // → [fotografia] dal primo anno all'ultimo, con i dati a schermo in questo momento
+  for (const st of Object.values(ANNI)) {
+    if (!st.testo) continue;
+    if (st === S || st.fotoDi !== st.m || st.fotoInv !== INV?.at) { const f = C.fotografia(st.m, st === S ? k().a : analisiCon(st.m)[0]); if (f) FOTO[st.anno] = f; else delete FOTO[st.anno]; st.fotoDi = st.m; st.fotoInv = INV?.at; }
+  }
+  const t = JSON.stringify(FOTO); if (t !== fotoScritte) LS.scrivi("mm:conti-anni", fotoScritte = t);
+  return Object.values(FOTO).sort((a, b) => a.anno - b.anno);
 }
 let sceltoTu = false;
 function carica() {
@@ -525,8 +577,10 @@ function carica() {
     try { accogli(st, await api("/api/conti?anno=" + st.anno)); } catch (e) { if (!e.rotto) st.errore = e.message; }
     clearTimeout(t); st.cerca = false; st.quando = Date.now();
     if (st !== S) return;
-    const aa = (st.info?.anni || []).map(Number), giusto = aa.includes(annoOggi()) ? annoOggi() : st.info?.haJson ? st.anno : aa.length ? Math.max(...aa) : st.anno;
+    if (st.info) st.vuota = !st.info.haJson && !st.info.pdf.length;
+    const aa = (st.info?.anni || []).map(Number).filter((a) => a <= annoOggi() && !ANNI[a]?.vuota), giusto = aa.length ? Math.max(...aa) : st.anno;  // l'anno in corso; finché non ha niente, l'ultimo che ha qualcosa
     if (!sceltoTu && !st.errore && !L.attiva && giusto !== st.anno) { S = dallAnno(giusto); S.info = null; carica(); }
+    else if (st.info?.collegata) leggiAnni();
     disegna(true);
   });
   return st.coda;
@@ -541,13 +595,13 @@ async function scrivi(st) {
   if (!st.pend.length) return; let lotto = [], errore = null;
   try {
     const j = await api("/api/conti?anno=" + st.anno);
-    if (!j.collegata) throw C.Err("Nessuna cartella collegata: sceglila in «File ed estratti», nel menu dei conti, e riprova.");
+    if (!j.collegata) throw C.Err("Nessuna cartella collegata: sceglila in «File ed estratti», toccando l’anno in alto, e riprova.");
     accogli(st, j); lotto = st.pend.splice(0);
     let ora = new Date(); if (ora.toISOString() <= (st.m.aggiornato || "")) ora = new Date((Date.parse(st.m.aggiornato) || +ora) + 1);
     st.m.aggiornato = ora.toISOString(); const testo = C.inTesto(st.m);
     await api("/api/conti/salva", { anno: st.anno, testo });
     if (!st.info.haJson) Object.assign(st.info, { haJson: true, jsonIn: j.trovata ? "anno" : "radice" });
-    if (st.testo) st.scritti.add(segno(st.testo)); st.testo = testo; st.scrittoAlle = Date.now(); LS.scrivi("mm:conti:" + st.anno, testo);
+    if (st.testo) st.scritti.add(segno(st.testo)); st.testo = testo; st.scrittoAlle = Date.now(); conserva(st, testo);
     lotto.forEach((v) => v.ok(v.esito));
   } catch (e) {  // non scritto: a schermo torna quello che c'è davvero nel file
     errore = e; if (!lotto.length) lotto = st.pend.splice(0);
@@ -608,7 +662,7 @@ function vistaGuida(g) {
 async function azione(z) {
   if ($("#spiega").matches(":popover-open")) $("#spiega").hidePopover();
   if (z === "carica") return scegliFile(); if (z === "cerca") return cercaPdf(); if (z === "leggi") return leggi(); if (z === "gemini") return foglioGemini(); if (z === "file") return chiudi(() => { location.hash = "estratti"; });
-  if (z.startsWith("anno:")) return chiudi(() => { if (+z.slice(5) !== S.anno) scegliAnno(+z.slice(5)); });
+  if (z.startsWith("anno:")) return L.attiva && +z.slice(5) !== S.anno ? avvisa("La lettura è in corso: cambia anno quando ha finito.") : chiudi(() => { if (+z.slice(5) !== S.anno) scegliAnno(+z.slice(5)); });
   if (z === "cartella") return foglioCartella(); return cambiaCartella({ azione: z === "drive" ? "drive" : "scegli" });
 }
 async function cercaPdf() { const st = S, aveva = k().ha, prima = new Set(k().nuovi.map((f) => f.file)), c = carica(); disegna(true); await c; if (st !== S || st.errore || st.rotto) return st === S && st.errore && k().ha ? avvisa(st.errore) : undefined; const n = k().nuovi.filter((f) => !prima.has(f.file)).length; avvisa(!aveva && k().ha ? `Trovato ${S.anno}.json: ${conta(k().mov.length, "movimento", "movimenti")}.` : n ? `${conta(n, "PDF nuovo trovato", "PDF nuovi trovati")}.` : S.info?.trovata ? `Cercato ora: nessun PDF nuovo nella cartella ${S.anno}.` : `Cercato ora: la sottocartella ${S.anno} per i PDF non c’è ancora.`); }
@@ -645,14 +699,16 @@ const posa = (el, h) => { const s = segno(h); if (el.dataset.h === s) return fal
 const TIT = { usc: "Uscite", ent: "Entrate", neu: "Non contano" };
 const FRECCIA = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>', CROCE = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg>';
 const aMese = (m) => (/^a/.test(MESI[m - 1]) ? "ad " : "a ") + MESI[m - 1];
-const finOggi = () => { const { r, quanti, n } = k(), ultimo = r.al || k().mov[0]?.data; return !ultimo ? "" : quanti < n ? `in ${conta(quanti, "mese letto", "mesi letti")}, fino al ${breve(ultimo)}` : meseDi(ultimo) === 1 ? `dal 1° al ${lunga(ultimo)}` : `dal 1° gennaio al ${breve(ultimo)}`; };  // uscite, categorie e movimenti arrivano a oggi, mese in corso compreso: ogni totale lo dice
+const passato = () => S.anno < annoOggi(), finito = () => passato() && k().quanti === 12 && k().r.al >= S.anno + "-12-31";  // un anno passato: «oggi» e «adesso» non valgono più; finito: letto per intero, fino al 31 dicembre
+const finOggi = () => { const { r, quanti, n } = k(), ultimo = r.al || k().mov[0]?.data; return !ultimo ? "" : finito() ? `nel ${S.anno}` : quanti < n ? `in ${conta(quanti, "mese letto", "mesi letti")}, fino al ${breve(ultimo)}` : meseDi(ultimo) === 1 ? `dal 1° al ${lunga(ultimo)}` : `dal 1° gennaio al ${breve(ultimo)}`; };  // uscite, categorie e movimenti arrivano a oggi, mese in corso compreso: ogni totale lo dice
 const nelTempo = () => (AN.mese ? aMese(AN.mese) : finOggi());
 /* l'investito e la scheda degli investimenti arrivano dal portafoglio, se è quello dei conti: vale l'ultimo aperto oppure, se è un altro, l'ultimo che combaciava */
 let INVC = null;
-function conInvestimenti(m) {
-  leggiInv(); INVC = INV; const a = C.analisi(m, INV?.conto); if (a.portafoglio != null) { LS.scrivi("mm:conti-inv", JSON.stringify(INV)); return a; }
-  let j = null; try { j = JSON.parse(LS.leggi("mm:conti-inv")); } catch (e) {} const b = j && j.valore ? C.analisi(m, j.conto) : a; if (b.portafoglio != null) INVC = j; return b;
+function analisiCon(m) {  // → [analisi, il portafoglio da cui viene]
+  const a = C.analisi(m, INV?.conto); if (a.portafoglio != null) { LS.scrivi("mm:conti-inv", JSON.stringify(INV)); return [a, INV]; }
+  let j = null; try { j = JSON.parse(LS.leggi("mm:conti-inv")); } catch (e) {} const b = j && j.valore ? C.analisi(m, j.conto) : a; return [b, b.portafoglio != null ? j : INV];
 }
+function conInvestimenti(m) { leggiInv(); const [a, i] = analisiCon(m); INVC = i; return a; }
 const voceConto = (c, i) => (i ? (c.tipo === "deposito" && S.m.altri.filter((z) => z.tipo === "deposito").length === 1 ? "Conto deposito" : c.nome) : "Conto corrente");
 function vociConti() { const cc = k().a.conti.map((c, i) => ({ nome: voceConto(c, i), qui: [i] })); return cc.length > (LARGO.matches ? 4 : 2) ? [cc[0], { nome: `Altri ${cc.length - 1} conti`, qui: cc.slice(1).map((c) => c.qui[0]), insieme: true }] : cc; }  // sul telefono c'è posto per tre voci: gli altri conti stanno insieme, uno per uno nel foglio del risultato
 /* di che cosa è fatto il saldo: le stesse voci della seconda riga del prospetto, dal basso in alto. di(parti) → centesimi. null se non c'è niente da dividere */
@@ -709,7 +765,7 @@ function analisi() {
   if (!scrivi(intero ? "grigio: un conto è sotto zero" : an ? cosaSaldo(an) : "")) scrivi(intero ? "un conto è sotto zero" : cosaSaldo(an).replace(/ al costo|, senza investito/, ""));  // col carattere ingrandito
   posa($("#an-mm"), a.mesi.map((x, i) => { const t = x && (an ? an.mesi[i] : x); return `<button type="button" data-mm="${i + 1}"${x ? ` aria-label="${maiu(MESI[i])}${i >= a.fino ? ", mese non completo" : ""}${t ? `: entrate ${eur(t.ent, 0)}, uscite ${eur(-t.usc, 0)}${t.neu ? `, altri movimenti ${sgnE(t.neu, 0)}` : ""}${an ? `, saldo da ${eur(t.da, 0)} a ${eur(t.a, 0)}${AN.comp ? `: ${diCosa(ff, t.parti)}` : ""}` : ""}` : ""}"` : ` disabled aria-label="${maiu(MESI[i])}: non ancora letto"`}></button>`; }).join(""));
   $$("#an-mm button").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.mm === AN.mese));
-  graficoConto(); barre("usc"); barre("ent"); investimenti(); mostraScheda();
+  graficoConto(); barre("usc"); barre("ent"); investimenti(); anni(); mostraScheda();
 }
 /* ---- il saldo, da quello di fine anno prima. I numeri sono di CONTI.andamento */
 const cosaSaldo = (an) => (an.conInvestito ? `${S.m.altri.length ? "conti" : "conto"} e investito al costo` : `solo ${S.m.altri.length ? "i conti" : "il conto"}, senza investito`);
@@ -804,7 +860,7 @@ function areaSaldo(svg, { assoluto, comp, mese, manca, q }) {
     return r;  // se non c'è posto basta il valore in neretto sull'asse
   }
   svg.innerHTML = o; const serie = mm.filter(Boolean).map((t) => t.a);
-  svg.setAttribute("aria-label", !an ? "Andamento del saldo non disponibile" : `Saldo, ${cosaSaldo(an)}, nel ${S.anno}: da ${eur(si, 0)} a ${eur(serie.at(-1), 0)}, ${sgnE(serie.at(-1) - si, 0)}. Minimo ${eur(Math.min(si, ...serie), 0)}, massimo ${eur(Math.max(si, ...serie), 0)}. ` + (comp ? `Diviso in parti. Al 1° gennaio: ${diCosa(ff, an.parti)}. Adesso: ${diCosa(ff, mm.filter(Boolean).at(-1).parti)}` : `Verde sopra il saldo di fine ${S.anno - 1}, ${eur(si, 0)}, rosso sotto`));
+  svg.setAttribute("aria-label", !an ? "Andamento del saldo non disponibile" : `Saldo, ${cosaSaldo(an)}, nel ${S.anno}: da ${eur(si, 0)} a ${eur(serie.at(-1), 0)}, ${sgnE(serie.at(-1) - si, 0)}. Minimo ${eur(Math.min(si, ...serie), 0)}, massimo ${eur(Math.max(si, ...serie), 0)}. ` + (comp ? `Diviso in parti. Al 1° gennaio: ${diCosa(ff, an.parti)}. ${passato() ? `Al ${lunga(an.al)}` : "Adesso"}: ${diCosa(ff, mm.filter(Boolean).at(-1).parti)}` : `Verde sopra il saldo di fine ${S.anno - 1}, ${eur(si, 0)}, rosso sotto`));
   return dx;
 }
 let giroSaldo = 0;
@@ -831,9 +887,10 @@ function barre(t) {
 }
 /* come il widget: valore di oggi, i due rendimenti e la linea dell'anno. Tutto arriva dal portafoglio, se è quello di questi conti. È l'unico punto della pagina con il valore di mercato: altrove gli investimenti sono al costo */
 function investimenti() {
+  const box0 = $("#an-inv"), fa = passato(); if (fa) box0.removeAttribute("href"); else { box0.href = "portafoglio.html"; ["role", "tabindex", "data-investito"].forEach((x) => box0.removeAttribute(x)); } if (fa) return investitoAnno(box0);
   const { a } = k(), box = $("#an-inv"), nome = INVC?.nome || "Portafoglio", s = INVC?.conto?.serie, suo = a.portafoglio != null, dellAnno = suo && s?.giorni?.length > 1 && s.giorni.at(-1).startsWith(String(S.anno)), ora = INVC?.at ? ", aggiornato il " + quando(INVC.at).replace(/ \d{4} /, " ") : "", testa = (n) => `<div class="an-testa"><h2>Investimenti ${n ? `<span>${esc(n)}${ora}</span>` : ""}${FRECCIA}</h2></div>`;
   if (!dellAnno) {
-    const t = !INVC ? "Aprili una volta: qui compaiono il valore di oggi e l’andamento dell’anno." : !suo ? `Il portafoglio «${esc(nome)}» non è quello di questi conti.` : S.anno < annoOggi() ? "L’andamento giorno per giorno c’è solo per l’anno in corso." : "Aprili per aggiornare l’andamento dell’anno.";
+    const t = !INVC ? "Aprili una volta: qui compaiono il valore di oggi e l’andamento dell’anno." : !suo ? `Il portafoglio «${esc(nome)}» non è quello di questi conti.` : "Aprili per aggiornare l’andamento dell’anno.";
     box.removeAttribute("aria-label"); return posa(box, testa("") + `<div class="an-invito"><p>${t}</p><span>Apri gli investimenti</span></div>`);
   }
   const seg = (x) => (/^−/.test(x) ? "loss" : /[1-9]/.test(x) ? "gain" : ""), ytd = s.ren == null ? "n.d." : (s.ren > 0 ? "+" : "") + nf(s.ren * 100, 1) + "%", val = eur((/\d/.test(INVC.valore) ? centesimi(INVC.valore) : null) ?? s.val.at(-1), 0);  // il valore myMoney lo scrive già formattato, sempre all'italiana
@@ -856,14 +913,60 @@ function graficoInvestimenti(svg, { giorni, val, inv, ren }) {  // un acquisto a
   else for (let i = 0; i < nm; i++) { const x = ((Date.UTC(S.anno, i, 15) - Date.UTC(S.anno, 0, 1)) / 864e5) / (t1 - t0) * pw; o += testo(x, h - 4, pw / nm < 22 ? MES[i][0] : MES[i], "middle").replace('size="12"', `size="${pw / nm < 25 ? 11 : 12}"`); }
   svg.innerHTML = o;
 }
-/* le tre schede: scorrimento nativo, la riga delle linguette lo segue. Aprendo la Panoramica si parte dalle uscite; tornando dall'estratto conto, dalla scheda di prima */
+/* un anno passato: il valore di mercato di allora non c'è, c'è quanto avevi investito, al costo, giorno per giorno. Toccandola si aprono i titoli di quell'anno, non il portafoglio di oggi */
+function investitoAnno(box) {
+  const { an } = k(), con = !!an?.conInvestito, mai = con && !an.giorni.some((g) => g.investito) && !an.parti.investito, tocca = !!an && !mai, frase = !an ? "Gli estratti letti non riportano i saldi: l’investito non si può disegnare." : !con ? "Manca quanto avevi già investito al 1° gennaio." : `Nel ${S.anno} non avevi investimenti.`;
+  for (const [n, v] of [["role", "button"], ["tabindex", "0"], ["data-investito", ""]]) if (tocca) box.setAttribute(n, v); else box.removeAttribute(n);
+  const testa = (n) => `<div class="an-testa"><h2>Investimenti ${n ? `<span>${n}</span>` : ""}${tocca ? FRECCIA : ""}</h2></div>`;
+  if (!con || mai) { box.removeAttribute("aria-label"); return posa(box, testa("") + `<div class="an-invito"><p>${frase}</p>${tocca ? "<span>Scrivi l’importo</span>" : ""}</div>`); }
+  const fine = an.giorni.at(-1).investito, d = fine - an.parti.investito, NO = "al costo, non il valore di mercato", nel = d ? `<span class="fg">${sgnE(d, 0)}</span> nell’anno` : "invariato nell’anno";
+  box.setAttribute("aria-label", `Investimenti nel ${S.anno}, ${NO}: ${eur(fine, 0)} al ${lunga(an.al)}, ${d ? sgnE(d, 0) + " nell’anno" : "invariato"}. Vedi i titoli e il conto`);
+  posa(box, testa(NO) + `<div class="an-costo num"><span><b>${eur(fine, 0)}</b> al ${breve(an.al)}</span><span>${nel}</span><span class="di">${maiu(NO)}${FRECCIA}</span></div><div class="disegno"><svg aria-hidden="true"></svg></div>`);
+  graficoCosto($(".disegno svg", box), an.giorni);
+}
+$("#an-inv").addEventListener("keydown", (e) => { if (e.currentTarget.getAttribute("role") === "button" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); foglioInvestito(); } });
+function graficoCosto(svg, giorni) {  // a gradini: tra un acquisto e l'altro il costo non cambia. L'asse parte da zero, con la tinta che gli investimenti hanno nella composizione
+  const [w, h] = misura(svg); if (!w || h < 40) { svg.innerHTML = ""; return; }
+  const hi = Math.max(...giorni.map((g) => g.investito), 1e4) * 1.06, tt = tacche(0, hi, Math.max(2, Math.min(5, (h - 26) / 32))), dx = Math.max(...tt.map((t) => nf(t / 100).length), 3) * 7 + 6, pw = w - dx, top = 4, fine = h - 20, n = (x) => x.toFixed(1), tot = Date.UTC(S.anno + 1, 0, 1) - Date.UTC(S.anno, 0, 1);
+  const X = (g) => ((Date.parse(g.d) - Date.UTC(S.anno, 0, 1)) / tot) * pw, Y = (v) => fine - v / hi * (fine - top), ultimo = giorni.at(-1), xf = n(X(ultimo) + pw * 864e5 / tot);
+  const linea = giorni.map((g, i) => (!i ? `M0 ${n(Y(g.investito))}` : g.investito !== giorni[i - 1].investito ? `H${n(X(g))}V${n(Y(g.investito))}` : "")).join("") + "H" + xf; let o = "";
+  for (const t of tt) o += `<line x1="0" x2="${n(pw)}" y1="${n(Y(t))}" y2="${n(Y(t))}" stroke="var(--line)"/>` + testo(w, Math.min(Y(t) + 4, fine + 2), nf(t / 100), "end");
+  o += `<path d="${linea}V${fine}H0Z" fill="var(--parte-inv)" fill-opacity=".5"/><path d="${linea}" fill="none" stroke="oklch(from var(--parte-inv) calc(l + .24) c h)" stroke-width="1.75" stroke-linejoin="round"/>`;
+  for (let i = 0; i < 12; i++) o += testo((i + .5) * pw / 12, h - 4, pw / 12 < 22 ? MES[i][0] : MES[i], "middle").replace('size="12"', `size="${pw / 12 < 25 ? 11 : 12}"`);
+  svg.innerHTML = o;
+}
+/* il patrimonio alla fine di ogni anno, sempre tutti: l'anno a schermo è solo segnato, e toccando una colonna ci si va. I numeri sono le fotografie di CONTI. Dal basso conto, deposito e investito al costo, come nella composizione del saldo; un conto in rosso scende sotto lo zero e il totale scritto ne tiene conto */
+const PILA = [["Conto", "conto corrente", (f) => somma(f.conti.filter((c) => c.tipo !== "deposito"), (c) => c.saldo), "--parte-1"], ["Deposito", "conto deposito", (f) => somma(f.conti.filter((c) => c.tipo === "deposito"), (c) => c.saldo), "--parte-2"], ["Investito", "investito al costo", (f) => f.investito, "--parte-inv"]];
+function anni() {
+  const ff = fotografie(), con = new Set(ff.map((f) => f.anno)), senza = anniNoti().filter((a) => !con.has(a) && ANNI[a]?.testo), tutti = [...ff, ...senza.map((anno) => ({ anno }))].sort((a, b) => a.anno - b.anno), box = $("#an-anni"), leg = $("#an-leg"), w = box.clientWidth; if (!w) return;
+  if (!ff.length) { posa(leg, ""); return posa(box, '<p class="nota">Per il patrimonio a fine anno servono i saldi degli estratti e quanto avevi investito al 1° gennaio.</p>'); }
+  const pp = PILA.filter((p) => ff.some((f) => p[2](f))), su = (f) => somma(pp, (p) => Math.max(0, p[2](f))), giu = (f) => somma(pp, (p) => Math.min(0, p[2](f))), hi = Math.max(...ff.map(su)), lo = Math.min(0, ...ff.map(giu)), alto = hi - lo || 1, pc = (v) => (v / alto * 100).toFixed(2) + "%", lc = Math.min(112, tutti.length === 1 ? 96 : w / tutti.length);
+  /* i totali per intero finché tra due vicini resta aria, poi più piccoli, poi in migliaia: si misurano nel posto dove andranno */
+  const prova = document.createElement("span"); prova.className = "v"; prova.style.cssText = "position:absolute;visibility:hidden"; box.append(prova); const mila = (d) => (v) => nf(v / 1e5, d);
+  const [fitte, scrivi, inMila] = [[0, (v) => nf(v / 100), 0], [1, (v) => nf(v / 100), 0], [0, mila(1), 1], [1, mila(1), 1], [1, mila(0), 1]].find(([f, t]) => { box.classList.toggle("fitte", !!f); return ff.every((x) => { prova.textContent = t(x.totale).replace(/\d/g, "0"); return prova.offsetWidth + 4 <= lc; }); }) || [1, mila(0), 1]; box.classList.toggle("fitte", !!fitte); prova.remove();
+  const riga = (t) => (ff.every((f) => f.chiuso) ? "" : `<small>${t}</small>`);  // la seconda riga, dove l'anno non è finito; c'è per tutti, così le colonne poggiano alla stessa altezza
+  const colonna = (f) => {
+    const nome = lc < 36 ? "’" + String(f.anno).slice(2) : f.anno; if (!f.conti) return `<button type="button" data-az="anno:${f.anno}" aria-label="${f.anno}: mancano i saldi o l’investito di partenza"><span class="p" style="--z:${pc(-lo)};--su:${pc(-lo)}"><span class="v muted">n.d.</span><span class="zero"></span></span><span class="n">${nome}${riga("\u00a0")}</span></button>`;
+    let s = -lo, g = -lo; const ultima = pp.filter((p) => p[2](f) > 0).at(-1), pezzi = pp.map((p) => { const v = p[2](f); if (!v) return ""; if (v < 0) g += v; else s += v; return `<span class="t${p === ultima ? " cima" : ""}" style="--t:var(${p[3]});bottom:${pc(v < 0 ? g : s - v)};height:${pc(Math.abs(v))}"></span>`; }).join("");
+    const dice = `${eur(f.totale, 0)}${f.chiuso ? "" : `, provvisorio, al ${lunga(f.al)}`}: ${pp.map((p) => `${p[1]} ${eur(p[2](f), 0)}`).join(", ")}`;
+    return `<button type="button" class="${f.chiuso ? "" : "provvisorio"}" data-az="anno:${f.anno}" title="${dice}" aria-label="${f.anno}, ${dice}"><span class="p" style="--z:${pc(-lo)};--su:${pc(s)}">${pezzi}<span class="zero"></span><span class="v">${scrivi(f.totale)}</span></span><span class="n">${nome}${riga(f.chiuso ? "\u00a0" : (lc < 50 ? "" : "al ") + breve(f.al))}</span></button>`;
+  };
+  posa(box, tutti.map(colonna).join("") + (tutti.length === 1 ? `<p class="nota">Con i conti di un altro anno nella cartella, per esempio ${tutti[0].anno - 1}.json, qui li confronti.</p>` : ""));
+  $$("button", box).forEach((b) => b.setAttribute("aria-pressed", b.dataset.az === "anno:" + S.anno));
+  const voci = `<span class="voci">${pp.map((p) => `<span><i class="tinta" style="--t:var(${p[3]})"></i>${p[0]}</span>`).join("")}</span>`, titolo = !$(".an-anni .an-testa").offsetWidth;  // il titolo sta già sopra dove le schede sono tutte in vista
+  for (const t of inMila ? [...(titolo ? ["Patrimonio a fine anno, in migliaia di €", "A fine anno, in migliaia di €"] : []), "In migliaia di €"] : titolo ? ["Patrimonio a fine anno", "A fine anno", ""] : [""]) { posa(leg, (t ? `<span>${t}</span>` : "") + voci); if ($(".voci", leg).offsetTop === leg.firstChild.offsetTop) break; }
+}
+/* le quattro schede: scorrimento nativo, la riga delle linguette lo segue. Aprendo la Panoramica si parte dalle uscite; tornando dall'estratto conto, dalla scheda di prima */
 const fineSchede = () => { const s = $("#an-schede"); return s.clientWidth ? Math.max(0, s.scrollWidth - s.clientWidth) : 0; };  // 0: le schede stanno affiancate, o non si vedono
-const quale = () => { const s = $("#an-schede"); return s.scrollLeft / fineSchede() * (s.childElementCount - 1); };  // la scheda a vista: 0, 1 o 2, con i decimali mentre si scorre
+const quale = () => { const s = $("#an-schede"); return s.scrollLeft / fineSchede() * (s.childElementCount - 1); };  // la scheda a vista, da 0 a 3, con i decimali mentre si scorre
 function mostraScheda(vaiDolce) {
   const s = $("#an-schede"), x = AN.carta * fineSchede() / (s.childElementCount - 1); if (vaiDolce) s.scrollTo({ left: x, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); else if (AN.carta && !s.scrollLeft) s.scrollLeft = x;  // ridisegnando, il browser può ripartire dalla prima
   segnaScheda();
 }
-function segnaScheda() { if (fineSchede()) $("#an-tab").style.setProperty("--p", quale().toFixed(4)); $$("#an-tab button").forEach((b) => b.setAttribute("aria-current", +b.dataset.carta === AN.carta)); }
+function segnaScheda() {  // la riga sotto le linguette passa da una all'altra insieme al dito, prendendo la larghezza di ognuna
+  const tt = $$("#an-tab button"), g = $("#an-tab").style; if (fineSchede()) { const q = Math.max(0, Math.min(tt.length - 1, quale())), i = Math.min(tt.length - 2, Math.floor(q)), tra = (c) => tt[i][c] + (tt[i + 1][c] - tt[i][c]) * (q - i); g.setProperty("--x", tra("offsetLeft").toFixed(2) + "px"); g.setProperty("--w", tra("offsetWidth").toFixed(2)); }
+  tt.forEach((b) => b.setAttribute("aria-current", +b.dataset.carta === AN.carta));
+}
 $("#an-schede").addEventListener("scroll", () => { if (fineSchede() > 1) AN.carta = Math.round(quale()); segnaScheda(); }, { passive: true });
 
 const scegliMese = (m) => { AN.mese = m; analisi(); };
@@ -875,7 +978,7 @@ function foglioRisultato() {
   const tab = `<table class="pat num"><thead><tr><th scope="col">In euro</th><th scope="col">1° gen</th><th scope="col">${a.al ? breve(a.al) : "Oggi"}</th><th scope="col">Differenza</th></tr></thead><tbody>${a.conti.map((c, i) => `<tr>${riga(esc(voceConto(c, i)), c.si, c.sf, delta.conti[i])}</tr>`).join("")}${con ? `<tr>${riga("Investito<small>al costo</small>", a.inv0, a.investito, a.investito - a.inv0)}</tr>` : ""}</tbody>${a.risultato == null ? "" : `<tfoot><tr>${riga("Totale", con ? a.patrimonio0 : a.liquido0, con ? a.patrimonio : a.liquido, a.risultato)}</tr></tfoot>`}</table>`;
   const nomi = { giroconti: "Giroconti con conti che qui non vedi", proventi: "Dividendi e cedole", realizzato: altro.realizzato < 0 ? "Perdita sui titoli venduti" : "Guadagno sui titoli venduti", commissioni: altro.commissioni < 0 ? "Commissioni su acquisti e vendite" : "Differenza tra banca e portafoglio", titoli: altro.titoli < 0 ? "Soldi messi in titoli" : "Soldi tornati dai titoli", manca: "Differenza da chiarire" };
   const voci = Object.entries(nomi).filter(([c]) => altro[c]).map(([c, t]) => `<dt>${t}</dt><dd${c === "manca" ? ' class="warn"' : ""}>${sgnE(altro[c])}</dd>`).join("");
-  apri(testata("Risultato dal 1° gennaio") + (a.risultato == null ? "<p>Gli estratti letti non riportano tutti i saldi: il risultato non si può calcolare. Entrate e uscite invece ci sono.</p>" : `<p>${con ? "Conti e investito insieme valevano" : a.conti.length > 1 ? "I conti insieme avevano" : "Il conto aveva"} ${eur(con ? a.patrimonio0 : a.liquido0, 0)}, adesso ${eur(con ? a.patrimonio : a.liquido, 0)}.</p>`) + `<div class="inv-g due"><div>${tab}<p class="nota">${con ? "Gli investimenti sono contati a quanto li hai pagati, senza commissioni: se i prezzi salgono o scendono, qui non cambia niente." : "Gli investimenti non sono compresi: manca quanto avevi già investito al 1° gennaio."} <button class="link" type="button" id="ris-inv">${con ? "Vedi l’investito" : "Scrivi l’importo"}</button></p></div>`
+  apri(testata(finito() ? `Risultato del ${S.anno}` : `Risultato dal 1° gennaio${passato() ? " " + S.anno : ""}`) + (a.risultato == null ? "<p>Gli estratti letti non riportano tutti i saldi: il risultato non si può calcolare. Entrate e uscite invece ci sono.</p>" : `<p>${passato() ? "Al 1° gennaio " : ""}${((t) => (passato() ? t[0].toLowerCase() + t.slice(1) : t))(con ? "Conti e investito insieme valevano" : a.conti.length > 1 ? "I conti insieme avevano" : "Il conto aveva")} ${eur(con ? a.patrimonio0 : a.liquido0, 0)}, ${passato() && a.al ? `al ${lunga(a.al)}` : "adesso"} ${eur(con ? a.patrimonio : a.liquido, 0)}.</p>`) + `<div class="inv-g due"><div>${tab}<p class="nota">${con ? "Gli investimenti sono contati a quanto li hai pagati, senza commissioni: se i prezzi salgono o scendono, qui non cambia niente." : "Gli investimenti non sono compresi: manca quanto avevi già investito al 1° gennaio."} <button class="link" type="button" id="ris-inv">${con ? "Vedi l’investito" : "Scrivi l’importo"}</button></p></div>`
     + `<div><h3>${voci && a.risultato != null ? "Perché entrate meno uscite non bastano" : "Da dove viene"}</h3><dl class="inv num"><dt>Entrate</dt><dd>${sgnE(ent)}</dd><dt>Uscite</dt><dd>${sgnE(usc)}</dd>${a.risultato == null ? "" : `${voci ? `<dt class="fine">Entrate meno uscite</dt><dd class="fine">${sgnE(ent + usc)}</dd>${voci}` : ""}<dt class="fine">Risultato</dt><dd class="fine ${seg(a.risultato)}">${sgnE(a.risultato)}</dd>`}</dl>${voci && a.risultato != null ? '<p class="nota">Le voci in mezzo cambiano i conti senza essere né entrate né uscite.</p>' : ""}</div></div>`);
   $("#ris-inv").onclick = () => { foglioInvestito(); $("#foglio-c .chiudi").focus({ preventScroll: true }); };
 }
@@ -884,11 +987,11 @@ function foglioInvestito() {
   const { a } = k(), tt = a.titoli, manca = a.inv0 == null, pf = a.portafoglio != null, seg = (v) => (v > 0 ? "gain" : v < 0 ? "loss" : "");
   const scarto = a.investito - somma(tt, (t) => t.costo), resto = pf && Math.abs(scarto) < 100 ? 0 : scarto, rTit = (n, v, q) => `<li><span class="n">${n}</span><span class="v">${eur(v)}${q ? `<small>${q}</small>` : ""}</span></li>`;  // resto: quello che i titoli non spiegano, così l'elenco dà sempre l'investito; con il portafoglio, che arrotonda titolo per titolo, i centesimi non contano
   const nomeResto = pf ? `Operazioni dopo il ${S.anno}` : resto > 0 ? (tt.length ? "Altri titoli di partenza" : "Titoli di partenza") + "<small>senza dettaglio nel file</small>" : a.incerte ? "Vendite non abbinate a un titolo" : manca ? "Partenza ancora da scrivere" : "Differenza con la partenza scritta";
-  const elenco = tt.length || resto ? `<div><h3>${tt.length ? conta(tt.length, "titolo posseduto", "titoli posseduti") : "Titoli posseduti"}, al costo ${pf ? "d’acquisto" : "pagato"}</h3><ul class="tit num">${tt.map((t) => rTit(esc(t.titolo), t.costo, t.quote == null ? "quote n.d." : `${QUOTE.format(t.quote)} ${t.quote === 1 ? "quota" : "quote"}`)).join("")}${resto ? rTit(nomeResto, resto) : ""}</ul></div>` : "";
+  const elenco = tt.length || resto ? `<div><h3>${tt.length ? conta(tt.length, "titolo posseduto", "titoli posseduti") : "Titoli posseduti"}${passato() && a.al ? ` al ${lunga(a.al)}` : ""}, al costo ${pf ? "d’acquisto" : "pagato"}</h3><ul class="tit num">${tt.map((t) => rTit(esc(t.titolo), t.costo, t.quote == null ? "quote n.d." : `${QUOTE.format(t.quote)} ${t.quote === 1 ? "quota" : "quote"}`)).join("")}${resto ? rTit(nomeResto, resto) : ""}</ul></div>` : "";
   const modulo = `<form class="inv-f" id="inv-f" autocomplete="off"${manca ? "" : " hidden"}><label class="campo"><span class="et">Investito al 1° gennaio, in euro</span><input id="inv-0" inputmode="decimal" enterkeyhint="done" placeholder="Per esempio 8.000" value="${manca ? "" : nf(a.inv0 / 100, a.inv0 % 100 ? 2 : 0)}"></label><button class="btn" type="submit">Salva</button><p class="warn" id="inv-err" role="alert" hidden></p></form>`;
   const fuori = (a.realizzato || (a.vendite && !a.incerte) ? `<dt>Vendite del ${S.anno}, rispetto al costo</dt><dd class="${seg(a.realizzato)}">${sgnE(a.realizzato)}</dd>` : "") + (a.proventi ? `<dt>Dividendi e cedole</dt><dd class="${seg(a.proventi)}">${sgnE(a.proventi)}</dd>` : "");
   apri(testata("Investito") + (manca ? "<p>Per avere l’investito completo manca quanto avevi già investito al 1° gennaio. Se non lo ricordi, scrivi una cifra indicativa: si cambia quando vuoi.</p>" + modulo : "")
-    + `<div class="inv-g${elenco ? " due" : ""}">${elenco}<div><h3>Dal 1° gennaio a oggi</h3><dl class="inv num"><dt>Di partenza${manca || pf ? "" : '<button class="link" type="button" id="inv-cambia" aria-expanded="false" aria-controls="inv-f" aria-label="Cambia l’investito di partenza">Cambia</button>'}</dt><dd>${manca ? '<span class="warn">da scrivere</span>' : eur(a.inv0)}</dd><dt>Acquisti</dt><dd>${sgnE(a.acquisti)}</dd><dt>Costo dei titoli venduti</dt><dd>${sgnE(-a.costoVenduto)}</dd><dt class="fine">Investito</dt><dd class="fine">${eurCent(a.investito)}</dd></dl>${manca || pf ? "" : modulo}`
+    + `<div class="inv-g${elenco ? " due" : ""}">${elenco}<div><h3>${finito() ? `Nel ${S.anno}` : passato() && a.al ? `Dal 1° gennaio al ${lunga(a.al)} ${S.anno}` : "Dal 1° gennaio a oggi"}</h3><dl class="inv num"><dt>Di partenza${manca || pf ? "" : '<button class="link" type="button" id="inv-cambia" aria-expanded="false" aria-controls="inv-f" aria-label="Cambia l’investito di partenza">Cambia</button>'}</dt><dd>${manca ? '<span class="warn">da scrivere</span>' : eur(a.inv0)}</dd><dt>Acquisti</dt><dd>${sgnE(a.acquisti)}</dd><dt>Costo dei titoli venduti</dt><dd>${sgnE(-a.costoVenduto)}</dd><dt class="fine">Investito</dt><dd class="fine">${eurCent(a.investito)}</dd></dl>${manca || pf ? "" : modulo}`
     + (a.incerte ? `<p class="nota">${a.incerte === 1 ? "Di una vendita non conosco il costo: ho tolto" : `Di ${nf(a.incerte)} vendite non conosco il costo: ho tolto`} dall’investito quanto hai incassato.</p>` : "")
     + (fuori ? `<h3>Non inclusi nell’investito</h3><dl class="inv num">${fuori}</dl>` : "")
     + `<p class="nota">${pf ? `Titoli e costi sono quelli del portafoglio${a.portafoglio ? " " + esc(a.portafoglio) : ""}, senza commissioni. I dividendi vengono dai conti.` : "Acquisti, vendite e dividendi vengono dalla categoria Investimenti."} <button class="link" type="button" data-invmov>Vedi i movimenti</button></p></div></div>`);
@@ -1202,7 +1305,7 @@ async function foglioCartella() {
 async function cambiaCartella(corpo) {
   if (L.attiva) return; const st = S; st.cerca = true; st.lento = true; disegna(true); await st.coda;
   try { await api("/api/cartella", corpo); } catch (e) { st.cerca = false; disegna(true); const er = $("#ca-err"); if (er) er.textContent = e.message; else avvisa("Cartella non cambiata: " + e.message); return; }
-  ANNI = {}; S = dallAnno(S.anno); S.info = null; chiudi(); carica(); disegna();
+  ANNI = {}; FOTO = {}; anniAlle = 0; S = dallAnno(S.anno); S.info = null; chiudi(); carica(); disegna();
 }
 
 /* =====================================================================
@@ -1215,14 +1318,15 @@ function disegna(tieni) {
   const g = guida(vista), nu = q.nuovi.length;
   $$("#cont > section").forEach((s) => { s.hidden = s.id !== (g ? "s-guida" : VISTE[vista]); });
   $$(".nav-mob a, .nav-pc a").forEach((a) => (a.hash === "#" + vista ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
-  $("#anno span").textContent = "Conti " + S.anno;
+  sceltaAnno();
   const copia = q.ha && S.m.aggiornato ? `: ultima copia del ${quando(S.m.aggiornato)}` : "";
   const st = $("#stato"); male = q.ha && !!(S.errore || (S.info && !S.info.collegata)); st.classList.toggle("warn", male);
-  st.textContent = S.salva && !L.attiva ? `Salvo in ${S.anno}.json…` : S.rotto ? "" : q.ha && S.errore ? "Cartella non raggiungibile" + copia : q.ha && S.info && !S.info.collegata ? "Nessuna cartella collegata" + copia : L.attiva ? `Leggo il file ${L.passo} di ${L.quanti}` : !q.ha ? "" : vista === "conti" ? maiu(finOggi() || " ").trim() : ""; detto = st.textContent;
+  st.textContent = S.salva && !L.attiva ? `Salvo in ${S.anno}.json…` : S.rotto ? "" : q.ha && S.errore ? "Cartella non raggiungibile" + copia : q.ha && S.info && !S.info.collegata ? "Nessuna cartella collegata" + copia : L.attiva ? `Leggo il file ${L.passo} di ${L.quanti}` : !q.ha ? "" : vista === "conti" ? (finito() ? "Saldi al 31 dicembre" : maiu(finOggi() || " ").trim()) : ""; detto = st.textContent;
   $("#nav-n").textContent = nu; $("#nav-n").hidden = !nu || !!S.rotto || vista !== "conti";
   /* un comando solo in alto a destra, e solo se qualcosa aspetta te: nell'Estratto conto porta ai file */
   const f = $("#fai"), aa2 = g || S.rotto ? [] : avvisi(), qui = vista === "movimenti" ? aa2.filter((x) => !/categori/.test(x.t)) : aa2, primo = qui[0]; f.hidden = !!g || vista === "estratti" || !primo; f.classList.toggle("warn", !!primo?.storto);
-  posa(f, primo ? `${primo.storto ? ICO.no : ICO.nu}<span>${primo.t}${vista === "conti" && qui.length > 1 ? " e altro" : ""}</span>` : ""); f.onclick = () => (vista === "movimenti" ? (location.hash = "estratti") : foglioAvvisi());
+  posa(f, primo ? `${primo.storto ? ICO.no : ICO.nu}<span>${primo.t}${vista === "conti" && qui.length > 1 ? " e altro" : ""}</span>` : ""); const alto = $(".barra-su"), ft = $("span", f); alto.classList.remove("stretta"); alto.classList.toggle("stretta", !f.hidden && !!ft && ft.scrollWidth > ft.clientWidth);  // un avviso lungo su un telefono stretto prende il posto di «Conti»: l'anno resta
+  f.onclick = () => (vista === "movimenti" ? (location.hash = "estratti") : foglioAvvisi());
   if (g) return vistaGuida(g);
   ({ conti: analisi, movimenti: () => vistaMovimenti(tieni), estratti: vistaEstratti })[vista]();
 }
@@ -1242,13 +1346,18 @@ foglio.addEventListener("close", () => { segnaMov(); if (history.state?.foglio) 
 addEventListener("popstate", () => {
   if (history.state?.foglio) return; if (foglio.open) foglio.close(); else dopoFoglio();
 });
-function menuConti() {  // l'anno e i file da cui vengono i conti
-  const { r, nuovi } = k(), a = S.anno, aa = [...new Set([annoOggi(), a, ...(S.info?.anni || []).map(Number)])].sort((x, y) => y - x), nu = nuovi.length, leggo = L.attiva, V = '<svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5"/></svg>';
-  const sotto = leggo ? `Leggo il file ${L.passo} di ${L.quanti}` : nu && !S.rotto ? RIGHE_ESTRATTI(nu) : `I PDF della banca e ${a}.json${r.al ? `, aggiornati al ${dataIt(r.al)}` : ""}`;
-  apri(testata("Conti") + `<div class="menu">${aa.map((x) => `<button type="button" data-az="anno:${x}" aria-pressed="${x === a}"${leggo && x !== a ? " disabled" : ""}><span>${x}</span>${x === a ? V : ""}</button>`).join("")}<hr><button class="file" type="button" data-az="file"><span>File ed estratti</span>${FRECCIA}<small${leggo || nu ? ' class="nuovo"' : ""}>${sotto}</small></button></div>`);
+const anniScelta = () => [...new Set([annoOggi(), S.anno, ...anniNoti()])].sort((x, y) => x - y), bottoneAnno = (x) => `<button type="button" data-az="anno:${x}" aria-pressed="${x === S.anno}"${L.attiva && x !== S.anno ? " disabled" : ""}>${x}</button>`;
+function sceltaAnno() {  // in alto: l'anno a schermo, che apre il foglio; su PC gli anni in fila, se accanto alle pagine e agli avvisi c'è posto per tutti
+  const aa = anniScelta(); $("#anno b span").textContent = S.anno; $(".barra-su").classList.toggle("in-linea", !TEL.matches && aa.length > 1 && innerWidth >= 940 + 52 * aa.length);
+  posa($("#anni"), aa.map((x) => bottoneAnno(x).replace(/ aria-pressed="\w+"/, "")).join("")); $$("#anni button").forEach((b) => b.setAttribute("aria-pressed", +b.textContent === S.anno)); $("#anni-file").toggleAttribute("aria-current", vista === "estratti");
+}
+function menuConti() {  // gli anni e i file da cui vengono i conti
+  const { r, nuovi } = k(), a = S.anno, nu = nuovi.length, leggo = L.attiva, sotto = leggo ? `Leggo il file ${L.passo} di ${L.quanti}` : nu && !S.rotto ? RIGHE_ESTRATTI(nu) : `I PDF della banca e ${a}.json${r.al ? `, aggiornati al ${dataIt(r.al)}` : ""}`;
+  apri(testata("Scegli l’anno") + `<div class="anni-g">${anniScelta().map(bottoneAnno).join("")}</div><div class="menu"><button type="button" data-az="file"><span>File ed estratti</span>${FRECCIA}<small${leggo || nu ? ' class="nuovo"' : ""}>${sotto}</small></button></div>`);
+  $('#foglio-c [aria-pressed="true"]').focus({ preventScroll: true });
 }
 $("#anno").addEventListener("click", menuConti);
-function scegliAnno(a) { sceltoTu = true; $("#avviso").hidden = true; Object.assign(FILTRI, NESSUNO); AN.mese = 0; S = dallAnno(a); carica(); disegna(); }
+function scegliAnno(a) { sceltoTu = true; S.fotoDi = null; $("#avviso").hidden = true; Object.assign(FILTRI, NESSUNO); AN.mese = 0; S = dallAnno(a); carica(); disegna(); }
 document.addEventListener("click", async (e) => {  // lasciare la pagina interrompe ciò che sta facendo
   if (!e.target.closest?.('a[href="portafoglio.html"]')) return;
   if (L.attiva) { e.preventDefault(); return apri(testata("Lettura in corso") + "<p>Se apri gli investimenti adesso la lettura si interrompe. I file già letti restano salvati, quello in corso va riletto.</p><div class=\"azioni\"><button class=\"btn sec\" type=\"button\" data-esci>Interrompi ed esci</button><button class=\"btn\" type=\"button\" data-chiudi>Resta qui</button></div>"); }
@@ -1294,7 +1403,7 @@ function avvisa(t, fai, nome = "Annulla") { const a = $("#avviso"), b = $("butto
    9. AVVIO
    ===================================================================== */
 document.fonts?.ready.then(() => { if ($("#an-ris").childElementCount) { prospetto(); capoSaldo(); } });  // i caratteri arrivati dopo cambiano le misure
-let rid = 0; addEventListener("resize", () => { cancelAnimationFrame(rid); rid = requestAnimationFrame(() => { if (vista === "conti" || (vista === "movimenti" && !$("#s-movimenti").contains(document.activeElement))) disegna(true); }); });
+let rid = 0; addEventListener("resize", () => { cancelAnimationFrame(rid); rid = requestAnimationFrame(() => { sceltaAnno(); if (vista === "conti" || (vista === "movimenti" && !$("#s-movimenti").contains(document.activeElement))) disegna(true); }); });
 addEventListener("storage", (e) => { if (e.key === "mm:cvd") daltonici(); if (e.key === "mm:riepilogo" && vista === "conti") disegna(true); });
 addEventListener("pageshow", (e) => { if (e.persisted) { daltonici(); disegna(true); } });
 S = dallAnno(primoAnno()); carica(); vai();

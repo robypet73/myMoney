@@ -1485,6 +1485,11 @@ def crea_server(prezzi, porta, portafogli):
                     return self.invia(200, conti.elenco((urllib.parse.parse_qs(u.query).get("anno") or [str(datetime.date.today().year)])[0]))
                 except (ValueError, RuntimeError, OSError) as e:
                     return self.invia(400, {"errore": f"Non riesco a leggere i conti: {e}"})
+            if p == "/api/conti/anni":
+                try:
+                    return self.invia(200, {"anni": conti.anni()})
+                except Exception as e:
+                    return self.invia(400, {"errore": f"Non riesco a leggere i conti: {e}"})
             if p == "/":  # l'apertura: conti e investimenti
                 return self.vai("/" + APERTURA)
             if p in ("/" + APERTURA, "/conti.js"):

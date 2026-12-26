@@ -84,6 +84,12 @@
     const colSaldo = (mm, si) => { let s = si || 0; return perData(mm).map((x) => { if (!x.doppio && x.data.startsWith(String(m.anno))) s += x.importo; return { ...voce(x), saldo_dopo: e(s) }; }); };
     const q = saldi(m), dentro = colSaldo(m.mov.filter((x) => !x.attesa && !altroDi(m, x)), q.si), sospesi = m.mov.filter((x) => x.attesa).map(voce);
     const altroConto = (c) => { const v = { conto: c.nome, tipo: c.tipo, saldo_iniziale: e(c.si), ...c.altro, movimenti: [], saldo_finale: e(c.sf), variazione: c.si == null || c.sf == null ? null : e(c.sf - c.si) }, mm = colSaldo(m.mov.filter((x) => x.conto === c.id), c.si); return "    {\n" + Object.entries(v).map(([k, w]) => `      ${j(k)}: ` + (k === "movimenti" ? (mm.length ? "[\n" + mm.map((x) => "        " + j(x)).join(",\n") + "\n      ]" : "[]") : j(w))).join(",\n") + "\n    }"; };
+    const f = "patrimonio" in m.altro ? fotografia(m) : null, foto = (data, conti, investito) => ({ data, conto_corrente: e(conti[0]), conto_deposito: e(somma(conti.slice(1), (x) => x)), investito: e(investito), totale: e(somma(conti, (x) => x) + investito) });
+    if (f) {  // le fotografie di inizio e fine anno seguono i movimenti; i titoli posseduti restano solo se la loro somma è ancora quella
+      const inizio = foto(m.anno + "-01-01", r.conti.map((c) => c.si), m.inv0), fine = foto(f.al, f.conti.map((c) => c.saldo), f.investito), titoli = m.altro.investimenti_finali;
+      m = { ...m, altro: { ...m.altro, patrimonio: { inizio, fine, risultato: euro(cent(fine.totale) - cent(inizio.totale)) }, ...("investito_finale" in m.altro ? { investito_finale: e(f.investito) } : {}) } };
+      if (Array.isArray(titoli) && somma(titoli, (x) => cent(x.costo)) !== f.investito) delete m.altro.investimenti_finali;
+    }
     const campi = [
       ["versione", j(VERSIONE)], ["anno", j(m.anno)], ["tipo", j("unico")], ["conto", j(m.nome)], ...(m.cifre ? [["ultime_cifre", j(m.cifre)]] : []), ["valuta", j("EUR")], ["aggiornato", j(m.aggiornato)], ["aggiornato_al", j(q.al)], ...(m.modello ? [["modello", j(m.modello)]] : []),
       ...Object.entries(m.altro).map(([k, v]) => [k, Array.isArray(v) ? lista(v) : j(v)]),
@@ -311,7 +317,7 @@ ${differenza ? `\nAttenzione: in una lettura precedente di questo stesso documen
   const movimenti = (m) => { const a = String(m.anno); return m.mov.filter((x) => !x.doppio && !x.attesa && x.data.startsWith(a)); };  // contano solo quelli dell'anno
   /* il tipo di operazione, dalle parole con cui la banca comincia la descrizione. Le prime che combaciano vincono: «Commissione prelievo» è una commissione, non un prelievo */
   const TIPI_OP = [["Commissioni e imposte", /^(commissione|canone|boll[oi]\b|impost[ae]|addebito impost|f24\b|tasse|spese\b)/], ["Stipendio", /^accredito (stipendio|pensione)/], ["Titoli", /^(compravendita|cedole|dividend|acquisto titoli|vendita titoli)/],
-    ["Giroconti", /^giroconto/], ["Bonifici", /^((accredito )?bonifico|trasferimento in)/], ["Addebiti diretti", /^(rimborso )?(addebito diretto|addebito sepa|sdd\b)/], ["Prelievi", /^prelievo/], ["Carta di debito", /^(pagamento (con )?carta|pagobancomat|pos\b)/]];
+    ["Giroconti", /^giroconto/], ["Bonifici", /^((accredito )?bonifico|trasferimento in)/], ["Addebiti diretti", /^(rimborso )?(addebito diretto|addebito sepa|sdd\b)/], ["Prelievi", /^prelievo/], ["Carta di credito", /^addebito carta di credito/], ["Carta di debito", /^(pagamento (con )?carta|pagobancomat|pos\b)/]];
   const OPERAZIONI = ["Carta di debito", "Carta di credito", "Bonifici", "Addebiti diretti", "Prelievi", "Stipendio", "Giroconti", "Titoli", "Commissioni e imposte", "Altre operazioni"];
   const tipoOp = (x) => (x.conto === "carta" ? "Carta di credito" : (TIPI_OP.find(([, re]) => re.test(x.testo.trim().toLowerCase())) || ["Altre operazioni"])[0]);
   /* l'estratto conto: i movimenti che rispondono a tutti i filtri dati. da e al sono giorni contabili, compresi; tipo è usc, ent, neu oppure una voce di OPERAZIONI. Con gli stessi giorni i totali sono quelli della Panoramica */
@@ -353,39 +359,44 @@ ${differenza ? `\nAttenzione: in una lettura precedente di questo stesso documen
     const l = mesiLetti(m).map((x, k) => x && k < fino), quanti = l.filter(Boolean).length || 1, ult = l.lastIndexOf(true), mm = movimenti(m).filter((x) => +x.data.slice(5, 7) <= fino);
     return catDi(m, t).map((nome) => { const suoi = mm.filter((x) => x.cat === nome), mesi = l.map((_, k) => somma(suoi.filter((x) => +x.data.slice(5, 7) === k + 1), (x) => x.importo)), tot = somma(mesi); return { nome, n: suoi.length, mesi, tot, media: tot / quanti, ultimo: ult < 0 ? 0 : mesi[ult] }; }).sort((a, b) => Math.abs(b.tot) - Math.abs(a.tot));
   }
-  const provento = (x) => x.importo > 0 && /dividend|cedol|provent/i.test(x.nome + " " + x.testo);  // rende, ma non cambia quanto hai investito
+  const provento = (x) => !cambia(x) && /dividend|cedol|provent/i.test(x.nome + " " + x.testo) && (x.importo > 0 || /storno/i.test(x.nome + " " + x.testo));  // rende, ma non cambia quanto hai investito (il rimborso di un fondo «Dividendo» invece sì)
   /* I titoli che possiedi ancora, al costo pagato (prezzo medio, commissioni comprese): quelli scritti in «investimenti_iniziali» più gli acquisti dell'anno, meno le vendite.
      La banca scrive le quote in fondo alla descrizione («…: 384,000»), e lo stesso titolo può chiamarsi in modo un po' diverso nei due elenchi.
-     Una vendita di cui non si trova il titolo o le quote vale per quanto si è incassato: incerte dice quante sono. */
+     Se la riga dice già di quanto cambia l'investito (variazione_investito: il costo, senza commissioni) vale quello: dei fondi la banca non scrive le quote.
+     Una vendita di cui non si trova il titolo o le quote vale per quanto si è incassato: incerte dice quante sono.
+     comprato: quanto è entrato nell'investito con gli acquisti. Alla fine, se il file elenca i titoli posseduti (investimenti_finali) e la somma torna, l'elenco è quello */
+  const cambia = (x) => { const v = x.altro.variazione_investito; return typeof v === "number" && Number.isFinite(v) && v * x.importo <= 0 ? cent(v) : null; };
   const INUTILI = new Set("ucits etf etc dist dis acc cap di del of the ie dr".split(" ")), UGUALI = { eur: "euro", govies: "government", gov: "government", mkts: "markets", corp: "corporate" };
   const parole = (t) => [...new Set((t.toLowerCase().match(/[a-z0-9]+/g) || []).map((w) => UGUALI[w] || w).filter((w) => !INUTILI.has(w)))];
   const stessa = (a, b) => a === b || (Math.min(a.length, b.length) >= 4 && a !== "euro" && b !== "euro" && (a.startsWith(b) || b.startsWith(a)));  // la banca tronca i nomi: AMER, America
   const somiglia = (a, b) => (!a.length || !b.length || !stessa(a[0], b[0]) ? 0 : (2 * a.filter((x) => b.some((y) => stessa(x, y))).length) / (a.length + b.length));
   function titoli(m, mm) {
     const pos = (Array.isArray(m.altro.investimenti_iniziali) ? m.altro.investimenti_iniziali : []).filter((x) => x && x.titolo && Number.isFinite(+x.costo)).map((x) => ({ titolo: pulito(x.titolo, 80), chiave: parole(String(x.titolo)), quote: +x.quote > 0 ? +x.quote : null, costo: cent(x.costo) }));
-    let costoVenduto = 0, incerte = 0;
+    const inizio = somma(pos, (p) => p.costo); let costoVenduto = 0, incerte = 0, comprato = 0;
     for (const x of perData(mm)) {
       const nome = x.nome.replace(/^(acquisto|vendita|sottoscrizione|rimborso)\s+(etf\/etc|etf|etc|fondi|azioni|titoli)?\s*/i, "") || x.nome, kk = parole(nome), q = /:\s*(\d[\d.]*)\s*(?:,\s*(\d+))?\s*$/.exec(x.testo), quote = q ? +(q[1].replace(/\./g, "") + "." + (q[2] || 0)) : null;
-      const c = pos.filter((p) => p.costo > 0).map((p) => [somiglia(p.chiave, kk), p]).sort((a, b) => b[0] - a[0])[0], p = c && c[0] >= 0.65 ? c[1] : null;
-      if (x.importo < 0) { if (p) { p.costo -= x.importo; p.quote = p.quote && quote ? p.quote + quote : null; } else pos.push({ titolo: nome, chiave: kk, quote, costo: -x.importo }); continue; }
-      const via = p && p.quote && quote ? (quote >= p.quote - 1e-6 ? p.costo : Math.round((p.costo * quote) / p.quote)) : null;
+      const c = pos.filter((p) => p.costo > 0).map((p) => [somiglia(p.chiave, kk), p]).sort((a, b) => b[0] - a[0])[0], p = c && c[0] >= 0.65 ? c[1] : null, noto = cambia(x);
+      if (x.importo < 0) { const costo = noto ?? -x.importo; comprato += costo; if (p) { p.costo += costo; p.quote = p.quote && quote ? p.quote + quote : null; } else pos.push({ titolo: nome, chiave: kk, quote, costo }); continue; }
+      const via = noto != null ? -noto : p && p.quote && quote ? (quote >= p.quote - 1e-6 ? p.costo : Math.round((p.costo * quote) / p.quote)) : null;
       if (via == null) { costoVenduto += x.importo; incerte++; continue; }
-      costoVenduto += via; p.costo -= via; p.quote = Math.max(0, p.quote - quote);
+      costoVenduto += via; if (p) { p.costo -= via; p.quote = p.quote && quote ? Math.max(0, p.quote - quote) : null; }
     }
-    return { lista: pos.filter((p) => p.costo > 0).map(({ titolo, quote, costo }) => ({ titolo, quote, costo })).sort((a, b) => b.costo - a.costo), costoVenduto, incerte };
+    const finali = Array.isArray(m.altro.investimenti_finali) && m.altro.investimenti_finali.every((x) => x && x.titolo && Number.isFinite(+x.costo)) ? m.altro.investimenti_finali.map((x) => ({ titolo: pulito(x.titolo, 80), quote: +x.quote > 0 ? +x.quote : null, costo: cent(x.costo) })) : null;
+    if (finali && !incerte && somma(finali, (x) => x.costo) === (m.inv0 ?? inizio) + comprato - costoVenduto) return { lista: finali.filter((x) => x.costo > 0).sort((a, b) => b.costo - a.costo), comprato, costoVenduto, incerte };
+    return { comprato, lista: pos.filter((p) => p.costo > 0).map(({ titolo, quote, costo }) => ({ titolo, quote, costo })).sort((a, b) => b.costo - a.costo), costoVenduto, incerte };
   }
   /* analisi dell'anno. patrimonio = saldi dei conti (la carta è già dentro il conto) + investito; investito = inv0 + acquisti − costo dei titoli venduti, dalla categoria Investimenti:
      il guadagno o la perdita delle vendite (realizzato) e i dividendi restano fuori. patrimonio0: lo stesso al 1° gennaio, null se non si conosce inv0.
      pf, facoltativo: gli investimenti come li conosce la pagina del portafoglio (investitoPerAnno), cioè ai prezzi di borsa, senza le commissioni che la banca somma negli addebiti.
-     Vale solo se è lo stesso portafoglio dei conti: lo scarto deve stare nel 3%. Allora investito, titoli, acquisti e vendite sono i suoi, e portafoglio ne dice il nome.
+     Vale solo se è lo stesso portafoglio dei conti: lo scarto deve stare nel 3%, all'inizio dell'anno e alla fine. Allora investito, titoli, acquisti e vendite sono i suoi, e portafoglio ne dice il nome.
      risultato: quanto è cambiato il patrimonio dal 1° gennaio (senza inv0, solo i conti: conInvestito false). anno lo spiega: ent e usc fino a oggi, altro con ciò che non è né entrata né uscita
      (giroconti con conti che non si vedono, dividendi, guadagno delle vendite, commissioni di borsa, differenze non spiegate) e delta, quanto è cambiato ogni conto e l'investito.
      fino: l'ultimo mese completo, 1-12; 0 se non ce n'è */
   const vicini = (x, y) => x > 0 && y > 0 && Math.abs(x - y) <= 0.03 * Math.max(x, y);
   function analisi(m, pf) {
     const r = riepilogo(m), inv = movimenti(m).filter((x) => x.cat === "Investimenti"), k = inv.filter((x) => !provento(x)), acquisti = -somma(k.filter((x) => x.importo < 0), (x) => x.importo), vendite = somma(k.filter((x) => x.importo > 0), (x) => x.importo);
-    const suo = titoli(m, k), calcolato = (m.inv0 || 0) + acquisti - suo.costoVenduto, p = pf?.anni?.[m.anno], ok = !!p && ["inizio", "acquisti", "vendite", "costoVenduto", "fine"].every((c) => Number.isInteger(p[c])) && Array.isArray(pf.titoli) && (m.inv0 == null ? vicini(p.acquisti, acquisti) : vicini(p.fine, calcolato));
-    const t0 = ok ? { lista: pf.titoli, costoVenduto: p.costoVenduto, incerte: 0 } : suo, inv0 = ok ? p.inizio : m.inv0, investito = ok ? p.fine : calcolato, comprati = ok ? p.acquisti : acquisti, incassati = ok ? p.vendite : vendite;
+    const suo = titoli(m, k), calcolato = (m.inv0 || 0) + suo.comprato - suo.costoVenduto, p = pf?.anni?.[m.anno], ok = !!p && ["inizio", "acquisti", "vendite", "costoVenduto", "fine"].every((c) => Number.isInteger(p[c])) && Array.isArray(pf.titoli) && (m.inv0 == null ? vicini(p.acquisti, acquisti) : vicini(p.fine, calcolato) && (p.inizio === m.inv0 || vicini(p.inizio, m.inv0)));
+    const t0 = ok ? { lista: pf.titoli, costoVenduto: p.costoVenduto, incerte: 0 } : suo, inv0 = ok ? p.inizio : m.inv0, investito = ok ? p.fine : calcolato, comprati = ok ? p.acquisti : suo.comprato, incassati = ok ? p.vendite : vendite;
     const patrimonio = r.sf + investito, patrimonio0 = inv0 == null || !r.haSaldi ? null : r.si + inv0;
     const con = patrimonio0 != null, risultato = !r.haSaldi ? null : con ? patrimonio - patrimonio0 : r.sf - r.si;
     const mesi = perMese(m), fine = r.al ? (giornoDopo(r.al).slice(5, 7) === r.al.slice(5, 7) ? +r.al.slice(5, 7) - 1 : +r.al.slice(5, 7)) : 0;
@@ -401,24 +412,30 @@ ${differenza ? `\nAttenzione: in una lettura precedente di questo stesso documen
   function impostaInvestito(m, c) { if (c != null && (!Number.isInteger(c) || c < 0)) throw Err("Scrivi un importo valido."); m.inv0 = c; m.aggiornato = new Date().toISOString(); }  // centesimi, o null per toglierlo
   /* Il saldo complessivo che sale e scende da quello di fine anno prima, per il grafico di Analisi: tutti i conti più gli investimenti al costo, cioè il patrimonio di analisi (a).
      Comprare titoli così non è una discesa: sono soldi che cambiano posto. Se non si conosce quanto era già investito (patrimonio0 null) restano i soli conti: conInvestito dice quale dei due. null se mancano i saldi.
-     giorni: dal 1° gennaio all'ultimo letto, v = saldo a fine giornata; mesi: 12, null dopo l'ultimo giorno letto, da e a = saldo a inizio e fine mese, parti = di che cosa è fatto a: ogni conto (nell'ordine di a.conti) e l'investito al costo.
+     giorni: dal 1° gennaio all'ultimo letto, v = saldo a fine giornata, investito = la sua parte in titoli, al costo (null se non si conosce); mesi: 12, null dopo l'ultimo giorno letto, da e a = saldo a inizio e fine mese, parti = di che cosa è fatto a: ogni conto (nell'ordine di a.conti) e l'investito al costo.
      In tutti e due a − da (v − v del giorno prima) = ent + usc + neu + manca. neu: giroconti con conti che non si vedono, dividendi, guadagni delle vendite meno commissioni; manca: differenze non spiegate, all'ultimo giorno */
   function andamento(m, a) {
     const r = riepilogo(m), con = a.patrimonio0 != null; if (!r.haSaldi || !r.al) return null;
     const suoi = new Map(), zero = () => ({ ent: 0, usc: 0, neu: 0, manca: 0 }), giorno = (x) => (x.data > r.al ? r.al : x.data), cambi = new Map(), si = con ? a.patrimonio0 : r.si, sf = con ? a.patrimonio : r.sf;
     for (const x of movimenti(m)) suoi.get(giorno(x))?.push(x) || suoi.set(giorno(x), [x]);
-    if (con) {  // ogni compravendita diventa investito per lo stesso importo; il guadagno sta sulle vendite, le commissioni su tutte, in proporzione all'importo
+    if (con) {  // ogni compravendita cambia l'investito di quanto dice la riga; altrimenti per lo stesso importo, con il guadagno sulle vendite e le commissioni su tutte, in proporzione
       const tt = movimenti(m).filter((x) => x.cat === "Investimenti" && !provento(x)), vv = tt.filter((x) => x.importo > 0), diviso = (tot, xx) => { const somme = somma(xx, (x) => Math.abs(x.importo)); let fatto = 0, visto = 0; xx.forEach((x) => { visto += Math.abs(x.importo); const q = Math.round((tot * visto) / somme) - fatto; fatto += q; cambi.set(giorno(x), (cambi.get(giorno(x)) || 0) + q); }); };
-      tt.forEach((x) => cambi.set(giorno(x), (cambi.get(giorno(x)) || 0) - x.importo)); diviso(a.realizzato, vv); diviso(a.investito - a.inv0 + somma(tt, (x) => x.importo) - (vv.length ? a.realizzato : 0), tt);
+      const noti = tt.length > 0 && tt.every((x) => cambia(x) != null), base = (x) => (noti ? cambia(x) : -x.importo), resta = a.investito - a.inv0 - somma(tt, base);
+      tt.forEach((x) => cambi.set(giorno(x), (cambi.get(giorno(x)) || 0) + base(x))); if (noti) diviso(resta, tt); else { diviso(a.realizzato, vv); diviso(resta - (vv.length ? a.realizzato : 0), tt); }
     }
     const giorni = [], mesi = Array(12).fill(null), conti = r.conti.map((c) => c.si); let v = si;
     for (let d = m.anno + "-01-01"; d <= r.al; d = giornoDopo(d)) {
       for (const x of suoi.get(d) || []) { const i = r.conti.findIndex((c) => c.id === x.conto); conti[Math.max(0, i)] += x.importo; }  // la carta sta nel conto che la paga
       const t = { ...zero(), ...totali(m, suoi.get(d) || []) }, k = +d.slice(5, 7) - 1, g = (mesi[k] = mesi[k] || { da: v, a: v, ...zero() });
       t.neu += cambi.get(d) || 0; v += t.ent + t.usc + t.neu; if (d === r.al) { t.manca = sf - v; v = sf; r.conti.forEach((c, i) => { conti[i] = c.sf; }); }
-      for (const c in t) g[c] += t[c]; g.a = v; g.parti = { conti: [...conti], investito: con ? v - somma(conti, (x) => x) : null }; giorni.push({ d, v, ...t });
+      const investito = con ? v - somma(conti, (x) => x) : null; for (const c in t) g[c] += t[c]; g.a = v; g.parti = { conti: [...conti], investito }; giorni.push({ d, v, investito, ...t });
     }
     return { conInvestito: con, si, sf, al: r.al, parti: { conti: r.conti.map((c) => c.si), investito: con ? a.inv0 : null }, giorni, mesi };  // parti: quelle di partenza
+  }
+  /* la fotografia di fine anno: di che cosa è fatto il patrimonio all'ultimo giorno letto. chiuso: l'anno è letto fino al 31 dicembre; prima è solo il punto a cui si è arrivati. null se mancano i saldi o l'investito */
+  function fotografia(m, a = analisi(m)) {
+    if (a.patrimonio0 == null || !a.al) return null;
+    return { anno: m.anno, al: a.al, chiuso: a.al >= m.anno + "-12-31", conti: a.conti.map((c) => ({ nome: c.nome, tipo: c.tipo, saldo: c.sf })), investito: a.investito, totale: a.patrimonio };
   }
   function statoEstratti(m, pdf) {  // i PDF della cartella con il loro stato, più quelli letti e poi spariti dalla cartella
     // stato: nuovo | cambiato (il file è diverso da quello letto) | letto | differenza | attesa (carta il cui addebito non è ancora sul conto) | altro (non è un estratto conto); assente: true se il PDF non è più nella cartella
@@ -427,6 +444,6 @@ ${differenza ? `\nAttenzione: in una lettura precedente di questo stesso documen
     return [...pdf.map((p) => riga(m.estratti.find((e) => e.file === p.nome), p)), ...m.estratti.filter((e) => !nomi.has(e.file)).map((e) => riga(e, null))].sort((a, b) => a.file.localeCompare(b.file, "it", { numeric: true }));
   }
 
-  radice.CONTI = { MODELLO, CAT, TUTTE, Err, vuoto, daTesto, inTesto, richiesta, richiestaProva, interpreta, testoRisposta, erroreGemini, leggiPdf, provaChiave, metti, togli, aggiungiMovimento, togliMovimento, tipoCat, OPERAZIONI, tipoOp, filtra, catDi, simili, impostaCategoria, manca, movimenti, riepilogo, problemi, mesiLetti, perMese, categorie, analisi, impostaInvestito, andamento, statoEstratti, euroTesto };
+  radice.CONTI = { MODELLO, CAT, TUTTE, Err, vuoto, daTesto, inTesto, richiesta, richiestaProva, interpreta, testoRisposta, erroreGemini, leggiPdf, provaChiave, metti, togli, aggiungiMovimento, togliMovimento, tipoCat, OPERAZIONI, tipoOp, filtra, catDi, simili, impostaCategoria, manca, movimenti, riepilogo, problemi, mesiLetti, perMese, categorie, analisi, impostaInvestito, andamento, fotografia, statoEstratti, euroTesto };
   if (typeof module !== "undefined" && module.exports) module.exports = radice.CONTI;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -546,6 +546,7 @@
       const o = await P.elenco({ anno: String(r.anno || new Date().getFullYear()) }), c = cartellaAttiva();
       return { json: null, ...o, cartella: o.cartella || (c && c.label) || "" };
     }
+    if (percorso === "/api/conti/anni") return await P.anni();
     if (percorso === "/api/conti/salva") { await P.salva({ anno: String(r.anno), testo: String(r.testo || "") }); return { ok: true }; }
     if (percorso === "/api/conti/chiave") return await P.chiave(r.togli ? { togli: true } : r.chiave != null ? { chiave: String(r.chiave) } : {});
     if (percorso === "/api/conti/gemini") return await P.gemini({ corpo: JSON.stringify(r.corpo), ...(r.file ? { file: String(r.file), anno: String(r.anno) } : {}) });

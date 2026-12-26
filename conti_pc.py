@@ -77,6 +77,22 @@ class Conti:
         pdf = [{"nome": e.name, "byte": e.stat().st_size, "modificato": int(e.stat().st_mtime * 1000)} for e in self._pdf(anno)]
         return {**o, "anno": anno, "collegata": True, "cartella": self.pf.dir, "trovata": os.path.isdir(os.path.join(self.pf.dir, anno)), "anni": sorted(anni), "pdf": pdf, "chiave": self.chiave() is not None}
 
+    def anni(self):
+        """{anno: testo di «anno.json»} per tutti gli anni che ce l'hanno: per il grafico degli anni basta una richiesta sola."""
+        if self.pf.remoto:
+            files = sorted((f for f in self.chiama(*self.pf.remoto).get("files") or [] if isinstance(f, dict) and ANNO_JSON.fullmatch(str(f.get("name"))) and isinstance(f.get("text"), str)), key=lambda f: f.get("mtime") or 0)
+            return {f["name"][:4]: f["text"] for f in files}  # con lo stesso nome vale il più recente
+        o = {}
+        for a in sorted({e.name[:4] for e in os.scandir(self.pf.dir) if (ANNO.fullmatch(e.name) and e.is_dir()) or ANNO_JSON.fullmatch(e.name)}):
+            p = self._json(a)[0]
+            if p:
+                try:
+                    with open(p, encoding="utf-8-sig") as fh:
+                        o[a] = fh.read()
+                except (OSError, ValueError):
+                    continue  # un file che non si legge non ferma gli altri
+        return o
+
     def salva(self, anno, testo):
         """Riscrive «anno.json» dov'è; se non c'è lo crea accanto ai PDF, o nella cartella dei portafogli se manca quella dell'anno."""
         anno = self._anno(anno)

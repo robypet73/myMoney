@@ -182,3 +182,21 @@ test("il mutuo è una categoria a parte, anche nei file di prima", () => {
   assert.equal(torna(m).usc, -200000); assert.ok(JSON.stringify(C.richiesta(m)).includes("Mutuo (le rate"));
   const t = C.inTesto(m); assert.equal(C.inTesto(C.daTesto(t, 2026)), t);
 });
+
+test("anni chiusi: investito dalle righe, fotografie di fine anno che si passano il testimone", () => {
+  let n = 0; const riga = (data, importo, nome, categoria, variazione_investito) => ({ id: "r" + ++n, data, importo, nome, descrizione: nome.toUpperCase(), categoria, categoria_da: "claude", da_controllare: false, ...(variazione_investito == null ? {} : { variazione_investito }) });
+  const foto = (data, a, b, c) => ({ data, conto_corrente: a, conto_deposito: b, investito: c, totale: a + b + c });
+  const uno = { anno: 2024, conto: "Conto Prova", aggiornato_al: "2024-12-31", patrimonio: { inizio: foto("2024-01-01", 1000, 500, 300), fine: foto("2024-12-31", 1172, 500, 192), risultato: 64 }, saldo_iniziale: 1000, saldo_finale: 1172, investito_iniziale: 300, investimenti_iniziali: [{ titolo: "Fondo Dividendo Prova", quote: null, costo: 300 }], investito_finale: 192, investimenti_finali: [{ titolo: "ETF Uno", quote: 4, costo: 192 }], estratti: [{ file: "2024.pdf", dal: "2024-01-01", al: "2024-12-31", saldo_iniziale: 1000, saldo_finale: 1172 }],
+    movimenti: [riga("2024-02-01", 330, "Rimborso Fondo Dividendo Prova", "Investimenti", -300), riga("2024-03-01", -200, "Acquisto ETF Uno", "Investimenti", 192), riga("2024-04-01", 5, "Dividendo ETF Uno", "Investimenti"), riga("2024-04-02", -5, "Dividendo ETF Uno (storno)", "Investimenti"), riga("2024-06-01", 42, "Rimborso", "Rimborsi")],
+    altri_conti: [{ conto: "Deposito Prova", tipo: "deposito", saldo_iniziale: 500, saldo_finale: 500, movimenti: [] }] };
+  const m = C.daTesto(JSON.stringify(uno), 2024), a = C.analisi(m), f = C.fotografia(m, a);
+  assert.deepEqual([a.investito, a.acquisti, a.costoVenduto, a.realizzato, a.proventi, a.incerte, a.risultato], [19200, 19200, 30000, 3000, 0, 0, 6400]);
+  assert.deepEqual(a.titoli.map((t) => t.titolo), ["ETF Uno"]); assert.deepEqual(a.anno.altro, { giroconti: 0, proventi: 0, realizzato: 3000, commissioni: -800, manca: 0 });
+  assert.deepEqual([f.chiuso, f.totale, f.conti.map((c) => c.saldo)], [true, 186400, [117200, 50000]]);
+  const an = C.andamento(m, a); assert.deepEqual([an.mesi[1].parti.investito, an.mesi[2].parti.investito, an.mesi[11].a], [0, 19200, 186400]); assert.equal(an.giorni.at(-1).investito, 19200);
+  // un portafoglio che comincia quell'anno non è quello di questi conti, anche se finisce uguale
+  assert.equal(C.analisi(m, { nome: "P", titoli: [], anni: { 2024: { inizio: 0, acquisti: 19200, vendite: 0, costoVenduto: 0, fine: 19200 } } }).portafoglio, null);
+  const j = JSON.parse(C.inTesto(m)); assert.deepEqual(j.patrimonio, uno.patrimonio); assert.equal(j.investimenti_finali.length, 1); assert.equal(j.movimenti[0].variazione_investito, -300);
+  m.mov.find((x) => x.importo === 4200).importo = 5200; m.estratti[0].sf += 1000; m.mov.find((x) => x.importo === -20000).altro.variazione_investito = 190;  // se cambiano i movimenti cambiano anche le fotografie
+  const z = JSON.parse(C.inTesto(m)); assert.deepEqual([z.patrimonio.fine.totale, z.patrimonio.risultato, z.investito_finale, "investimenti_finali" in z], [1872, 72, 190, false]);
+});
