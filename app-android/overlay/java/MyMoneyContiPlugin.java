@@ -1,19 +1,32 @@
 package it.robypet73.mymoneyportafogli;
 
+import android.app.Activity;
+import android.content.ContentResolver;
+import android.content.ContentValues;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
+import android.os.Build;
+import android.os.Environment;
+import android.provider.MediaStore;
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
+import android.util.AtomicFile;
 import android.util.Base64;
 import android.util.Base64OutputStream;
+import androidx.activity.result.ActivityResult;
 import androidx.documentfile.provider.DocumentFile;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -33,8 +46,8 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 
 /**
- * Conti personali: estratti conto PDF nella sottocartella dell'anno, dentro la cartella dei portafogli scelta con MyMoneyFolderPlugin.
- * «2026.json» sta accanto ai PDF oppure nella cartella dei portafogli: vale il più recente, e le modifiche vanno scritte in quello.
+ * Conti personali. I dati stanno nella memoria dell'app, un file per anno (conti/2026.json): entrano caricandoli dalla pagina, escono con «scarica», in Download.
+ * I PDF degli estratti conto stanno nella sottocartella dell'anno, dentro la cartella dei portafogli scelta con MyMoneyFolderPlugin; lì arrivano anche le email di ING.
  * La chiave di Gemini è cifrata con una chiave dell'Android Keystore e non torna mai alla pagina: la chiamata a Gemini parte da qui,
  * e il PDF viene inserito qui nella richiesta (al posto di "@PDF").
  */
@@ -89,13 +102,6 @@ public class MyMoneyContiPlugin extends Plugin {
         return a == null || (b != null && b.lastModified() > a.lastModified()) ? b : a;
     }
 
-    /** Il più recente «anno.json» della cartella (Google Drive ammette più file con lo stesso nome); null se non c'è. */
-    private static DocumentFile json(DocumentFile[] files, String anno) {
-        DocumentFile j = null;
-        for (DocumentFile f : files) if ((anno + ".json").equals(f.getName()) && f.isFile()) j = recente(j, f);
-        return j;
-    }
-
     private static boolean pdf(DocumentFile f) {
         String n = f.getName();
         return n != null && f.isFile() && n.toLowerCase(Locale.ROOT).endsWith(".pdf");
@@ -126,112 +132,173 @@ public class MyMoneyContiPlugin extends Plugin {
         }
     }
 
-    /** {anno} → {collegata, cartella, trovata, anni, pdf: [{nome, byte, modificato}], json, jsonIn: "anno" | "radice", chiave} */
+    // ---- i conti dentro l'app
+
+    private File conti() {
+        return new File(getContext().getFilesDir(), "conti");
+    }
+
+    /** Gli anni che ci sono, con il loro file. */
+    private TreeMap<String, File> miei() {
+        TreeMap<String, File> o = new TreeMap<>();
+        File[] ff = conti().listFiles();
+        if (ff != null) for (File f : ff) if (f.getName().matches("[0-9]{4}\\.json")) o.put(f.getName().substring(0, 4), f);
+        return o;
+    }
+
+    private static String testo(File f) throws IOException {
+        try (InputStream in = new FileInputStream(f)) {
+            ByteArrayOutputStream o = new ByteArrayOutputStream();
+            copia(in, o, MAX_PDF);
+            return o.toString("UTF-8");
+        }
+    }
+
+    /** {anno} → {json: i conti dell'anno, se ci sono; collegata, cartella, trovata, pdf: [{nome, byte, modificato}], anni, chiave, avviso: perché la cartella non si legge}. I conti ci sono anche senza cartella. */
     @PluginMethod
     public void elenco(PluginCall call) {
         esegui(call, () -> {
             String anno = anno(call);
             JSObject o = new JSObject();
-            TreeSet<String> trovati = new TreeSet<>();  // gli anni con una sottocartella o con il loro json
+            TreeMap<String, File> miei = miei();
+            TreeSet<String> trovati = new TreeSet<>(miei.keySet());  // anche gli anni che hanno solo la sottocartella dei PDF
             JSArray pdf = new JSArray();
-            DocumentFile r = radice();
             DocumentFile dir = null;
-            DocumentFile sopra = null;
-            if (r != null) {
-                DocumentFile[] tutti = r.listFiles();
-                sopra = json(tutti, anno);
-                for (DocumentFile f : tutti) {
-                    String n = f.getName();
-                    if (n == null || !n.matches("[0-9]{4}(\\.json)?") || n.length() > 4 == f.isDirectory()) continue;
-                    trovati.add(n.substring(0, 4));
-                    if (n.equals(anno)) dir = f;
+            o.put("collegata", false);
+            try {
+                DocumentFile r = radice();
+                o.put("collegata", r != null);
+                o.put("cartella", r == null ? null : (r.getName() == null ? "cartella" : r.getName()));
+                if (r != null) {
+                    for (DocumentFile f : r.listFiles()) {
+                        String n = f.getName();
+                        if (n == null || !n.matches("[0-9]{4}") || !f.isDirectory()) continue;
+                        trovati.add(n);
+                        if (n.equals(anno)) dir = f;
+                    }
                 }
-            }
-            DocumentFile accanto = null;
-            if (dir != null) {
-                DocumentFile[] suoi = dir.listFiles();
-                accanto = json(suoi, anno);
-                for (DocumentFile f : suoi) {
-                    if (!pdf(f)) continue;
-                    JSObject p = new JSObject();
-                    p.put("nome", f.getName());
-                    p.put("byte", f.length());
-                    p.put("modificato", f.lastModified());
-                    pdf.put(p);
+                if (dir != null) {
+                    for (DocumentFile f : dir.listFiles()) {
+                        if (!pdf(f)) continue;
+                        JSObject p = new JSObject();
+                        p.put("nome", f.getName());
+                        p.put("byte", f.length());
+                        p.put("modificato", f.lastModified());
+                        pdf.put(p);
+                    }
                 }
+            } catch (RuntimeException e) {
+                o.put("avviso", "Non riesco ad aprire la cartella: " + e.getMessage());
             }
-            DocumentFile json = recente(accanto, sopra);
             o.put("anno", anno);
-            o.put("collegata", r != null);
-            o.put("cartella", r == null ? null : (r.getName() == null ? "cartella" : r.getName()));
             o.put("trovata", dir != null);
             o.put("anni", new JSArray(trovati));
             o.put("pdf", pdf);
-            if (json != null) {
-                o.put("json", testo(json.getUri()));
-                o.put("jsonIn", json == accanto ? "anno" : "radice");
-            }
+            if (miei.containsKey(anno)) o.put("json", testo(miei.get(anno)));
             o.put("chiave", leggiChiave() != null);
             call.resolve(o);
         });
     }
 
-    /** → {anni: {"2025": testo di 2025.json, …}, posta: testo di email-ing.json, se c'è} per tutti gli anni che ce l'hanno: un solo elenco della cartella per il grafico degli anni e per le stime */
+    /** → {anni: {"2025": testo, …} di tutti gli anni nell'app, posta: testo di email-ing.json, se c'è nella cartella; avviso se la cartella non si legge}: una richiesta sola per il grafico degli anni e per le stime */
     @PluginMethod
     public void anni(PluginCall call) {
         esegui(call, () -> {
             JSObject o = new JSObject();
             JSObject risposta = new JSObject();
-            DocumentFile r = radice();
-            if (r != null) {
+            for (Map.Entry<String, File> e : miei().entrySet()) o.put(e.getKey(), testo(e.getValue()));
+            try {
+                DocumentFile r = radice();
                 DocumentFile posta = null;
-                TreeMap<String, DocumentFile> trovati = new TreeMap<>();
-                for (DocumentFile f : r.listFiles()) {
-                    String n = f.getName();
-                    if (EMAIL.equals(n) && f.isFile()) posta = recente(posta, f);
-                    if (n == null || !n.matches("[0-9]{4}(\\.json)?") || n.length() > 4 == f.isDirectory()) continue;
-                    String a = n.substring(0, 4);
-                    DocumentFile j = f.isDirectory() ? json(f.listFiles(), a) : f;
-                    if (j != null) trovati.put(a, recente(trovati.get(a), j));
-                }
-                for (Map.Entry<String, DocumentFile> e : trovati.entrySet()) {
-                    try {
-                        o.put(e.getKey(), testo(e.getValue().getUri()));
-                    } catch (IOException x) {
-                        // un file che non si legge non ferma gli altri
-                    }
-                }
-                try {
-                    if (posta != null) risposta.put("posta", testo(posta.getUri()));
-                } catch (IOException x) {
-                    // senza le email restano gli estratti
-                }
+                if (r != null) for (DocumentFile f : r.listFiles()) if (EMAIL.equals(f.getName()) && f.isFile()) posta = recente(posta, f);
+                if (posta != null) risposta.put("posta", testo(posta.getUri()));
+            } catch (IOException | RuntimeException x) {
+                risposta.put("avviso", "Non riesco a leggere le email di ING: " + x.getMessage());
             }
             risposta.put("anni", o);
             call.resolve(risposta);
         });
     }
 
-    /** {anno, testo}: riscrive «anno.json» dov'è; se non c'è lo crea accanto ai PDF, o nella cartella dei portafogli se manca quella dell'anno. */
+    /** {anno, testo}: riscrive l'anno nella memoria dell'app; senza testo lo toglie. */
     @PluginMethod
     public void salva(PluginCall call) {
         esegui(call, () -> {
-            String anno = anno(call);
+            File f = new File(conti(), anno(call) + ".json");
             String testo = call.getString("testo");
-            if (testo == null || testo.isEmpty()) throw new IOException("niente da salvare");
-            DocumentFile r = radice();
-            if (r == null) throw new IOException("La cartella non è più collegata: sceglila di nuovo.");
-            DocumentFile dir = sottocartella(r, anno);
-            String nome = anno + ".json";
-            DocumentFile f = recente(dir == null ? null : json(dir.listFiles(), anno), json(r.listFiles(), anno));
-            if (f == null) f = (dir == null ? r : dir).createFile("application/json", nome);
-            if (f == null) throw new IOException("Non riesco a creare " + nome + ".");
-            try (OutputStream out = getContext().getContentResolver().openOutputStream(f.getUri(), "wt")) {
-                if (out == null) throw new IOException("Non riesco a scrivere " + nome + ".");
+            if (testo == null) {
+                if (f.exists() && !f.delete()) throw new IOException("Non riesco a togliere " + f.getName() + ".");
+                call.resolve();
+                return;
+            }
+            if (testo.isEmpty()) throw new IOException("niente da salvare");
+            if (!conti().isDirectory() && !conti().mkdirs()) throw new IOException("Non riesco a scrivere nella memoria dell'app.");
+            AtomicFile a = new AtomicFile(f);  // mai un file scritto a metà
+            FileOutputStream out = a.startWrite();
+            try {
                 out.write(testo.getBytes(StandardCharsets.UTF_8));
+                a.finishWrite(out);
+            } catch (IOException e) {
+                a.failWrite(out);
+                throw new IOException("Non riesco a scrivere " + f.getName() + ": " + e.getMessage());
             }
             call.resolve();
         });
+    }
+
+    /** {nome, testo}: salva il file in Download. Prima di Android 10 chiede dove metterlo. */
+    @PluginMethod
+    public void scarica(PluginCall call) {
+        String nome = call.getString("nome", "");
+        if (nome == null || !nome.matches("[0-9]{4}\\.json") || call.getString("testo", "").isEmpty()) {
+            call.reject("niente da scaricare");
+            return;
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            startActivityForResult(call, new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE, nome), "scelto");
+            return;
+        }
+        esegui(call, () -> {
+            ContentResolver cr = getContext().getContentResolver();
+            ContentValues v = new ContentValues();
+            v.put(MediaStore.MediaColumns.DISPLAY_NAME, nome);
+            v.put(MediaStore.MediaColumns.MIME_TYPE, "application/json");
+            v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+            v.put(MediaStore.MediaColumns.IS_PENDING, 1);
+            Uri u = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+            if (u == null) throw new IOException("Non riesco a creare il file in Download.");
+            try {
+                scrivi(u, call.getString("testo"));
+                v.clear();
+                v.put(MediaStore.MediaColumns.IS_PENDING, 0);
+                cr.update(u, v, null, null);
+            } catch (IOException | RuntimeException e) {
+                cr.delete(u, null, null);
+                throw e;
+            }
+            call.resolve();
+        });
+    }
+
+    @ActivityCallback
+    private void scelto(PluginCall call, ActivityResult r) {
+        if (call == null) return;
+        Uri u = r.getResultCode() == Activity.RESULT_OK && r.getData() != null ? r.getData().getData() : null;
+        if (u == null) {
+            call.reject("File non salvato.");
+            return;
+        }
+        esegui(call, () -> {
+            scrivi(u, call.getString("testo"));
+            call.resolve();
+        });
+    }
+
+    private void scrivi(Uri u, String testo) throws IOException {
+        try (OutputStream out = getContext().getContentResolver().openOutputStream(u, "wt")) {
+            if (out == null) throw new IOException("Non riesco a scrivere il file.");
+            out.write(testo.getBytes(StandardCharsets.UTF_8));
+        }
     }
 
     // ---- chiave di Gemini

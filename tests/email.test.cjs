@@ -21,19 +21,19 @@ let n = 0; const msg = (data, html, oggetto = "Avviso di addebito", da = "ING <i
 
 /* ---- Google finto: solo quello che lo script usa */
 const SCRIPT = fs.readFileSync(path.join(__dirname, "..", "drive", "mymoney_email.gs"), "utf8");
-function google({ posta, ora, testoPiano, radice = null }) {
+function google({ posta, ora, testoPiano, vuoto = false }) {
   const iter = (a) => { let i = 0; return { hasNext: () => i < a.length, next: () => a[i++] }; };
   const cart = (nome, su) => { const c = { nome, files: [], getName: () => nome, getParents: () => iter(su ? [su] : []), getFilesByName: (x) => iter(c.files.filter((f) => f.nome === x)), createFile: (x, t) => { const f = file(x, t, c); c.files.push(f); return f; } }; return c; };
-  const file = (nome, testo, c) => { const f = { nome, testo, quando: +stato.ora, scritture: 1, getParents: () => iter([c]), getLastUpdated: () => new Date(f.quando), getBlob: () => ({ getDataAsString: () => f.testo }), setContent: (t) => { f.testo = t; f.quando = +stato.ora; f.scritture++; } }; return f; };
+  const file = (nome, testo, c) => { const f = { nome, testo, getName: () => nome, quando: +stato.ora, scritture: 1, getParents: () => iter([c]), getLastUpdated: () => new Date(f.quando), getBlob: () => ({ getDataAsString: () => f.testo }), setContent: (t) => { f.testo = t; f.quando = +stato.ora; f.scritture++; } }; return f; };
   const stato = { ora: new Date(ora), posta, letti: [], trigger: [], blocchi: 0 };
-  const casa = cart("Cassetto"), anno = cart("2026", casa), altra = cart("Download"); stato.casa = casa;
-  altra.files.push(file("2026.json", "{}", altra)); (radice ? casa : anno).files.push(Object.assign(file("2026.json", "{}", radice ? casa : anno), { quando: +stato.ora + 1 }));
+  const casa = cart("Cassetto"), altra = cart("Download"); stato.casa = casa; stato.altra = altra;
+  altra.files.push(file("Demo_V1.json", "{}", altra), Object.assign(file("2026.json", "{}", altra), { quando: +stato.ora + 9 })); if (!vuoto) casa.files.push(Object.assign(file("Demo_V2.json", "{}", casa), { quando: +stato.ora + 1 }));
   class Ora extends Date { constructor(...a) { super(...(a.length ? a : [stato.ora])); } }
   const G = {
     Date: Ora, console: { log() {} },
     LockService: { getScriptLock: () => ({ tryLock: () => (stato.blocchi++, true), releaseLock: () => { stato.blocchi--; } }) },
     ScriptApp: { getProjectTriggers: () => stato.trigger, deleteTrigger: (t) => { stato.trigger = stato.trigger.filter((x) => x !== t); }, newTrigger: (f) => ({ timeBased: () => ({ everyMinutes: (m) => ({ create: () => stato.trigger.push({ m, getHandlerFunction: () => f }) }) }) }) },
-    DriveApp: { searchFiles: (q) => iter([altra, anno, casa].flatMap((c) => c.files).filter((f) => q.includes(`'${f.nome}'`))), getFolderById: () => casa },
+    DriveApp: { searchFiles: (q) => iter([altra, casa].flatMap((c) => c.files).filter((f) => q.includes("mimeType") || q.includes(`'${f.nome}'`))), getFolderById: () => casa },
     Utilities: { base64DecodeWebSafe: (s) => [...Buffer.from(s, "base64url")], newBlob: (b) => ({ getDataAsString: () => Buffer.from(b).toString("utf8") }) },
     Gmail: { Users: { Messages: {
       list: (_, o) => { const dal = +/after:(\d+)/.exec(o.q)[1] * 1000, tutti = stato.posta.filter((m) => Date.parse(m.data) >= dal), da = +(o.pageToken || 0); return { messages: tutti.slice(da, da + 2).map((m) => ({ id: m.id })), ...(da + 2 < tutti.length ? { nextPageToken: String(da + 2) } : {}) }; },
@@ -58,7 +58,9 @@ test("lo script scrive gli avvisi accanto ai conti, senza pubblicità e senza ri
     g.stato.ora = new Date("2026-09-30T18:00:00Z"); g.G.aggiorna(); assert.equal(JSON.parse(g.file().testo).email.length, 0);  // le vecchie escono
     g.file().testo = "rotto"; g.G.aggiorna(); assert.equal(JSON.parse(g.file().testo).tipo, "email-ing"); g.G.disinstalla(); assert.equal(g.stato.trigger.length, 0);
   }
-  assert.equal(google({ posta: [], ora: "2026-04-04T10:00:00Z", radice: true }).G.cartella_().getName(), "Cassetto");
+  const g = google({ posta: [], ora: "2026-04-04T10:00:00Z" }); assert.equal(g.G.cartella_().getName(), "Cassetto");  // accanto al portafoglio più recente: i file dei conti scaricati altrove non contano
+  g.G.aggiorna(); g.stato.altra.files[0].quando += 1e9; assert.equal(g.G.cartella_().getName(), "Cassetto");  // poi resta dov'è
+  const v = google({ posta: [], ora: "2026-04-04T10:00:00Z", vuoto: true }); v.stato.altra.files.length = 0; assert.throws(() => v.G.cartella_(), /CARTELLA/);
 });
 
 test("ogni tipo di avviso diventa un'operazione", () => {

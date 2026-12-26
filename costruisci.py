@@ -39,6 +39,8 @@ import tempfile
 import time
 import urllib.request
 
+import conti_pc
+
 RADICE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.join(RADICE, "app-android")
 BUILD = os.path.join(RADICE, "build")  # file di lavoro (PyInstaller, programmi impacchettati): si possono cancellare
@@ -110,6 +112,16 @@ def controlla_sorgenti():
     modificati = [r for r in stato[1:] if r and not r.startswith("??")]
     if modificati:
         scrivi(f"  nota: {len(modificati)} file modificati e non salvati in git: entrano così come sono.")
+
+
+def controlla_iniziali():
+    """I dati personali che finiscono dentro il programma: li elenca, e si ferma se un file non è valido."""
+    try:
+        pf, conti = conti_pc.dati_iniziali(os.path.join(RADICE, conti_pc.INIZIALI))
+    except (OSError, ValueError) as e:
+        raise Errore(f"{conti_pc.INIZIALI}: {e}")
+    if pf or conti:
+        scrivi(f"  ATTENZIONE: dentro ci sono i tuoi dati ({', '.join([*pf, *(a + '.json' for a in conti)])}, dalla cartella {conti_pc.INIZIALI}): non pubblicare né l'installer né l'APK.")
 
 
 # ---------------------------------------------------------------- installer Windows
@@ -606,6 +618,12 @@ def costruisci(a, precedente, versione):
     scrivi(f"myMoney {precedente} -> {versione}  ->  {uscita}")
     scrivi(f"  {datetime.datetime.now():%d/%m/%Y %H:%M}, Python {sys.version.split()[0]}")
     controlla_sorgenti()
+    try:
+        controlla_iniziali()
+    except Errore as e:
+        scrivi(f"ERRORE {e}")
+        LOG.close()
+        return False
 
     lavori = []
     if a.cosa in ("tutto", "windows"):

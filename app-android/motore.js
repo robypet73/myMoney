@@ -30,6 +30,12 @@
     Object.entries(SEED.portafogli).forEach(([f, d]) => scriviLS("mm:pf:" + f, d));
     LS.setItem("mm:init", "1");
   }
+  // i portafogli di «dati-iniziali» (app costruita con i propri dati) entrano una volta sola, anche aggiornando l'app, e non sostituiscono quelli che ci sono. Con una cartella collegata vale la cartella
+  if (SEED.iniziali && !LS.getItem("mm:cartella")) {
+    const messi = new Set(leggiLS("mm:iniziali") || []);
+    Object.entries(SEED.iniziali).forEach(([f, d]) => { if (!messi.has(f) && (LS.getItem("mm:pf:" + f) || scriviLS("mm:pf:" + f, d))) messi.add(f); });
+    scriviLS("mm:iniziali", [...messi]);
+  }
   const files = () => Object.keys(LS).filter((k) => k.startsWith("mm:pf:")).map((k) => k.slice(6)).filter((f) => FILE_PF.test(f));
   const definizione = (f) => (typeof f === "string" && f.startsWith("bozza:") ? (/^[\w-]{4,32}$/.test(f.slice(6)) ? leggiLS("mm:bozza:" + f.slice(6)) : null) : FILE_PF.test(f || "") ? leggiLS("mm:pf:" + f) : null);  // «bozza:TOKEN»: titoli cambiati, non ancora salvati
   const numVers = (v) => { const m = /^V(\d+)$/.exec(String(v)); return m ? +m[1] : 0; };
@@ -39,7 +45,10 @@
     return { file: f, nome: d.nome || m[1], versione: "V" + String(d.versione || m[2]).replace(/^[Vv]/, ""), descrizione: d.descrizione || "" };
   };
   const elenco = () => files().map(info).filter(Boolean).sort((a, b) => (a.nome.toLowerCase() < b.nome.toLowerCase() ? -1 : a.nome.toLowerCase() > b.nome.toLowerCase() ? 1 : numVers(a.versione) - numVers(b.versione)));
-  const ultimo = () => { const u = LS.getItem("mm:ultimo"); if (u && info(u)) return u; const e = elenco(); return e.length ? e[e.length - 1].file : null; };
+  // dello stesso portafoglio (nome_V1.json, nome_V3.json) si apre da sola la versione più recente
+  const nomeFile = (f) => String(f).replace(/_V\d+\.json$/, "").toLowerCase(), versFile = (f) => +(/_V(\d+)\.json$/.exec(f) || [0, 0])[1];
+  const versioneRecente = (f) => files().filter((x) => nomeFile(x) === nomeFile(f) && info(x)).sort((a, b) => versFile(b) - versFile(a))[0] || null;
+  const ultimo = () => { const u = LS.getItem("mm:ultimo"), r = u && versioneRecente(u); if (r) return r; const e = elenco(); return e.length ? e[e.length - 1].file : null; };
   const segna = (f) => LS.setItem("mm:ultimo", f);
 
   // ---- cartella dei portafogli scelta con il selettore di Android (memoria del telefono o Google Drive); la memoria dell'app resta la copia di lavoro
@@ -539,16 +548,30 @@
     const enc = new TextEncoder();
     return new Response(new ReadableStream({ async start(c) { const riga = (ev) => { try { c.enqueue(enc.encode(JSON.stringify(ev) + "\n")); } catch (e) {} }; try { await lavoro(riga); } catch (e) { riga({ t: "fallito", testo: String(e.message || e) }); } try { c.close(); } catch (e) {} } }), { status: 200, headers: { "Content-Type": "application/x-ndjson; charset=utf-8" } });
   }
-  // ---- conti personali (conti.html): PDF e 2026.json nella sottocartella dell'anno, chiave e chiamata a Gemini nel plugin
+  // ---- conti personali (conti.html): i dati nella memoria dell'app, i PDF nella sottocartella dell'anno, chiave e chiamata a Gemini nel plugin
+  let semina = null;
+  function contiIniziali(P) {  // i conti di «dati-iniziali», se l'app li ha: entrano solo quando dentro non ce n'è nessuno, una volta. «mm:conti-iniziali»: "0" a metà (si riprende), "1" fatto
+    return semina || (semina = (async () => {
+      const stato = LS.getItem("mm:conti-iniziali"); if (!SEED.conti || stato === "1") return;
+      const ci = (await P.anni()).anni || {};
+      if (stato === "0" || !Object.keys(ci).length) {
+        const nuovi = await (await FETCH("conti-iniziali.json")).json(); LS.setItem("mm:conti-iniziali", "0");
+        for (const a of Object.keys(nuovi)) if (!ci[a]) await P.salva({ anno: a, testo: JSON.stringify(nuovi[a]) });
+      }
+      LS.setItem("mm:conti-iniziali", "1");
+    })().catch((e) => { semina = null; throw e; }));
+  }
   async function contiApi(percorso, r) {
     if (percorso === "/api/conti/script") return await (await FETCH("script-email.json")).json();  // lo mette nell'app prepara.py
     const P = plug("MyMoneyConti"); if (!P) throw Err("I conti funzionano solo nell'app installata.");
+    await contiIniziali(P);
     if (percorso === "/api/conti") {
       const o = await P.elenco({ anno: String(r.anno || new Date().getFullYear()) }), c = cartellaAttiva();
       return { json: null, ...o, cartella: o.cartella || (c && c.label) || "" };
     }
     if (percorso === "/api/conti/anni") return await P.anni();
-    if (percorso === "/api/conti/salva") { await P.salva({ anno: String(r.anno), testo: String(r.testo || "") }); return { ok: true }; }
+    if (percorso === "/api/conti/salva") { await P.salva({ anno: String(r.anno), ...(r.testo == null ? {} : { testo: String(r.testo) }) }); return { ok: true }; }  // senza testo l'anno si toglie
+    if (percorso === "/api/conti/scarica") return await P.scarica({ nome: String(r.nome), testo: String(r.testo || "") });
     if (percorso === "/api/conti/chiave") return await P.chiave(r.togli ? { togli: true } : r.chiave != null ? { chiave: String(r.chiave) } : {});
     if (percorso === "/api/conti/gemini") return await P.gemini({ corpo: JSON.stringify(r.corpo), ...(r.file ? { file: String(r.file), anno: String(r.anno) } : {}) });
     throw Err("non trovato");
@@ -673,7 +696,9 @@
     const pf = ultimo(); if (!pf || NASCOSTA) return null;
     try { await condividiPrezzi(); } catch (e) {}
     try { await prepara(pf); await aggiornaPrezzi(() => {}); } catch (e) {}  // senza rete restano i dati già scaricati
-    return calcolaNascosto(pf);
+    const s = await calcolaNascosto(pf), W = plug("MyMoneyWidget");
+    if (s && W && info(pf)) { try { await W.update({ data: JSON.stringify(s), file: pf, files: files() }); } catch (e) {} }  // la Panoramica è la prima pagina: il widget riceve i numeri anche senza aprire gli investimenti
+    return s;
   }
   if (NASCOSTA) {  // pagina nascosta: appena pronta passa i numeri all'app e basta
     attesaPagina(30000).then((ok) => { let s = null; try { s = ok ? sintesiWidget() : null; } catch (e) {} window.parent.MOTORE.daNascosta(new URLSearchParams(location.search).get("pf"), s); });

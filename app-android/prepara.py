@@ -2,7 +2,8 @@
 """Prepara la cartella www dell'app Android (senza toccare i file del programma per PC):
 - copia portafoglio.html applicando tre modifiche in memoria (dati dal motore JavaScript, niente stampa/scarico file, motore caricato prima del codice);
 - copia motore.js e scrive seed.js con i portafogli, le schede note dei titoli e le tabelle di fonti.py;
-- aggiunge index.html e l'icona.
+- aggiunge index.html e l'icona;
+- se c'è la cartella «dati-iniziali» mette nell'app i suoi portafogli e i suoi conti.
 Uso: python app-android/prepara.py"""
 import json
 import os
@@ -14,6 +15,7 @@ RADICE = os.path.dirname(QUI)
 WWW = os.path.join(QUI, "www")
 sys.path.insert(0, RADICE)
 sys.dont_write_bytecode = True
+import conti_pc  # noqa: E402
 import fonti  # noqa: E402
 
 
@@ -59,11 +61,15 @@ def main():
     for n in sorted(os.listdir(sd) if os.path.isdir(sd) else []):  # senza schede note (cartella assente) l'app le scarica da justETF
         if n.endswith(".json"):
             titoli[n[:-5]] = json.load(open(os.path.join(sd, n), encoding="utf-8"))
+    ini_pf, ini_conti = conti_pc.dati_iniziali(os.path.join(RADICE, conti_pc.INIZIALI))
+    if ini_conti:
+        json.dump(ini_conti, open(os.path.join(WWW, "conti-iniziali.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    ini = {**({"iniziali": ini_pf} if ini_pf else {}), **({"conti": True} if ini_conti else {})}
     tab = {"PAESI": fonti.PAESI, "EURO": sorted(fonti.EURO), "EUROPA_NO_EURO": sorted(fonti.EUROPA_NO_EURO), "EMERGENTI": sorted(fonti.EMERGENTI), "ALTRI_SVILUPPATI": sorted(fonti.ALTRI_SVILUPPATI),
            "VALUTE": fonti.VALUTE, "SETTORI": fonti.SETTORI, "ISO2": fonti.ISO2, "MESI": fonti.MESI}
-    open(os.path.join(WWW, "seed.js"), "w", encoding="utf-8").write("window.SEED_APP = " + json.dumps({"portafogli": pf, "titoli": titoli, "tab": tab, "schema": open(os.path.join(cart, "schema.json"), encoding="utf-8").read()}, ensure_ascii=False, separators=(",", ":")) + ";\n")
+    open(os.path.join(WWW, "seed.js"), "w", encoding="utf-8").write("window.SEED_APP = " + json.dumps({"portafogli": pf, **ini, "titoli": titoli, "tab": tab, "schema": open(os.path.join(cart, "schema.json"), encoding="utf-8").read()}, ensure_ascii=False, separators=(",", ":")) + ";\n")
     shutil.copy(os.path.join(RADICE, "icons", "icon-192.png"), os.path.join(WWW, "icon.png"))
-    print("www pronta:", WWW, "-", len(pf), "portafogli,", len(titoli), "schede note")
+    print("www pronta:", WWW, "-", len(pf), "portafogli,", len(titoli), "schede note" + (f"; dati iniziali: {', '.join([*ini_pf, *(a + '.json' for a in ini_conti)])}" if ini else ""))
 
 
 if __name__ == "__main__":

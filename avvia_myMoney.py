@@ -684,7 +684,11 @@ class Portafogli:
                 os.makedirs(self.dir, exist_ok=True)
                 if os.path.exists(self.schema_pf) and not os.path.exists(os.path.join(self.dir, "schema.json")):
                     shutil.copy2(self.schema_pf, os.path.join(self.dir, "schema.json"))
-            except OSError:
+                    iniziali = os.path.join(cartella, conti_pc.INIZIALI)
+                    for n in conti_pc.dati_iniziali(iniziali)[0]:  # insieme allo schema: solo la prima volta
+                        if not os.path.exists(os.path.join(self.dir, n)):
+                            shutil.copy2(os.path.join(iniziali, n), os.path.join(self.dir, n))
+            except (OSError, ValueError):
                 pass
         self.semi = os.path.join(cartella, CARTELLA_PF, "titoli")  # schede dei titoli già note, nel repository: composizioni complete
         self.file_ultimo = file_ultimo
@@ -1418,6 +1422,10 @@ def avvia_widget():
 
 def crea_server(prezzi, porta, portafogli):
     conti = conti_pc.Conti(portafogli, os.path.dirname(portafogli.file_config), _chiama_remoto)
+    try:
+        conti.semina(os.path.join(portafogli.base, conti_pc.INIZIALI))
+    except (OSError, ValueError) as e:
+        print("Conti iniziali non caricati:", e, flush=True)
     ammessi = {f"127.0.0.1:{porta}", f"localhost:{porta}"}
 
     class H(BaseHTTPRequestHandler):

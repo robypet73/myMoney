@@ -67,15 +67,39 @@ public class MyMoneyWidget extends AppWidgetProvider {
         return out;
     }
 
-    /** Il portafoglio mostrato da un widget: l'ultimo scelto con le frecce, altrimenti l'ultimo aperto nell'app. */
+    /** Il nome del portafoglio senza la versione: Roberto_V1.json e Roberto_V3.json sono lo stesso portafoglio. */
+    static String nomeBase(String file) {
+        return file.replaceFirst("_V\\d+\\.json$", "").toLowerCase(Locale.ROOT);
+    }
+
+    static int versione(String file) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("_V(\\d{1,3})\\.json$").matcher(file);
+        return m.find() ? Integer.parseInt(m.group(1)) : 0;
+    }
+
+    /** Di ogni portafoglio solo la versione più recente. */
+    static java.util.ArrayList<String> recenti(java.util.List<String> file) {
+        java.util.LinkedHashMap<String, String> m = new java.util.LinkedHashMap<String, String>();
+        for (String f : file) {
+            String g = m.get(nomeBase(f));
+            if (g == null || versione(f) > versione(g)) m.put(nomeBase(f), f);
+        }
+        return new java.util.ArrayList<String>(m.values());
+    }
+
+    /** I portafogli che il widget mostra: quelli in cache, ognuno con la sua versione più recente. */
+    static java.util.ArrayList<String> visibili(Context c) {
+        return recenti(portafogli(c));
+    }
+
+    /** Il portafoglio mostrato da un widget: quello scelto con le frecce, altrimenti l'ultimo aperto nell'app; sempre nella versione più recente. */
     static String corrente(Context c, int id) {
-        java.util.ArrayList<String> l = portafogli(c);
+        java.util.ArrayList<String> l = visibili(c);
         if (l.isEmpty()) return null;
         android.content.SharedPreferences sp = c.getSharedPreferences(PREFS, 0);
-        String f = sp.getString("pf_" + id, null);
-        if (f != null && l.contains(f)) return f;
-        String u = sp.getString("ultimo", null);
-        return u != null && l.contains(u) ? u : l.get(0);
+        for (String scelto : new String[]{sp.getString("pf_" + id, null), sp.getString("ultimo", null)})
+            if (scelto != null) for (String f : l) if (nomeBase(f).equals(nomeBase(scelto))) return f;
+        return l.get(0);
     }
 
     /** Il nome del portafoglio come l'ha passato la pagina. */
@@ -88,7 +112,7 @@ public class MyMoneyWidget extends AppWidgetProvider {
     }
 
     static void sposta(Context c, int id, int passo) {
-        java.util.ArrayList<String> l = portafogli(c);
+        java.util.ArrayList<String> l = visibili(c);
         if (l.size() < 2) return;
         int i = (l.indexOf(corrente(c, id)) + passo + l.size()) % l.size();
         c.getSharedPreferences(PREFS, 0).edit().putString("pf_" + id, l.get(i)).apply();
@@ -116,7 +140,7 @@ public class MyMoneyWidget extends AppWidgetProvider {
     /** Aggiornamento richiesto dal sistema (circa ogni ora): si scarica solo se è passato il tempo scelto dall'ultimo. */
     static void refreshIfStale(Context c) {
         long at = Long.MAX_VALUE;
-        for (String f : portafogli(c)) {
+        for (String f : visibili(c)) {
             try {
                 at = Math.min(at, new JSONObject(c.getSharedPreferences(PREFS, 0).getString(chiave(f), "{}")).optLong("at", 0));
             } catch (Exception e) {
@@ -440,7 +464,7 @@ public class MyMoneyWidget extends AppWidgetProvider {
         String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
         // prima i prezzi gettex di tutte le posizioni, in un'unica connessione
         java.util.ArrayList<String> tutti = new java.util.ArrayList<String>();
-        for (String f : portafogli(c)) {
+        for (String f : visibili(c)) {
             String r0 = sp.getString(chiave(f), null);
             if (r0 == null) continue;
             JSONArray p0 = new JSONObject(r0).optJSONArray("pos");
@@ -459,7 +483,7 @@ public class MyMoneyWidget extends AppWidgetProvider {
             salvaGx(c, q);  // anche l'app userà questi prezzi
         }
         JSONObject comune = gx(c);
-        for (String f : portafogli(c)) {
+        for (String f : visibili(c)) {
             String raw = sp.getString(chiave(f), null);
             if (raw == null) continue;
             letti.put(f, raw);
@@ -653,7 +677,7 @@ public class MyMoneyWidget extends AppWidgetProvider {
         v.setViewVisibility(R.id.w_agg_btn, inCorso ? View.GONE : View.VISIBLE);
         v.setViewVisibility(R.id.w_agg_wait, inCorso ? View.VISIBLE : View.GONE);
         v.setOnClickPendingIntent(R.id.w_agg_btn, azione(c, id, ACT_AGG));
-        boolean molti = portafogli(c).size() > 1;  // le frecce compaiono solo con più di un portafoglio
+        boolean molti = visibili(c).size() > 1;  // le frecce compaiono solo con più di un portafoglio
         // «Port.» e la freccia passano insieme al portafoglio successivo, in cerchio (due testi, stesso tocco)
         v.setViewVisibility(R.id.w_port, molti ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.w_next, molti ? View.VISIBLE : View.GONE);

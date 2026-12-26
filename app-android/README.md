@@ -6,7 +6,7 @@ Stessa pagina `portafoglio.html` del programma per PC, dentro un involucro [Capa
 |---|---|
 | `motore.js` | il programma Python (`avvia_myMoney.py` + `fonti.py`) riscritto in JavaScript: elenco, salvataggio ed eliminazione dei portafogli (nella memoria dell'app), scarico da justETF, scheda dei titoli, prezzi |
 | `prepara.py` | prepara `www/`: copia `conti.html` e `conti.js` (la prima pagina dell'app) e `portafoglio.html` con tre modifiche in memoria, scrive `seed.js` con i portafogli di `portafogli/`, le schede note dei titoli e le tabelle di `fonti.py` |
-| `overlay/` | codice nativo Android aggiunto in compilazione: `MyMoneyFolderPlugin` (cartella scelta con il selettore di Android, sul telefono o su Google Drive), `MyMoneyContiPlugin` (conti: `2026.json`, PDF degli estratti, chiave di Gemini cifrata con l'Android Keystore), `MyMoneyWidget` + plugin (widget della schermata Home), risorse e permessi |
+| `overlay/` | codice nativo Android aggiunto in compilazione: `MyMoneyFolderPlugin` (cartella scelta con il selettore di Android, sul telefono o su Google Drive), `MyMoneyContiPlugin` (conti: i dati di ogni anno nella memoria dell'app e il loro scarico in Download, PDF degli estratti, chiave di Gemini cifrata con l'Android Keystore), `MyMoneyWidget` + plugin (widget della schermata Home), risorse e permessi |
 | `capacitor.config.json`, `package.json` | involucro Capacitor; `CapacitorHttp` rende nativo `fetch`, così justETF risponde senza limiti CORS |
 
 ## Come si ottiene l'APK
@@ -27,6 +27,8 @@ Aggiungi il widget «myMoney» dalla schermata Home (tieni premuto su uno spazio
 ## Cosa fa e cosa no
 
 - Come sul PC: apre l'ultimo portafoglio, scarica da justETF i dati e i prezzi **all'apertura**, salva/elimina portafogli, carica un JSON, frontiera, ribilanciamento.
-- I portafogli stanno nella memoria dell'app (si parte da quelli della cartella `portafogli/`). Gli acquisti inseriti restano nell'app.
-- Nell'app non ci sono «Report PDF» e «Scarica JSON» (stampa e scarico di file non sono disponibili nella pagina dell'app).
+- I portafogli stanno nella memoria dell'app (si parte da quelli della cartella `portafogli/`). Gli acquisti inseriti restano nell'app. Anche i conti stanno lì, e senza una copia scaricata si perdono disinstallando l'app.
+- Nell'app non ci sono «Report PDF» e «Scarica JSON» dei portafogli. I conti invece si scaricano: «Scarica i conti» li mette in Download.
+- Con i file in `dati-iniziali/` (accanto a `costruisci.py`) l'app parte con quei conti e quei portafogli. I conti entrano solo se nell'app non ce n'è nessuno; un portafoglio entra una volta sola e non sostituisce quelli che ci sono; con una cartella collegata valgono i portafogli della cartella.
+- Di ogni portafoglio l'app apre da sola, e il widget mostra, la versione più recente.
 - Prova sul computer: `python app-android/prepara.py`, poi servi `app-android/www` con un server statico.

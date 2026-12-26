@@ -7,7 +7,7 @@
    2. Impostazioni progetto (l'ingranaggio) → spunta «Mostra il file manifest appsscript.json nell'editor», torna nell'editor, apri appsscript.json e sostituisci tutto con drive/mymoney_email_appsscript.json;
    3. salva, scegli la funzione «installa», premi Esegui e dai i permessi.
    Da lì in poi si aggiorna da solo ogni mezz'ora. Per smettere: esegui «disinstalla», oppure cancella il progetto. */
-const CARTELLA = '';                                 // vuoto: la cartella dove sta il file dei conti più recente (per esempio 2026.json). Altrimenti l'indirizzo o l'id di una cartella di Drive
+const CARTELLA = '';                                 // vuoto: la cartella dei portafogli, che lo script trova da solo. Altrimenti l'indirizzo o l'id di una cartella di Drive
 const FILE = 'email-ing.json';
 const MITTENTI = ['info@ing.com', 'info.it@ing.com'];
 const GIORNI = 130;                                  // quanto indietro si tengono le email: un estratto trimestrale con un po' di margine
@@ -45,17 +45,18 @@ function aggiorna() {
 /* ---- Drive */
 function cartella_() {
   if (CARTELLA) return DriveApp.getFolderById((/[-\w]{20,}/.exec(CARTELLA) || [CARTELLA])[0]);
-  const anno = new Date().getFullYear();
-  for (let a = anno; a > anno - 3; a--) {
-    const it = DriveApp.searchFiles("title = '" + a + ".json' and trashed = false");
-    let f = null;
-    while (it.hasNext()) { const x = it.next(); if (!f || x.getLastUpdated() > f.getLastUpdated()) f = x; }
-    const su = f && f.getParents();
-    if (!su || !su.hasNext()) continue;
-    const c = su.next(), sopra = c.getParents();
-    return /^\d{4}$/.test(c.getName()) && sopra.hasNext() ? sopra.next() : c;  // accanto ai PDF: la cartella dei portafogli è quella sopra
-  }
-  throw new Error('Non trovo su Drive il file dei conti (per esempio ' + anno + '.json): scrivi in CARTELLA, in cima allo script, l’indirizzo della cartella dei portafogli.');
+  // dove il file l'ho già scritto; la prima volta, accanto al portafoglio più recente (per esempio Mario_V3.json)
+  return dove_("title = '" + FILE + "'", /./) || dove_("(mimeType = 'application/json' or mimeType = 'text/plain')", /^[A-Za-z0-9]{1,30}_V\d{1,3}\.json$/) || manca_();
+}
+function dove_(cerca, nome) {  // la cartella del più recente tra i file trovati; null se non ce n'è
+  const it = DriveApp.searchFiles(cerca + ' and trashed = false');
+  let f = null;
+  while (it.hasNext()) { const x = it.next(); if (nome.test(x.getName()) && (!f || x.getLastUpdated() > f.getLastUpdated())) f = x; }
+  const su = f && f.getParents();
+  return su && su.hasNext() ? su.next() : null;
+}
+function manca_() {
+  throw new Error('Non trovo su Drive nessun portafoglio di myMoney: scrivi in CARTELLA, in cima allo script, l’indirizzo della cartella dei portafogli.');
 }
 function file_(cartella) {  // Drive ammette più file con lo stesso nome: vale il più recente
   const it = cartella.getFilesByName(FILE);

@@ -35,7 +35,7 @@
   //       conti: [{id: "conto"|"carta"|"alt1"…, nome}]  da dove viene un movimento (la carta c'è solo se ha righe),
   //       estratti: [{file, byte, modificato, letto, tipo: "estratto", dal, al, si, sf}                 un PDF del conto
   //                  {…, tipo: "carta", dal, al, importo, addebito: data sul conto o null, attesa}      un PDF della carta; attesa: il suo addebito non è ancora tra i movimenti del conto
-  //                  {…, tipo: "altro"}],                                                               non è un estratto conto
+  //                  {…, tipo: "altro", coperto}],                                                      non è un estratto conto; coperto: lo è, ma i suoi giorni sono già in un altro (unisci)
   //       mov: [{id, conto: "conto"|"carta"|"alt1"…, data, valuta, acquisto, importo, nome, testo, cat, chi: "claude"|"gemini"|"tu"|"regola", inc, file, doppio, attesa, coppia: id della riga che la annulla, altro}] }
   const vuoto = (anno) => ({ anno: +anno, nome: "", cifre: "", si0: null, sf0: null, al0: null, inv0: null, aggiornato: null, modello: null, regole: {}, stime: {}, stima: null, altro: {}, altri: [], conti: [], estratti: [], mov: [] });
   const resto = (o, noti) => Object.fromEntries(Object.entries(o).filter(([k]) => !noti.includes(k)));
@@ -45,8 +45,8 @@
 
   function daTesto(testo, anno) {  // 2026.json → m; Err se il file non è utilizzabile (mai sovrascriverlo in silenzio)
     const rotto = (perche) => Err(`${anno}.json ${perche}`);
-    let j; try { j = JSON.parse(testo); } catch (e) { throw rotto("non è un JSON valido: correggilo o spostalo dalla cartella."); }
-    if (!j || typeof j !== "object" || !Array.isArray(j.movimenti) || !Array.isArray(j.estratti)) throw rotto("non ha il formato dei conti di myMoney: spostalo dalla cartella o rinominalo.");
+    let j; try { j = JSON.parse(testo); } catch (e) { throw rotto("non è un JSON valido."); }
+    if (!j || typeof j !== "object" || !Array.isArray(j.movimenti) || !Array.isArray(j.estratti)) throw rotto("non ha il formato dei conti di myMoney.");
     if (j.versione > VERSIONE) throw rotto("è stato scritto da una versione più nuova di myMoney: aggiorna l'app.");
     if (+j.anno !== +anno) throw rotto(`contiene i conti di un altro anno (${j.anno}).`);
     const m = vuoto(anno), n = (x) => (x == null || !Number.isFinite(+x) ? null : cent(x)), d = (x) => (dataOk(x) ? x : null);
@@ -56,17 +56,17 @@
     m.estratti = [
       ...j.estratti.map((e) => ({ ...base(e, e.file), tipo: "estratto", dal: d(e.dal), al: d(e.al), si: n(e.saldo_iniziale), sf: n(e.saldo_finale) })),
       ...(j.addebiti_carta || []).map((e) => ({ ...base(e, e.estratto_carta), tipo: "carta", ...(d(e.al) ? { dal: d(e.dal), al: e.al } : d(e.data_addebito) ? mesePrima(e.data_addebito) : { dal: null, al: null }), importo: n(e.importo), addebito: d(e.data_addebito), attesa: e.in_attesa === true })),
-      ...(j.altri_file || []).map((e) => ({ ...base(e, e.file), tipo: "altro", dal: null, al: null })),
+      ...(j.altri_file || []).map((e) => ({ ...base(e, e.file), tipo: "altro", dal: null, al: null, ...(e.coperto === true ? { coperto: true } : {}) })),
     ];
     const leggi = (attesa, altroConto) => (x, i) => {
-      if (!x || !dataOk(x.data) || !Number.isFinite(+x.importo) || x.importo === null) throw rotto(`ha un movimento senza data o importo validi (numero ${i + 1}): correggilo o spostalo dalla cartella.`);
+      if (!x || !dataOk(x.data) || !Number.isFinite(+x.importo) || x.importo === null) throw rotto(`ha un movimento senza data o importo validi (numero ${i + 1}).`);
       const nota = TUTTE.includes(x.categoria), mutuo = x.categoria === "Casa" && !["tu", "regola"].includes(x.categoria_da) && /\bmutuo\b/i.test(`${x.nome} ${x.descrizione}`);  // nei file di prima il mutuo stava in Casa
       return { id: String(x.id || (altroConto || (attesa ? "a" : "x")) + "-" + i), conto: altroConto || (x.pagato_con === PAG_CARTA ? "carta" : "conto"), data: x.data, valuta: d(x.valuta) || x.data, acquisto: d(x.data_acquisto) || d(x.valuta) || x.data, importo: cent(x.importo), nome: pulito(x.nome, 80) || pulito(x.descrizione, 40) || "Movimento", testo: String(x.descrizione || "").slice(0, 2000),
         cat: mutuo ? "Mutuo" : nota ? x.categoria : "Altro", chi: ["tu", "regola", "claude"].includes(x.categoria_da) ? x.categoria_da : "gemini", inc: x.da_controllare === true || !nota, file: x.file ? String(x.file) : "", doppio: false, attesa, coppia: x.abbinato_a ? String(x.abbinato_a) : "", altro: resto(x, CAMPI_MOV) };
     };
     m.mov = [...j.movimenti.map(leggi(false)), ...(j.in_attesa || []).map(leggi(true))];
     (j.altri_conti || []).forEach((c, i) => {
-      if (!c || !Array.isArray(c.movimenti)) throw rotto("ha un altro conto senza movimenti leggibili: correggilo o spostalo dalla cartella.");
+      if (!c || !Array.isArray(c.movimenti)) throw rotto("ha un altro conto senza movimenti leggibili.");
       const id = "alt" + (i + 1), mm = c.movimenti.map(leggi(false, id)), t = somma(mm, (x) => x.importo), a = n(c.saldo_iniziale), z = n(c.saldo_finale);
       m.altri.push({ id, nome: pulito(c.conto, 60) || "Altro conto", tipo: pulito(c.tipo, 20), pag: pulito((c.movimenti[0] || {}).pagato_con, 40) || "conto deposito", si: a == null && z != null ? z - t : a, sf: z == null && a != null ? a + t : z, altro: resto(c, CAMPI_CONTO) });
       m.mov.push(...mm);
@@ -99,7 +99,7 @@
       ["addebiti_carta", lista(carte.map((x) => ({ data_addebito: x.addebito, importo: e(x.importo), estratto_carta: x.file, righe: righe(x.file), dal: x.dal, al: x.al, ...(x.attesa ? { in_attesa: true } : {}), ...(manca(m, x) ? { differenza: e(manca(m, x)) } : {}), ...base(x) })))],
       ...(m.inv0 == null ? [] : [["investito_iniziale", j(e(m.inv0))]]),
       ...(m.altri.length ? [["altri_conti", "[\n" + m.altri.map(altroConto).join(",\n") + "\n  ]"], ["totale", j({ saldo_iniziale: e(r.si), saldo_finale: e(r.sf) })]] : []),
-      ...(sospesi.length ? [["in_attesa", lista(sospesi)]] : []), ...(altri.length ? [["altri_file", lista(altri.map((x) => ({ file: x.file, ...base(x) })))]] : []),
+      ...(sospesi.length ? [["in_attesa", lista(sospesi)]] : []), ...(altri.length ? [["altri_file", lista(altri.map((x) => ({ file: x.file, ...(x.coperto ? { coperto: true } : {}), ...base(x) })))]] : []),
       ["regole", Object.keys(m.regole).length ? "{\n" + Object.entries(m.regole).map(([k, c]) => "    " + j(k) + ": " + j(c)).join(",\n") + "\n  }" : "{}"],
       ...(Object.keys(m.stime).length ? [["categorie_stimate", j(m.stime)]] : []),
     ];
@@ -444,8 +444,8 @@ ${differenza ? `\nAttenzione: in una lettura precedente di questo stesso documen
     return { anno: m.anno, al: a.al, chiuso: a.al >= m.anno + "-12-31" && !m.stima, ...(m.stima ? { stima: true } : {}), conti: a.conti.map((c) => ({ nome: c.nome, tipo: c.tipo, saldo: c.sf })), investito: a.investito, totale: a.patrimonio };
   }
   function statoEstratti(m, pdf) {  // i PDF della cartella con il loro stato, più quelli letti e poi spariti dalla cartella
-    // stato: nuovo | cambiato (il file è diverso da quello letto) | letto | differenza | attesa (carta il cui addebito non è ancora sul conto) | altro (non è un estratto conto); assente: true se il PDF non è più nella cartella
-    const riga = (e, p) => { const d = e ? manca(m, e) : 0; return { file: p ? p.nome : e.file, byte: p ? p.byte : e.byte, modificato: p ? p.modificato : e.modificato, assente: !p, e: e || null, n: e ? m.mov.filter((x) => x.file === e.file).length : 0, differenza: d, stato: !e ? "nuovo" : p && e.byte && p.byte && e.byte !== p.byte ? "cambiato" : e.tipo === "altro" ? "altro" : d ? "differenza" : e.attesa ? "attesa" : "letto" }; };
+    // stato: nuovo | cambiato (il file è diverso da quello letto) | letto | differenza | attesa (carta il cui addebito non è ancora sul conto) | altro (non è un estratto conto) | coperto (i suoi movimenti c'erano già); assente: true se il PDF non è più nella cartella
+    const riga = (e, p) => { const d = e ? manca(m, e) : 0; return { file: p ? p.nome : e.file, byte: p ? p.byte : e.byte, modificato: p ? p.modificato : e.modificato, assente: !p, e: e || null, n: e ? m.mov.filter((x) => x.file === e.file).length : 0, differenza: d, stato: !e ? "nuovo" : p && e.byte && p.byte && e.byte !== p.byte ? "cambiato" : e.tipo === "altro" ? (e.coperto ? "coperto" : "altro") : d ? "differenza" : e.attesa ? "attesa" : "letto" }; };
     const nomi = new Set(pdf.map((p) => p.nome));
     return [...pdf.map((p) => riga(m.estratti.find((e) => e.file === p.nome), p)), ...m.estratti.filter((e) => !nomi.has(e.file)).map((e) => riga(e, null))].sort((a, b) => a.file.localeCompare(b.file, "it", { numeric: true }));
   }
@@ -542,6 +542,9 @@ ${differenza ? `\nAttenzione: in una lettura precedente di questo stesso documen
     let mie = [...veri].reverse().flatMap((m) => [m.cifre, ...m.mov.map((x) => (/\brapporto (\d{4,})/i.exec(x.testo) || [])[1])]).find(Boolean);  // le ultime cifre del conto: le dice il file, oppure l'addebito del bollo, oppure le email che si ritrovano nei movimenti
     if (!mie) { const c = {}; posta.ops.forEach((o) => { if (o.conto && vere.some((x) => x.data === o.data && x.importo === o.importo)) c[o.conto] = (c[o.conto] || 0) + 1; }); mie = (Object.entries(c).sort((a, b) => b[1] - a[1])[0] || [])[0]; }
     const nuove = posta.ops.filter((o) => meno(dal, o.data) <= (o.tipo === "credito" ? 45 : RITARDO * 2) && o.data <= al), sue = nuove.filter((o) => !mie || !o.conto || coda(mie, o.conto)), gia = abbina(sue.filter((o) => o.tipo !== "credito"), recenti);
+    const scelte = posta.ops.filter((o) => !gia.has(o.id) && o.data <= dal && veri.some((m) => m.stime["stima-" + o.id])), presi = new Set(gia.values());  // quelle a cui avevi dato una categoria si cercano in tutto l'estratto, che può coprire dei mesi, e tra le righe della carta
+    for (const [id, x] of abbina(scelte.filter((o) => o.tipo !== "credito"), vere.filter((x) => !presi.has(x)))) gia.set(id, x);
+    for (const o of scelte.filter((o) => o.tipo === "credito")) { const x = veri.slice(-2).flatMap((m) => m.mov).find((x) => x.conto === "carta" && !x.attesa && !presi.has(x) && x.importo === o.importo && Math.abs(meno(x.acquisto, o.data)) <= 1); if (x) { presi.add(x); gia.set(o.id, x); } }
     for (const [id, x] of gia) for (const m of veri) { const c = m.stime["stima-" + id]; if (c) { if (x.chi !== "tu") Object.assign(x, { cat: c, chi: "tu", inc: false }); delete m.stime["stima-" + id]; } }  // la categoria che avevi scelto per la stima passa al movimento vero
     const chi = memoria(veri), carte = veri.flatMap((m) => m.estratti.filter((e) => e.tipo === "carta")), attese = [], addebito = (d) => giornoDopo(d.slice(0, 7) + "-28", 4).slice(0, 7) + "-10", mov = [];
     const voce = (o, data) => { const [nome, cat, sicura] = chi(o); return { id: "stima-" + o.id, conto: o.tipo === "credito" ? "carta" : "conto", data, valuta: o.data, acquisto: o.data, importo: o.importo, nome, testo: TESTI[o.tipo] + (o.chi ? ": " + o.chi : ""), cat, chi: "stima", inc: !sicura, file: "", doppio: false, attesa: false, coppia: "", altro: {}, stima: true }; };
@@ -569,6 +572,182 @@ ${differenza ? `\nAttenzione: in una lettura precedente di questo stesso documen
     return { dal, al, n: mov.length, servono, inArrivo: [...perData_].sort(([a], [b]) => (a < b ? -1 : 1)).map(([data, xx]) => ({ data, importo: somma(xx, (x) => x.importo), mov: xx })), altre: nuove.length - sue.length };
   }
 
-  radice.CONTI = { MODELLO, CAT, TUTTE, Err, vuoto, daTesto, inTesto, richiesta, richiestaProva, interpreta, testoRisposta, erroreGemini, leggiPdf, provaChiave, metti, togli, aggiungiMovimento, togliMovimento, tipoCat, OPERAZIONI, tipoOp, filtra, catDi, simili, impostaCategoria, manca, movimenti, riepilogo, problemi, mesiLetti, perMese, categorie, analisi, impostaInvestito, andamento, fotografia, statoEstratti, euroTesto, leggiEmail, stima, senzaStime };
+  /* ===================== importare un file dell'anno nei dati già in memoria =====================
+     m: l'anno in memoria, n: quello del file (da daTesto, o da un PDF appena letto). I giorni che ha solo uno dei due entrano da soli; i movimenti uguali si riconoscono e non si toccano;
+     dove, negli stessi giorni, i due non dicono la stessa cosa si chiede quale tenere. Le stime non contano: si buttano e si rifanno.
+     Un conflitto di periodo comincia il primo giorno diverso e finisce quando i saldi di tutti i conti tornano uguali: così, qualunque versione si scelga, saldo iniziale + movimenti = saldo finale.
+     Se i saldi non tornano più uguali il periodo arriva fino all'ultimo giorno in comune, e chiude è falso: una delle due scelte può lasciare una differenza, che si vede come ogni altra (manca, problemi) */
+  const forza = (x) => (x.chi === "tu" ? 2 : x.chi === "regola" ? 1 : 0), piatto = (s) => pulito(s, 2000).toLowerCase();
+  function fetta(m) {  // giorni: di ogni giorno dell'anno coperto, i movimenti e i saldi { ini, fin } di ogni conto (la carta sta in quello che la paga)
+    const a = String(m.anno), nome = (c) => (c.tipo ? c.tipo + ":" : "") + chiaveNome(c.nome), chiave = Object.fromEntries(m.altri.map((c) => [c.id, nome(c)])), conti = ["conto", ...m.altri.map(nome)], ee = delConto(m).filter((e) => e.dal && e.al), s = saldiLetti(m), giorni = new Map();
+    const apri = (d) => giorni.get(d) || giorni.set(d, { mov: [], ini: {}, fin: {} }).get(d), copri = (dal, al) => { for (let d = dal < a + "-01-01" ? a + "-01-01" : dal; d <= al && d <= a + "-12-31"; d = giornoDopo(d)) apri(d); };
+    if (ee.length) ee.forEach((e) => copri(e.dal, e.al)); else if (s.al && s.si != null) copri(a + "-01-01", s.al);
+    const veri = m.mov.filter((x) => !x.attesa && !x.doppio && x.data.startsWith(a)); veri.forEach((x) => apri(x.data).mov.push(x));
+    const date = [...giorni.keys()].sort(), ora = Object.fromEntries(conti.map((c) => [c, 0])); ora.conto = s.si || 0; m.altri.forEach((c) => { ora[nome(c)] = c.si || 0; });
+    date.forEach((d, i) => {
+      const g = giorni.get(d), dopo = i > 0 && giornoDopo(date[i - 1]) !== d, parte = dopo && ee.find((e) => e.dal === d && e.si != null); if (parte) ora.conto = parte.si;
+      g.ini = { ...ora }; g.mov.forEach((x) => { ora[chiave[x.conto] || "conto"] += x.importo; });
+      const fine = ee.filter((e) => e.al === d && e.sf != null).pop(); if (fine) ora.conto = fine.sf;
+      if (i === date.length - 1) m.altri.forEach((c) => { if (c.sf != null) ora[nome(c)] = c.sf; });
+      g.fin = { ...ora };
+    });
+    return { m, giorni, date, conti, di: (x) => chiave[x.conto] || "conto", ee };
+  }
+  function appaia(A, B, a, b) {  // i movimenti uguali di un giorno, uno a uno: due spese identiche nello stesso giorno restano due
+    const coppie = [], liberi = [...b], soli = []; let resto = [...a];
+    const giro = (va) => { resto = resto.filter((x) => { const k = liberi.findIndex((y) => x.importo === y.importo && A.di(x) === B.di(y) && (x.conto === "carta") === (y.conto === "carta") && va(x, y)); if (k < 0) return true; coppie.push([x, liberi.splice(k, 1)[0]]); return false; }); };
+    giro((x, y) => x.id === y.id && piatto(x.testo) === piatto(y.testo)); giro((x, y) => piatto(x.testo) === piatto(y.testo) && x.acquisto === y.acquisto); giro((x, y) => piatto(x.testo) === piatto(y.testo)); giro((x, y) => chiaveNome(x.nome) === chiaveNome(y.nome)); giro(() => true);
+    soli.push(...resto); return { coppie, soloM: soli, soloF: liberi };
+  }
+  function dettagli([x, y]) {  // che cosa cambia tra due righe dello stesso movimento. La categoria scelta da te vince da sola su una proposta: si chiede solo tra pari
+    const v = (k) => cambia(k), out = [];
+    if (x.testo && y.testo && piatto(x.testo) !== piatto(y.testo)) out.push("descrizione"); if (chiaveNome(x.nome) !== chiaveNome(y.nome)) out.push("nome");
+    if (x.cat !== y.cat && forza(x) === forza(y)) out.push("categoria"); if (v(x) != null && v(y) != null && v(x) !== v(y)) out.push("investito"); return out;
+  }
+  function piano(m, n) {
+    if (+m.anno !== +n.anno) throw Err(`Il file contiene i conti di un altro anno (${n.anno}).`);
+    if (m.cifre && n.cifre && !coda(m.cifre, n.cifre)) throw Err(`Il file è di un altro conto (finisce con ${n.cifre}, il tuo con ${m.cifre}).`);
+    m = senzaStime(m); n = senzaStime(n); const M = fetta(m), F = fetta(n), comuni = M.conti.filter((c) => F.conti.includes(c)), date = [...new Set([...M.date, ...F.date])].sort(), giorni = new Map(), ultimoM = M.date.at(-1), ultimoF = F.date.at(-1);
+    const senzaSaldi = saldiLetti(m).si == null || saldiLetti(n).si == null, pari = (p, q) => comuni.every((c) => (senzaSaldi && c === "conto") || p[c] === q[c]);  // due file senza saldi si confrontano solo sui movimenti
+    const piu = (d, A, B, soli, X) => comuni.every((c) => (senzaSaldi && c === "conto") || A[c] + somma(soli.filter((x) => X.di(x) === c), (x) => x.importo) === B[c]);
+    const conflitti = []; let aperto = null;
+    for (const d of date) {
+      const p = M.giorni.get(d), q = F.giorni.get(d);
+      if (!p || !q) { giorni.set(d, { da: p ? "memoria" : "file", mov: (p || q).mov }); aperto = null; continue; }
+      const giunta = !M.giorni.has(giornoDopo(d)) && !F.giorni.has(giornoDopo(d, -1)) && q.ini.conto === p.fin.conto && p.fin.conto !== p.ini.conto ? "MF" : !F.giorni.has(giornoDopo(d)) && !M.giorni.has(giornoDopo(d, -1)) && p.ini.conto === q.fin.conto && q.fin.conto !== q.ini.conto ? "FM" : "";
+      if (giunta) { const alt = appaia(M, F, p.mov.filter((x) => M.di(x) !== "conto"), q.mov.filter((x) => F.di(x) !== "conto")); giorni.set(d, { da: giunta === "MF" ? "file" : "memoria", giunta, coppie: alt.coppie, soloM: [...p.mov.filter((x) => M.di(x) === "conto"), ...alt.soloM], soloF: [...q.mov.filter((x) => F.di(x) === "conto"), ...alt.soloF] }); aperto = null; continue; }  // un estratto finisce e l'altro riparte dal suo saldo nello stesso giorno: non si sovrappongono
+      const g = appaia(M, F, p.mov, q.mov); giorni.set(d, g);
+      const solo = (X, a) => a.filter((x) => comuni.includes(X.di(x))), sm = solo(M, g.soloM), sf = solo(F, g.soloF);  // un conto che ha solo uno dei due entra così com'è
+      if (!aperto && !sm.length && !sf.length && pari(p.fin, q.fin)) { g.da = "uguali"; continue; }
+      if (!aperto && pari(p.ini, q.ini)) {  // l'ultimo giorno può essere arrivato a metà: chi ne sa di più lo completa
+        if (d === ultimoM && !sm.length && sf.length && piu(d, p.fin, q.fin, sf, F)) { g.da = "file"; g.completa = true; continue; }
+        if (d === ultimoF && !sf.length && sm.length && piu(d, q.fin, p.fin, sm, M)) { g.da = "memoria"; g.completa = true; continue; }
+      }
+      if (!aperto) { aperto = { tipo: "periodo", dal: d, al: d, memoria: [], file: [], uguali: 0, chiude: false }; conflitti.push(aperto); }
+      Object.assign(aperto, { al: d, saldoMemoria: somma(comuni, (c) => p.fin[c]), saldoFile: somma(comuni, (c) => q.fin[c]) }); aperto.memoria.push(...sm); aperto.file.push(...sf); aperto.uguali += g.coppie.length; g.conflitto = aperto;
+      if (pari(p.fin, q.fin)) { aperto.chiude = true; aperto = null; }
+    }
+    for (const c of conflitti) {  // storto: di quanto non tornerebbero i conti tenendo quella versione. O le mancano movimenti, o chi continua dopo riparte da un altro saldo
+      const g1 = (X) => X.giorni.get(c.dal), g2 = (X) => X.giorni.get(c.al), resto = (X) => { let v = somma(comuni, (k) => g2(X).fin[k] - g1(X).ini[k]); for (let d = c.dal; d <= c.al; d = giornoDopo(d)) v -= somma(X.giorni.get(d).mov.filter((x) => comuni.includes(X.di(x))), (x) => x.importo); return v; }, dopo = giornoDopo(c.al), diff = c.chiude || senzaSaldi ? 0 : c.saldoMemoria - c.saldoFile;
+      c.storto = { memoria: resto(M) + (F.giorni.has(dopo) && !M.giorni.has(dopo) ? -diff : 0), file: resto(F) + (M.giorni.has(dopo) && !F.giorni.has(dopo) ? diff : 0) };
+    }
+    conflitti.forEach((c) => { c.totMemoria = somma(c.memoria, (x) => x.importo); c.totFile = somma(c.file, (x) => x.importo); c.id = "p" + impronta([c.dal, c.al, c.saldoMemoria, c.saldoFile, ...[...c.memoria, "|", ...c.file].map((x) => (x === "|" ? x : x.data + x.importo + piatto(x.testo)))].join("~")); });
+    const coppie = [...giorni.values()].flatMap((g) => g.coppie || []), diverse = coppie.map((c) => ({ memoria: c[0], file: c[1], campi: dettagli(c) })).filter((c) => c.campi.length);
+    if (diverse.length) conflitti.push({ tipo: "dettagli", id: "d" + impronta(diverse.map((c) => [c.memoria.id, c.memoria.cat, c.memoria.nome, c.file.cat, c.file.nome, c.file.testo].join("~")).join("|")), coppie: diverse });
+    if (m.inv0 != null && n.inv0 != null && m.inv0 !== n.inv0) conflitti.push({ tipo: "investito", id: `i${m.inv0}-${n.inv0}`, memoria: m.inv0, file: n.inv0 });
+    return { m, n, M, F, giorni, date, coppie, conflitti };
+  }
+  /* cosa succede importando n in m, prima di farlo: → { anno, nuovi: { n, periodi: [{dal, al, n}] }, uguali: quanti ci sono già, categorie: quante scelte da te arrivano dal file, vuoto: in memoria non c'era niente, invariato: non cambia niente,
+     conflitti: [{ id, tipo: "periodo", dal, al, memoria: [mov], file: [mov], totMemoria, totFile, saldoMemoria, saldoFile, uguali, chiude, storto: { memoria, file } }      storto: di quanto non tornerebbero i conti scegliendo quella, 0 se tornano; memoria e file: solo i movimenti che l'altro non ha; i saldi sono di tutti i conti in comune, alla fine del periodo
+                 { id, tipo: "dettagli", coppie: [{ memoria: mov, file: mov, campi: ["nome", "descrizione", "categoria", "investito"] }] }          gli stessi movimenti, scritti in un altro modo
+                 { id, tipo: "investito", memoria, file }] }                                                                                       l'investito al 1° gennaio */
+  function confronta(m, n) {
+    const p = piano(m, n), nuovi = [], g = p.giorni, entra = (d) => { const x = g.get(d); return x.conflitto ? [] : x.da === "file" && x.mov ? x.mov : x.soloF || []; };
+    for (const d of p.date) { const x = g.get(d), k = entra(d).length, u = nuovi.at(-1); if (!(x.da === "file" && x.mov) && !k) continue; if (u && giornoDopo(u.al) === d) { u.al = d; u.n += k; } else nuovi.push({ dal: d, al: d, n: k }); }
+    const sospesi = p.n.mov.filter((x) => x.attesa && !p.m.mov.some((y) => y.file === x.file)).length, categorie = p.coppie.filter(([x, y]) => x.cat !== y.cat && forza(y) > forza(x)).length;
+    const vuoto = !p.m.mov.length && !p.m.estratti.length; let invariato = false;
+    if (!p.conflitti.length && !vuoto) { const prima = JSON.stringify(sostanza(p.m)), dopo = copia(p.m); unisci(dopo, n); invariato = JSON.stringify(sostanza(dopo)) === prima; }
+    return { anno: p.m.anno, nuovi: { n: somma(nuovi, (x) => x.n) + sospesi, periodi: nuovi }, uguali: p.coppie.length, categorie, vuoto, invariato, conflitti: p.conflitti };
+  }
+  const copia = (m) => structuredClone(m), sostanza = (m) => { const { aggiornato, modello, conti, ...x } = m; return x; };
+  /* importa n in m (che cambia). scelte: { id del conflitto: "memoria" | "file" }; se ne manca una, o i dati in memoria nel frattempo sono cambiati, si ferma prima di toccare qualcosa.
+     → { aggiunti, tolti }: quanti movimenti sono entrati e usciti */
+  function unisci(m, n, scelte = {}) {
+    n = copia(n); const p = piano(copia(m), n), { M, F, giorni } = p, sceglie = (c) => scelte[c.id]; if (p.conflitti.some((c) => !["memoria", "file"].includes(sceglie(c)))) throw Object.assign(Err("Ci sono dati diversi negli stessi giorni: scegli quali tenere."), { conflitti: p.conflitti });
+    const det = p.conflitti.find((c) => c.tipo === "dettagli"), diverse = new Set((det ? det.coppie : []).map((c) => c.memoria)), invF = p.conflitti.some((c) => c.tipo === "investito" && sceglie(c) === "file"), v0 = p.m, q0 = p.n, a = String(m.anno), prima = v0.mov.length;
+    const contoF = {}, altri = v0.altri.map((c) => ({ ...c })), nomeAlt = (c) => (c.tipo ? c.tipo + ":" : "") + chiaveNome(c.nome), perNome = Object.fromEntries(altri.map((c) => [nomeAlt(c), c]));
+    q0.altri.forEach((c) => { let z = perNome[nomeAlt(c)]; if (!z) { z = { ...c, id: "alt" + (altri.length + 1), nuovo: true }; altri.push(z); perNome[nomeAlt(c)] = z; } else z.altro = { ...c.altro, ...z.altro }; contoF[c.id] = z.id; });
+    const ids = new Set(v0.mov.map((x) => x.id)), rinomina = new Map(), origine = new Map(), daF = (x) => { const y = { ...x, conto: contoF[x.conto] || x.conto }; if (ids.has(y.id)) { let k = 2; while (ids.has(`${x.id}-${k}`)) k++; y.id = `${x.id}-${k}`; } ids.add(y.id); rinomina.set(x.id, y.id); origine.set(y, [null, x]); return y; };
+    const fusa = ([x, y]) => {
+      const dalF = diverse.has(x) && sceglie(det) === "file", [s, t] = dalF ? [y, x] : [x, y], cat = forza(x) !== forza(y) ? (forza(x) > forza(y) ? x : y) : s, z = { ...x, nome: s.nome || t.nome, testo: s.testo || t.testo, cat: cat.cat, chi: cat.chi, inc: cat.inc, altro: { ...t.altro, ...s.altro } };
+      rinomina.set(y.id, x.id); origine.set(z, [x, y]); return z;
+    };
+    const suo = (x) => { origine.set(x, [x, null]); return x; }, mov = [], ini = (d) => fine(d, "ini"), fine = (d, k = "fin") => { const g = giorni.get(d), da = g.conflitto ? sceglie(g.conflitto) : g.da === "uguali" ? "memoria" : g.da; return (da === "file" ? F : M).giorni.get(d)[k]; };
+    for (const d of p.date) {
+      const g = giorni.get(d); if (g.mov) { mov.push(...g.mov.map(g.da === "file" ? daF : suo)); continue; }
+      const vince = g.conflitto ? sceglie(g.conflitto) : null, tieniM = (x) => vince !== "file" || !F.conti.includes(M.di(x)), tieniF = (x) => vince !== "memoria" || !M.conti.includes(F.di(x)), cx = new Map(g.coppie.map((c) => [c[0], c])), cy = new Map(g.coppie.map((c) => [c[1], c]));
+      const suoi = (X, solo, tieni, c, fai) => X.giorni.get(d).mov.flatMap((x) => (c.has(x) ? [fusa(c.get(x))] : solo.includes(x) && tieni(x) ? [fai(x)] : [])), extra = (solo, tieni, fai) => solo.filter(tieni).map(fai);
+      if (g.giunta === "FM" || ((vince || g.da) === "file" && !g.giunta)) mov.push(...suoi(F, g.soloF, tieniF, cy, daF), ...extra(g.soloM, tieniM, suo)); else mov.push(...suoi(M, g.soloM, tieniM, cx, suo), ...extra(g.soloF, tieniF, daF));
+    }
+    if (det || p.conflitti.length) for (const c of p.conflitti) if (c.tipo === "periodo" && sceglie(c) === "file") {  // la stessa spesa con un altro importo o un altro giorno: se la categoria l'avevi scelta tu, resta
+      const mie = c.memoria.filter((x) => x.chi === "tu"); for (const x of mov) { const o = origine.get(x); if (!o || o[0] || !c.file.includes(o[1]) || forza(x) === 2) continue; const k = mie.findIndex((y) => chiaveNome(y.nome) === chiaveNome(x.nome) && (y.importo === x.importo || y.data === x.data)); if (k >= 0) { Object.assign(x, { cat: mie[k].cat, chi: "tu", inc: false }); mie.splice(k, 1); } }
+    }
+
+    /* gli estratti: quelli in memoria, più i pezzi del file che coprono giorni nuovi. I saldi ai bordi seguono la versione scelta */
+    const finti = (X, v) => (X.ee.length || !X.date.length || saldiLetti(v).si == null ? X.ee : [{ file: a + ".json", byte: 0, modificato: 0, letto: null, tipo: "estratto", dal: a + "-01-01", al: X.date.at(-1), si: X.giorni.get(X.date[0]).ini.conto, sf: X.giorni.get(X.date.at(-1)).fin.conto }]);
+    const servono = M.ee.length + F.ee.length > 0, eM = servono ? finti(M, v0) : [], eF = servono ? finti(F, q0) : [], tutti = (e) => { const out = []; for (let d = e.dal; d <= e.al; d = giornoDopo(d)) out.push(d); return out; }, voce = (e, da) => ({ e: { ...e }, da, nome: e.file });
+    let ff = eM.map((e) => voce(e, M)); const coperti = [];
+    for (const f of eF) {
+      const giorniF = tutti(f), presi = new Set(ff.filter((x) => x.da === M).flatMap((x) => tutti(x.e))), liberi = giorniF.filter((d) => !presi.has(d)), attaccato = ["MF", "FM"].some((g) => giorni.get(g === "MF" ? f.dal : f.al)?.giunta === g);
+      if (attaccato || liberi.length === giorniF.length) { ff.push(voce(f, F)); continue; }
+      if (!liberi.length) { coperti.push(f); continue; }
+      const dentro = ff.filter((x) => x.da === M && x.e.dal >= f.dal && x.e.al <= f.al), suoi = new Set(dentro.flatMap((x) => tutti(x.e)));
+      if (giorniF.every((d) => suoi.has(d) || !presi.has(d))) { ff = ff.filter((x) => !dentro.includes(x)); coperti.push(...dentro.map((x) => x.e)); ff.push(voce(f, F)); continue; }
+      for (let i = 0; i < liberi.length; ) { let j = i; while (liberi[j + 1] === giornoDopo(liberi[j])) j++; const x = voce({ ...f, dal: liberi[i], al: liberi[j], si: f.dal === liberi[i] ? f.si : null, sf: f.al === liberi[j] ? f.sf : null, taglio: true }, F); ff.push(x); i = j + 1; }
+    }
+    for (const x of ff) {
+      const { e, da } = x, g1 = giorni.get(e.dal), g2 = giorni.get(e.al), s1 = da.giorni.get(e.dal), s2 = da.giorni.get(e.al), noti = da.ee.length ? da.ee.every((y) => y.si != null && y.sf != null) : true;
+      if (e.taglio) { delete e.taglio; if (noti) { if (e.si == null) e.si = s1.ini.conto; if (e.sf == null) e.sf = s2.fin.conto; } }
+      if (g1 && !g1.giunta && e.si != null && (g1.conflitto || g1.da === "uguali")) e.si += ini(e.dal).conto - s1.ini.conto; if (g2 && !g2.giunta && e.sf != null && (g2.conflitto || g2.completa)) e.sf += fine(e.al).conto - s2.fin.conto;
+    }
+    ff.sort((x, y) => (x.e.dal < y.e.dal ? -1 : x.e.dal > y.e.dal ? 1 : 0)).forEach((x, i) => {  // lo stesso PDF in due pezzi: se il secondo riparte dal saldo del primo è di nuovo uno solo
+      const u = ff.slice(0, i).filter((y) => y.e.file === x.e.file).pop(); if (!u) return;
+      if ((giornoDopo(u.e.al) === x.e.dal || u.e.al === x.e.dal) && u.e.sf === x.e.si) { Object.assign(u.e, { al: x.e.al, sf: x.e.sf, byte: x.e.byte, modificato: x.e.modificato, letto: x.e.letto }); x.e = u.e; } else x.e.file = `${x.nome} (dal ${+x.e.dal.slice(8)}/${+x.e.dal.slice(5, 7)})`;
+    });
+    const trova = (da, nome, d) => ff.filter((x) => x.da === da && x.nome === nome).sort((x, y) => (d >= y.e.dal && d <= y.e.al) - (d >= x.e.dal && d <= x.e.al))[0], sopra = (d) => ff.find((x) => d >= x.e.dal && d <= x.e.al);
+    for (const x of mov) if (x.conto === "conto") { const [u, w] = origine.get(x) || [], q = [u && trova(M, u.file, x.data), w && trova(F, w.file, x.data)].filter(Boolean), c = q.find((y) => x.data >= y.e.dal && x.data <= y.e.al) || sopra(x.data) || q[0]; if (c) x.file = c.e.file; }
+    for (const [X, v, fai] of [[M, v0, suo], [F, q0, daF]]) for (const x of v.mov) if (!x.attesa && (x.doppio || !x.data.startsWith(a)) && x.conto === "conto") { const c = trova(X, x.file, x.data); if (c && (c.e.dal <= x.data && c.e.al >= x.data) && !(X === F && mov.some((y) => y.data === x.data && y.importo === x.importo && piatto(y.testo) === piatto(x.testo)))) { const y = fai(x); y.file = c.e.file; mov.push(y); } }  // di un altro anno, o doppi: non contano, ma fanno parte del loro estratto
+
+    /* la carta di credito: valgono gli estratti di cui è rimasta almeno una riga; uno in attesa cede a quello già addebitato */
+    const carte = [], cM = v0.estratti.filter((e) => e.tipo === "carta"), cF = q0.estratti.filter((e) => e.tipo === "carta"), sospesi = (v, e) => v.mov.filter((x) => x.attesa && x.file === e.file);
+    for (const e of [...cM, ...cF.filter((f) => !cM.some((x) => x.file === f.file))]) {
+      const u = cM.find((x) => x.file === e.file), w = cF.find((x) => x.file === e.file), righe = mov.some((x) => x.conto === "carta" && x.file === e.file), g = u && w && giorni.get((w.addebito || u.addebito || "")), scelto = !u ? w : !w ? u : u.attesa !== w.attesa ? (u.attesa ? w : u) : g?.conflitto && sceglie(g.conflitto) === "file" ? w : u;
+      if (righe) { carte.push({ ...scelto, attesa: false }); if (u && u.attesa) sospesi(v0, u).filter((x) => x.chi === "tu").forEach((x) => { const y = mov.find((y) => y.file === e.file && y.chi !== "tu" && y.importo === x.importo && y.acquisto === x.acquisto); if (y) Object.assign(y, { cat: x.cat, chi: "tu", inc: false }); }); }
+      else if ((u || w).attesa && (!u || !w || w.attesa === u.attesa)) { carte.push({ ...(u || w) }); mov.push(...(u ? sospesi(v0, u).map(suo) : sospesi(q0, w).map(daF))); }
+      else coperti.push(e);
+    }
+    const noti = new Set([...ff.map((x) => x.e.file), ...carte.map((e) => e.file)]), resti = [...v0.estratti.filter((e) => e.tipo === "altro"), ...q0.estratti.filter((e) => e.tipo === "altro"), ...coperti.map((e) => ({ file: e.file, byte: e.byte || 0, modificato: e.modificato || 0, letto: e.letto || null, tipo: "altro", dal: null, al: null, coperto: true }))].filter((e) => !noti.has(e.file) && noti.add(e.file));
+
+    const ultimo = p.date.at(-1), primo = p.date[0], tardi = (F.date.at(-1) || "") > (M.date.at(-1) || "") || !M.date.length, m1 = tardi ? q0 : v0, m2 = tardi ? v0 : q0;
+    for (const c of altri) {  // i saldi degli altri conti: dal primo giorno all'ultimo, seguendo le scelte
+      const k = nomeAlt(c), inM = M.conti.includes(k), inF = F.conti.includes(k); if (!inM || !inF || !primo) { delete c.nuovo; continue; } const sf = m1.altri.find((x) => nomeAlt(x) === k), s0 = (F.date[0] < M.date[0] ? q0 : v0).altri.find((x) => nomeAlt(x) === k);
+      if (s0.si != null) c.si = ini(primo)[k]; if (sf.sf != null) c.sf = fine(ultimo)[k];
+    }
+    const altro = { ...m2.altro, ...m1.altro, ...(v0.altro.creato_il ? { creato_il: v0.altro.creato_il } : {}) }, invDa = v0.inv0 == null || invF ? q0 : v0; if (invDa.altro.investimenti_iniziali) altro.investimenti_iniziali = invDa.altro.investimenti_iniziali; else if (invF) delete altro.investimenti_iniziali;
+    if (p.conflitti.length && Array.isArray(altro.investimenti_finali) && !p.date.length) delete altro.investimenti_finali;
+    if (Array.isArray(altro.addebiti_carta_senza_dettaglio)) { const vivi = new Set(mov.map((x) => x.id)); altro.addebiti_carta_senza_dettaglio = [...(v0.altro.addebiti_carta_senza_dettaglio || []), ...(q0.altro.addebiti_carta_senza_dettaglio || []).map((x) => ({ ...x, id: rinomina.get(x.id) || x.id }))].filter((x, i, xx) => x && vivi.has(x.id) && xx.findIndex((y) => y && y.id === x.id) === i); }
+    const s1 = saldiLetti(v0), s2 = saldiLetti(q0), letti = servono || !primo ? {} : { si0: (F.date[0] < M.date[0] || !M.date.length ? s2 : s1).si == null ? null : ini(primo).conto, sf0: (tardi ? s2 : s1).sf == null ? null : fine(ultimo).conto, al0: ultimo };
+    for (const x of mov) if (x.coppia) x.coppia = origine.get(x)?.[0] ? x.coppia : rinomina.get(x.coppia) || "";
+    const vivi = new Set(mov.map((x) => x.id)); mov.forEach((x) => { if (x.coppia && !vivi.has(x.coppia)) x.coppia = ""; });
+    const posto = (x) => (x.attesa ? 1 : x.conto === "conto" || x.conto === "carta" ? 0 : altri.findIndex((c) => c.id === x.conto) + 2); mov.sort((x, y) => posto(x) - posto(y));  // come li rilegge daTesto: il conto, le righe in attesa, poi gli altri conti
+    const tenuti = mov.filter((x) => origine.get(x)?.[0]).length, aggiunti = mov.length - tenuti;
+    Object.assign(m, v0, { nome: v0.nome || q0.nome, cifre: v0.cifre || q0.cifre, inv0: invDa.inv0, modello: m1.modello || m2.modello, regole: { ...q0.regole, ...v0.regole }, stime: { ...q0.stime, ...v0.stime }, stima: null, altro, altri, estratti: [...new Set(ff.map((x) => x.e)), ...carte, ...resti], mov, aggiornato: new Date().toISOString(), ...letti });
+    m.estratti = [...delConto(m), ...m.estratti.filter((e) => e.tipo !== "estratto")];
+    if (m.estratti.some((e) => e.tipo === "carta" && e.attesa)) collegaCarte(m); collegaInterni(m); sistema(m);
+    return { aggiunti, tolti: prima - tenuti };
+  }
+  function daPdf(m, pdf, d) {  // un estratto del conto appena letto, come se fosse il file di un anno: per confrontarlo con quello che c'è. Gli addebiti della carta di cui m ha già le righe diventano quelle righe
+    const n = vuoto(m.anno); n.regole = { ...m.regole }; metti(n, pdf, d);
+    for (const e of m.estratti.filter((x) => x.tipo === "carta")) { n.estratti.push({ ...e, attesa: true }); n.mov.push(...m.mov.filter((x) => x.file === e.file).map((x) => ({ ...x, altro: { ...x.altro }, attesa: true }))); }
+    collegaCarte(n); const via = new Set(n.estratti.filter((e) => e.attesa).map((e) => e.file)); n.estratti = n.estratti.filter((e) => !e.attesa); n.mov = n.mov.filter((x) => !via.has(x.file)); sistema(n); return n;
+  }
+  function annoDi(testo) {  // di che anno è un file, prima di leggerlo con daTesto. Err se non è un file dei conti, o se è solo una sua parte
+    let j; try { j = JSON.parse(testo); } catch (e) { throw Err("Non è un JSON valido."); }
+    if (!j || typeof j !== "object" || !Array.isArray(j.movimenti) || !/^\d{4}$/.test(String(j.anno))) throw Err("Non è un file dei conti di myMoney.");
+    if (j.tipo && j.tipo !== "unico") throw Err(`Contiene solo ${{ conto: "il conto corrente", carta: "la carta di credito", deposito: "il conto deposito" }[j.tipo] || "una parte dei conti"}: serve il file di tutto l’anno, come ${j.anno}.json.`);
+    return +j.anno;
+  }
+  function confini(mm) {  // dove la fine di un anno finito non è l'inizio del successivo: [{ anno: quello che finisce, voce: "conto" | "investito" | nome del conto, fine, inizio }]. Il conto manca in uno dei due: vale zero solo se lo è nell'altro
+    const out = [], vv = mm.map(senzaStime).filter(haDati).sort((a, b) => a.anno - b.anno);
+    vv.forEach((m, i) => {
+      const n = vv[i + 1]; if (!n || n.anno !== m.anno + 1) return; const f = fotografia(m), r = riepilogo(m), q = riepilogo(n); if (!r.haSaldi || !q.haSaldi || r.al < m.anno + "-12-31" || (fetta(n).date[0] || "") > n.anno + "-01-05") return;
+      const chiavi = [...new Set([...r.conti, ...q.conti].map((c) => (c.id === "conto" ? "conto" : c.nome)))], v = (rr, k) => rr.conti.find((c) => (c.id === "conto" ? "conto" : c.nome) === k);
+      for (const k of chiavi) { const x = v(r, k)?.sf ?? 0, y = v(q, k)?.si ?? 0; if (x !== y) out.push({ anno: m.anno, voce: k, fine: x, inizio: y }); }
+      if (f && n.inv0 != null && f.investito !== n.inv0) out.push({ anno: m.anno, voce: "investito", fine: f.investito, inizio: n.inv0 });
+    });
+    return out;
+  }
+
+  radice.CONTI = { MODELLO, CAT, TUTTE, Err, vuoto, daTesto, inTesto, richiesta, richiestaProva, interpreta, testoRisposta, erroreGemini, leggiPdf, provaChiave, metti, togli, aggiungiMovimento, togliMovimento, tipoCat, OPERAZIONI, tipoOp, filtra, catDi, simili, impostaCategoria, manca, movimenti, riepilogo, problemi, mesiLetti, perMese, categorie, analisi, impostaInvestito, andamento, fotografia, statoEstratti, euroTesto, leggiEmail, stima, senzaStime, confronta, unisci, daPdf, annoDi, confini };
   if (typeof module !== "undefined" && module.exports) module.exports = radice.CONTI;
 })(typeof window !== "undefined" ? window : globalThis);
