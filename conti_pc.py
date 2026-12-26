@@ -1,5 +1,6 @@
 """conti_pc: i conti personali sul PC, per conti.html. Fa le stesse cose di MyMoneyContiPlugin.java nell'app Android (stesse risposte):
 - legge e scrive «2026.json», che sta nella cartella dei portafogli oppure nella sua sottocartella «2026», accanto ai PDF degli estratti conto: vale il più recente;
+- legge «email-ing.json», le email di ING raccolte da drive/mymoney_email.gs, per i movimenti stimati;
 - custodisce la chiave di Gemini nella cartella dell'utente (su Windows cifrata con il profilo dell'utente) e non la dà mai alla pagina;
 - fa la chiamata a Gemini per leggere un PDF, inserendo qui il contenuto del file al posto di "@PDF".
 Con la cartella su Google Drive online (script di Google) si leggono e scrivono i JSON, ma non i PDF: lo script non li vede."""
@@ -13,6 +14,7 @@ import urllib.request
 GEMINI = "https://generativelanguage.googleapis.com/v1beta/interactions"
 ANNO = re.compile(r"[0-9]{4}")
 ANNO_JSON = re.compile(r"([0-9]{4})\.json")
+EMAIL = "email-ing.json"
 MAX_PDF = 50 * 1024 * 1024
 MAX_JSON = 20 * 1024 * 1024
 
@@ -78,11 +80,12 @@ class Conti:
         return {**o, "anno": anno, "collegata": True, "cartella": self.pf.dir, "trovata": os.path.isdir(os.path.join(self.pf.dir, anno)), "anni": sorted(anni), "pdf": pdf, "chiave": self.chiave() is not None}
 
     def anni(self):
-        """{anno: testo di «anno.json»} per tutti gli anni che ce l'hanno: per il grafico degli anni basta una richiesta sola."""
+        """{"anni": {anno: testo di «anno.json»} per tutti gli anni che ce l'hanno, "posta": testo di email-ing.json o None}: per il grafico degli anni e per le stime basta una richiesta sola."""
         if self.pf.remoto:
-            files = sorted((f for f in self.chiama(*self.pf.remoto).get("files") or [] if isinstance(f, dict) and ANNO_JSON.fullmatch(str(f.get("name"))) and isinstance(f.get("text"), str)), key=lambda f: f.get("mtime") or 0)
-            return {f["name"][:4]: f["text"] for f in files}  # con lo stesso nome vale il più recente
-        o = {}
+            files = sorted((f for f in self.chiama(*self.pf.remoto).get("files") or [] if isinstance(f, dict) and isinstance(f.get("text"), str)), key=lambda f: f.get("mtime") or 0)
+            tutti = {str(f.get("name")): f["text"] for f in files}  # con lo stesso nome vale il più recente
+            return {"anni": {n[:4]: t for n, t in tutti.items() if ANNO_JSON.fullmatch(n)}, "posta": tutti.get(EMAIL)}
+        o, posta = {}, None
         for a in sorted({e.name[:4] for e in os.scandir(self.pf.dir) if (ANNO.fullmatch(e.name) and e.is_dir()) or ANNO_JSON.fullmatch(e.name)}):
             p = self._json(a)[0]
             if p:
@@ -91,7 +94,12 @@ class Conti:
                         o[a] = fh.read()
                 except (OSError, ValueError):
                     continue  # un file che non si legge non ferma gli altri
-        return o
+        try:
+            with open(os.path.join(self.pf.dir, EMAIL), encoding="utf-8-sig") as fh:
+                posta = fh.read()
+        except (OSError, ValueError):
+            pass
+        return {"anni": o, "posta": posta}
 
     def salva(self, anno, testo):
         """Riscrive «anno.json» dov'è; se non c'è lo crea accanto ai PDF, o nella cartella dei portafogli se manca quella dell'anno."""

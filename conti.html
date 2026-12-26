@@ -162,6 +162,7 @@
     & .stato:has(button) { display: flex; align-items: center; overflow: visible; color: var(--fg); font-size: 13px; & > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; } & > button { flex: none; } }
     & .stato b { font: 600 15px/20px var(--display); } & .stato .link { min-height: 22px; margin-left: 12px; font-weight: 500; &::after { inset: -11px -8px; } }
     @media (width < 1100px) { &:has(#fai:not([hidden])):has(.stato button) { & #fai::after { bottom: 0; } & .stato button { z-index: 1; &::after { inset: -2px -8px -20px; } } } }  /* uno sopra l'altro: ognuno il suo posto sotto il dito */
+    & .stato .stima { display: block; min-width: 0; min-height: 22px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 12.5px; line-height: 22px; overflow: visible; -webkit-tap-highlight-color: transparent; &::after { content: ""; position: absolute; inset: -11px -8px; } position: relative; & u { color: var(--fg); } &:active u { color: var(--accent); } }
     & #fai { grid-area: fare; max-width: 100%; min-height: 22px; align-self: end; font-size: 13px; line-height: 18px; &::after { inset: -11px 0 -11px -20px; } & span { min-width: 0; overflow: hidden; text-overflow: ellipsis; } & svg { flex: none; } }
     &:has(#fai[hidden]) { grid-template: "id stato" 44px / auto minmax(0, 1fr); }
     &:has(#fai:not([hidden])) .stato:empty { display: none; } &:has(.stato:empty):not(:has(#fai[hidden])) { grid-template: "id fare" 44px / auto minmax(0, 1fr); & #fai { align-self: center; } }
@@ -226,6 +227,7 @@
   .an-schede { display: grid; grid-template-rows: minmax(0, 1fr); grid-auto-flow: column; grid-auto-columns: 100%; column-gap: calc(2 * var(--lato, 0px)); min-height: 0; margin-inline: calc(-1 * var(--lato, 0px)); padding-inline: var(--lato, 0px); overflow: auto hidden; scroll-snap-type: x mandatory; scroll-padding-inline: var(--lato, 0px); overscroll-behavior-x: contain; scrollbar-width: none;
     & > * { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 8px 12px 6px; border-radius: 12px; background: var(--surface); scroll-snap-align: start; scroll-snap-stop: always; & > .an-testa { display: none; } } }
   .an-schede .an-testa { & h2 { display: flex; align-items: center; min-width: 0; max-width: 100%; gap: 6px; & > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font: 400 13px var(--text); } & svg { flex: none; color: var(--accent); } } }
+  .stima u { text-decoration: underline dashed 1px color-mix(in oklch, var(--fg) 55%, transparent); text-underline-offset: 4px; }  /* il tratteggio vuol dire «stimato» in tutta la pagina: qui, nei grafici e nell'elenco */
   .toglimese { position: relative; display: inline-flex; align-items: center; gap: 5px; height: 20px; margin-left: 6px; padding: 0 7px; border: 1px solid var(--accent); border-radius: 6px; background: none; color: var(--fg); font: 500 12.5px/18px var(--text); vertical-align: baseline; &::after { content: ""; position: absolute; inset: -12px -8px; } }
   .an-cat { --barra: var(--uscita); } .an-ent { --barra: var(--entrata); }
   .an-cat .an-sub { min-height: 20px; line-height: 20px; overflow: visible; display: flex; align-items: center; gap: 4px; & b { flex: none; } & .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; } }
@@ -237,7 +239,10 @@
     & .v { flex: none; font-size: 12px; line-height: 16px; } & i { flex: none; width: min(62%, 44px); min-height: 2px; height: calc(var(--l) * (100% - 16px)); border-radius: 2px 2px 0 0; background: var(--barra); } & .sotto i { visibility: hidden; }
     & .n { padding: 3px 1px 0; color: var(--muted); font-size: var(--nomi); line-height: 13px; white-space: normal; hyphens: manual; overflow: hidden; }
     & .piu i { background: color-mix(in oklch, var(--barra) 42%, transparent); } & .piu .n { color: var(--accent); }
-    & .nota { align-self: center; max-width: 34ch; text-align: center; } &:has(.nota) { grid-auto-columns: auto; } }
+    & .nota { align-self: center; max-width: 34ch; text-align: center; } &:has(.nota) { grid-auto-columns: auto; }
+    /* la parte stimata sta in cima, vuota e tratteggiata. Anche un euro solo si vede: per questo non scende sotto i 5 pixel */
+    & i.st { --pieno: var(--barra); display: flex; flex-direction: column; min-height: 5px; background: none; &::before, &::after { content: ""; } &::before { flex: none; height: max(5px, var(--s) * 100%); border: 1px dashed var(--pieno); border-bottom: 0; border-radius: 2px 2px 0 0; background: color-mix(in oklch, var(--pieno) 20%, transparent); } &::after { flex: 1 1 0; background: var(--pieno); } }
+    & .piu i.st { --pieno: color-mix(in oklch, var(--barra) 42%, var(--surface)); background: none; &::before { border-color: color-mix(in oklch, var(--barra) 75%, var(--surface)); } } }
 
   /* il patrimonio alla fine di ogni anno: le stesse colonne, impilate con le tinte della composizione. Le parti sopra lo zero salgono, un conto in rosso scende sotto la riga */
   .an-leg { min-height: 20px; line-height: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; overflow: visible; & .voci { display: flex; gap: 10px; } & .voci > span { display: flex; align-items: center; gap: 5px; } }
@@ -246,7 +251,7 @@
     & .p { display: block; position: relative; margin-top: 17px; border: 0; & > * { position: absolute; } } & .zero { inset: auto 0 var(--z); height: 1px; background: var(--line); }
     & .v { left: 50%; translate: -50% 0; bottom: calc(var(--su) + 1px); } &.fitte .v { font-size: 11px; }
     & .t { left: calc(50% - min(31%, 22px)); width: min(62%, 44px); min-height: 1px; background: var(--t); box-shadow: inset 0 1px var(--surface); forced-color-adjust: none; } & .cima { border-radius: 2px 2px 0 0; box-shadow: none; }
-    & .provvisorio .t { opacity: .82; } & .n small { display: block; font-size: 11px; line-height: 13px; font-weight: 400; color: var(--muted); white-space: nowrap; } & .n { padding-bottom: 3px; overflow: visible; }
+    & .provvisorio .t { opacity: .82; } & .stimata .t { opacity: .62; } & .giro { left: calc(50% - min(31%, 22px)); width: min(62%, 44px); border: 1px dashed color-mix(in oklch, var(--fg) 85%, transparent); border-radius: 2px 2px 0 0; } & .n small { display: block; font-size: 11px; line-height: 13px; font-weight: 400; color: var(--muted); white-space: nowrap; } & .n { padding-bottom: 3px; overflow: visible; }
     & > .nota { justify-self: start; } &:has(> .nota):has(> button) { grid-template-columns: 96px minmax(0, 1fr); } }
 
   /* gli investimenti dell'anno, come il widget: nome, valore, rendimenti, linea */
@@ -310,6 +315,12 @@
     & small { display: block; color: var(--muted); font-size: 12.5px; } & tfoot :is(th, td) { border-top: 1px solid var(--line); border-bottom: 0; font-weight: 600; } }
   .inv-f { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; &[hidden] { display: none; } & > .warn { grid-column: 1 / -1; } & .btn { min-height: 44px; } }
 
+  /* il foglio della stima e quello per collegare le email */
+  .arrivo { border-bottom: var(--filo-w) solid var(--filo); & summary { display: grid; grid-template-columns: minmax(0, 1fr) auto 16px; align-items: center; gap: 0 10px; min-height: 48px; padding: 5px 0; list-style: none; cursor: pointer; font-size: 15px; &::-webkit-details-marker { display: none; } & small { display: block; color: var(--muted); font-size: 12.5px; } & svg { color: var(--accent); transition: rotate .15s; } } &[open] summary svg { rotate: 180deg; } & .tit { margin: 0 0 6px; padding-left: 12px; } }
+  .riga-switch { width: 100%; height: 52px; justify-content: space-between; color: var(--fg); font-size: 15px; border-top: 1px solid var(--line); margin-bottom: -8px; & i { top: 20px; } &::after { inset: 0; } }
+  .sotto-t { color: var(--muted); font: 500 13px/1.4 var(--text); margin-bottom: -10px; }
+  .passi { margin: 0; padding: 0; list-style: none; counter-reset: p; & li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 0 8px; padding: 9px 0; border-bottom: var(--filo-w) solid var(--filo); counter-increment: p; font-size: 14.5px; &::before { content: counter(p) "."; color: var(--muted); font-variant-numeric: tabular-nums; } &:first-child { padding-top: 0; } & > * { grid-column: 2; } } & .btn { justify-self: start; margin-top: 8px; } & .nota { margin-top: 8px; } & textarea { width: 100%; height: 96px; margin-top: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--muted); font: 12px/1.5 ui-monospace, Consolas, monospace; resize: none; } }
+
   /* la scelta dell'anno: un foglio dal basso sul telefono, appeso al suo pulsante dove c'è posto. Gli anni in fila come nel grafico, dal più vecchio, e sotto i file da cui vengono i numeri */
   .anni-g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: -4px;
     & button { min-height: 48px; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font: 500 17px/1 var(--display); font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; &[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in oklch, var(--accent) 16%, transparent); font-weight: 600; } &:disabled { color: var(--muted); } } }
@@ -339,14 +350,18 @@
   #mov-elenco { grid-row: 3; border-top: 0; padding-bottom: 8px; }
   .mov { display: grid; grid-template: "g d v" "g c v" / auto minmax(0, 1fr) auto; align-content: center; align-items: baseline; column-gap: 12px; width: 100%; min-height: 56px; padding: 7px 0; border: 0; background: none; text-align: left; -webkit-tap-highlight-color: transparent;
     & > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    & .q { grid-area: 2 / 3; justify-self: end; padding-bottom: 3px; color: var(--muted); font-size: 12.5px; line-height: 18px; }
     & .g { grid-area: g; align-self: start; min-width: 3.3em; color: var(--muted); font-size: 13px; line-height: 21px; } & .d { grid-area: d; font-size: 15px; line-height: 21px; } & .c { grid-area: c; color: var(--muted); font-size: 12.5px; line-height: 18px; } & .o { display: none; } & .v { grid-area: v; align-self: start; font-size: 15px; line-height: 21px; }
     &[aria-current="true"] { background: var(--surface); } &:focus-visible { outline-offset: -2px; border-radius: 6px; } }
+  /* gli stimati stanno in cima, divisi da un filo tratteggiato; dove cominciano gli estratti lo dice una riga sola */
+  #mov-elenco li.st { border-bottom: 1px dashed color-mix(in oklch, var(--fg) 26%, transparent); &:has(+ .confine) { border-bottom: var(--filo-w) solid var(--line); } }
+  .confine { padding: 14px 0 6px; color: var(--muted); font-size: 12.5px; line-height: 18px; @container (width >= 640px) { padding-inline: 14px; } }
   .elenco .b { content-visibility: auto; contain-intrinsic-block-size: auto calc(var(--n) * var(--riga, 57px)); }  /* mille righe: si disegnano solo i blocchi vicini allo schermo. L'altezza vera di una riga la misura stendi() */
   .col-mov { display: none; }
   @container (width >= 640px) {  /* dal tablet: una riga sola, a colonne */
     .col-mov, .mov { grid-template: "g d c o v" / 60px minmax(0, 1fr) 142px 146px 104px; column-gap: 14px; padding: 0 14px; }
     .col-mov { position: sticky; top: 0; z-index: 1; display: grid; align-items: center; min-height: 34px; border-bottom: var(--filo-w) solid var(--line); background: var(--bg); color: var(--muted); font-size: 12.5px; & > :last-child { text-align: right; } }
-    .mov { min-height: 44px; & .d { font-size: 14.5px; } & .c, & .o { font-size: 13px; line-height: 21px; } & .o { grid-area: o; display: block; color: var(--muted); } & .v { font-size: 14.5px; text-align: right; } }
+    .mov { min-height: 44px; & .d { font-size: 14.5px; } & .c, & .o { font-size: 13px; line-height: 21px; } & .o { grid-area: o; display: block; color: var(--muted); } & .v { font-size: 14.5px; text-align: right; } & .q { grid-area: 1 / 2; font-size: 12.5px; line-height: 21px; } &.st .d { padding-right: 66px; } }
   }
   @container (width >= 1000px) { .col-mov, .mov { grid-template-columns: 96px minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr) 130px; column-gap: 20px; } .mov { min-height: 40px; & .c, & .o { font-size: 13.5px; } } }
   /* sul PC la scheda del movimento si apre a destra, alta quanto la finestra: l'elenco resta dov'è e la riga scelta si vede */
@@ -394,7 +409,7 @@
 @layer utilita {
   [hidden] { display: none !important; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
-  @media (forced-colors: active) { .avanza i, .cols i, .an-tab::after, .pila .zero { background: CanvasText !important; } :is(.seg, .sp-g, .anni-g, .pila) [aria-pressed="true"] { border: 1px solid Highlight !important; } .switch[aria-checked="true"]::before { background: Highlight !important; } }
+  @media (forced-colors: active) { .avanza i, .cols i, .an-tab::after, .pila .zero { background: CanvasText !important; } .cols i.st { background: none !important; &::before { border-color: CanvasText; } &::after { background: CanvasText; forced-color-adjust: none; } } :is(.seg, .sp-g, .anni-g, .pila) [aria-pressed="true"] { border: 1px solid Highlight !important; } .switch[aria-checked="true"]::before { background: Highlight !important; } }
 }
 </style>
 </head>
@@ -518,6 +533,27 @@ const segno = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h 
 const norma = (s) => (s == null ? null : String(s).replace(/\r\n/g, "\n"));
 const annoOggi = () => new Date().getFullYear();
 let ANNI = {}, S = null, K = null;
+/* i movimenti dopo l'ultimo estratto, ricavati dalle email di ING (CONTI.stima): stanno insieme agli altri, con stima: true, e non finiscono mai nel file dell'anno.
+   POSTA: le operazioni lette dalle email, con una copia sul dispositivo; null se nella cartella non c'è email-ing.json. STIMA: quello che ne è venuto fuori, null se non c'è niente da stimare o se le stime sono spente */
+let POSTA = null, STIMA = null, postaRotta = ""; try { POSTA = JSON.parse(LS.leggi("mm:conti-posta")); } catch (e) {}
+const stimeAccese = () => LS.leggi("mm:conti-stime") !== "no";
+function accogliPosta(t) {  // t: il testo di email-ing.json, null se non c'è
+  postaRotta = ""; if (t == null) POSTA = null; else try { POSTA = C.leggiEmail(t); } catch (e) { postaRotta = e.message; return; }
+  LS.scrivi("mm:conti-posta", POSTA && JSON.stringify(POSTA));
+}
+function ristima() {  // da rifare ogni volta che cambiano gli estratti, le email o il giorno
+  const c = () => C.stima(Object.values(ANNI).map((st) => st.m), stimeAccese() ? POSTA : null, oggi()), prima = Object.values(ANNI).filter((st) => st.m.stima); STIMA = c();
+  while (STIMA?.servono.length) { STIMA.servono.forEach(dallAnno); STIMA = c(); }  // l'anno appena cominciato, senza ancora un file
+  [...prima, ...Object.values(ANNI).filter((st) => st.m.stima)].forEach((st) => { st.fotoDi = null; });
+}
+function accendiStime(si) { LS.scrivi("mm:conti-stime", si ? null : "no"); ristima(); disegna(true); }
+let postaVista = false;  // la cartella ha risposto: se POSTA è null, le email non sono collegate davvero
+const giornoDopo = (g) => giornoDi(new Date(+g.slice(0, 4), meseDi(g) - 1, +g.slice(8) + 1));
+function stimaDi(m = S.m) {  // → { da, al: i giorni stimati di quell'anno, tutta: l'anno non ha ancora estratti }, null se non c'è niente di stimato
+  const s = m.stima; if (!s || (s.dal && s.dal >= s.al && !m.mov.some((x) => x.stima))) return null; return { tutta: !s.dal, da: !s.dal ? m.anno + "-01-01" : s.dal < s.al ? giornoDopo(s.dal) : s.dal, al: s.al };
+}
+const giorniStima = ({ da, al }) => (da === al ? `del ${giornoIt(al)}` : `dal ${da.slice(0, 7) === al.slice(0, 7) ? giornoIt(da).split(" ")[0] : giornoIt(da)} al ${giornoIt(al)}`);
+const ferma = () => !!POSTA && Date.now() - Date.parse(POSTA.aggiornato) > 2 * 864e5, lette = () => quando(POSTA.aggiornato).replace(/ \d{4} /, " ");  // lo script riscrive il file almeno ogni sei ore: più vecchio di due giorni vuol dire che non gira più
 
 /* testo: l'ultimo contenuto noto del file; m: gli stessi dati più le modifiche in attesa (pend) di essere scritte */
 function annoNuovo(a) {
@@ -540,30 +576,32 @@ function accogli(st, j) {  // la risposta della cartella
     accogliTesto(st, t);
   } else {
     st.rotto = "";
-    if (j.collegata && st.testo !== null && !st.pend.length && Date.now() - st.scrittoAlle > 6e4) { st.m = C.vuoto(st.anno); st.testo = null; delete FOTO[st.anno]; LS.scrivi("mm:conti:" + st.anno, null); }
+    if (j.collegata && st.testo !== null && !st.pend.length && Date.now() - st.scrittoAlle > 6e4) { st.m = C.vuoto(st.anno); ristima(); st.testo = null; delete FOTO[st.anno]; LS.scrivi("mm:conti:" + st.anno, null); }
   }
 }
 function accogliTesto(st, t) {
   if (t === st.testo || st.scritti.has(segno(t))) return;  // già noto, o una versione che ho già superato: Drive non ha ancora finito di aggiornarsi
   let m; try { m = C.daTesto(t, st.anno); } catch (e) { st.rotto = e.message; throw Object.assign(e, { rotto: true }); }
-  st.pend.forEach((v) => { v.esito = v.op(m); }); st.m = m; st.testo = t; st.rotto = ""; conserva(st, t);
+  const prima = st.m; st.m = m; ristima(); try { st.pend.forEach((v) => { v.esito = v.op(m); }); } catch (e) { st.m = prima; ristima(); throw e; } if (st.pend.length) ristima(); st.testo = t; st.rotto = ""; conserva(st, t);
 }
 /* ---- tutti gli anni: arrivano con una richiesta sola, dopo quello a schermo. Servono al grafico degli anni, e a cambiare anno senza aspettare.
    FOTO: di ogni anno la fotografia di fine anno (CONTI.fotografia); l'ultima resta sul dispositivo, così il grafico c'è già all'apertura */
 let FOTO = {}, fotoScritte = LS.leggi("mm:conti-anni"), anniAlle = 0; try { FOTO = JSON.parse(fotoScritte) || {}; } catch (e) {}
-const anniNoti = () => [...new Set([...(S?.info?.anni || []), ...Object.keys(FOTO), ...Object.keys(ANNI).filter((a) => ANNI[a].testo)].map(Number))].sort((a, b) => a - b);
+const anniNoti = () => [...new Set([...(S?.info?.anni || []), ...Object.keys(FOTO), ...Object.keys(ANNI).filter((a) => ANNI[a].testo || ANNI[a].m.stima)].map(Number))].sort((a, b) => a - b);
 async function leggiAnni() {
   if (Date.now() - anniAlle < 3e5) return; anniAlle = Date.now(); const qui = ANNI;
   let j; try { j = await api("/api/conti/anni"); } catch (e) { anniAlle = 0; return; }  // resta quello che si sapeva
   if (qui !== ANNI) return;  // intanto è cambiata la cartella
   const trovati = Object.keys(j.anni || {}); for (const a of trovati) try { accogliTesto(dallAnno(+a), norma(j.anni[a])); } catch (e) { delete FOTO[a]; }
   for (const a of Object.keys(FOTO)) if (!trovati.includes(a) && +a !== S.anno) delete FOTO[a];
+  accogliPosta(norma(j.posta)); postaVista = true; ristima();
   const max = Math.max(...trovati.map(Number)); trovati.forEach((a) => { if (+a < max) LS.scrivi("mm:conti:" + a, null); });
+  const ora = ANNI[annoOggi()]; if (!sceltoTu && !L.attiva && ora?.m.stima && S.anno < ora.anno) { S = ora; carica(); }  // a gennaio l'anno in corso c'è già, anche se è solo stimato
   disegna(true);
 }
 function fotografie() {  // → [fotografia] dal primo anno all'ultimo, con i dati a schermo in questo momento
   for (const st of Object.values(ANNI)) {
-    if (!st.testo) continue;
+    if (!st.testo && !st.m.stima) { if (st.fotoDi !== st.m) { delete FOTO[st.anno]; st.fotoDi = st.m; } continue; }
     if (st === S || st.fotoDi !== st.m || st.fotoInv !== INV?.at) { const f = C.fotografia(st.m, st === S ? k().a : analisiCon(st.m)[0]); if (f) FOTO[st.anno] = f; else delete FOTO[st.anno]; st.fotoDi = st.m; st.fotoInv = INV?.at; }
   }
   const t = JSON.stringify(FOTO); if (t !== fotoScritte) LS.scrivi("mm:conti-anni", fotoScritte = t);
@@ -577,8 +615,8 @@ function carica() {
     try { accogli(st, await api("/api/conti?anno=" + st.anno)); } catch (e) { if (!e.rotto) st.errore = e.message; }
     clearTimeout(t); st.cerca = false; st.quando = Date.now();
     if (st !== S) return;
-    if (st.info) st.vuota = !st.info.haJson && !st.info.pdf.length;
-    const aa = (st.info?.anni || []).map(Number).filter((a) => a <= annoOggi() && !ANNI[a]?.vuota), giusto = aa.length ? Math.max(...aa) : st.anno;  // l'anno in corso; finché non ha niente, l'ultimo che ha qualcosa
+    if (st.info) st.vuota = !st.info.pdf.length && (!st.info.haJson || (!st.rotto && !st.m.mov.length && !st.m.estratti.length));  // un file con dentro solo le categorie scelte per le stime non è ancora un anno di conti
+    const aa = [...(st.info?.anni || []), ...Object.keys(ANNI).filter((a) => ANNI[a].m.stima)].map(Number).filter((a) => a <= annoOggi() && (!ANNI[a]?.vuota || ANNI[a].m.stima)), giusto = aa.length ? Math.max(...aa) : st.anno;  // l'anno in corso; finché non ha niente, l'ultimo che ha qualcosa
     if (!sceltoTu && !st.errore && !L.attiva && giusto !== st.anno) { S = dallAnno(giusto); S.info = null; carica(); }
     else if (st.info?.collegata) leggiAnni();
     disegna(true);
@@ -587,7 +625,7 @@ function carica() {
 }
 function modifica(op, st = S) {  // applica subito a schermo, poi scrive nella cartella; se lì il file è cambiato riparte da quello e ripete la modifica
   if (st.rotto) throw C.Err(st.rotto);
-  const v = { op, esito: op(st.m) }; st.pend.push(v); st.salva = true;
+  const v = { op, esito: op(st.m) }; ristima(); st.pend.push(v); st.salva = true;
   const fatto = new Promise((ok, no) => { v.ok = ok; v.no = no; }); fatto.catch(() => {});
   st.coda = st.coda.then(() => scrivi(st)); return { v, fatto };
 }
@@ -605,8 +643,8 @@ async function scrivi(st) {
     lotto.forEach((v) => v.ok(v.esito));
   } catch (e) {  // non scritto: a schermo torna quello che c'è davvero nel file
     errore = e; if (!lotto.length) lotto = st.pend.splice(0);
-    st.m = st.testo ? C.daTesto(st.testo, st.anno) : C.vuoto(st.anno);
-    st.pend = st.pend.filter((v) => { try { v.esito = v.op(st.m); return true; } catch (er) { v.no(er); return false; } });
+    st.m = st.testo ? C.daTesto(st.testo, st.anno) : C.vuoto(st.anno); ristima();
+    st.pend = st.pend.filter((v) => { try { v.esito = v.op(st.m); return true; } catch (er) { v.no(er); return false; } }); if (st.pend.length) ristima();
     lotto.forEach((v) => v.no(e));
   }
   st.salva = st.pend.length > 0; if (st === S) disegna(true);
@@ -617,7 +655,7 @@ function k() {
   const pdf = S.info ? S.info.pdf : m.estratti.map((e) => ({ nome: e.file, byte: e.byte, modificato: e.modificato }));  // senza risposta dalla cartella nessun file risulta sparito
   const file = C.statoEstratti(m, pdf);
   const a = conInvestimenti(m);
-  return (K = { r, a, an: C.andamento(m, a), letti, mov, n: letti.lastIndexOf(true) + 1, quanti: letti.filter(Boolean).length, file, nuovi: file.filter(daLeggere), assenti: file.filter((f) => f.assente).length, prob: C.problemi(m), ha: mov.length > 0 || m.estratti.some((e) => e.tipo === "estratto") });
+  return (K = { r, a, an: C.andamento(m, a), letti, mov, n: letti.lastIndexOf(true) + 1, quanti: letti.filter(Boolean).length, file, nuovi: file.filter(daLeggere), assenti: file.filter((f) => f.assente).length, prob: C.problemi(m), ha: mov.length > 0 || !!m.stima || m.estratti.some((e) => e.tipo === "estratto") });
 }
 const daLeggere = (f) => !f.assente && (f.stato === "nuovo" || f.stato === "cambiato");
 const CARTA = "Carta di credito", nomeConto = (id = "conto") => S.m.altri.find((c) => c.id === id)?.nome || S.m.nome || "Conto";
@@ -661,11 +699,11 @@ function vistaGuida(g) {
 }
 async function azione(z) {
   if ($("#spiega").matches(":popover-open")) $("#spiega").hidePopover();
-  if (z === "carica") return scegliFile(); if (z === "cerca") return cercaPdf(); if (z === "leggi") return leggi(); if (z === "gemini") return foglioGemini(); if (z === "file") return chiudi(() => { location.hash = "estratti"; });
+  if (z === "carica") return scegliFile(); if (z === "cerca") return cercaPdf(); if (z === "leggi") return leggi(); if (z === "gemini") return foglioGemini(); if (z === "stima") return foglioStima(); if (z === "collega") return foglioCollega(); if (z === "file") return chiudi(() => { location.hash = "estratti"; });
   if (z.startsWith("anno:")) return L.attiva && +z.slice(5) !== S.anno ? avvisa("La lettura è in corso: cambia anno quando ha finito.") : chiudi(() => { if (+z.slice(5) !== S.anno) scegliAnno(+z.slice(5)); });
   if (z === "cartella") return foglioCartella(); return cambiaCartella({ azione: z === "drive" ? "drive" : "scegli" });
 }
-async function cercaPdf() { const st = S, aveva = k().ha, prima = new Set(k().nuovi.map((f) => f.file)), c = carica(); disegna(true); await c; if (st !== S || st.errore || st.rotto) return st === S && st.errore && k().ha ? avvisa(st.errore) : undefined; const n = k().nuovi.filter((f) => !prima.has(f.file)).length; avvisa(!aveva && k().ha ? `Trovato ${S.anno}.json: ${conta(k().mov.length, "movimento", "movimenti")}.` : n ? `${conta(n, "PDF nuovo trovato", "PDF nuovi trovati")}.` : S.info?.trovata ? `Cercato ora: nessun PDF nuovo nella cartella ${S.anno}.` : `Cercato ora: la sottocartella ${S.anno} per i PDF non c’è ancora.`); }
+async function cercaPdf() { anniAlle = 0; const st = S, aveva = k().ha, prima = new Set(k().nuovi.map((f) => f.file)), c = carica(); disegna(true); await c; if (st !== S || st.errore || st.rotto) return st === S && st.errore && k().ha ? avvisa(st.errore) : undefined; const n = k().nuovi.filter((f) => !prima.has(f.file)).length; avvisa(!aveva && k().ha ? `Trovato ${S.anno}.json: ${conta(k().mov.length, "movimento", "movimenti")}.` : n ? `${conta(n, "PDF nuovo trovato", "PDF nuovi trovati")}.` : S.info?.trovata ? `Cercato ora: nessun PDF nuovo nella cartella ${S.anno}.` : `Cercato ora: la sottocartella ${S.anno} per i PDF non c’è ancora.`); }
 
 /* ---- 2026.json scelto dal dispositivo: controllato, confrontato con quello della cartella, poi salvato come ogni altra modifica */
 function scegliFile() {
@@ -679,15 +717,15 @@ $("#carica-f").addEventListener("change", async (ev) => {
   try { testo = norma(await f.text()); nuovo = C.daTesto(testo, a); } catch (e) { return errore(e.utente ? e.message.replace(nome, `«${f.name}»`).replace(/: (?:correggilo|spostalo).*$/, ".") : `Non riesco a leggere «${f.name}»: riprova.`); }
   avvisa("Controllo la cartella…"); await carica(); await st.coda; $("#avviso").hidden = true; if (st !== S) return;
   if (st.errore || st.rotto) return errore(st.errore || st.rotto); if (!st.info?.collegata) return errore("Nessuna cartella collegata: scegli quella dei portafogli, poi riprova.");
-  const prima = st.m.mov.length, dopo = nuovo.mov.length, mie = st.m.mov.filter((x) => x.chi === "tu").length, al = (m) => C.riepilogo(m).al;
+  const letti = (m) => m.mov.filter((x) => !x.stima).length, prima = letti(st.m), dopo = letti(nuovo), mie = st.m.mov.filter((x) => x.chi === "tu").length, al = (m) => C.riepilogo(m).al;
   const salva = () => {
-    const x = prova(() => modifica((m) => { if (m.mov.length !== prima && m.mov.length !== dopo) throw C.Err(`${nome} nella cartella è cambiato proprio adesso: riprova.`); return Object.assign(m, C.daTesto(testo, a)); }, st)); if (!x) return;
+    const x = prova(() => modifica((m) => { if (letti(m) !== prima && letti(m) !== dopo) throw C.Err(`${nome} nella cartella è cambiato proprio adesso: riprova.`); return Object.assign(m, C.daTesto(testo, a)); }, st)); if (!x) return;
     x.fatto.then(() => { st.letti.clear(); st.errori.clear(); disegna(); avvisa(`${nome} caricato: ${conta(dopo, "movimento", "movimenti")}.`); }, nonScritto("File non caricato"));
     Object.assign(FILTRI, NESSUNO); AN.mese = 0; chiudi(); disegna();
   };
   if (!prima) return salva();
   const voce = (m) => `${conta(m.mov.length, "movimento", "movimenti")}${al(m) ? `, fino al ${dataIt(al(m))}` : ""}`;
-  apri(testata(`Sostituire ${nome}?`) + `<p>${st.info.haJson ? esc(maiu(doveJson())) : "Sul dispositivo"} c’è già ${nome}. Se continui viene sostituito con il file scelto.</p><dl class="dati"><dt>Adesso</dt><dd>${voce(st.m)}</dd><dt>File scelto</dt><dd>${voce(nuovo)}</dd></dl>${mie ? `<p class="warn">Quello di adesso contiene ${conta(mie, "movimento sistemato", "movimenti sistemati")} da te: nel file scelto potrebbero non esserci.</p>` : ""}<div class="azioni"><button class="btn sec" type="button" data-chiudi>Annulla</button><button class="btn" type="button" id="carica-ok">Sostituisci</button></div>`);
+  apri(testata(`Sostituire ${nome}?`) + `<p>${st.info.haJson ? esc(maiu(doveJson())) : "Sul dispositivo"} c’è già ${nome}. Se continui viene sostituito con il file scelto.</p><dl class="dati"><dt>Adesso</dt><dd>${voce(C.senzaStime(st.m))}</dd><dt>File scelto</dt><dd>${voce(nuovo)}</dd></dl>${mie ? `<p class="warn">Quello di adesso contiene ${conta(mie, "movimento sistemato", "movimenti sistemati")} da te: nel file scelto potrebbero non esserci.</p>` : ""}<div class="azioni"><button class="btn sec" type="button" data-chiudi>Annulla</button><button class="btn" type="button" id="carica-ok">Sostituisci</button></div>`);
   $("#carica-ok").onclick = salva;
 });
 
@@ -699,7 +737,7 @@ const posa = (el, h) => { const s = segno(h); if (el.dataset.h === s) return fal
 const TIT = { usc: "Uscite", ent: "Entrate", neu: "Non contano" };
 const FRECCIA = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>', CROCE = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg>';
 const aMese = (m) => (/^a/.test(MESI[m - 1]) ? "ad " : "a ") + MESI[m - 1];
-const passato = () => S.anno < annoOggi(), finito = () => passato() && k().quanti === 12 && k().r.al >= S.anno + "-12-31";  // un anno passato: «oggi» e «adesso» non valgono più; finito: letto per intero, fino al 31 dicembre
+const passato = () => S.anno < annoOggi(), finito = () => passato() && !S.m.stima && k().quanti === 12 && k().r.al >= S.anno + "-12-31";  // un anno passato: «oggi» e «adesso» non valgono più; finito: letto per intero, fino al 31 dicembre
 const finOggi = () => { const { r, quanti, n } = k(), ultimo = r.al || k().mov[0]?.data; return !ultimo ? "" : finito() ? `nel ${S.anno}` : quanti < n ? `in ${conta(quanti, "mese letto", "mesi letti")}, fino al ${breve(ultimo)}` : meseDi(ultimo) === 1 ? `dal 1° al ${lunga(ultimo)}` : `dal 1° gennaio al ${breve(ultimo)}`; };  // uscite, categorie e movimenti arrivano a oggi, mese in corso compreso: ogni totale lo dice
 const nelTempo = () => (AN.mese ? aMese(AN.mese) : finOggi());
 /* l'investito e la scheda degli investimenti arrivano dal portafoglio, se è quello dei conti: vale l'ultimo aperto oppure, se è un altro, l'ultimo che combaciava */
@@ -755,7 +793,13 @@ function prospetto(sopra = 0) {
 let detto = "", male = false;  // quello che la testata dice da sé, senza mese e senza filtri; male: è un avviso
 function periodo(i) {
   const st = $("#stato"), { a } = k(); if (st.classList.contains("warn") || S.salva || L.attiva) return;
-  st.innerHTML = i ? `<span>${i > a.fino && a.al && +a.al.slice(8) > 1 ? `1–${+a.al.slice(8)} ${MESI[i - 1]}` : maiu(MESI[i - 1])}</span>${AN.mese ? `<button class="toglimese" type="button" data-tuttomesi aria-label="Togli il mese scelto e torna a tutto l’anno">Tutti ${CROCE}</button>` : ""}` : esc(detto);
+  st.innerHTML = i ? `<span>${i > a.fino && a.al && +a.al.slice(8) > 1 ? `1–${+a.al.slice(8)} ${MESI[i - 1]}` : maiu(MESI[i - 1])}</span>${AN.mese ? `<button class="toglimese" type="button" data-tuttomesi aria-label="Togli il mese scelto e torna a tutto l’anno">Tutti ${CROCE}</button>` : ""}` : scrittaStima() || esc(detto);
+  const b = $(".stima", st); if (b && b.offsetWidth > st.clientWidth) { const u = $("u", b); u.textContent = maiu(u.textContent); b.replaceChildren(u); }  // col carattere ingrandito resta solo da quando è una stima: fin dove arriva lo dice il foglio
+}
+/* con le stime il periodo è anche il comando che le spiega: dice fino a quando arrivano i numeri e da quando sono stimati */
+function scrittaStima() {
+  const s = stimaDi(), { quanti, n } = k(); if (!s || !detto) return ""; const giorno = s.da.slice(0, 7) === s.al.slice(0, 7) ? +s.da.slice(8) : breve(s.da), inizio = quanti < n ? `${quanti} mesi letti` : LARGO.matches ? detto : `Al ${breve(s.al)}`;
+  return `<button class="stima num" type="button" data-az="stima" aria-haspopup="dialog" aria-label="${esc(detto)}, ${s.tutta ? "tutto stimato" : `stimato ${giorniStima(s)}`} dalle email di ING. Vedi la stima">${esc(inizio)}, <u>${s.tutta ? "tutto stimato" : `stima dal ${giorno === 1 ? "1°" : giorno}`}</u></button>`;
 }
 function analisi() {
   const { a, an, letti } = k(); const ff = fasce(); if (!letti[AN.mese - 1]) AN.mese = 0; if (AN.comp && !ff) { AN.comp = false; AN.assoluto = AN.prima; }
@@ -763,7 +807,7 @@ function analisi() {
   $("#an-ass").hidden = !an; $("#an-comp").hidden = !ff; $("#an-ass").setAttribute("aria-checked", AN.assoluto); $("#an-comp").setAttribute("aria-checked", AN.comp);
   const cosa = $("#an-cosa"), scrivi = (t) => { cosa.textContent = t; return cosa.scrollWidth <= cosa.clientWidth; }; cosa.classList.toggle("avverte", intero || !!an && !an.conInvestito); capoSaldo();
   if (!scrivi(intero ? "grigio: un conto è sotto zero" : an ? cosaSaldo(an) : "")) scrivi(intero ? "un conto è sotto zero" : cosaSaldo(an).replace(/ al costo|, senza investito/, ""));  // col carattere ingrandito
-  posa($("#an-mm"), a.mesi.map((x, i) => { const t = x && (an ? an.mesi[i] : x); return `<button type="button" data-mm="${i + 1}"${x ? ` aria-label="${maiu(MESI[i])}${i >= a.fino ? ", mese non completo" : ""}${t ? `: entrate ${eur(t.ent, 0)}, uscite ${eur(-t.usc, 0)}${t.neu ? `, altri movimenti ${sgnE(t.neu, 0)}` : ""}${an ? `, saldo da ${eur(t.da, 0)} a ${eur(t.a, 0)}${AN.comp ? `: ${diCosa(ff, t.parti)}` : ""}` : ""}` : ""}"` : ` disabled aria-label="${maiu(MESI[i])}: non ancora letto"`}></button>`; }).join(""));
+  posa($("#an-mm"), a.mesi.map((x, i) => { const t = x && (an ? an.mesi[i] : x); return `<button type="button" data-mm="${i + 1}"${x ? ` aria-label="${maiu(MESI[i])}${i >= a.fino ? ", mese non completo" : ""}${stimaDi() && i + 1 >= meseDi(stimaDi().da) ? ", stimato in parte" : ""}${t ? `: entrate ${eur(t.ent, 0)}, uscite ${eur(-t.usc, 0)}${t.neu ? `, altri movimenti ${sgnE(t.neu, 0)}` : ""}${an ? `, saldo da ${eur(t.da, 0)} a ${eur(t.a, 0)}${AN.comp ? `: ${diCosa(ff, t.parti)}` : ""}` : ""}` : ""}"` : ` disabled aria-label="${maiu(MESI[i])}: non ancora letto"`}></button>`; }).join(""));
   $$("#an-mm button").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.mm === AN.mese));
   graficoConto(); barre("usc"); barre("ent"); investimenti(); anni(); mostraScheda();
 }
@@ -784,7 +828,7 @@ function morbida(P) {
   return s.map((_, i) => { const [x0, y0] = P[i], [x, y] = P[i + 1], q = l[i] / 3; return [x0 + q, y0 + m[i] * q, x - q, y - m[i + 1] * q, x, y]; });
 }
 /* il disegno: linea e area sfumata, verde sopra il saldo di fine anno prima e rossa sotto. Con i valori assoluti la forma è la stessa, cambia che cosa dicono i numeri: gli euro del saldo invece della distanza da quella linea.
-   Una curva morbida che passa dai saldi veri di fine mese; il mese in corso è tratteggiato. Con la composizione la linea è la stessa, ma l'asse parte da 0 € e sotto stanno impilate le parti: solo così l'altezza di ogni fascia è quanto vale.
+   Una curva morbida che passa dai saldi veri di fine mese e dall'ultimo degli estratti; da lì in poi, se c'è la stima, è tratteggiata, più chiara sotto e con i punti vuoti. Con la composizione la linea è la stessa, ma l'asse parte da 0 € e sotto stanno impilate le parti: solo così l'altezza di ogni fascia è quanto vale.
    q: da 0 a 1, quanto si è già passati alla composizione; manca: righe da scrivere nella parte dell'anno non ancora letta. → la larghezza dell'asse, per chi deve metterci sopra i mesi */
 const bez = (y0, [, y1, , y2, , y], t) => (1 - t) ** 3 * y0 + 3 * (1 - t) ** 2 * t * y1 + 3 * (1 - t) * t * t * y2 + t ** 3 * y;
 /* le parti impilate lungo la curva del totale. Ogni parte ha la sua curva morbida, mai sotto zero, poi tutte insieme si riportano al totale: così i confini non si incrociano e non lo superano mai.
@@ -795,7 +839,7 @@ function impila(P, parti) {
 }
 function areaSaldo(svg, { assoluto, comp, mese, manca, q }) {
   const { a, an } = k(), [w, h] = misura(svg); if (!w || h < 60) { svg.innerHTML = ""; return 0; }
-  const si = an?.si ?? 0, mm = an ? an.mesi : [], ff = q || comp ? fasce() : null, fermo = q === +comp, vv = mm.filter(Boolean).map((t) => t.a - si), minimo = Math.min(0, ...vv), massimo = Math.max(0, ...vv);
+  const si = an?.si ?? 0, mm = an ? an.mesi : [], ff = q || comp ? fasce() : null, fermo = q === +comp, stima = an ? stimaDi() : null, vero = stima && an.vero, vv = [...mm.filter(Boolean).map((t) => t.a), ...(vero ? [vero.v] : [])].map((v) => v - si), minimo = Math.min(0, ...vv), massimo = Math.max(0, ...vv);
   let giu = minimo, su = massimo; if (su - giu < 1e4) if (su > -giu) su = giu + 1e4; else giu = su - 1e4;
   let giuC = Math.min(-si, minimo), suC = Math.max(massimo, giuC + 1e4);  // con la composizione: da 0 €, o dal saldo più basso se è sotto zero
   const [g0, s0] = comp ? [giuC, suC] : [giu, su], quante = Math.max(2, Math.min(8, (h - 35) / 28)), riga = 19, segnata = (t) => (assoluto ? nf((t + si) / 100) : (t > 0 ? "+" : "") + nf(t / 100)), linee = assoluto ? tacche(g0 + si, s0 + si, quante).map((t) => t - si) : tacche(g0, s0, quante);  // sempre distanze dalla linea di fine anno prima
@@ -811,25 +855,32 @@ function areaSaldo(svg, { assoluto, comp, mese, manca, q }) {
   if (an) for (const t of linee) { const y = Y(t + si); if (t && y > top - 4 && y < fine + 4 && (!assoluto || Math.abs(y - z) > 13)) o += `<line x1="0" x2="${n(pw)}" y1="${n(y)}" y2="${n(y)}" stroke="var(--line)"/>` + testo(w, y + 4, segnata(t), "end"); }
   const alone = 'paint-order="stroke" stroke="var(--bg)" stroke-width="4" stroke-linejoin="round"', tra = (x0, y0, x1, y1) => pieni.push([x0, Math.min(y0, y1, base), x1, Math.max(y0, y1, base)]); let arrivo = null, punti = "", pallini = [], curva = "", dentro = [];  // arrivo: l'ultimo saldo { x, y, v }; dentro: i punti dove le parti si vedono
 
-  const P = [[0, si]], parti = ff ? [ff.map((f) => f.di(an.parti))] : []; mm.forEach((t, i) => { if (t) { P.push([(i < a.fino ? i + 1 : i + +a.al.slice(8) / new Date(S.anno, i + 1, 0).getDate()) * passo, t.a]); if (ff) parti.push(ff.map((f) => f.di(t.parti))); } });
+  /* le tappe della curva: il 1° gennaio, la fine di ogni mese, l'ultimo giorno e, con la stima, l'ultimo saldo degli estratti (m: -1, non è una fine mese) */
+  const X = (g) => (meseDi(g) - 1 + +g.slice(8) / new Date(S.anno, meseDi(g), 0).getDate()) * passo, xv = vero ? (vero.d ? X(vero.d) : 0) : 1 / 0, tappe = [{ x: 0, v: si, p: an?.parti, m: -1 }];
+  mm.forEach((t, i) => { if (!t) return; const x = i < a.fino ? (i + 1) * passo : X(a.al); if (xv > tappe.at(-1).x + .1 && xv < x - .1) tappe.push({ x: xv, v: vero.v, p: vero.parti, m: -1 }); tappe.push({ x, v: t.a, p: t.parti, m: i }); });
+  const P = tappe.map((t) => [t.x, t.v]), parti = ff ? tappe.map((t) => ff.map((f) => f.di(t.p))) : [], xf = P.at(-1)[0], stimata = (x) => x > xv + .1 || (!!vero && x === xf);
   const tratti = P.length > 1 ? morbida(P.map(([x, v]) => [x, Y(v)])) : [], tratto1 = (i) => "C" + tratti[i].map(n).join(" "), M = (i) => `M${n(P[i][0])} ${n(Y(P[i][1]))}`;
-  let d = "M0 " + n(z); tratti.forEach((c, i) => { const [x0] = P[i], y0 = Y(P[i][1]), x = c[4], y = c[5];
-    if (i < a.fino) d += tratto1(i); else { if (i) curva += aree(d, 0); curva += aree(M(i) + tratto1(i), x0, ' stroke-dasharray="3 3"'); d = ""; }
+  /* dove comincia il tratteggio: all'ultimo saldo vero, oppure poco prima se il tratto stimato è troppo corto per vedersi (due giorni sono 2 pixel) */
+  let xs = xv; if (vero && tratti.length) { const yA = (x) => { const i = Math.max(0, tratti.findIndex((c) => x <= c[4] + .01)), x0 = P[i][0]; return bez(Y(P[i][1]), tratti[i], Math.min(1, (x - x0) / (tratti[i][4] - x0))); }; let x = xf, l = 0; while (x > 0 && l < 20) { l += Math.hypot(.5, yA(x) - yA(Math.max(0, x - .5))); x -= .5; } xs = Math.max(0, Math.min(xv, x)); }
+  let d = "M0 " + n(z), dopo = ""; tratti.forEach((c, i) => { const [x0] = P[i], y0 = Y(P[i][1]), [x1, y1, x2, y2, x, y] = c, m = tappe[i + 1].m;
+    if (x <= xs + .01) d += tratto1(i); else if (x0 >= xs - .01) dopo += (dopo ? "" : M(i)) + tratto1(i);
+    else { const t = (xs - x0) / (x - x0), tra2 = (p, q) => p + (q - p) * t, ax = tra2(x0, x1), ay = tra2(y0, y1), bx = tra2(x1, x2), by = tra2(y1, y2), cx = tra2(x2, x), cy = tra2(y2, y), ex = tra2(ax, bx), ey = tra2(ay, by), fx = tra2(bx, cx), fy = tra2(by, cy), qx = tra2(ex, fx), qy = tra2(ey, fy); d += "C" + [ax, ay, ex, ey, qx, qy].map(n).join(" "); dopo = `M${n(qx)} ${n(qy)}C` + [fx, fy, cx, cy, x, y].map(n).join(" "); }  // lo stesso tratto in due pezzi: la forma non cambia
     for (let u = 0; u < 8; u++) tra(x0 + (x - x0) * u / 8, bez(y0, c, u / 8), x0 + (x - x0) * (u + 1) / 8, bez(y0, c, (u + 1) / 8));
-    if (a.mesi[i]) { pallini.push([x, y]); punti += `<circle cx="${n(x)}" cy="${n(y)}" r="${i + 1 === mese ? 4 : 2.5}" fill="var(${i + 1 === mese ? "--accent" : "--fg"})"/>`; } arrivo = { x, y, v: mm[i].a }; });
-  if (d && an) curva += aree(d, 0);
+    if (a.mesi[m]) { const sua = m + 1 === mese, col = `var(${sua ? "--accent" : "--fg"})`; pallini.push([x, y]); if (x < xf || !vero) punti += `<circle cx="${n(x)}" cy="${n(y)}" r="${sua ? 4 : 2.5}" ${stimata(x) ? `fill="var(--bg)" stroke="${col}" stroke-width="1.25"` : `fill="${col}"`}/>`; } arrivo = { x, y, v: P[i + 1][1], m }; });
+  if (an && xs > 0) curva += aree(d, 0); if (dopo) curva += aree(dopo, xs, ' stroke-dasharray="3.5 3"');
   if (ff && q) {  // le fasce, dalla più alta alla più bassa: ognuna copre fino allo zero e quella sotto le sta sopra, così tra due tinte non resta un filo di fondo
-    const pila = impila(P, parti), intero = (i) => !divisibile(ff, i ? mm[i - 1].parti : an.parti) || !divisibile(ff, mm[i].parti), gruppi = []; pila.forEach((pp, i) => { const g = gruppi.at(-1), no = intero(i), meno = i >= a.fino; if (!g || g.no !== no || g.meno !== meno) gruppi.push({ da: i, no, meno, pp: [...pp] }); else g.pp.push(...pp.slice(1)); if (!no) dentro.push(...pp); });
-    o += `<g opacity="${q}">` + gruppi.map(({ da, no, meno, pp }, g) => { const quanti = (gruppi[g + 1]?.da ?? tratti.length) - da, sopra = M(da) + Array.from({ length: quanti }, (_, i) => tratto1(da + i)).join(""), giuBase = `V${n(base)}H${n(pp[0].x)}Z`, linea = (j) => pp.map((p, i) => `${i ? "L" : "M"}${n(p.x)} ${n(Y(p.s[j]))}`).join("");
-      if (no) return `<path d="${sopra}${giuBase}" fill="color-mix(in oklch, var(--muted) 45%, var(--bg))"${meno ? ' opacity=".55"' : ""}/>`;
-      return `<g${meno ? ' opacity=".55"' : ""}>` + ff.map((f, j) => `<path class="fascia" data-f="${j}" d="${j === ff.length - 1 ? sopra : linea(j + 1)}${giuBase}" fill="${f.tinta}"/>`).reverse().join("") + ff.slice(1).map((_, j) => (pp.some((p) => Y(p.s[j]) - Y(p.s[j + 1]) > .7) ? `<path d="${linea(j + 1)}" fill="none" stroke="var(--bg)" stroke-opacity=".75" stroke-width="1" stroke-dasharray="3 3"/>` : "")).join("") + "</g>"; }).join("") + "</g>";
+    const pila = impila(P, parti), intero = (i) => !divisibile(ff, tappe[i].p) || !divisibile(ff, tappe[i + 1].p), gruppi = []; pila.forEach((pp, i) => { const g = gruppi.at(-1), no = intero(i); if (!g || g.no !== no) gruppi.push({ da: i, no, pp: [...pp] }); else g.pp.push(...pp.slice(1)); if (!no) dentro.push(...pp); });
+    o += `<g opacity="${q}">` + gruppi.map(({ da, no, pp }, g) => { const quanti = (gruppi[g + 1]?.da ?? tratti.length) - da, sopra = M(da) + Array.from({ length: quanti }, (_, i) => tratto1(da + i)).join(""), giuBase = `V${n(base)}H${n(pp[0].x)}Z`, linea = (j) => pp.map((p, i) => `${i ? "L" : "M"}${n(p.x)} ${n(Y(p.s[j]))}`).join("");
+      if (no) return `<path d="${sopra}${giuBase}" fill="color-mix(in oklch, var(--muted) 45%, var(--bg))"/>`;
+      return ff.map((f, j) => `<path class="fascia" data-f="${j}" d="${j === ff.length - 1 ? sopra : linea(j + 1)}${giuBase}" fill="${f.tinta}"/>`).reverse().join("") + ff.slice(1).map((_, j) => (pp.some((p) => Y(p.s[j]) - Y(p.s[j + 1]) > .7) ? `<path d="${linea(j + 1)}" fill="none" stroke="var(--bg)" stroke-opacity=".75" stroke-width="1" stroke-dasharray="3 3"/>` : "")).join(""); }).join("")
+      + (dopo ? `<path d="${dopo}V${n(base)}H${n(xs)}Z" fill="var(--bg)" fill-opacity=".5"/>` : "") + "</g>";  // un velo sulla parte stimata: i confini tra le parti sono già tratteggiati, da soli non basterebbero
     if (mese) o += `<g opacity="${q}">${colonna('fill="var(--fg)" fill-opacity=".1"')}</g>`;
   }
   o += curva; if (an) for (let i = 0; i < 12; i++) { const t = a.mesi[i] && mm[i]; o += nomeMese(i, i + 1 === mese) + (larghi && t ? testo((i + .5) * passo, h - 4, sgnE(t.a - t.da, 0).replace("\u00a0€", ""), "middle").replace("--muted", t.a < t.da ? "--loss" : "--muted") : ""); } else for (let i = 0; i < 12; i++) o += nomeMese(i, i + 1 === mese);
   if (an) {
     if (comp) o += `<line x1="0" x2="${n(pw)}" y1="${n(base)}" y2="${n(base)}" stroke="var(--fg)" stroke-opacity=".75" stroke-width="1.25"/>`;
     o += `<line x1="0" x2="${n(pw)}" y1="${n(z)}" y2="${n(z)}" stroke="var(--fg)" stroke-opacity="${comp ? .55 : .75}" stroke-width="${comp ? 1 : 1.25}"/>` + chiaro(w, z + 4, segnata(0), "end", 'font-weight="600"') + punti;
-    if (arrivo) o += `<circle cx="${n(arrivo.x)}" cy="${n(arrivo.y)}" r="3.5" fill="var(--fg)"/>`;
+    if (arrivo) o += `<circle cx="${n(arrivo.x)}" cy="${n(arrivo.y)}" r="3.5" ${vero ? `fill="var(--bg)" stroke="var(${arrivo.m + 1 === mese ? "--accent" : "--fg"})" stroke-width="1.75"` : 'fill="var(--fg)"'}/>`;
     const spazio = pw - (arrivo?.x ?? 0) - 10; if (manca && ph > 60 && spazio > 48) (spazio > 90 ? manca : manca.join(" ").replace(/^\d+ \S+ /, "").split(" ")).forEach((l, i) => { o += testo(arrivo.x + 10, fine - 21 + i * 15, l); pieni.push([arrivo.x + 10, fine - 34, pw, fine]); });  // la parte dell'anno che manca lo dice nel posto dove manca
     if (fermo) o += scritte();
   }
@@ -860,7 +911,7 @@ function areaSaldo(svg, { assoluto, comp, mese, manca, q }) {
     return r;  // se non c'è posto basta il valore in neretto sull'asse
   }
   svg.innerHTML = o; const serie = mm.filter(Boolean).map((t) => t.a);
-  svg.setAttribute("aria-label", !an ? "Andamento del saldo non disponibile" : `Saldo, ${cosaSaldo(an)}, nel ${S.anno}: da ${eur(si, 0)} a ${eur(serie.at(-1), 0)}, ${sgnE(serie.at(-1) - si, 0)}. Minimo ${eur(Math.min(si, ...serie), 0)}, massimo ${eur(Math.max(si, ...serie), 0)}. ` + (comp ? `Diviso in parti. Al 1° gennaio: ${diCosa(ff, an.parti)}. ${passato() ? `Al ${lunga(an.al)}` : "Adesso"}: ${diCosa(ff, mm.filter(Boolean).at(-1).parti)}` : `Verde sopra il saldo di fine ${S.anno - 1}, ${eur(si, 0)}, rosso sotto`));
+  svg.setAttribute("aria-label", !an ? "Andamento del saldo non disponibile" : `Saldo, ${cosaSaldo(an)}, nel ${S.anno}: da ${eur(si, 0)} a ${eur(serie.at(-1), 0)}, ${sgnE(serie.at(-1) - si, 0)}. Minimo ${eur(Math.min(si, ...serie), 0)}, massimo ${eur(Math.max(si, ...serie), 0)}. ` + (comp ? `Diviso in parti. Al 1° gennaio: ${diCosa(ff, an.parti)}. ${passato() ? `Al ${lunga(an.al)}` : "Adesso"}: ${diCosa(ff, mm.filter(Boolean).at(-1).parti)}` : `Verde sopra il saldo di fine ${S.anno - 1}, ${eur(si, 0)}, rosso sotto`) + (stima ? `. ${stima.tutta ? "È tutto stimato" : `La parte tratteggiata, ${giorniStima(stima)}, è stimata`} dalle email di ING` : ""));
   return dx;
 }
 let giroSaldo = 0;
@@ -876,14 +927,16 @@ function passaSaldo() {  // accendendo o spegnendo la composizione l'asse scivol
 const BREVI = { "Ristoranti e bar": "Risto\u00adranti", "Tempo libero e viaggi": "Tempo libero", "Commissioni bancarie": "Banca", Trasporti: "Tra\u00adsporti", Abbonamenti: "Abbo\u00adna\u00admenti", Acquisti: "Acqui\u00adsti", Contanti: "Con\u00adtanti" }, breveCat = (c, largo) => (largo && c in BREVI && / /.test(c) ? c : BREVI[c] || c);
 /* t: usc o ent. Il totale è quello del riquadro in alto, e le colonne sommate lo danno sempre: una categoria sotto zero (più rimborsi che spese, o un’entrata restituita) resta in fondo con il suo meno, senza barra */
 function barre(t) {
-  const usc = t === "usc", box = $(usc ? "#an-barre" : "#an-barre-ent"), riga = $(`#an-${t}-tot`), w = box.clientWidth, tempo = nelTempo(), cc = C.categorie(S.m, t).map((c) => ({ nome: c.nome, v: (AN.mese ? c.mesi[AN.mese - 1] : c.tot) * (usc ? -1 : 1) })).sort((x, y) => y.v - x.v), vv = cc.filter((c) => c.v);
+  const usc = t === "usc", box = $(usc ? "#an-barre" : "#an-barre-ent"), riga = $(`#an-${t}-tot`), w = box.clientWidth, tempo = nelTempo(), cc = C.categorie(S.m, t).map((c) => { const st = AN.mese ? [c.stime[AN.mese - 1]] : c.stime; return { nome: c.nome, v: (AN.mese ? c.mesi[AN.mese - 1] : c.tot) * (usc ? -1 : 1), s: somma(st) * (usc ? -1 : 1), st: st.some(Boolean) }; }).sort((x, y) => y.v - x.v), vv = cc.filter((c) => c.v);
   posa(riga, `<b>${eur(somma(cc, (c) => c.v), 0)}</b><span class="t"></span>${AN.mese ? `<button class="toglimese" type="button" data-tuttomesi aria-label="Togli il filtro di ${MESI[AN.mese - 1]}">Tutti ${CROCE}</button>` : ""}`);
   const st = $(".t", riga), scrivi = (x) => { st.innerHTML = `<span class="pc">per categoria, </span>${x}`; }; scrivi(tempo); if (st.scrollWidth > st.clientWidth) scrivi(AN.mese ? MES[AN.mese - 1] : tempo.replace(/^.*( gennaio|, fino) al /, "fino al "));  // dove è stretto: l'inizio è già scritto in alto
   if (!w) return; const lungo = Math.max(0, ...vv.map((c) => nf(c.v / 100).length)), posti = Math.max(3, Math.floor(w / Math.max(44.5, lungo * 7 + 5))), primi = vv.length > posti ? vv.slice(0, posti - 1) : vv, altre = vv.slice(primi.length), somme = somma(altre, (c) => c.v), max = Math.max(somme, vv[0]?.v || 0, 1), lc = w / (primi.length + !!altre.length), largo = lc >= 76;
-  const col = (v, n, resto, cl = "") => `<button type="button" class="${cl}${v > 0 ? "" : " sotto"}" style="--l:${(Math.max(0, v) / max).toFixed(4)}" data-t="${t}" ${resto}><span class="p"><span class="v">${v > 0 && v < 50 ? "<1" : nf(v / 100)}</span><i></i></span><span class="n">${n}</span></button>`;
+  /* s: quanto della colonna è stimato; st: c'è almeno una stima. Un rimborso stimato non è una parte della colonna, l'ha accorciata: resta il segno in cima */
+  const barra = ({ v, s, st }) => (st && v > 0 ? `<i class="st" style="--s:${Math.max(0, Math.min(1, s / v)).toFixed(4)}"></i>` : "<i></i>"), dice = ({ s, st }) => (!st ? "" : s > 0 ? `, di cui ${eur(s, s < 100 ? 2 : 0)} stimati` : s < 0 ? `, con una stima di ${sgnE(s, 0)}` : ", stimate in parte"), resto = { v: somme, s: somma(altre, (c) => c.s), st: altre.some((c) => c.st) };
+  const col = (v, n, resto, cl, i) => `<button type="button" class="${cl}${v > 0 ? "" : " sotto"}" style="--l:${(Math.max(0, v) / max).toFixed(4)}" data-t="${t}" ${resto}><span class="p"><span class="v">${v > 0 && v < 50 ? "<1" : nf(v / 100)}</span>${i}</span><span class="n">${n}</span></button>`;
   box.style.setProperty("--nomi", lc < 50 ? "11px" : "11.5px");
-  posa(box, primi.map((c) => col(c.v, esc(breveCat(c.nome, largo)), `data-acat="${esc(c.nome)}" title="${esc(c.nome)}" aria-label="${esc(c.nome)}: ${eur(c.v, 0)}, vedi i movimenti"`)).join("")
-    + (altre.length ? col(somme, `Altre ${altre.length}`, `data-acat="" aria-label="Altre ${altre.length} categorie: ${eur(somme, 0)}, vedi tutte le ${TIT[t].toLowerCase()} nell’estratto conto"`, "piu") : "") || `<p class="nota">Nessuna ${usc ? "uscita" : "entrata"} ${tempo}.</p>`);
+  posa(box, primi.map((c) => col(c.v, esc(breveCat(c.nome, largo)), `data-acat="${esc(c.nome)}" title="${esc(c.nome)}${dice(c)}" aria-label="${esc(c.nome)}: ${eur(c.v, 0)}${dice(c)}, vedi i movimenti"`, "", barra(c))).join("")
+    + (altre.length ? col(somme, `Altre ${altre.length}`, `data-acat="" aria-label="Altre ${altre.length} categorie: ${eur(somme, 0)}${dice(resto)}, vedi tutte le ${TIT[t].toLowerCase()} nell’estratto conto"`, "piu", barra(resto)) : "") || `<p class="nota">Nessuna ${usc ? "uscita" : "entrata"} ${tempo}.</p>`);
 }
 /* come il widget: valore di oggi, i due rendimenti e la linea dell'anno. Tutto arriva dal portafoglio, se è quello di questi conti. È l'unico punto della pagina con il valore di mercato: altrove gli investimenti sono al costo */
 function investimenti() {
@@ -938,7 +991,7 @@ function graficoCosto(svg, giorni) {  // a gradini: tra un acquisto e l'altro il
 /* il patrimonio alla fine di ogni anno, sempre tutti: l'anno a schermo è solo segnato, e toccando una colonna ci si va. I numeri sono le fotografie di CONTI. Dal basso conto, deposito e investito al costo, come nella composizione del saldo; un conto in rosso scende sotto lo zero e il totale scritto ne tiene conto */
 const PILA = [["Conto", "conto corrente", (f) => somma(f.conti.filter((c) => c.tipo !== "deposito"), (c) => c.saldo), "--parte-1"], ["Deposito", "conto deposito", (f) => somma(f.conti.filter((c) => c.tipo === "deposito"), (c) => c.saldo), "--parte-2"], ["Investito", "investito al costo", (f) => f.investito, "--parte-inv"]];
 function anni() {
-  const ff = fotografie(), con = new Set(ff.map((f) => f.anno)), senza = anniNoti().filter((a) => !con.has(a) && ANNI[a]?.testo), tutti = [...ff, ...senza.map((anno) => ({ anno }))].sort((a, b) => a.anno - b.anno), box = $("#an-anni"), leg = $("#an-leg"), w = box.clientWidth; if (!w) return;
+  const ff = fotografie(), con = new Set(ff.map((f) => f.anno)), senza = anniNoti().filter((a) => !con.has(a) && (ANNI[a]?.testo || ANNI[a]?.m.stima)), tutti = [...ff, ...senza.map((anno) => ({ anno }))].sort((a, b) => a.anno - b.anno), box = $("#an-anni"), leg = $("#an-leg"), w = box.clientWidth; if (!w) return;
   if (!ff.length) { posa(leg, ""); return posa(box, '<p class="nota">Per il patrimonio a fine anno servono i saldi degli estratti e quanto avevi investito al 1° gennaio.</p>'); }
   const pp = PILA.filter((p) => ff.some((f) => p[2](f))), su = (f) => somma(pp, (p) => Math.max(0, p[2](f))), giu = (f) => somma(pp, (p) => Math.min(0, p[2](f))), hi = Math.max(...ff.map(su)), lo = Math.min(0, ...ff.map(giu)), alto = hi - lo || 1, pc = (v) => (v / alto * 100).toFixed(2) + "%", lc = Math.min(112, tutti.length === 1 ? 96 : w / tutti.length);
   /* i totali per intero finché tra due vicini resta aria, poi più piccoli, poi in migliaia: si misurano nel posto dove andranno */
@@ -948,8 +1001,9 @@ function anni() {
   const colonna = (f) => {
     const nome = lc < 36 ? "’" + String(f.anno).slice(2) : f.anno; if (!f.conti) return `<button type="button" data-az="anno:${f.anno}" aria-label="${f.anno}: mancano i saldi o l’investito di partenza"><span class="p" style="--z:${pc(-lo)};--su:${pc(-lo)}"><span class="v muted">n.d.</span><span class="zero"></span></span><span class="n">${nome}${riga("\u00a0")}</span></button>`;
     let s = -lo, g = -lo; const ultima = pp.filter((p) => p[2](f) > 0).at(-1), pezzi = pp.map((p) => { const v = p[2](f); if (!v) return ""; if (v < 0) g += v; else s += v; return `<span class="t${p === ultima ? " cima" : ""}" style="--t:var(${p[3]});bottom:${pc(v < 0 ? g : s - v)};height:${pc(Math.abs(v))}"></span>`; }).join("");
-    const dice = `${eur(f.totale, 0)}${f.chiuso ? "" : `, provvisorio, al ${lunga(f.al)}`}: ${pp.map((p) => `${p[1]} ${eur(p[2](f), 0)}`).join(", ")}`;
-    return `<button type="button" class="${f.chiuso ? "" : "provvisorio"}" data-az="anno:${f.anno}" title="${dice}" aria-label="${f.anno}, ${dice}"><span class="p" style="--z:${pc(-lo)};--su:${pc(s)}">${pezzi}<span class="zero"></span><span class="v">${scrivi(f.totale)}</span></span><span class="n">${nome}${riga(f.chiuso ? "\u00a0" : (lc < 50 ? "" : "al ") + breve(f.al))}</span></button>`;
+    const conStima = f.stima && !(ANNI[f.anno] && !stimaDi(ANNI[f.anno].m)), giro = conStima ? `<span class="giro" style="bottom:${pc(giu(f) - lo)};height:${pc(su(f) - giu(f))}"></span>` : "";  // il contorno tratteggiato: l'ultimo pezzo dell'anno è stimato
+    const dice = `${eur(f.totale, 0)}${f.chiuso ? "" : `, ${conStima ? "in parte stimato" : "provvisorio"}, al ${lunga(f.al)}`}: ${pp.map((p) => `${p[1]} ${eur(p[2](f), 0)}`).join(", ")}`;
+    return `<button type="button" class="${f.chiuso ? "" : conStima ? "stimata" : "provvisorio"}" data-az="anno:${f.anno}" title="${dice}" aria-label="${f.anno}, ${dice}"><span class="p" style="--z:${pc(-lo)};--su:${pc(s)}">${pezzi}${giro}<span class="zero"></span><span class="v">${scrivi(f.totale)}</span></span><span class="n">${nome}${riga(f.chiuso ? "\u00a0" : (lc < 50 ? "" : "al ") + breve(f.al))}</span></button>`;
   };
   posa(box, tutti.map(colonna).join("") + (tutti.length === 1 ? `<p class="nota">Con i conti di un altro anno nella cartella, per esempio ${tutti[0].anno - 1}.json, qui li confronti.</p>` : ""));
   $$("button", box).forEach((b) => b.setAttribute("aria-pressed", b.dataset.az === "anno:" + S.anno));
@@ -978,9 +1032,53 @@ function foglioRisultato() {
   const tab = `<table class="pat num"><thead><tr><th scope="col">In euro</th><th scope="col">1° gen</th><th scope="col">${a.al ? breve(a.al) : "Oggi"}</th><th scope="col">Differenza</th></tr></thead><tbody>${a.conti.map((c, i) => `<tr>${riga(esc(voceConto(c, i)), c.si, c.sf, delta.conti[i])}</tr>`).join("")}${con ? `<tr>${riga("Investito<small>al costo</small>", a.inv0, a.investito, a.investito - a.inv0)}</tr>` : ""}</tbody>${a.risultato == null ? "" : `<tfoot><tr>${riga("Totale", con ? a.patrimonio0 : a.liquido0, con ? a.patrimonio : a.liquido, a.risultato)}</tr></tfoot>`}</table>`;
   const nomi = { giroconti: "Giroconti con conti che qui non vedi", proventi: "Dividendi e cedole", realizzato: altro.realizzato < 0 ? "Perdita sui titoli venduti" : "Guadagno sui titoli venduti", commissioni: altro.commissioni < 0 ? "Commissioni su acquisti e vendite" : "Differenza tra banca e portafoglio", titoli: altro.titoli < 0 ? "Soldi messi in titoli" : "Soldi tornati dai titoli", manca: "Differenza da chiarire" };
   const voci = Object.entries(nomi).filter(([c]) => altro[c]).map(([c, t]) => `<dt>${t}</dt><dd${c === "manca" ? ' class="warn"' : ""}>${sgnE(altro[c])}</dd>`).join("");
-  apri(testata(finito() ? `Risultato del ${S.anno}` : `Risultato dal 1° gennaio${passato() ? " " + S.anno : ""}`) + (a.risultato == null ? "<p>Gli estratti letti non riportano tutti i saldi: il risultato non si può calcolare. Entrate e uscite invece ci sono.</p>" : `<p>${passato() ? "Al 1° gennaio " : ""}${((t) => (passato() ? t[0].toLowerCase() + t.slice(1) : t))(con ? "Conti e investito insieme valevano" : a.conti.length > 1 ? "I conti insieme avevano" : "Il conto aveva")} ${eur(con ? a.patrimonio0 : a.liquido0, 0)}, ${passato() && a.al ? `al ${lunga(a.al)}` : "adesso"} ${eur(con ? a.patrimonio : a.liquido, 0)}.</p>`) + `<div class="inv-g due"><div>${tab}<p class="nota">${con ? "Gli investimenti sono contati a quanto li hai pagati, senza commissioni: se i prezzi salgono o scendono, qui non cambia niente." : "Gli investimenti non sono compresi: manca quanto avevi già investito al 1° gennaio."} <button class="link" type="button" id="ris-inv">${con ? "Vedi l’investito" : "Scrivi l’importo"}</button></p></div>`
+  apri(testata(finito() ? `Risultato del ${S.anno}` : `Risultato dal 1° gennaio${passato() ? " " + S.anno : ""}`) + (a.risultato == null ? "<p>Gli estratti letti non riportano tutti i saldi: il risultato non si può calcolare. Entrate e uscite invece ci sono.</p>" : `<p>${passato() ? "Al 1° gennaio " : ""}${((t) => (passato() ? t[0].toLowerCase() + t.slice(1) : t))(con ? "Conti e investito insieme valevano" : a.conti.length > 1 ? "I conti insieme avevano" : "Il conto aveva")} ${eur(con ? a.patrimonio0 : a.liquido0, 0)}, ${passato() && a.al ? `al ${lunga(a.al)}` : "adesso"} ${eur(con ? a.patrimonio : a.liquido, 0)}.</p>`) + `<div class="inv-g due"><div>${tab}<p class="nota">${con ? "Gli investimenti sono contati a quanto li hai pagati, senza commissioni: se i prezzi salgono o scendono, qui non cambia niente." : "Gli investimenti non sono compresi: manca quanto avevi già investito al 1° gennaio."} <button class="link" type="button" id="ris-inv">${con ? "Vedi l’investito" : "Scrivi l’importo"}</button></p>${((s) => (!s ? "" : `<p class="nota">${s.tutta ? `Il ${S.anno} è tutto stimato dalle email di ING, saldo di partenza compreso.` : `I movimenti ${giorniStima(s)} sono stimati dalle email di ING.`}</p>`))(stimaDi())}</div>`
     + `<div><h3>${voci && a.risultato != null ? "Perché entrate meno uscite non bastano" : "Da dove viene"}</h3><dl class="inv num"><dt>Entrate</dt><dd>${sgnE(ent)}</dd><dt>Uscite</dt><dd>${sgnE(usc)}</dd>${a.risultato == null ? "" : `${voci ? `<dt class="fine">Entrate meno uscite</dt><dd class="fine">${sgnE(ent + usc)}</dd>${voci}` : ""}<dt class="fine">Risultato</dt><dd class="fine ${seg(a.risultato)}">${sgnE(a.risultato)}</dd>`}</dl>${voci && a.risultato != null ? '<p class="nota">Le voci in mezzo cambiano i conti senza essere né entrate né uscite.</p>' : ""}</div></div>`);
   $("#ris-inv").onclick = () => { foglioInvestito(); $("#foglio-c .chiudi").focus({ preventScroll: true }); };
+}
+/* la stima spiegata: quali giorni, quanto pesa nei numeri dell'anno a schermo, che cosa deve ancora arrivare e che cosa le email non dicono */
+function foglioStima() {
+  if (!POSTA) return postaRotta ? apri(testata("Email di ING") + ROTTA()) : foglioCollega();
+  const s = stimaDi(), su = stimeAccese(), mm = S.m.mov.filter((x) => x.stima), t = { ent: 0, usc: 0, neu: 0 }; mm.forEach((x) => { t[tipo(x)] += x.importo; });
+  const riga = (n, v) => (v ? `<dt>${n}</dt><dd>${sgnE(v)}</dd>` : ""), voci = [riga("Entrate", t.ent), riga("Uscite", t.usc), riga("Altri movimenti", t.neu)].filter(Boolean), fine = STIMA?.dal || k().r.al, dove = (g) => (g.slice(0, 4) === String(S.anno) ? giornoIt(g) : giornoIt(g) + " " + g.slice(0, 4));
+  const inArrivo = s && s.al === STIMA?.al ? STIMA.inArrivo : [], perse = STIMA ? POSTA.ignote.filter((x) => x.data > STIMA.dal) : [];
+  apri(testata(su && s ? `Stima ${giorniStima(s)}` : "Stime dalle email di ING")
+    + (!su ? `<p>Le stime sono spente: i numeri si fermano all’ultimo estratto conto${fine ? `, il ${dove(fine)}` : ""}.</p>` : !s ? "<p>Non c’è niente da stimare: gli estratti conto arrivano già all’ultima lettura delle email.</p>"
+      : `<p>Gli estratti conto arrivano al ${dove(fine)}. ${mm.length ? "I movimenti dopo vengono dalle email di ING: quando carichi il prossimo estratto lasciano il posto a quelli veri." : "Da allora nelle email di ING non ci sono movimenti nuovi."}${s.tutta ? ` Anche il saldo di partenza del ${S.anno} è stimato.` : ""}</p>`
+      + (mm.length ? `<dl class="inv num">${voci.join("")}${voci.length > 1 ? `<dt class="fine">Sul saldo</dt><dd class="fine">${sgnE(t.ent + t.usc + t.neu)}</dd>` : ""}</dl><button class="btn sec" type="button" data-stimati>${mm.length === 1 ? "Vedi il movimento stimato" : `Vedi i ${nf(mm.length)} movimenti stimati`}</button>` : ""))
+    + (inArrivo.length ? `<h3 class="sotto-t">In arrivo, non ancora nei totali</h3><div>${inArrivo.map((x) => `<details class="arrivo num"><summary><span>Carta di credito, ${giornoIt(x.data)}<small>${conta(x.mov.length, "spesa", "spese")}</small></span><span>${sgnE(x.importo)}</span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></summary><ul class="tit">${[...x.mov].sort((p, q) => (p.acquisto < q.acquisto ? 1 : -1)).map((y) => `<li><span class="n">${esc(y.nome)}<small>${breve(y.acquisto)}</small></span><span class="v">${sgnE(y.importo)}</span></li>`).join("")}</ul></details>`).join("")}</div>` : "")
+    + (postaRotta ? ROTTA() : ferma() ? `<p class="warn">L’ultima lettura delle email è del ${lette()}: lo script si è fermato. Apri <a class="testo-link" href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a> ed esegui di nuovo «installa».</p>` : "")
+    + (su && perse.length ? `<p class="warn">${perse.length === 1 ? "Un’email con un importo non è" : `${nf(perse.length)} email con un importo non sono`} nella stima, perché non so leggerl${perse.length === 1 ? "a" : "e"}: ${perse.slice(0, 3).map((x) => `«${esc(x.oggetto)}» del ${breve(x.data)}`).join(", ")}${perse.length > 3 ? ` e altre ${perse.length - 3}` : ""}.</p>` : "")
+    + `<p class="nota">Nelle email non ci sono commissioni, bolli, dividendi, compravendite di titoli e rate della carta: il saldo vero può essere diverso.${su && STIMA?.altre ? ` ${STIMA.altre === 1 ? "Un’email di un altro conto è esclusa" : `${nf(STIMA.altre)} email di un altro conto sono escluse`}.` : ""}${ferma() ? "" : ` Email lette il ${lette()}.`}</p>`
+    + `<button class="switch riga-switch" type="button" role="switch" aria-checked="${su}" id="st-conta">Conta anche le stime<i></i></button>`);
+  $("#st-conta").onclick = () => { contaStime(!su); foglioStima(); $("#st-conta").focus({ preventScroll: true }); };
+}
+const ROTTA = () => `<p class="warn">Non riesco a leggere le email raccolte: ${esc(postaRotta)} Lo script riscrive il file da solo entro mezz’ora; se resta così, apri <a class="testo-link" href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a> ed esegui di nuovo «installa».</p>`;
+function contaStime(si) {  // un anno fatto solo di stime senza di loro è vuoto: si torna all'ultimo con gli estratti, e riaccendendole si riparte da quello in corso
+  Object.assign(FILTRI, { stimati: false }); accendiStime(si); if (L.attiva) return; const letti = Object.values(ANNI).filter((st) => st.m.mov.length).map((st) => st.anno), ora = ANNI[annoOggi()];
+  if (!si && !k().ha && letti.length) { S.vuota = true; S = ANNI[Math.max(...letti)]; } else if (si && !sceltoTu && ora?.m.stima && S.anno < ora.anno) S = ora; else return; AN.mese = 0; Object.assign(FILTRI, NESSUNO); carica(); disegna(true);
+}
+/* come si installa lo script che raccoglie le email: i passi sono davvero in ordine. I due testi si scaricano aprendo il foglio, così al tocco sono pronti e la copia non viene rifiutata */
+function foglioCollega() {
+  const drive = '<a class="testo-link" href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a>', copia1 = (c, t) => `<button class="btn sec" type="button" data-copia="${c}" disabled>${t}</button>`;
+  apri(testata("Collega le email di ING") + `<p>Uno script nel tuo account Google legge gli avvisi di ING, e dopo l’ultimo estratto conto qui trovi i movimenti stimati. È più comodo farlo dal computer.</p>
+    <ol class="passi"><li><span>Apri ${drive} e crea un nuovo progetto.</span></li><li><span>Cancella quello che c’è nell’editor e incolla lo script.</span>${copia1("codice", "Copia lo script")}</li><li><span>Nelle impostazioni del progetto spunta «Mostra il file manifest appsscript.json nell’editor».</span></li><li><span>Torna nell’editor, apri appsscript.json e sostituisci tutto con i permessi.</span>${copia1("permessi", "Copia i permessi")}</li><li><span>Salva, scegli la funzione «installa», premi Esegui e autorizza.</span></li><li><span>Google avvisa che l’app non è verificata: è lo script che hai appena incollato. Tocca «Avanzate», poi «Vai a…».</span></li></ol>
+    <p class="nota">Di Gmail lo script può solo leggere. Ogni mezz’ora scrive il file email-ing.json nella cartella dei portafogli su Google Drive${window.MOTORE ? "" : ": se qui usi una cartella del computer, dev’essere quella sincronizzata con Drive"}.</p>
+    <span class="vh" role="status" id="co-fatto"></span><p id="co-esito" role="status" class="warn" hidden></p><button class="btn" type="button" id="co-cerca">Cerca le email</button>`);
+  const es = $("#co-esito"), dico = (t, cl = "warn") => { es.className = cl; es.textContent = t; es.hidden = !t; }; let testi = null;
+  const prendi = async () => { try { testi = await api("/api/conti/script"); $$("#foglio-c [data-copia]").forEach((b) => { b.disabled = false; }); } catch (e) { dico("Non riesco a preparare i testi da copiare: " + e.message); } }; prendi();
+  $$("#foglio-c [data-copia]").forEach((b) => { b.onclick = async () => {
+    const cosa = b.dataset.copia, t = testi[cosa], nome = cosa === "codice" ? "Script copiato" : "Permessi copiati"; if (await negliAppunti(t, b)) { b.textContent = $("#co-fatto").textContent = nome; return; }
+    if ($("textarea", b.parentElement)) return; const a = document.createElement("textarea"); a.readOnly = true; a.value = t; a.setAttribute("aria-label", "Testo da copiare"); const p = document.createElement("p"); p.className = "nota"; p.textContent = "Qui la copia automatica non è permessa: copia il testo selezionato nel riquadro."; b.after(p, a); a.focus(); a.select(); a.scrollTop = 0;
+  }; });
+  $("#co-cerca").onclick = async (ev) => {
+    const b = ev.currentTarget; b.disabled = true; b.textContent = "Cerco nella cartella…"; dico(""); anniAlle = 0; await leggiAnni(); if (!b.isConnected || !foglio.open) return;
+    if (POSTA) return foglioStima(); b.disabled = false; b.textContent = "Cerca le email"; dico(postaRotta ? "Il file c’è, ma non riesco a leggerlo: " + postaRotta : "Non trovo ancora email-ing.json. Dopo «Esegui» Google Drive può metterci qualche minuto: riprova tra poco.");
+  };
+}
+async function negliAppunti(t, vicino) {  // dove gli appunti del browser mancano o rifiutano (WebView, http) si passa da un campo di testo, che deve stare dentro il foglio aperto
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+  const a = document.createElement("textarea"); a.value = t; a.readOnly = true; a.style.cssText = "position:absolute;opacity:0;height:1px;margin:0;padding:0"; vicino.after(a); a.select(); a.setSelectionRange(0, t.length); let ok = false; try { ok = document.execCommand("copy"); } catch (e) {} a.remove(); vicino.focus({ preventScroll: true }); return ok;
 }
 const QUOTE = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 3, useGrouping: "always" });
 function foglioInvestito() {
@@ -1035,15 +1133,15 @@ $("#stato").addEventListener("click", (e) => { if (e.target.closest("[data-azzer
 /* =====================================================================
    6. ESTRATTO CONTO: quattro filtri, i movimenti in fila e la scheda per cambiare categoria
    ===================================================================== */
-/* da e al: giorni contabili, vuoti quando sono i due estremi dell'anno letto; tipo: usc, ent, neu o una voce di C.OPERAZIONI. Incerte, file e conto non hanno un comando: arrivano dagli altri fogli e si tolgono dalla loro etichetta */
-const NESSUNO = { da: "", al: "", cat: "", tipo: "", incerte: false, file: "", conto: "" }, FILTRI = { ...NESSUNO };
+/* da e al: giorni contabili, vuoti quando sono i due estremi dell'anno letto; tipo: usc, ent, neu o una voce di C.OPERAZIONI. Incerte, stimati, file e conto non hanno un comando: arrivano dagli altri fogli e si tolgono dalla loro etichetta */
+const NESSUNO = { da: "", al: "", cat: "", tipo: "", incerte: false, stimati: false, file: "", conto: "" }, FILTRI = { ...NESSUNO };
 const tipo = (x) => C.tipoCat(S.m, x.cat), verde = (x) => (x.importo > 0 && tipo(x) !== "neu" ? "gain" : "");
 const estremi = () => { const a = S.anno, fine = [k().r.al, k().mov[0]?.data].filter(Boolean).sort().at(-1) || ""; return { da: a + "-01-01", al: !fine || fine > a + "-12-31" ? a + "-12-31" : fine }; };
 const delMese = (m) => { const e = estremi(), g = `${S.anno}-${due(m)}-`, al = g + new Date(S.anno, m, 0).getDate(); return !m ? {} : { da: m === 1 ? "" : g + "01", al: al >= e.al ? "" : al }; };
-const filtrati = () => C.filtra(S.m, k().mov, FILTRI), filtrato = () => Object.keys(NESSUNO).some((f) => FILTRI[f]);
+const filtrati = () => C.filtra(S.m, k().mov, FILTRI).filter((x) => !FILTRI.stimati || x.stima), filtrato = () => Object.keys(NESSUNO).some((f) => FILTRI[f]);
 const giornoIt = (s) => lunga(s).replace(/^1 /, "1° ");
 /* il giorno è quello del conto per tutti, come nei totali della Panoramica: per la carta di credito è l'addebito, il giorno dell'acquisto sta nella scheda */
-const rigaMov = (x) => `<li><button class="mov" type="button" data-mov="${esc(x.id)}"><span class="g num">${breve(x.data)}</span><span class="d">${esc(x.nome)}</span><span class="c">${esc(x.cat)}</span><span class="o">${C.tipoOp(x)}</span><span class="v num ${verde(x)}">${sgnE(x.importo)}</span></button></li>`;
+const rigaMov = (x, i, mm) => `${!x.stima && mm[i - 1]?.stima ? `<li class="confine">Estratti conto fino al ${giornoIt(S.m.stima.dal)}</li>` : ""}<li${x.stima ? ' class="st"' : ""}><button class="mov${x.stima ? " st" : ""}" type="button" data-mov="${esc(x.id)}"><span class="g num">${breve(x.data)}</span><span class="d">${esc(x.nome)}</span><span class="c">${esc(x.cat)}</span><span class="o">${C.tipoOp(x)}</span><span class="v num ${verde(x)}">${sgnE(x.importo)}</span>${x.stima ? '<span class="q">stimato</span>' : ""}</button></li>`;
 const scelteCat = (sel) => Object.entries(TIT).map(([t, l]) => `<optgroup label="${l}">${C.catDi(S.m, t).map((c) => `<option${c === sel ? " selected" : ""}>${esc(c)}</option>`).join("")}</optgroup>`).join("");
 const TIPI = { usc: "Solo uscite", ent: "Solo entrate", neu: "Trasferimenti e investimenti" };  // gli stessi tre totali della Panoramica
 const STRETTI = { "Trasferimenti e investimenti": "Trasf. e investim.", "Commissioni e imposte": "Commiss. e imposte", "Commissioni bancarie": "Comm. bancarie", "Tempo libero e viaggi": "Tempo libero", "Trasferimenti interni": "Trasf. interni" };
@@ -1053,9 +1151,9 @@ function vistaMovimenti(tieni) {
   const sc = $("#f-cat"), st = $("#f-tipo");
   posa(sc, voce("", "Tutte", FILTRI.cat) + Object.entries(TIT).map(([t, l]) => gruppo(l, C.catDi(m, t).filter((c) => ci.has(c)).map((c) => voce(c, c, FILTRI.cat)).join(""))).join("")); sc.value = FILTRI.cat; mostra(sc, FILTRI.cat || "Tutte", FILTRI.cat);
   posa(st, voce("", "Tutte", FILTRI.tipo) + gruppo("Entrate e uscite", Object.entries(TIPI).map(([v, l]) => voce(v, l, FILTRI.tipo)).join("")) + gruppo("Operazioni della banca", C.OPERAZIONI.filter((o) => op.has(o)).map((o) => voce(o, o, FILTRI.tipo)).join(""))); st.value = FILTRI.tipo; mostra(st, TIPI[FILTRI.tipo] || FILTRI.tipo || "Tutte", FILTRI.tipo);
-  const solo = [FILTRI.incerte && "Categorie incerte", FILTRI.file, FILTRI.conto && pagato(FILTRI.conto)].filter(Boolean).join(", "); $("#mov-solo").hidden = !solo;
+  const solo = [FILTRI.incerte && "Categorie incerte", FILTRI.stimati && "Movimenti stimati", FILTRI.file, FILTRI.conto && pagato(FILTRI.conto)].filter(Boolean).join(", "); $("#mov-solo").hidden = !solo;
   posa($("#mov-solo"), solo ? `<button class="toglimese" type="button" data-solo aria-label="${esc(solo)}: togli e mostra gli altri movimenti"><span>${esc(solo)}</span>${CROCE}</button>` : "");
-  const mm = filtrati(), box = $("#mov-elenco"), y = tieni ? box.scrollTop : 0, pezzi = []; for (let i = 0; i < mm.length; i += 30) { const p = mm.slice(i, i + 30); pezzi.push(`<ul class="b" style="--n:${p.length}">${p.map(rigaMov).join("")}</ul>`); }
+  const mm = filtrati(), box = $("#mov-elenco"), y = tieni ? box.scrollTop : 0, pezzi = []; for (let i = 0; i < mm.length; i += 30) { const p = mm.slice(i, i + 30); pezzi.push(`<ul class="b" style="--n:${p.length}">${p.map((x, j) => rigaMov(x, i + j, mm)).join("")}</ul>`); }
   totale(mm); stendi(box, pezzi.length ? pezzi : [`<p class="vuoto">${FILTRI.incerte && !k().r.incerti ? "Nessuna categoria da controllare." : "Nessun movimento con questi filtri."}</p>`], y);
 }
 function mostra(el, t, attivo) { const v = $(".v", el.parentElement); v.textContent = t; if (v.scrollWidth > v.clientWidth && STRETTI[t]) v.textContent = STRETTI[t]; el.parentElement.toggleAttribute("data-attiva", !!attivo); }
@@ -1073,13 +1171,14 @@ function stendi(box, pezzi, y) {
 }
 const rigaDi = (id) => $(`#mov-elenco [data-mov="${CSS.escape(id || "")}"]`);
 function segnaMov(id) { $('#mov-elenco [aria-current="true"]')?.removeAttribute("aria-current"); if (id) rigaDi(id)?.setAttribute("aria-current", "true"); }  // la riga della scheda aperta
-const daChi = (x) => (x.chi === "tu" ? "Tu" : x.chi === "regola" ? "La tua scelta per i movimenti simili" : (x.chi === "claude" ? "Claude" : "Gemini") + (x.inc ? ", ma non è sicuro" : ""));
+const giaLetta = (x) => x.stima && x.conto === "carta" && Object.values(ANNI).some((st) => st.m.mov.some((y) => "stima-" + y.id === x.id));  // viene da un estratto della carta già letto, non da un'email: di stimato c'è solo l'addebito
+const daChi = (x) => (x.chi === "tu" ? "Tu" : x.chi === "stima" ? "Proposta dall’app" + (x.inc ? ", da confermare" : "") : x.chi === "regola" ? "La tua scelta per i movimenti simili" : (x.chi === "claude" ? "Claude" : "Gemini") + (x.inc ? ", ma non è sicuro" : ""));
 const testata = (t) => `<div class="f-testa"><h2 id="foglio-t">${t}</h2><button class="chiudi" type="button" data-chiudi aria-label="Chiudi"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>`;
 function schedaMov(x) {  // si tocca la categoria e basta: il resto sono dettagli
   const g = x.coppia ? k().mov.find((z) => z.id === x.coppia) : null, n = C.simili(S.m, x, "").length, nome = esc(x.nome), gg = x.importo > 0 ? ["ent", "usc", "neu"] : ["usc", "ent", "neu"];  // g: l'altra riga dello stesso passaggio
-  const det = [[x.conto === "carta" && x.acquisto && x.acquisto !== x.data && "Acquisto", dataIt(x.acquisto)], [x.conto !== "carta" && x.valuta && x.valuta !== x.data && "Valuta", dataIt(x.valuta)], [x.conto !== "carta" && "Conto", esc(nomeConto(x.conto))], [g && "Si annulla con", g && `<button class="gemella" type="button" data-mov="${esc(g.id)}" data-gemella><span class="t">${esc(g.conto === "carta" ? CARTA : nomeConto(g.conto))}</span><span class="num">${dataIt(g.data)}</span><span class="num">${sgnE(g.importo)}</span></button>`], [x.file && "File", esc(x.file)], ["Categoria da", daChi(x)]];
-  return testata(nome) + `<div class="sp-capo"><span class="d-imp num ${verde(x)}">${sgnE(x.importo)}</span><span class="nota num">${dataIt(x.data)}, ${esc(pagato(x.conto).toLowerCase())}</span></div>${x.testo && x.testo !== x.nome ? `<p class="sp-testo">${esc(x.testo)}</p>` : ""}
-  ${x.inc ? `<p class="warn">Categoria incerta: tocca «${esc(x.cat)}» per confermarla, o scegline un’altra.</p>` : ""}
+  const det = [[x.stima && "Operazione", dataIt(x.acquisto)], [x.stima && "Sul conto", `previsto il ${dataIt(x.data)}`], [!x.stima && x.conto === "carta" && x.acquisto && x.acquisto !== x.data && "Acquisto", dataIt(x.acquisto)], [!x.stima && x.conto !== "carta" && x.valuta && x.valuta !== x.data && "Valuta", dataIt(x.valuta)], [x.conto !== "carta" && "Conto", esc(nomeConto(x.conto))], [g && "Si annulla con", g && `<button class="gemella" type="button" data-mov="${esc(g.id)}" data-gemella><span class="t">${esc(g.conto === "carta" ? CARTA : nomeConto(g.conto))}</span><span class="num">${dataIt(g.data)}</span><span class="num">${sgnE(g.importo)}</span></button>`], [x.file && "File", esc(x.file)], ["Categoria da", daChi(x)]];
+  return testata(nome) + `<div class="sp-capo"><span class="d-imp num ${verde(x)}">${sgnE(x.importo)}</span><span class="nota num">${dataIt(x.data)}, ${esc(pagato(x.conto).toLowerCase())}</span></div>${x.testo && x.testo !== x.nome ? `<p class="sp-testo">${esc(x.testo)}</p>` : ""}${x.stima ? `<p class="nota">${giaLetta(x) ? "Stimato: la spesa è nell’estratto della carta, l’addebito non è ancora in quello del conto." : "Stimato da un’email di ING. Quando arriva l’estratto conto lascia il posto al movimento vero."}</p>` : ""}
+  ${x.inc ? `<p class="warn">${x.stima ? "Categoria proposta" : "Categoria incerta"}: tocca «${esc(x.cat)}» per confermarla, o scegline un’altra.</p>` : ""}
   <label class="spunta"><input type="checkbox" class="s-sim"><span>${n ? (n === 1 ? "Anche l’altro movimento" : `Anche gli altri ${nf(n)}`) + ` di «${nome}»` : `Anche i prossimi di «${nome}»`}</span><small>${n ? "In tutto l’anno, e per i prossimi" : "Nell’anno non ce ne sono altri da cambiare"}</small></label>
   ${gg.map((t) => `<div class="sp-g" role="group" aria-label="${TIT[t]}"><h3>${TIT[t]}</h3>${C.catDi(S.m, t).map((c) => `<button type="button" data-verso="${esc(c)}" aria-pressed="${c === x.cat}">${esc(c)}</button>`).join("")}</div>`).join("")}
   <dl class="dati">${det.filter(([t]) => t).map(([t, v]) => `<dt>${t}</dt><dd class="banca num">${v}</dd>`).join("")}</dl>`;
@@ -1114,7 +1213,7 @@ for (const f of ["da", "al"]) {
   el.addEventListener("click", () => { scrive = null; if (matchMedia("(pointer: fine)").matches) try { el.showPicker(); } catch (e) {} });
 }
 for (const f of ["cat", "tipo"]) $("#f-" + f).addEventListener("change", (e) => { FILTRI[f] = e.target.value; vistaMovimenti(); });
-$("#mov-solo").addEventListener("click", (e) => { if (!e.target.closest("[data-solo]")) return; Object.assign(FILTRI, { incerte: false, file: "", conto: "" }); disegna(); $("#mov-elenco .mov")?.focus({ preventScroll: true }); });
+$("#mov-solo").addEventListener("click", (e) => { if (!e.target.closest("[data-solo]")) return; Object.assign(FILTRI, { incerte: false, stimati: false, file: "", conto: "" }); disegna(); $("#mov-elenco .mov")?.focus({ preventScroll: true }); });
 function filtra(f) { Object.assign(FILTRI, NESSUNO, f); if (vista === "movimenti") disegna(); else location.hash = "movimenti"; }
 
 /* =====================================================================
@@ -1142,7 +1241,10 @@ function vistaEstratti() {
   $("#apri-json").textContent = $("#json-t").textContent = a + ".json"; $("#apri-json").hidden = $("#est-json").hidden = !S.testo;
   const soloJson = !!i?.haJson && !i.pdf.length && S.m.estratti.length > 0;  // in cartella c'è il JSON già scritto e nessun PDF: va bene così
   const avv = prob.map((p, n) => [p, n]).filter(([p]) => ["buco", "sovrapposti", "altro conto"].includes(p.tipo)).map(([p, n]) => p.tipo === "altro conto" ? `<li><button class="restr avv" type="button" data-prob="${n}"><span class="f">I movimenti non spiegano il saldo: ${esc(p.nome)}</span><span class="s manca">${ICO.no}<span>differenza di ${eur(Math.abs(p.importo))}</span></span></button></li>` : `<li><button class="restr avv" type="button" data-prob="${n}"><span class="f">${p.tipo === "buco" ? (p.dal <= p.al ? "Manca un estratto del conto" : "Saldi non uguali tra due estratti del conto") : "Due estratti del conto si sovrappongono"}</span><span class="s ${p.tipo === "buco" ? "manca" : ""}">${p.tipo === "buco" ? ICO.no : ""}<span>${p.dal <= p.al ? tratto(p.dal, p.al) : `differenza di ${eur(Math.abs(p.importo))}`}</span></span></button></li>`).join("");
-  box.innerHTML = '<div class="col-est" aria-hidden="true"><span>File</span><span>Movimenti</span><span>Saldo iniziale</span><span>Saldo finale</span><span>Stato</span></div><ul>' + avv + ff.map((f) => { const [cl, ic, t] = statoFile(f), e = f.e && f.e.tipo === "estratto" ? f.e : null, sal = (v) => (e ? (v == null ? "n.d." : eur(v)) : "");
+  const vede = (S.m.stima || !Object.values(ANNI).some((st) => st.anno > S.anno && st.m.mov.length)) && (POSTA || postaRotta || (postaVista && i?.collegata)), nSt = S.m.mov.filter((x) => x.stima).length;  // le email riguardano solo l'ultimo anno
+  const [ecl, eic, et] = postaRotta ? ["manca", ICO.no, "Il file delle email non si legge"] : !POSTA ? ["nuovo", ICO.nu, "Per stimare i movimenti dopo l’ultimo estratto"] : ferma() ? ["manca", ICO.no, `Ferme al ${lette()}`] : !stimeAccese() ? ["", ICO.ok, `Lette il ${lette()}, stime spente`] : ["", ICO.ok, `Lette il ${lette()}`];
+  const posta = !vede ? "" : `<li><button class="restr" type="button" data-az="${POSTA || postaRotta ? "stima" : "collega"}"><span class="f">${POSTA || postaRotta ? "Email di ING" : "Collega le email di ING"}</span><span class="s ${ecl}">${eic}<span>${et}</span></span><span class="v num">${nSt ? `${nf(nSt)}<span class="u"> ${nSt === 1 ? "stimato" : "stimati"}</span>` : ""}</span><span class="a"></span><span class="z"></span></button></li>`;
+  box.innerHTML = '<div class="col-est" aria-hidden="true"><span>File</span><span>Movimenti</span><span>Saldo iniziale</span><span>Saldo finale</span><span>Stato</span></div><ul>' + avv + posta + ff.map((f) => { const [cl, ic, t] = statoFile(f), e = f.e && f.e.tipo === "estratto" ? f.e : null, sal = (v) => (e ? (v == null ? "n.d." : eur(v)) : "");
     return `<li><button class="restr" type="button" data-file="${esc(f.file)}"><span class="f" title="${esc(f.file)}">${esc(f.file)}</span><span class="s ${cl}">${ic}<span>${esc(t)}</span></span><span class="v num">${f.e && f.e.tipo !== "altro" ? `${nf(f.n)}<span class="u"> ${f.n === 1 ? "movimento" : "movimenti"}</span>` : ""}</span><span class="a num">${sal(e?.si)}</span><span class="z num">${sal(e?.sf)}</span></button></li>`; }).join("") + "</ul>" + (i?.trovata && assenti && !soloJson ? `<p class="nota">${assenti === 1 ? "Un estratto già letto non è più tra i PDF" : `${nf(assenti)} estratti già letti non sono tra i PDF`} della cartella: i movimenti restano in ${a}.json.</p>` : ""); box.scrollTop = y;
   const n = nuovi.length, box2 = $("#est-fare"), nota = (t, gem) => `<p class="nota">${t}${gem && i.chiave ? ' <button class="link" type="button" data-az="gemini">Chiave di Gemini</button>' : ""}</p>`, bott = (t, z, sec) => `<button class="btn${sec ? " sec" : ""}" type="button" data-az="${z}"${S.cerca ? " disabled" : ""}>${S.cerca ? "Cerco nella cartella…" : t}</button>`;
   const ko = k().file.filter((f) => S.errori.has(f.file)).length;
@@ -1150,7 +1252,8 @@ function vistaEstratti() {
   else if (S.errore) box2.innerHTML = `<p class="warn">${esc(S.errore)}</p>` + bott("Cerca di nuovo", "cerca", true);
   else if (!i) box2.innerHTML = nota("Cerco i PDF nella cartella…");
   else if (!i.collegata) box2.innerHTML = nota("Nessuna cartella collegata: qui vedi l’ultima copia dei conti.") + bott("Scegli la cartella", "cartella");
-  else if (!i.trovata) box2.innerHTML = i.haJson ? nota(`I conti sono in ${a}.json, ${esc(doveJson())}. Per aggiungere un estratto conto crea lì la sottocartella «${a}» e mettici il PDF.`) + bott("Cerca nuovi PDF", "cerca", true)
+  else if (!i.trovata) box2.innerHTML = stimaDi()?.tutta ? nota(`Il ${a} non ha ancora estratti conto: quello che vedi è stimato dalle email di ING. Per aggiungerne uno crea nella cartella ${esc(nomeCartella())} la sottocartella «${a}» e mettici il PDF, oppure carica ${a}.json.`) + `<div class="azioni">${bott(`Carica ${a}.json`, "carica", true)}${bott("Cerca di nuovo", "cerca", true)}</div>`
+    : i.haJson ? nota(`I conti sono in ${a}.json, ${esc(doveJson())}. Per aggiungere un estratto conto crea lì la sottocartella «${a}» e mettici il PDF.`) + bott("Cerca nuovi PDF", "cerca", true)
     : nota(`Non trovo ${a}.json ${esc(doveJson())}: qui vedi l’ultima copia dei conti.`) + bott("Cerca di nuovo", "cerca", true);
   else if (n) box2.innerHTML = (ko ? nota(`${conta(ko, "file non letto", "file non letti")}: tocca il file per sapere perché.`, true) : nota("I PDF vengono inviati a Google Gemini, che legge i movimenti e propone le categorie." + (i.chiave ? "" : " La prima volta serve una tua chiave."), true)) + bott(leggiTesto(n), "leggi") + (S.testo ? "" : bott(`Carica ${a}.json`, "carica", true));
   else box2.innerHTML = nota(soloJson ? `${esc(maiu(doveJson()))} c’è ${a}.json senza i PDF da cui è stato scritto: per vedere i conti basta quello.` : i.pdf.length ? "Tutti i PDF della cartella sono letti." : "Nella cartella non ci sono PDF.") + bott("Cerca nuovi PDF", "cerca", true);
@@ -1161,7 +1264,7 @@ function jsonBreve() {  // il testo vero del file, accorciando gli elenchi lungh
   const out = [], t = /^  "movimenti": \[(\n    \{.*\}|\],?$)/m.test(S.testo) ? S.testo : C.inTesto(S.m); let dentro = "", n = 0, max = 3, sotto = 0;  // scritto da altri e impaginato diversamente: lo mostro come lo scriverebbe myMoney
   const chiudiElenco = () => { if (n > max) out.push(`    <b>… altri ${nf(n - max)}</b>`); dentro = ""; n = 0; };
   for (const l of t.trimEnd().split("\n")) {
-    const a = /^  "(\w+)": [[{]$/.exec(l); if (a) { dentro = a[1]; n = 0; max = dentro === "movimenti" ? 4 : 2; out.push(esc(l) + (dentro === "movimenti" ? `  <b>${conta(S.m.mov.filter((x) => !x.attesa && !sigla(x.conto)).length, "movimento", "movimenti")}</b>` : "")); continue; }
+    const a = /^  "(\w+)": [[{]$/.exec(l); if (a) { dentro = a[1]; n = 0; max = dentro === "movimenti" ? 4 : 2; out.push(esc(l) + (dentro === "movimenti" ? `  <b>${conta(S.m.mov.filter((x) => !x.stima && !x.attesa && !sigla(x.conto)).length, "movimento", "movimenti")}</b>` : "")); continue; }
     if (dentro === "altri_conti" && !/^  \],?$/.test(l)) {  // ogni conto ha i suoi campi e il suo elenco di movimenti
       if (/^ {8}/.test(l)) { if (++sotto <= 2) out.push(esc(l)); continue; }
       if (sotto > 2) out.push(`        <b>… altri ${nf(sotto - 2)}</b>`); sotto = 0; out.push(esc(l)); continue;
@@ -1305,7 +1408,7 @@ async function foglioCartella() {
 async function cambiaCartella(corpo) {
   if (L.attiva) return; const st = S; st.cerca = true; st.lento = true; disegna(true); await st.coda;
   try { await api("/api/cartella", corpo); } catch (e) { st.cerca = false; disegna(true); const er = $("#ca-err"); if (er) er.textContent = e.message; else avvisa("Cartella non cambiata: " + e.message); return; }
-  ANNI = {}; FOTO = {}; anniAlle = 0; S = dallAnno(S.anno); S.info = null; chiudi(); carica(); disegna();
+  ANNI = {}; FOTO = {}; anniAlle = 0; accogliPosta(null); postaVista = false; S = dallAnno(S.anno); ristima(); S.info = null; chiudi(); carica(); disegna();
 }
 
 /* =====================================================================
@@ -1352,12 +1455,12 @@ function sceltaAnno() {  // in alto: l'anno a schermo, che apre il foglio; su PC
   posa($("#anni"), aa.map((x) => bottoneAnno(x).replace(/ aria-pressed="\w+"/, "")).join("")); $$("#anni button").forEach((b) => b.setAttribute("aria-pressed", +b.textContent === S.anno)); $("#anni-file").toggleAttribute("aria-current", vista === "estratti");
 }
 function menuConti() {  // gli anni e i file da cui vengono i conti
-  const { r, nuovi } = k(), a = S.anno, nu = nuovi.length, leggo = L.attiva, sotto = leggo ? `Leggo il file ${L.passo} di ${L.quanti}` : nu && !S.rotto ? RIGHE_ESTRATTI(nu) : `I PDF della banca e ${a}.json${r.al ? `, aggiornati al ${dataIt(r.al)}` : ""}`;
+  const { r, nuovi } = k(), a = S.anno, nu = nuovi.length, leggo = L.attiva, sotto = leggo ? `Leggo il file ${L.passo} di ${L.quanti}` : nu && !S.rotto ? RIGHE_ESTRATTI(nu) : S.m.stima && !S.m.stima.dal ? `Ancora nessun estratto conto del ${a}` : ((al) => `I PDF della banca e ${a}.json${al ? `, aggiornati al ${dataIt(al)}` : ""}`)(S.m.stima?.dal || r.al);
   apri(testata("Scegli l’anno") + `<div class="anni-g">${anniScelta().map(bottoneAnno).join("")}</div><div class="menu"><button type="button" data-az="file"><span>File ed estratti</span>${FRECCIA}<small${leggo || nu ? ' class="nuovo"' : ""}>${sotto}</small></button></div>`);
   $('#foglio-c [aria-pressed="true"]').focus({ preventScroll: true });
 }
 $("#anno").addEventListener("click", menuConti);
-function scegliAnno(a) { sceltoTu = true; S.fotoDi = null; $("#avviso").hidden = true; Object.assign(FILTRI, NESSUNO); AN.mese = 0; S = dallAnno(a); carica(); disegna(); }
+function scegliAnno(a) { sceltoTu = true; S.fotoDi = null; $("#avviso").hidden = true; Object.assign(FILTRI, NESSUNO); AN.mese = 0; S = dallAnno(a); ristima(); carica(); disegna(); }
 document.addEventListener("click", async (e) => {  // lasciare la pagina interrompe ciò che sta facendo
   if (!e.target.closest?.('a[href="portafoglio.html"]')) return;
   if (L.attiva) { e.preventDefault(); return apri(testata("Lettura in corso") + "<p>Se apri gli investimenti adesso la lettura si interrompe. I file già letti restano salvati, quello in corso va riletto.</p><div class=\"azioni\"><button class=\"btn sec\" type=\"button\" data-esci>Interrompi ed esci</button><button class=\"btn\" type=\"button\" data-chiudi>Resta qui</button></div>"); }
@@ -1386,6 +1489,7 @@ document.addEventListener("click", (ev) => {
   if (p("[data-esci]")) { L.attiva = false; location.href = "portafoglio.html"; return; }
   if (p("#apri-json")) return apri(testata(S.anno + ".json") + `<p class="nota">${S.m.aggiornato ? `Scritto il ${quando(S.m.aggiornato)}` : S.info?.haJson ? "È" : "Ultima copia"}${S.info?.haJson ? (S.m.aggiornato ? ", " : " ") + esc(doveJson()) : ""}: per vedere i conti basta questo file. Gli elenchi lunghi qui sono accorciati.</p><pre class="json">${jsonBreve()}</pre><button class="btn sec" type="button" data-az="carica">Carica ${S.anno}.json</button>`);
   if (p("[data-invmov]")) return chiudi(() => filtra({ cat: "Investimenti" }));
+  if (p("[data-stimati]")) return chiudi(() => filtra({ stimati: true }));
   if (p("[data-incerti]")) return chiudi(() => filtra({ incerte: true }));
 });
 function spiega(b) {
@@ -1406,7 +1510,7 @@ document.fonts?.ready.then(() => { if ($("#an-ris").childElementCount) { prospet
 let rid = 0; addEventListener("resize", () => { cancelAnimationFrame(rid); rid = requestAnimationFrame(() => { sceltaAnno(); if (vista === "conti" || (vista === "movimenti" && !$("#s-movimenti").contains(document.activeElement))) disegna(true); }); });
 addEventListener("storage", (e) => { if (e.key === "mm:cvd") daltonici(); if (e.key === "mm:riepilogo" && vista === "conti") disegna(true); });
 addEventListener("pageshow", (e) => { if (e.persisted) { daltonici(); disegna(true); } });
-S = dallAnno(primoAnno()); carica(); vai();
+S = dallAnno(primoAnno()); ristima(); if (ANNI[annoOggi()]?.m.stima) S = ANNI[annoOggi()]; carica(); vai();
 document.fonts?.ready.then(() => { if (vista === "conti") disegna(true); });
 setTimeout(() => {  // i numeri degli investimenti si aggiornano dietro, quando la Panoramica è già a schermo
   if (window.MOTORE?.riepilogo) {

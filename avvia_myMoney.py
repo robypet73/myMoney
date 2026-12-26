@@ -43,6 +43,7 @@ NOME = "myMoney"  # nome del programma e della sua cartella dati: non è quello 
 NOME_VECCHIO = "francesca"  # cartella dati delle versioni precedenti: se c'è, se ne copia il contenuto
 HOST_REMOTI = ("script.google.com", "script.googleusercontent.com")  # Google Drive «online»: una piccola web app di Google Apps Script (drive/mymoney_drive.gs) legge e scrive la cartella
 FILE_SCRIPT_DRIVE = os.path.join("drive", "mymoney_drive.gs")
+FILE_SCRIPT_EMAIL = {"codice": os.path.join("drive", "mymoney_email.gs"), "permessi": os.path.join("drive", "mymoney_email_appsscript.json")}  # lo script che raccoglie le email di ING per i movimenti stimati, e i suoi permessi
 FILE_FINECO = "fineco_gratis.json"  # ETF a zero commissioni di acquisto su Fineco (si aggiorna con aggiorna_fineco.py)
 NOME_PF = re.compile(r"^[A-Za-z0-9]{1,30}$")  # nome di un portafoglio: solo lettere e cifre
 FILE_PF = re.compile(r"^[A-Za-z0-9]{1,30}_V[0-9]{1,3}\.json$")
@@ -1513,9 +1514,18 @@ def crea_server(prezzi, porta, portafogli):
                     return self.invia(400, {"errore": f"Non riesco a leggere i conti: {e}"})
             if p == "/api/conti/anni":
                 try:
-                    return self.invia(200, {"anni": conti.anni()})
+                    return self.invia(200, conti.anni())
                 except Exception as e:
                     return self.invia(400, {"errore": f"Non riesco a leggere i conti: {e}"})
+            if p == "/api/conti/script":  # da copiare in script.google.com
+                try:
+                    testi = {}
+                    for nome, f in FILE_SCRIPT_EMAIL.items():
+                        with open(os.path.join(portafogli.base, f), encoding="utf-8") as fh:
+                            testi[nome] = fh.read()
+                    return self.invia(200, testi)
+                except OSError:
+                    return self.invia(404, {"errore": "Lo script non è nella cartella del programma."})
             if p == "/":  # l'apertura: conti e investimenti
                 return self.vai("/" + APERTURA)
             if p in ("/" + APERTURA, "/conti.js"):

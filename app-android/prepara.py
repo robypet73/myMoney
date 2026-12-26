@@ -38,6 +38,8 @@ def main():
     c = cambia(c, '<script src="conti.js"></script>', '<script src="seed.js"></script>\n<script src="motore.js"></script>\n<script src="conti.js"></script>')
     open(os.path.join(WWW, "conti.html"), "w", encoding="utf-8").write(c)
     shutil.copy(os.path.join(RADICE, "conti.js"), os.path.join(WWW, "conti.js"))
+    leggi = lambda f: open(os.path.join(RADICE, "drive", f), encoding="utf-8").read()  # lo script che raccoglie le email di ING, da copiare in script.google.com
+    json.dump({"codice": leggi("mymoney_email.gs"), "permessi": leggi("mymoney_email_appsscript.json")}, open(os.path.join(WWW, "script-email.json"), "w", encoding="utf-8"), ensure_ascii=False)
     if os.path.exists(os.path.join(RADICE, "fineco_gratis.json")):
         shutil.copy(os.path.join(RADICE, "fineco_gratis.json"), os.path.join(WWW, "fineco_gratis.json"))  # lista Fineco per «Modifica portafoglio»
     # prima di aprire la pagina si allineano i portafogli con la cartella scelta (telefono o Google Drive), se c'è
