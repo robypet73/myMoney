@@ -180,11 +180,11 @@ def costruisci_windows(versione, uscita):
     for f in ("myMoney.exe", "myMoney-widget.exe", os.path.join("_internal", "portafogli", "schema.json")):
         if not os.path.isfile(os.path.join(cartella, f)):
             raise Errore(f"manca {f} in build\\myMoney")
-    for f in ("portafoglio.html", "VERSIONE"):  # la pagina impacchettata è proprio quella di questa cartella
+    for f in ("portafoglio.html", "conti.html", "conti.js", "VERSIONE"):  # la pagina impacchettata è proprio quella di questa cartella
         dentro = os.path.join(cartella, "_internal", f)
         if not os.path.isfile(dentro) or impronta(dentro) != impronta(os.path.join(RADICE, f)):
             raise Errore(f"{f} dentro il programma non è quello della cartella del progetto")
-    scrivi("  portafoglio.html impacchettato = quello della cartella del progetto")
+    scrivi("  pagine impacchettate = quelle della cartella del progetto")
     scrivi("[3/4] Prova di myMoney.exe")
     prova_exe(os.path.join(cartella, "myMoney.exe"), versione)
     scrivi(f"  myMoney.exe risponde, versione {versione}")

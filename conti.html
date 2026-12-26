@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>myMoney</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAG6ElEQVR42p2XW4xdVRnHf99a+8w5c+bWmaGdtjBtaUopFFvEjhCjJmqiidH6VGICPKKpgUCMiW+mRqO+4pN4CU8amwaT4hM1mihKH0gUipVpqwXbUhl6mc6tc/ZlfZ8Pa++zz5wZSfAk+6y1195r/b/L/7tsAeAInhOEiY9/5C7EP43ZYdR2ipNBnENEwEnP6Da8R6o1AEEkjgYdsEsYL0kefnz11CuXOXLEc+JEkGoyPnPwUefdcyKy1ULAzMrD+gVwSAXmBKS8r5531wUQEIhiAM6heT6nWfbs3O9O/5ojR7wAjM8cfNQ3kuMWAhZCAByI1EB9GjtXA3UF7BesFggMUzNUFREvQJGmX5079epxGT90aNq5/E2QUVNVwGMWha9MvU6QnvUSuF5bK2zXCmpgFhU0nBb5ogQOOHH5M+L8mGmowc3AoPzrDvWku/C/f6UFpBSqshoi3lRVfDKmqs8kmB02DRbZUoKXIGYgZpiAmJT3lUPLiRmYYGIIJaD3iBOcc5gIhkWRtRIOh6ohHE4wdpiZYFGAqLhFDKkBInJ8FgWRmqiU7wCdldsUQXGJQ4Gk0aA91I4uoLSsIRaVnU6A5hrNy7khUftqrLTvHlKPpoJ4I+QF+2ce4s5d06DGprExrl+7xit/+BPeOUwNM4171QCaSRewe3ivMKXdzMW5CuYMMaL2BqaGeMOJI2jg0Oc+yUcfmWFkaIg7ZJzZi2f448u/xzcaEAKoYVZfSa/Pa/JVmoG40tQKVgJ1CSaR4RYCaSclz3Ne/uWLbJrazI5dO9GmcvrPp0lXbtMYG8VUoxWCgiqo4aIVezUvpavCpjKZCJYV5IvLZLeWSOcX6dxcJF1YBjO27t3NV779DY7+5EdkIXDyhV+ROeOtv53BIVgRsEKxEEC1FEZJsLVmt54w7FqgCBQrqwxunWR0324Gt0zQGm4zNLGJ8Tu3MbV7msnNm8nev8lLz/2Cv5z4LTNf+AxXrlzhnbfO02gkaF5EUIsHWzBQRcYfvN+6ZOp1gxk4h4UCP9hi5xNfYutnH8Z7h6UZXsHdTgnzSyz/+ypzb8wyN/sv8k5Ka3iIpDmAbyR0lm/HcDQtzy3dYAZBaw6sAxewPMcPDbLv2FHa2zfzz5+9yMIb5whphuYFSbuFFoF0cZmk1SQZbDI43MZMyVdXyVYMl3g0FJFXFXAZBaZKYj2hV1sijprl3P3Nx3EjbV5/6od03rtOMtxGEk/oZDz4naNYnvP6956nMdjCNBCyKo1HkmoRkMq1vUKU7kjWg8fkElZShg/ew/DH7uPid39K5+o1BibH4oFVghrwmCmWF2ied9McZQmIuVLQNbmjEiAS3K0xO3UYWlEw+vADLM2+zeKZ8/jhQYrl27iBhP3ff4qJmf2kC8toCJiGSLCgcR4UDQohst6CQjnWV7xP1hKwnAdDvCeZmmDlwmUsy6HdQrxDxNG8a4pkZAjNC8T7EqBkeOxCYhbvqWHKegvQtQB9Vii3qhrmBF3NaO/dyT0/eJpkbJj01hIhy9EQCEWxRlMLIWpblJoWIVqpCOU79aVBSawPPCohWF6Q/uc6zekpEHBDgwzs2IYMNGAgiSHqPSS+Nn9ZnKxqgaxbM6OFtcwvVie5pJccVQ9gAE5Yfu0sw584QGvPNOml91j6+wXy+QWW/nGRdO4GK++8i0sSQifDD8aaVpOv/tlGUVBeMnbfHusNvV5BNM2Z+tbjNMZGePfY8xQLy7h2q9staZqCc7R3bSe7Nh+BhT74HvB1UWD41h3jx9ggF8Q2Slk9e5HhTz/E2OcfQRdXKOYXsSzDgtLavoVdzz7G9BNf5v1Tpwkrq7E1q+pHt6Zol3RVEapygYzu223r6nuVFUWwToYbG2LysS8yMnM/tpKiC0v4gQbt7VsI84tc+flvWPjrLK6R9Dhe6vrCBueXxU5G791tvdpbX9JABMtzNMtp7tzG4AN7GJjcBFnO7dm3WT5zAU0zfLsVSViav4IWeru8HhdUHBjde/cqRqs/F6zhRbW/k6FZHguKgXiHazVj9xt07fu9+/o40H1s2kkwuwxSMdGtA+/ZLM0Gvtmom1aNPLGga0F7S3vfenmuCiJmXHJqdjImbLONesOu34w63qv0WtX3jTQ327iT70k3Bidl8t7p7WkhZwSZMFUV8Nb/bdDLDdZ2xx9Gc4nnBMCZ2k0n/oC7ce7yVZSvS/yW9KYaPwytl0p9apj1pZkPAq+JYGYB8CBi2NdWb9y46gGf3Vo4m4yMnBP4lDg3Er80PkCb/0Pz8nPZmdmcaHgynV88AXhfyujzhcU3XXv4uHeSYbbJjDbYQL82dYX7MD7XZeC8mb0gJk925hdejZYg/BdV9IiWUxYECAAAAABJRU5ErkJggg==">
+<meta name="theme-color" content="#0D1219">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+@layer token, base, componenti, viste, utilita;
+
+/* ===== Token: gli stessi nomi e valori del tema Notturno di portafoglio.html ===== */
+@layer token {
+  :root {
+    color-scheme: dark;
+    --bg: oklch(18% .016 257); --surface: oklch(22% .022 257); --raised: oklch(25.4% .028 258); --line: oklch(31.3% .033 256);
+    --fg: oklch(94.4% .013 256); --muted: oklch(68.6% .034 260); --accent: oklch(74.4% .135 253);
+    --gain: oklch(72.1% .151 155); --loss: oklch(67.3% .179 24); --warn: oklch(76.5% .138 80);
+    --uscita: oklch(71% .125 253);  /* spendere non è una perdita: le uscite sono azzurre, il verde e il rosso restano al saldo e ai risultati degli investimenti */
+    --entrata: oklch(70% .1 162);  /* il verde degli importi in entrata, più spento: qui riempie colonne intere, sotto il verde del saldo */
+    --parte-1: oklch(60% .085 232); --parte-2: oklch(84% .07 90); --parte-3: oklch(70% .1 60); --parte-4: oklch(72% .05 205); --parte-inv: oklch(48% .095 300);  /* di che cosa è fatto il saldo: i conti in ordine e l'investito. Si distinguono anche per luminosità, e nessuna è verde o rossa, che dicono sopra e sotto */
+    --display: "Space Grotesk", "Inter", system-ui, sans-serif; --text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --pad: clamp(16px, 3vw, 48px); --gap: clamp(20px, 2.2vw, 40px);
+    --filo-w: 1px; --filo: color-mix(in oklch, var(--line) 80%, transparent);
+    --su: env(safe-area-inset-top, 0px); --giu: env(safe-area-inset-bottom, 0px); --dx: env(safe-area-inset-right, 0px); --sx: env(safe-area-inset-left, 0px);
+  }
+  :root[data-cvd] { --gain: oklch(70% .13 250); --loss: oklch(72% .16 55); --uscita: oklch(80% .03 257); --entrata: oklch(60% .11 250); }
+  @media (resolution >= 2dppx) { :root { --filo-w: .5px; } }
+  @media (prefers-contrast: more) { :root { --line: oklch(45% .03 256); --muted: oklch(78% .03 260); --filo-w: 1px; --filo: var(--line); } }
+}
+
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { background: var(--bg); color: var(--fg); font: 14px/1.45 var(--text); }
+  h1, h2, h3, p, ul, dl, dd, figure { margin: 0; padding: 0; }
+  ul { list-style: none; }
+  h1, h2 { font-family: var(--display); font-weight: 600; text-wrap: balance; }
+  h2 { font-size: 17px; line-height: 1.3; }
+  p { text-wrap: pretty; }
+  a { color: inherit; text-decoration: none; }
+  button, input, select { font: inherit; color: inherit; }
+  button, select { cursor: pointer; }
+  button:disabled { cursor: default; }
+  svg { display: block; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .gain { color: var(--gain); } .loss { color: var(--loss); } .warn { color: var(--warn); } .muted { color: var(--muted); }
+  .cent { font-size: .62em; color: var(--muted); font-weight: 500; }
+  .vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  * { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+}
+
+@layer componenti {
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 0 16px; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent); color: var(--bg); font-weight: 600; line-height: 1.2; white-space: nowrap;
+    &.sec { background: var(--surface); border-color: var(--line); color: var(--fg); font-weight: 500; }
+    &:disabled { background: var(--surface); border-color: var(--line); color: var(--muted); font-weight: 500; }
+    &[hidden] { display: none; }
+  }
+  .link { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0; border: 0; background: none; color: var(--accent); font-size: 13px; white-space: nowrap;
+    &::after { content: ""; position: absolute; inset: -8px 0; }
+    &.warn { color: var(--warn); }
+    .nota & { display: inline; min-height: 0; &::after { inset: -14px 0; } }
+  }
+  .info { position: relative; display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; margin-left: 6px; padding: 0; border: 1px solid color-mix(in oklch, var(--muted) 70%, transparent); border-radius: 50%; background: none; color: var(--muted); font: 600 11px/1 var(--text);
+    &::after { content: ""; position: absolute; inset: -14px; }
+  }
+  .testa { display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 28px; flex: none;
+    & h2 { display: flex; align-items: center; min-width: 0; }
+  }
+  @media (pointer: coarse) { .btn { min-height: 44px; } }
+
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface);
+    & button { position: relative; min-height: 28px; padding: 0 12px; border: 1px solid transparent; border-radius: 7px; background: none; color: var(--muted); font-size: 13px; white-space: nowrap; }
+    & button::after { content: ""; position: absolute; inset: -10px 0; }
+    & button[aria-pressed="true"] { background: var(--raised); border-color: var(--line); color: var(--fg); font-weight: 600; }
+  }
+
+  .switch { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 20px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 13px; white-space: nowrap; -webkit-tap-highlight-color: transparent;
+    &::before { content: ""; order: 2; flex: none; width: 34px; height: 20px; border: 1px solid var(--muted); border-radius: 10px; background: var(--surface); transition: background .15s, border-color .15s; }
+    & i { position: absolute; right: 18px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--muted); transition: transform .15s, background .15s; }
+    &::after { content: ""; position: absolute; inset: -12px -8px; }
+    &[aria-checked="true"] { color: var(--fg); &::before { border-color: var(--accent); background: var(--accent); } & i { background: var(--bg); transform: translateX(14px); } }
+    &[hidden] { display: none; } }
+
+  .avanza { height: 3px; border-radius: 2px; background: var(--line); overflow: hidden; & i { display: block; height: 100%; background: var(--accent); transform-origin: 0 50%; transform: scaleX(var(--q, 0)); transition: transform .35s linear; } }
+
+  /* fogli: dal basso sul telefono, finestra sul PC */
+  dialog { width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--fg); overflow: hidden;
+    &::backdrop { background: oklch(10% .02 257 / .72); }
+    & .corpo { max-height: calc(100dvh - 50px); padding: 12px 20px 20px; overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; & > * { flex: none; } }
+    @media (width < 700px) { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 16px 16px 0 0; border-width: 1px 0 0;
+      & .corpo { padding: 8px max(16px, var(--dx)) max(16px, var(--giu)) max(16px, var(--sx)); } }
+  }
+  @supports (transition-behavior: allow-discrete) {
+    dialog { transition: opacity .2s, translate .2s, overlay .2s allow-discrete, display .2s allow-discrete; opacity: 0; translate: 0 16px; }
+    dialog[open] { opacity: 1; translate: 0 0; }
+    @starting-style { dialog[open] { opacity: 0; translate: 0 16px; } }
+  }
+  .f-testa { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px;
+    & h2 { min-width: 0; overflow-wrap: anywhere; }
+    & .chiudi { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; margin-right: -12px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--muted); }
+  }
+  .gemella { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; align-items: center; width: 100%; min-height: 44px; margin-block: -4px; padding: 0; border: 0; background: none; text-align: left;
+    & .t { grid-column: 1 / -1; color: var(--accent); overflow-wrap: anywhere; } & .num { font-size: 13px; } }
+  .dati { display: grid; grid-template-columns: 108px minmax(0, 1fr); font-size: 14px;
+    & > * { padding: 7px 0; border-bottom: var(--filo-w) solid var(--filo); }
+    & dt { color: var(--muted); font-size: 13px; padding-top: 8px; } & dd { overflow-wrap: anywhere; }
+    &.importi dd { text-align: right; }
+    & .banca { font-size: 13px; line-height: 1.5; }
+  }
+  .campo { display: flex; flex-direction: column; gap: 6px;
+    & > .et { font-weight: 500; }
+    & :is(input, select) { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); font-size: 16px; }
+    & select { appearance: none; -webkit-appearance: none; padding-right: 34px; background: var(--surface) no-repeat right 12px center / 14px 14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238e9bb0' stroke-width='1.8'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E"); }
+    & input:disabled { color: var(--muted); border-style: dashed; opacity: 1; }
+  }
+  .spunta { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 2px 12px; align-items: start; min-height: 44px; padding: 4px 0; cursor: pointer;
+    & input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+    & small { grid-column: 2; color: var(--muted); font-size: 13px; }
+  }
+  .con-occhio { position: relative; & input { padding-right: 84px; } & button { position: absolute; inset: 0 0 0 auto; min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--accent); font-size: 14px; } }
+  .segno { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; & .seg button { min-height: 40px; } }
+  .testo-link { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; position: relative; &::after { content: ""; position: absolute; inset: -12px 0; } }
+  .azioni { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+  .nota { color: var(--muted); font-size: 13px; }
+  .elenco > .nota { padding: 14px 0; }
+  pre.json { margin: 0; font: 12px/1.6 ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; & b { color: var(--fg); font-weight: 400; } }
+
+  #spiega { inset: auto; margin: 0; width: min(340px, calc(100vw - 24px)); padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--raised); color: var(--fg); font-size: 13.5px; line-height: 1.5; box-shadow: 0 12px 32px oklch(0% 0 0 / .4);
+    & dl { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin-top: 8px; } & dt { color: var(--muted); } & dd { text-align: right; } }
+
+  #avviso { position: fixed; z-index: 5; left: 50%; bottom: calc(76px + var(--giu)); translate: -50% 0; display: flex; align-items: center; gap: 16px; width: max-content; max-width: calc(100vw - 24px); padding: 4px 6px 4px 14px; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); box-shadow: 0 12px 32px oklch(0% 0 0 / .4); font-size: 13.5px;
+    & button { flex: none; min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--accent); font-weight: 600; }
+    & span { padding-block: 6px; } &:has(button[hidden]) { padding-right: 14px; }
+    @media (width >= 1100px) { bottom: 24px; }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn:not(.sec, :disabled):hover { background: oklch(from var(--accent) calc(l + .05) c h); }
+    .btn.sec:not(:disabled):hover { border-color: var(--muted); } button.voce:hover { background: color-mix(in oklch, var(--fg) 4%, transparent); border-radius: 12px; }
+    .seg button:hover, .info:hover, .nav-pc a:hover, .cartella:hover, .chiudi:hover, .switch:hover { color: var(--fg); }
+    :is(.sp-g button, .toglimese):hover { border-color: var(--muted); } .an-mm button:hover, .cols > button:hover, .anni-g button:not([aria-pressed="true"], :disabled):hover { background: color-mix(in oklch, var(--fg) 5%, transparent); }
+    .link:hover { text-decoration: underline; text-underline-offset: 3px; }
+    :is(.mov, .restr):hover { background: color-mix(in oklch, var(--surface) 75%, transparent); } :is(.cella, .menu button):hover { background: color-mix(in oklch, var(--fg) 4%, transparent); } .cella:hover svg { color: var(--fg); }
+  }
+}
+
+@layer viste {
+  #v-conti { height: 100dvh; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+  .barra-su { display: grid; grid-template: "id fare" minmax(22px, auto) "id stato" 22px / auto minmax(0, 1fr); align-items: center; justify-items: end; column-gap: 12px; padding: var(--su) max(var(--pad), var(--dx)) 0 max(var(--pad), var(--sx));
+    & .id { grid-area: id; display: flex; align-items: center; gap: 2px; min-width: 0; }
+    & #anno { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; border-radius: 9px; background: none; font: 600 19px/1.2 var(--display); white-space: nowrap; -webkit-tap-highlight-color: transparent;
+      & b { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 7px 0 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); font-weight: 600; font-variant-numeric: tabular-nums; } & svg { flex: none; color: var(--accent); } &:active b { background: var(--raised); } & .et { @media (width < 350px) { display: none; } .stretta & { display: none; } } }
+    & .anni { display: none; align-items: center; gap: 10px; font: 600 19px/1.2 var(--display); & .seg { font: 400 14px/1.4 var(--text); } & .seg button { min-height: 32px; padding: 0 10px; font-size: 14px; font-variant-numeric: tabular-nums; } & .seg button:disabled { opacity: .5; }
+      & .cartella { display: grid; place-items: center; width: 40px; height: 40px; margin-left: -4px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); &[aria-current] { color: var(--fg); background: var(--surface); } } }
+    &.in-linea { & #anno { display: none; } & .anni { display: flex; } }
+    & .stato { grid-area: stato; min-width: 0; max-width: 100%; color: var(--muted); &.warn { color: var(--warn); } font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    & .stato:has(button) { display: flex; align-items: center; overflow: visible; color: var(--fg); font-size: 13px; & > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; } & > button { flex: none; } }
+    & .stato b { font: 600 15px/20px var(--display); } & .stato .link { min-height: 22px; margin-left: 12px; font-weight: 500; &::after { inset: -11px -8px; } }
+    @media (width < 1100px) { &:has(#fai:not([hidden])):has(.stato button) { & #fai::after { bottom: 0; } & .stato button { z-index: 1; &::after { inset: -2px -8px -20px; } } } }  /* uno sopra l'altro: ognuno il suo posto sotto il dito */
+    & #fai { grid-area: fare; max-width: 100%; min-height: 22px; align-self: end; font-size: 13px; line-height: 18px; &::after { inset: -11px 0 -11px -20px; } & span { min-width: 0; overflow: hidden; text-overflow: ellipsis; } & svg { flex: none; } }
+    &:has(#fai[hidden]) { grid-template: "id stato" 44px / auto minmax(0, 1fr); }
+    &:has(#fai:not([hidden])) .stato:empty { display: none; } &:has(.stato:empty):not(:has(#fai[hidden])) { grid-template: "id fare" 44px / auto minmax(0, 1fr); & #fai { align-self: center; } }
+    &:has(.stato.warn):not(:has(#fai[hidden])) { grid-template: "id fare" 44px "stato stato" 20px / auto minmax(0, 1fr); & #fai { align-self: center; } & .stato { justify-self: start; } }
+  }
+  .nav-pc { display: none; }
+  .nav-mob { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px max(6px, var(--dx)) max(8px, var(--giu)) max(6px, var(--sx)); background: var(--surface); border-top: 1px solid var(--line);
+    & a { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; border-radius: 8px; color: var(--muted); font-size: 12px; }
+    & a[aria-current] { color: var(--fg); font-weight: 500; }
+    & .n { position: absolute; top: 3px; left: calc(50% + 8px); min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--accent); color: var(--bg); font: 600 11px/16px var(--text); text-align: center; }
+  }
+  .cont { min-height: 0; min-width: 0; padding: 6px max(var(--pad), var(--dx)) 8px max(var(--pad), var(--sx)); display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    & > section { min-height: 0; min-width: 0; } }
+  @media (width >= 1100px) {
+    .barra-su.barra-su { grid-template: "id nav stato fare" auto / auto auto minmax(0, 1fr) auto; column-gap: 20px; padding-block: 8px; border-bottom: 1px solid var(--line); min-height: 65px; & .stato { justify-self: end; } & #fai { align-self: center; } &:has(#fai[hidden]) { grid-template: "id nav stato" auto / auto auto minmax(0, 1fr); } }
+    .nav-pc { grid-area: nav; display: flex; gap: 2px; & a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 13px; border-radius: 8px; color: var(--muted); white-space: nowrap; } & a[aria-current] { color: var(--fg); background: var(--surface); } }
+    .nav-mob { display: none; }
+    .cont { padding-block: 16px 20px; }
+  }
+
+  /* --- Panoramica ---
+     telefono: il prospetto (un riquadro solo, celle tutte uguali), il grafico del saldo e sotto quattro schede che si scorrono col dito: anni, uscite, entrate, investimenti. Dove c'è posto stanno affiancate, sul tablet in verticale su due righe.
+     I due riquadri dei grafici hanno un'altezza minima: finché ci stanno la vista è ferma, sotto si scorre in verticale invece di schiacciarsi */
+  #s-analisi { --lato: max(var(--pad), var(--dx), var(--sx)); display: grid; row-gap: 8px; grid-template: "su" max-content "saldo" minmax(138px, 1fr) "due" minmax(172px, 1.2fr) / minmax(0, 1fr);
+    margin: 0 calc(-1 * var(--lato)) -4px; padding: 0 var(--lato) 4px; overflow: hidden auto; overscroll-behavior-y: contain;
+    & > * { min-width: 0; min-height: 0; } & > .an-su { grid-area: su; } & > .an-saldo { grid-area: saldo; } & > .an-due { grid-area: due; } }
+  /* il prospetto: celle identiche divise da un filo. In ogni riga i numeri poggiano sulla stessa base, qualunque sia il corpo: la riga la fa .v, il numero dentro non la sposta.
+     Il mese scelto riempie le stesse celle, quindi niente cambia posto */
+  .an-su { --et: 13px; --su1: 12px; --su2: 9px; --n1: 17px; --ris: clamp(20px, 5.5vw, 24px); --n2: 15px; margin-bottom: 4px; border-radius: 12px; background: var(--surface); text-align: center;
+    & > div { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } }
+  .voce { position: relative; display: grid; align-content: center; justify-items: center; gap: 5px; min-width: 0; padding: var(--su1) 0 calc(var(--su1) - 1px); border: 0; background: none; -webkit-tap-highlight-color: transparent;
+    .an-delta & { gap: 2px; padding: var(--su2) 0 calc(var(--su2) + 1px); }
+    & > * { max-width: 100%; white-space: nowrap; }
+    & .k { position: relative; color: color-mix(in oklch, var(--fg) 45%, var(--muted)); font-size: var(--et); line-height: 18px; & > span { display: block; overflow: hidden; text-overflow: ellipsis; } & .corto { display: none; } & svg { position: absolute; left: calc(100% + 2px); top: 4.5px; width: 10px; height: 10px; color: var(--muted); } }
+    & .v { position: relative; font: 600 var(--n1)/24px var(--display); & b { display: inline-block; font-weight: 600; line-height: 0; font-kerning: none; } & i { font-style: normal; font-size: .82em; } }
+    .an-ris &:first-child b { font-size: var(--ris); } .an-delta & .v { font-size: var(--n2); line-height: 21px; } & .manca { color: var(--warn); & b { font: 400 13px/0 var(--text); } } & .vuoto { color: var(--muted); }
+    & .d { color: var(--muted); font-size: 13px; line-height: 16px; }
+    .fianco .an-delta & { grid-template-columns: auto auto; justify-content: center; align-items: baseline; column-gap: 10px; & .k { grid-column: 1 / -1; justify-self: center; } }  /* dove c'è larghezza la variazione sta accanto al valore: niente riga in più */
+    & .tinta { position: absolute; right: calc(100% + 6px); top: calc(50% - 4px); }
+    & + &::before { content: ""; position: absolute; inset: 14px auto 14px 0; width: var(--filo-w); background: var(--line); }
+    &:focus-visible { outline-offset: -4px; border-radius: 12px; } &:is(button):active { background: color-mix(in oklch, var(--fg) 5%, transparent); border-radius: 12px; } }
+  .an-delta { position: relative; &::before { content: ""; position: absolute; inset: 0 12px auto; height: var(--filo-w); background: var(--line); } }
+  .corte :is(.k, .switch) { & .lungo { display: none; } & .corto { display: block; } }  /* carattere ingrandito o nomi lunghi */
+  .an-su.strette { --n1: 15px; --ris: 18px; --n2: 14px; } .an-su.senza-euro .v i { display: none; }  /* importi a sei cifre su un telefono stretto: prima un corpo più piccolo, poi senza il simbolo dell'euro, tutti insieme */
+  .tinta { width: 8px; height: 8px; border-radius: 50%; background: var(--t); forced-color-adjust: none; }
+
+  /* il saldo */
+  .an-testa { flex: none; display: flex; align-items: center; gap: 4px 12px; & h2 { font-size: 16px; line-height: 20px; white-space: nowrap; } }
+  .an-sub { min-width: 0; min-height: 17px; color: var(--muted); font-size: 12.5px; line-height: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; & b { color: var(--fg); font-weight: 600; } }
+  .switch .corto { display: none; } #an-capo .switch { z-index: 1; }  /* il bersaglio sta sopra quello dei mesi */
+  .an-saldo { display: flex; flex-direction: column; }
+  .disegno { position: relative; flex: 1 1 0; min-height: 0; & svg { position: absolute; inset: 0; width: 100%; height: 100%; } }
+  #an-no { position: absolute; inset: 0 0 24px; display: grid; place-content: center; max-width: 40ch; margin-inline: auto; text-align: center; &[hidden] { display: none; } }
+  .an-mm { position: absolute; inset: 0 var(--asse, 40px) 0 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); touch-action: manipulation;
+    & button { padding: 0; border: 0; border-radius: 6px; background: none; -webkit-tap-highlight-color: transparent; &:focus-visible { outline-offset: -2px; } } }
+
+  /* le quattro schede: sul telefono una alla volta, larga quanto la colonna. Scorrono da un bordo all'altro dello schermo, distanti due margini: da ferme delle altre non si vede niente */
+  .an-due { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); row-gap: 7px; }
+  .an-tab { position: relative; display: grid; grid-template-columns: repeat(4, auto); height: 32px; border-bottom: 1px solid var(--line);
+    & button { position: relative; padding: 0; border: 0; background: none; color: var(--muted); font: 600 15px/30px var(--display); white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: color .15s; &::after { content: ""; position: absolute; inset: -7px 0 -6px; } &[aria-current="true"] { color: var(--fg); } &:focus-visible { outline-offset: -2px; border-radius: 6px; } }
+    &::after { content: ""; position: absolute; left: 0; bottom: -1px; width: 1px; height: 2px; background: var(--accent); transform-origin: 0 0; transform: translateX(var(--x, 0px)) scaleX(var(--w, 0)); } }  /* ogni linguetta è larga quanto la sua parola più una parte uguale dello spazio che avanza */
+  .an-schede { display: grid; grid-template-rows: minmax(0, 1fr); grid-auto-flow: column; grid-auto-columns: 100%; column-gap: calc(2 * var(--lato, 0px)); min-height: 0; margin-inline: calc(-1 * var(--lato, 0px)); padding-inline: var(--lato, 0px); overflow: auto hidden; scroll-snap-type: x mandatory; scroll-padding-inline: var(--lato, 0px); overscroll-behavior-x: contain; scrollbar-width: none;
+    & > * { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 8px 12px 6px; border-radius: 12px; background: var(--surface); scroll-snap-align: start; scroll-snap-stop: always; & > .an-testa { display: none; } } }
+  .an-schede .an-testa { & h2 { display: flex; align-items: center; min-width: 0; max-width: 100%; gap: 6px; & > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font: 400 13px var(--text); } & svg { flex: none; color: var(--accent); } } }
+  .toglimese { position: relative; display: inline-flex; align-items: center; gap: 5px; height: 20px; margin-left: 6px; padding: 0 7px; border: 1px solid var(--accent); border-radius: 6px; background: none; color: var(--fg); font: 500 12.5px/18px var(--text); vertical-align: baseline; &::after { content: ""; position: absolute; inset: -12px -8px; } }
+  .an-cat { --barra: var(--uscita); } .an-ent { --barra: var(--entrata); }
+  .an-cat .an-sub { min-height: 20px; line-height: 20px; overflow: visible; display: flex; align-items: center; gap: 4px; & b { flex: none; } & .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; } }
+
+  /* una colonna per categoria: tutta l'altezza è il bersaglio, la barra è la parte piena */
+  .cols { flex: 1 1 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); grid-auto-flow: column; grid-auto-columns: minmax(0, 112px); justify-content: center; padding-top: 4px;
+    & > button { display: grid; grid-template-rows: minmax(0, 1fr) 29px; min-width: 0; padding: 0; border: 0; border-radius: 6px; background: none; -webkit-tap-highlight-color: transparent; &:focus-visible { outline-offset: -2px; } }
+    & .p { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-height: 0; border-bottom: 1px solid var(--line); }
+    & .v { flex: none; font-size: 12px; line-height: 16px; } & i { flex: none; width: min(62%, 44px); min-height: 2px; height: calc(var(--l) * (100% - 16px)); border-radius: 2px 2px 0 0; background: var(--barra); } & .sotto i { visibility: hidden; }
+    & .n { padding: 3px 1px 0; color: var(--muted); font-size: var(--nomi); line-height: 13px; white-space: normal; hyphens: manual; overflow: hidden; }
+    & .piu i { background: color-mix(in oklch, var(--barra) 42%, transparent); } & .piu .n { color: var(--accent); }
+    & .nota { align-self: center; max-width: 34ch; text-align: center; } &:has(.nota) { grid-auto-columns: auto; } }
+
+  /* il patrimonio alla fine di ogni anno: le stesse colonne, impilate con le tinte della composizione. Le parti sopra lo zero salgono, un conto in rosso scende sotto la riga */
+  .an-leg { min-height: 20px; line-height: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; overflow: visible; & .voci { display: flex; gap: 10px; } & .voci > span { display: flex; align-items: center; gap: 5px; } }
+  .pila { --nomi: 12px; grid-auto-columns: minmax(0, 1fr); @media (width < 700px) { margin-inline: -6px; }
+    & > button { max-width: 112px; justify-self: center; width: 100%; grid-template-rows: minmax(0, 1fr) auto; &[aria-pressed="true"] { background: var(--raised); & .n { color: var(--fg); font-weight: 600; } } }
+    & .p { display: block; position: relative; margin-top: 17px; border: 0; & > * { position: absolute; } } & .zero { inset: auto 0 var(--z); height: 1px; background: var(--line); }
+    & .v { left: 50%; translate: -50% 0; bottom: calc(var(--su) + 1px); } &.fitte .v { font-size: 11px; }
+    & .t { left: calc(50% - min(31%, 22px)); width: min(62%, 44px); min-height: 1px; background: var(--t); box-shadow: inset 0 1px var(--surface); forced-color-adjust: none; } & .cima { border-radius: 2px 2px 0 0; box-shadow: none; }
+    & .provvisorio .t { opacity: .82; } & .n small { display: block; font-size: 11px; line-height: 13px; font-weight: 400; color: var(--muted); white-space: nowrap; } & .n { padding-bottom: 3px; overflow: visible; }
+    & > .nota { justify-self: start; } &:has(> .nota):has(> button) { grid-template-columns: 96px minmax(0, 1fr); } }
+
+  /* gli investimenti dell'anno, come il widget: nome, valore, rendimenti, linea */
+  .an-inv { -webkit-user-drag: none; -webkit-tap-highlight-color: transparent; &:focus-visible { outline-offset: -1px; } }
+  .an-widget { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; margin-bottom: 4px; & > .v { font: 600 clamp(20px, 3dvh, 26px)/1.1 var(--display); letter-spacing: -.015em; }
+    column-gap: 6px; & .di { display: flex; align-items: center; gap: 1px; margin-top: 2px; font: 400 12.5px/15px var(--text); letter-spacing: 0; color: var(--accent); & > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } & svg { flex: none; } }
+    & > .v { min-width: 0; } & dl { flex: none; } & dl { font-size: 12.5px; line-height: 17px; text-align: right; & div { display: flex; justify-content: flex-end; gap: 5px; } & dt { order: 2; color: var(--muted); } & dd { font-weight: 600; } } }
+  .an-costo { flex: none; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; margin-bottom: 4px; color: var(--muted); font-size: 12.5px; line-height: 16px; & b { margin-right: 3px; color: var(--fg); font: 600 clamp(20px, 3dvh, 24px)/1.1 var(--display); letter-spacing: -.015em; } & .fg { color: var(--fg); font-weight: 600; } & .di { flex: 1 0 100%; display: flex; align-items: center; gap: 1px; & svg { flex: none; color: var(--accent); } } }
+  .an-invito { margin-block: auto; padding-bottom: 12px; text-align: center; & p { max-width: 34ch; margin: 0 auto 8px; color: var(--muted); font-size: 13.5px; } & span { color: var(--accent); font-weight: 500; } }
+
+  @media (width < 700px) and (height < 800px) {  /* telefono basso: lo spazio va ai grafici */
+    #s-analisi { row-gap: 6px; } @media (height < 600px) { #s-analisi { grid-template-rows: max-content minmax(128px, 1fr) minmax(159px, 1.2fr); } .an-su { --su1: 6px; --su2: 4px; } .an-schede > * { padding-block: 6px 4px; } .cols { padding-top: 2px; } }
+    .nav-mob { padding-block: 2px max(2px, var(--giu)); & a { min-height: 48px; gap: 1px; } }
+    dialog .corpo:has(.sp-g) { gap: 8px; } .sp-testo { -webkit-line-clamp: 1; } .sp-capo .d-imp { font-size: 20px; } .sp-g { gap: 6px !important; }
+  }
+  @media (width >= 700px) {
+    #s-analisi { grid-template-rows: max-content minmax(150px, 1fr) minmax(160px, 1.08fr); row-gap: clamp(8px, 2dvh, 22px); }
+    .an-su { --et: 13.5px; --n1: 20px; --ris: 27px; --n2: 17px; --su1: 14px; --su2: 12px; margin: 0; } .voce { & .v { line-height: 30px; } .an-delta & .v { line-height: 24px; } }
+    .an-saldo > .an-testa { margin-bottom: 6px; & .an-sub { flex: 1; } & .switch + .switch { margin-left: 16px; } align-items: baseline; min-height: 28px; padding-top: 3px; }
+    .an-schede { column-gap: var(--gap); margin: 0; padding: 0; scroll-padding: 0; & > * { padding: 0; border-radius: 6px; background: none; } }
+    .an-testa h2 { font-size: 17px; line-height: 22px; }
+  }
+  @media (width >= 700px) and (width < 960px) and (height < 700px) { #s-analisi { grid-template-rows: max-content minmax(132px, 1fr) minmax(172px, 1.2fr); } }  /* ancora a linguette: una riga in più */
+  @media (width >= 700px) and (width < 1100px) and (height < 560px) {  /* telefono girato: grafico e schede uno accanto all'altro */
+    #s-analisi { grid-template: "su su" max-content "saldo due" minmax(150px, 1fr) / minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; } .an-su { --n1: 17px; --ris: 20px; --n2: 16px; --su1: 4px; --riga: 22px; --sotto: 1px; } .an-widget .di { display: none; }
+  }
+  @media (width >= 1100px), (width >= 960px) and (height >= 560px), (width >= 700px) and (height >= 800px) {  /* tutte in vista: alle uscite, che hanno più voci, più spazio */
+    .an-tab, .an-widget .di, .an-costo .di, .an-cat .an-sub .pc { display: none; } .an-schede > * > .an-testa { display: flex; }
+  }
+  @media (width >= 1100px), (width >= 960px) and (height >= 560px) {  /* gli anni accanto al saldo, sopra gli investimenti: l'anno a sinistra, tutti gli anni a destra, sulle stesse colonne della riga sotto */
+    #s-analisi { grid-template: "su su su" max-content "saldo saldo anni" minmax(150px, 1fr) "usc ent inv" minmax(160px, 1.08fr) / minmax(0, 1.45fr) minmax(0, .75fr) minmax(0, 1.2fr); column-gap: var(--gap); }
+    .an-due, .an-schede { display: contents; } .an-usc { grid-area: usc; } .an-ent { grid-area: ent; } .an-inv { grid-area: inv; } .an-anni { grid-area: anni; padding-top: 3px; }
+  }
+  @media (width >= 700px) and (width < 960px) and (height >= 800px) {  /* tablet in verticale: due per riga, anni e uscite sopra. La colonna più larga è quella delle uscite, che hanno più voci */
+    #s-analisi { grid-template-rows: max-content minmax(150px, 1fr) minmax(340px, 2fr); } .an-due { grid-template: minmax(0, 1fr) / minmax(0, 1fr); } .an-schede { grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 1fr) minmax(0, 1.15fr); grid-auto-flow: row; row-gap: clamp(8px, 2dvh, 22px); overflow: visible; }
+  }
+  @media (width < 700px), (width < 1100px) and (height < 560px) {  /* una riga sola: titolo a sinistra, interruttori a destra, sulla stessa base. Che cosa c'è nel saldo si scrive, sotto, solo se avverte di qualcosa */
+    #an-capo { display: grid; grid-template-columns: minmax(max-content, 1fr) auto auto; align-items: baseline; gap: 0 18px; min-height: 0; margin: 0; padding-block: 4px;
+      & .switch { grid-row: 1; margin: 0; &::after { inset: -14px -5px -10px; } } & #an-comp { grid-column: 2; } & #an-ass { grid-column: 3; }
+      &.fitta { column-gap: 10px; } &.doppia { grid-template-columns: 1fr auto; row-gap: 6px; & .switch { grid-row: 2; justify-self: start; } & #an-comp { grid-column: 1; } & #an-ass { grid-column: 2; } }
+      & .an-sub { display: none; &.avverte { display: block; grid-column: 1 / -1; padding-top: 2px; } } } }
+  @media (width >= 1100px), (width >= 700px) and (height < 560px) {  /* le due righe del prospetto diventano una fascia sola: celle ancora tutte uguali, e il filo tra i due gruppi va da bordo a bordo */
+    .an-su { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); & > div { display: contents; } }
+    .an-su .voce.voce { row-gap: var(--sotto, 5px); padding-block: var(--su1); align-content: start; & .v { font-size: var(--n1); line-height: var(--riga, 30px); } & .d { margin-top: calc(-1 * var(--sotto, 5px)); } } .an-delta b { font-size: var(--n2); }
+    .an-delta .voce:first-child::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--filo-w); background: var(--line); }
+  }
+  @media (width >= 1100px) { .an-su { --n1: 22px; --ris: 30px; --n2: 18px; --su1: clamp(7px, 1.5dvh, 15px); } }
+  #an-come { display: none; @media (width >= 1280px) { display: block; margin-right: 24px; } }
+
+  /* la scheda di un movimento: le 20 categorie tutte in vista, un tocco solo; i dettagli sotto */
+  .sp-capo { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; & .d-imp { font-size: 24px; } }
+  .sp-testo { flex: none; font-size: 13px; color: var(--muted); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+  .sp-g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; & h3 { grid-column: 1 / -1; margin-bottom: -3px; color: var(--muted); font-size: 12.5px; font-weight: 500; }
+    & button { min-height: 44px; padding: 3px 5px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); font-size: 13px; line-height: 1.2; text-wrap: balance; &[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in oklch, var(--accent) 16%, transparent); font-weight: 600; } } }
+  .inv { display: grid; grid-template-columns: minmax(0, 1fr) auto; font-size: 15px; & > * { padding-block: 7px; border-bottom: var(--filo-w) solid var(--filo); } & dd { text-align: right; }
+    & .fine { border-bottom: 0; border-top: 1px solid var(--line); font-weight: 600; padding-top: 9px; } & dd.fine { font: 600 20px/1.2 var(--display); } }
+  .inv-g { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px 36px; & > div { display: flex; flex-direction: column; gap: 10px; min-width: 0; } & h3 { font: 500 13px/1.4 var(--text); color: var(--muted); } & .inv { margin-top: -6px; } & .inv dt .link { min-height: 0; margin-left: 10px; &::after { inset: -13px -8px; } } }
+  @media (width >= 700px) { dialog:has(.inv-g.due) { width: min(900px, calc(100vw - 48px)); } .inv-g.due { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); } }
+  .tit { margin-top: -6px; & li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 14px; padding-block: 6px; border-bottom: var(--filo-w) solid var(--filo); font-size: 13.5px; line-height: 1.35; } & .n { min-width: 0; overflow: visible; white-space: normal; overflow-wrap: anywhere; &::first-letter { text-transform: uppercase; } } & .v { text-align: right; font-size: 14.5px; white-space: nowrap; } & small { display: block; color: var(--muted); font-size: 12.5px; } }
+  .pat { width: 100%; border-collapse: collapse; font-size: 14px; & :is(th, td) { padding: 8px 0 8px 10px; border-bottom: var(--filo-w) solid var(--filo); text-align: right; font-weight: 400; white-space: nowrap; } & th:first-child { padding-left: 0; text-align: left; white-space: normal; } & thead th { color: var(--muted); font-size: 12.5px; }
+    & small { display: block; color: var(--muted); font-size: 12.5px; } & tfoot :is(th, td) { border-top: 1px solid var(--line); border-bottom: 0; font-weight: 600; } }
+  .inv-f { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; &[hidden] { display: none; } & > .warn { grid-column: 1 / -1; } & .btn { min-height: 44px; } }
+
+  /* la scelta dell'anno: un foglio dal basso sul telefono, appeso al suo pulsante dove c'è posto. Gli anni in fila come nel grafico, dal più vecchio, e sotto i file da cui vengono i numeri */
+  .anni-g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: -4px;
+    & button { min-height: 48px; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font: 500 17px/1 var(--display); font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; &[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in oklch, var(--accent) 16%, transparent); font-weight: 600; } &:disabled { color: var(--muted); } } }
+  .menu { display: flex; flex-direction: column; margin-block: -6px -8px; border-top: var(--filo-w) solid var(--line); padding-top: 6px; & button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 12px; width: calc(100% + 20px); min-height: 48px; margin-left: -10px; padding: 6px 10px; border: 0; border-radius: 10px; background: none; font-size: 16px; text-align: left; -webkit-tap-highlight-color: transparent; &:disabled { color: var(--muted); } }
+    & svg { grid-area: 1 / 2 / 3; color: var(--muted); } & small { grid-column: 1; color: var(--muted); font-size: 13px; line-height: 1.4; &.nuovo { color: var(--accent); } } }
+  @media (width >= 700px) { dialog:has(.anni-g) { width: 340px; margin: calc(var(--su) + 56px) auto auto max(var(--pad), var(--sx)); background: var(--surface); &::backdrop { background: oklch(10% .02 257 / .4); } } }
+
+  /* --- Estratto conto ---
+     quattro comandi in un riquadro come quello della Panoramica, poi l'elenco: righe tutte uguali, scorre solo lui */
+  #s-movimenti { display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr); margin-bottom: -8px; }
+  .filtri { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 6px; border-radius: 12px; background: var(--surface); }
+  /* il valore lo scrive la pagina, in italiano; il comando vero, del sistema, sta sopra e non si vede. Con il mouse e la tastiera il campo della data si mostra mentre lo si usa */
+  .cella { position: relative; display: grid; align-content: center; min-width: 0; min-height: 54px; padding: 6px 23px 6px 14px; -webkit-tap-highlight-color: transparent;
+    & .k { color: var(--muted); font-size: 12.5px; line-height: 17px; } & .v { font-size: 15px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    & svg { position: absolute; right: 9px; top: calc(50% - 6px); color: var(--muted); pointer-events: none; }
+    & :is(select, input) { appearance: none; -webkit-appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; min-width: 0; margin: 0; padding: 23px 12px 6px 14px; border: 0; border-radius: 12px; background: none; font-size: 15px; opacity: 0; cursor: pointer; &:focus-visible { outline: 0; } } & :is(option, optgroup) { background: var(--surface); color: var(--fg); }
+    &[data-attiva] .v { color: var(--accent); }
+    &:active { background: color-mix(in oklch, var(--fg) 5%, transparent); border-radius: 12px; } &:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 12px; }
+    &:nth-child(even)::before { content: ""; position: absolute; inset: 14px auto 14px 0; width: var(--filo-w); background: var(--line); } &:nth-child(n + 3)::after { content: ""; position: absolute; inset: 0 0 auto; height: var(--filo-w); background: var(--line); } &:nth-child(3)::after { left: 12px; } &:nth-child(4)::after { right: 12px; } }
+  @media (hover: hover) and (pointer: fine) { .cella:has(input:focus-visible) { & .v, & svg { visibility: hidden; } & input { opacity: 1; } } }
+  @media (width >= 700px) { .filtri { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 8px; } .cella:nth-child(n + 2)::before { content: ""; position: absolute; inset: 14px auto 14px 0; width: var(--filo-w); background: var(--line); } .cella:nth-child(n + 3)::after { display: none; } }
+  @media (width < 700px) and (height < 600px) { .cella { min-height: 48px; padding-block: 4px; & :is(select, input) { padding-top: 20px; } } }
+  .solo { display: flex; align-items: center; min-height: 44px; min-width: 0; & .toglimese { max-width: 100%; height: 28px; margin: 0; padding: 0 10px; border-radius: 8px; font-size: 13px; & span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } & svg { flex: none; } &::after { inset: -8px 0; } } }
+  .elenco { min-height: 0; overflow: hidden auto; overscroll-behavior: contain; border-top: var(--filo-w) solid var(--line); container-type: inline-size;
+    & li { border-bottom: var(--filo-w) solid var(--filo); }
+    & .vuoto { padding: 24px 0; color: var(--muted); } }
+  #mov-elenco { grid-row: 3; border-top: 0; padding-bottom: 8px; }
+  .mov { display: grid; grid-template: "g d v" "g c v" / auto minmax(0, 1fr) auto; align-content: center; align-items: baseline; column-gap: 12px; width: 100%; min-height: 56px; padding: 7px 0; border: 0; background: none; text-align: left; -webkit-tap-highlight-color: transparent;
+    & > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    & .g { grid-area: g; align-self: start; min-width: 3.3em; color: var(--muted); font-size: 13px; line-height: 21px; } & .d { grid-area: d; font-size: 15px; line-height: 21px; } & .c { grid-area: c; color: var(--muted); font-size: 12.5px; line-height: 18px; } & .o { display: none; } & .v { grid-area: v; align-self: start; font-size: 15px; line-height: 21px; }
+    &[aria-current="true"] { background: var(--surface); } &:focus-visible { outline-offset: -2px; border-radius: 6px; } }
+  .elenco .b { content-visibility: auto; contain-intrinsic-block-size: auto calc(var(--n) * var(--riga, 57px)); }  /* mille righe: si disegnano solo i blocchi vicini allo schermo. L'altezza vera di una riga la misura stendi() */
+  .col-mov { display: none; }
+  @container (width >= 640px) {  /* dal tablet: una riga sola, a colonne */
+    .col-mov, .mov { grid-template: "g d c o v" / 60px minmax(0, 1fr) 142px 146px 104px; column-gap: 14px; padding: 0 14px; }
+    .col-mov { position: sticky; top: 0; z-index: 1; display: grid; align-items: center; min-height: 34px; border-bottom: var(--filo-w) solid var(--line); background: var(--bg); color: var(--muted); font-size: 12.5px; & > :last-child { text-align: right; } }
+    .mov { min-height: 44px; & .d { font-size: 14.5px; } & .c, & .o { font-size: 13px; line-height: 21px; } & .o { grid-area: o; display: block; color: var(--muted); } & .v { font-size: 14.5px; text-align: right; } }
+  }
+  @container (width >= 1000px) { .col-mov, .mov { grid-template-columns: 96px minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr) 130px; column-gap: 20px; } .mov { min-height: 40px; & .c, & .o { font-size: 13.5px; } } }
+  /* sul PC la scheda del movimento si apre a destra, alta quanto la finestra: l'elenco resta dov'è e la riga scelta si vede */
+  @media (width >= 1100px) { dialog:has(.sp-g) { width: 420px; height: 100dvh; max-height: none; margin: 0 0 0 auto; border-width: 0 0 0 1px; border-radius: 0; & .corpo { max-height: 100dvh; } &::backdrop { background: oklch(10% .02 257 / .4); } } .sp-g button { min-height: 38px; } }
+  .d-imp { display: block; font: 600 28px/1.1 var(--display); letter-spacing: -.02em; }
+  .gem { display: flex; flex-direction: column; gap: 12px; }
+
+  /* --- File ed estratti --- */
+  #s-estratti { display: grid; grid-template: "t" auto "l" minmax(0, 1fr) "f" auto / minmax(0, 1fr); gap: 6px var(--gap);
+    & > .testa { grid-area: t; column-gap: 2px; & h2 { flex: 1; } } & > .elenco { grid-area: l; } & > .fare { grid-area: f; } & > .file-json { grid-area: j; } }
+  .indietro { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; margin-left: -14px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--accent); }
+  .restr { display: grid; grid-template: "f v" "s v" / minmax(0, 1fr) auto; align-items: center; column-gap: 12px; width: 100%; min-height: 54px; padding: 7px 0; border: 0; background: none; text-align: left;
+    & .f { grid-area: f; font-size: 15px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    & .s { grid-area: s; display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--muted); font-size: 12.5px; & svg { flex: none; } & > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } &.lungo > span { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; } }
+    & .v { grid-area: v; color: var(--muted); font-size: 13px; text-align: right; }
+    & :is(.a, .z) { display: none; }
+    & .avanza { grid-column: 1 / -1; margin-top: 6px; }
+    & .s.nuovo { color: var(--accent); } & .s.manca { color: var(--warn); }
+    &:focus-visible { outline-offset: -2px; border-radius: 6px; }
+    &.avv { & .f { white-space: normal; } & .s { grid-column: 1 / -1; } }
+  }
+  .col-est { display: none; }
+  .fare { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); & .btn { width: 100%; min-height: 48px; } & .corso { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; min-height: 48px; align-items: center; & > span:first-child { min-width: 0; & small { display: block; font-size: 12.5px; color: var(--muted); } } } }
+  .fermati { flex: none; }
+  .file-json { display: none; }
+  @container (width >= 640px) {
+    .restr { grid-template: "f v a z s" / minmax(0, 1fr) 78px 92px 92px minmax(0, 1fr); min-height: 44px; padding: 0 8px; & .f { font-size: 14px; } & .s { font-size: 13px; padding-left: 12px; } & .v { color: var(--fg); } & .v .u { display: none; } & :is(.a, .z) { display: block; text-align: right; font-size: 13px; } & .a { grid-area: a; } & .z { grid-area: z; } & .avanza { display: none; }
+      &.avv { grid-template: "f s" / minmax(0, 1fr) minmax(0, 1fr); & .s { grid-column: auto; } } }
+    .col-est { position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) 78px 92px 92px minmax(0, 1fr); column-gap: 12px; padding: 8px; background: var(--bg); color: var(--muted); font-size: 12.5px; border-bottom: var(--filo-w) solid var(--line); & :not(:first-child, :last-child) { text-align: right; } & :last-child { padding-left: 12px; } }
+  }
+  @media (width >= 1100px) {
+    #s-estratti { grid-template: "t f" auto "l f" auto "l j" minmax(0, 1fr) / minmax(0, 1fr) clamp(340px, 29vw, 440px); row-gap: 0;
+      & > .testa { padding-bottom: 8px; } & > :is(.fare, .file-json) { padding-left: var(--gap); border-left: var(--filo-w) solid var(--line); } }
+    .restr { min-height: 32px; }
+    .fare { border-top: 0; padding: 0 0 20px; }
+    .file-json { display: flex; flex-direction: column; gap: 10px; min-height: 0; & pre { flex: 1 1 0; min-height: 0; overflow: auto; } & .testa { border-top: var(--filo-w) solid var(--line); padding-top: 14px; } & .btn { flex: none; } }
+    #apri-json { display: none; }
+  }
+
+  /* --- primi passi: una cosa sola da fare --- */
+  #s-guida { display: grid; align-content: center; justify-items: start; gap: 14px; width: 100%; max-width: 52ch; margin-inline: auto; padding: 16px 0; overflow: hidden auto; & h2 { font-size: 21px; } & p { font-size: 15px; overflow-wrap: anywhere; } & .btn { width: 100%; min-height: 48px; margin-top: 4px; } & .altre { display: flex; flex-wrap: wrap; gap: 8px 24px; & .link { min-height: 44px; font-size: 14px; } } }
+
+}
+
+@layer utilita {
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+  @media (forced-colors: active) { .avanza i, .cols i, .an-tab::after, .pila .zero { background: CanvasText !important; } :is(.seg, .sp-g, .anni-g, .pila) [aria-pressed="true"] { border: 1px solid Highlight !important; } .switch[aria-checked="true"]::before { background: Highlight !important; } }
+}
+</style>
+</head>
+<body>
+
+<div id="v-conti">
+  <header class="barra-su">
+    <div class="id">
+      <h1 class="vh">myMoney</h1>
+      <button type="button" id="anno" aria-haspopup="dialog"><span class="et">Conti </span><b><span></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></b></button>
+      <div class="anni"><span>Conti</span><div class="seg" id="anni" role="group" aria-label="Anno dei conti"></div><button class="cartella" type="button" id="anni-file" data-az="file" aria-label="File ed estratti" title="File ed estratti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6h6l2 2.5h9V19h-17z"/></svg></button></div>
+    </div>
+    <nav class="nav-pc" aria-label="Pagine"><a href="#conti">Panoramica</a><a href="#movimenti">Estratto conto</a><a href="portafoglio.html">Investimenti</a></nav>
+    <p class="stato" id="stato" role="status"></p>
+    <button class="link" type="button" id="fai" hidden></button>
+  </header>
+
+  <main class="cont" id="cont">
+    <section id="s-analisi" aria-label="Panoramica">
+      <div class="an-su num" id="an-su"><div class="an-ris" id="an-ris"></div><div class="an-delta" id="an-delta"></div></div>
+      <div class="an-saldo">
+        <div class="an-testa" id="an-capo"><h2>Saldo</h2><p class="an-sub" id="an-cosa"></p><p class="nota" id="an-come">Scegli un mese per filtrare entrate e uscite</p><button class="switch" type="button" role="switch" id="an-comp" aria-label="Composizione: il saldo diviso tra conti e investimenti, in euro">Composizione<i></i></button><button class="switch" type="button" role="switch" id="an-ass" aria-label="Valori assoluti: gli euro del saldo invece della differenza dal 1° gennaio"><span class="lungo">Valori assoluti</span><span class="corto">Assoluti</span><i></i></button></div>
+        <div class="disegno" id="an-g"><svg role="img"></svg><p class="nota" id="an-no" hidden>Gli estratti letti non riportano i saldi: senza, l’andamento non si può disegnare.</p><div class="an-mm" id="an-mm" role="group" aria-label="Mesi: scegline uno per filtrare entrate e uscite"></div></div>
+      </div>
+      <div class="an-due">
+        <div class="an-tab" id="an-tab" role="group" aria-label="Schede"><button type="button" data-carta="0">Anni<span class="vh">: il patrimonio a fine anno</span></button><button type="button" data-carta="1">Uscite<span class="vh"> per categoria</span></button><button type="button" data-carta="2">Entrate<span class="vh"> per categoria</span></button><button type="button" data-carta="3">Investimenti</button></div>
+        <div class="an-schede" id="an-schede">
+          <div class="an-anni" role="region" aria-label="Patrimonio a fine anno">
+            <div class="an-testa"><h2>Patrimonio a fine anno</h2></div>
+            <p class="an-sub an-leg" id="an-leg"></p>
+            <div class="cols pila num" id="an-anni"></div>
+          </div>
+          <div class="an-cat an-usc" role="region" aria-label="Uscite per categoria">
+            <div class="an-testa"><h2>Uscite per categoria</h2></div>
+            <p class="an-sub num" id="an-usc-tot"></p>
+            <div class="cols num" id="an-barre"></div>
+          </div>
+          <div class="an-cat an-ent" role="region" aria-label="Entrate per categoria">
+            <div class="an-testa"><h2>Entrate per categoria</h2></div>
+            <p class="an-sub num" id="an-ent-tot"></p>
+            <div class="cols num" id="an-barre-ent"></div>
+          </div>
+          <a class="an-inv" id="an-inv" href="portafoglio.html" draggable="false"></a>
+        </div>
+      </div>
+    </section>
+
+    <section id="s-movimenti" aria-label="Estratto conto">
+      <div class="filtri num" role="group" aria-label="Filtri dell’elenco">
+        <label class="cella"><span class="k" aria-hidden="true">Da</span><span class="v" aria-hidden="true"></span><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg><input type="date" id="f-da" aria-label="Da" required></label>
+        <label class="cella"><span class="k" aria-hidden="true">A</span><span class="v" aria-hidden="true"></span><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg><input type="date" id="f-al" aria-label="A" required></label>
+        <label class="cella"><span class="k" aria-hidden="true">Categoria</span><span class="v" aria-hidden="true"></span><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg><select id="f-cat" aria-label="Categoria"></select></label>
+        <label class="cella"><span class="k" aria-hidden="true">Tipo di operazione</span><span class="v" aria-hidden="true"></span><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg><select id="f-tipo" aria-label="Tipo di operazione"></select></label>
+      </div>
+      <div class="solo" id="mov-solo" hidden></div>
+      <div class="elenco" id="mov-elenco"><div class="col-mov" aria-hidden="true"><span>Data</span><span>Descrizione</span><span>Categoria</span><span>Tipo</span><span>Importo</span></div><div id="mov-righe"></div></div>
+    </section>
+
+    <section id="s-estratti" aria-label="File ed estratti">
+      <div class="testa"><button class="indietro" type="button" id="est-indietro" aria-label="Indietro"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>File ed estratti<button type="button" class="info" data-i="cartella" aria-label="Spiegazione: cartella dell’anno">i</button></h2><button class="link" type="button" id="apri-json"></button></div>
+      <div class="elenco" id="est-elenco"></div>
+      <div class="fare" id="est-fare"></div>
+      <div class="file-json" id="est-json"><div class="testa"><h2 id="json-t"></h2><span class="nota num" id="json-quando"></span></div><pre class="json" id="json-lato" tabindex="0" aria-label="Contenuto del file dei conti, in breve"></pre><button class="btn sec" type="button" data-az="carica"></button></div>
+    </section>
+
+    <section id="s-guida" aria-live="polite"></section>
+  </main>
+
+  <nav class="nav-mob" aria-label="Pagine">
+    <a href="#conti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5.5v-5.5h-5V20H4z"/></svg>Panoramica</a>
+    <a href="#movimenti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h8l4 4v13H6z"/><path d="M9 12h6M9 16h6"/></svg>Estratto conto<span class="n" id="nav-n" hidden></span></a>
+    <a href="portafoglio.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M7.5 15l4-4.5 3 2.5L20 6.5"/></svg>Investimenti</a>
+  </nav>
+</div>
+
+<dialog id="foglio" aria-labelledby="foglio-t"><div class="corpo" id="foglio-c"></div></dialog>
+<div id="spiega" popover></div>
+<input type="file" id="carica-f" accept=".json,application/json" hidden>
+<div id="avviso" role="status" hidden><span></span><button type="button" hidden>Annulla</button></div>
+
+<script src="conti.js"></script>
+<script>
+/* La pagina non crea variabili globali: nell'app Android motore.js riconosce la pagina degli investimenti proprio da quelle. */
+(() => {
+"use strict";
+/* =====================================================================
+   1. FORMATI: come nf, eur e sgnE di portafoglio.html, ma dai centesimi
+   ===================================================================== */
+const C = window.CONTI;
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);  // tutto ciò che viene da PDF, file e JSON passa di qui
+const NF = {}, nf = (v, d = 0) => { const s = (NF[d] ||= new Intl.NumberFormat("it-IT", { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: "always" })).format(v); return /^-0(,0+)?$/.test(s) ? s.slice(1) : s.replace("-", "−"); };
+const eur = (c, d = 2) => nf(c / 100, d) + "\u00a0€";
+const sgnE = (c, d = 2) => (c > 0 ? "+" : "") + eur(c, d);
+const eurCent = (c) => { const [i, d] = nf(c / 100, 2).split(","); return `${i}<span class="cent">,${d}\u00a0€</span>`; };
+const MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"], MES = MESI.map((m) => m.slice(0, 3));
+const due = (n) => String(n).padStart(2, "0"), meseDi = (s) => +s.slice(5, 7);
+const breve = (s) => `${+s.slice(8)} ${MES[meseDi(s) - 1]}`, dataIt = (s) => (s ? `${breve(s)} ${s.slice(0, 4)}` : "n.d."), lunga = (s) => `${+s.slice(8)} ${MESI[meseDi(s) - 1]}`;
+const tratto = (dal, al) => (!dal || !al ? "periodo non indicato" : dal === al ? `il ${dataIt(dal)}` : `dal ${dal.slice(0, 4) === al.slice(0, 4) ? breve(dal) : dataIt(dal)} al ${dataIt(al)}`);
+const giornoDi = (d) => `${d.getFullYear()}-${due(d.getMonth() + 1)}-${due(d.getDate())}`, oggi = () => giornoDi(new Date());
+const quando = (t) => { const d = new Date(t); return isNaN(d) ? "" : `${dataIt(giornoDi(d))} alle ${due(d.getHours())}:${due(d.getMinutes())}`; };
+const maiu = (s) => s[0].toUpperCase() + s.slice(1);
+const conta = (n, uno, piu) => `${nf(n)} ${n === 1 ? uno : piu}`;
+const somma = (a, f = (x) => x) => a.reduce((s, x) => s + f(x), 0);
+const TEL = matchMedia("(width < 1100px)");
+const LS = { leggi(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, scrivi(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} } };
+const daltonici = () => document.documentElement.toggleAttribute("data-cvd", LS.leggi("mm:cvd") === "1"); daltonici();
+
+/* =====================================================================
+   2. DATI: l'anno a schermo dalla cartella (che ha ragione) e, intanto, dall'ultima copia sul dispositivo; poi, tutti insieme, gli altri anni
+   ===================================================================== */
+async function api(url, corpo) {
+  let r; try { r = await fetch(url, { cache: "no-store", ...(corpo ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) } : {}) }); } catch (e) { throw new Error("myMoney non risponde: controlla la connessione e riprova."); }
+  const j = await r.json().catch(() => null);
+  if (!r.ok) throw C.Err((j && j.errore) || `Errore ${r.status}: riprova.`);
+  if (!j) throw C.Err("Risposta non leggibile: riprova.");
+  return j;
+}
+const chiedi = (x) => api("/api/conti/gemini", x);
+const segno = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return s.length + ":" + (h >>> 0); };
+const norma = (s) => (s == null ? null : String(s).replace(/\r\n/g, "\n"));
+const annoOggi = () => new Date().getFullYear();
+let ANNI = {}, S = null, K = null;
+
+/* testo: l'ultimo contenuto noto del file; m: gli stessi dati più le modifiche in attesa (pend) di essere scritte */
+function annoNuovo(a) {
+  const st = { anno: a, m: C.vuoto(a), testo: null, scritti: new Set(), scrittoAlle: 0, info: null, errore: "", rotto: "", cerca: false, lento: false, salva: false, pend: [], coda: Promise.resolve(), letti: new Map(), errori: new Map() };
+  const t = LS.leggi("mm:conti:" + a); if (t) try { st.m = C.daTesto(t, a); st.testo = t; } catch (e) { LS.scrivi("mm:conti:" + a, null); }
+  return st;
+}
+const dallAnno = (a) => ANNI[a] || (ANNI[a] = annoNuovo(a));
+function primoAnno() {  // l'anno in corso; se non ha ancora una copia, l'ultimo che ce l'ha
+  if (LS.leggi("mm:conti:" + annoOggi())) return annoOggi();
+  let con = []; try { con = Object.keys(localStorage).map((k) => /^mm:conti:(\d{4})$/.exec(k)?.[1]).filter(Boolean).map(Number); } catch (e) {}
+  return con.length ? Math.max(...con) : annoOggi();
+}
+/* sul dispositivo resta la copia dell'ultimo anno soltanto: tutte insieme riempirebbero la memoria dell'app, dove stanno anche i portafogli */
+const conserva = (st, t) => LS.scrivi("mm:conti:" + st.anno, anniNoti().some((a) => a > st.anno && (FOTO[a] || ANNI[a]?.testo)) ? null : t);
+function accogli(st, j) {  // la risposta della cartella
+  const t = norma(j.json); st.info = { ...j, json: undefined, haJson: t !== null, pdf: j.pdf || [], anni: j.anni || [] }; st.errore = "";
+  if (t !== null) {
+    if (t === st.testo) { st.rotto = ""; return; }
+    accogliTesto(st, t);
+  } else {
+    st.rotto = "";
+    if (j.collegata && st.testo !== null && !st.pend.length && Date.now() - st.scrittoAlle > 6e4) { st.m = C.vuoto(st.anno); st.testo = null; delete FOTO[st.anno]; LS.scrivi("mm:conti:" + st.anno, null); }
+  }
+}
+function accogliTesto(st, t) {
+  if (t === st.testo || st.scritti.has(segno(t))) return;  // già noto, o una versione che ho già superato: Drive non ha ancora finito di aggiornarsi
+  let m; try { m = C.daTesto(t, st.anno); } catch (e) { st.rotto = e.message; throw Object.assign(e, { rotto: true }); }
+  st.pend.forEach((v) => { v.esito = v.op(m); }); st.m = m; st.testo = t; st.rotto = ""; conserva(st, t);
+}
+/* ---- tutti gli anni: arrivano con una richiesta sola, dopo quello a schermo. Servono al grafico degli anni, e a cambiare anno senza aspettare.
+   FOTO: di ogni anno la fotografia di fine anno (CONTI.fotografia); l'ultima resta sul dispositivo, così il grafico c'è già all'apertura */
+let FOTO = {}, fotoScritte = LS.leggi("mm:conti-anni"), anniAlle = 0; try { FOTO = JSON.parse(fotoScritte) || {}; } catch (e) {}
+const anniNoti = () => [...new Set([...(S?.info?.anni || []), ...Object.keys(FOTO), ...Object.keys(ANNI).filter((a) => ANNI[a].testo)].map(Number))].sort((a, b) => a - b);
+async function leggiAnni() {
+  if (Date.now() - anniAlle < 3e5) return; anniAlle = Date.now(); const qui = ANNI;
+  let j; try { j = await api("/api/conti/anni"); } catch (e) { anniAlle = 0; return; }  // resta quello che si sapeva
+  if (qui !== ANNI) return;  // intanto è cambiata la cartella
+  const trovati = Object.keys(j.anni || {}); for (const a of trovati) try { accogliTesto(dallAnno(+a), norma(j.anni[a])); } catch (e) { delete FOTO[a]; }
+  for (const a of Object.keys(FOTO)) if (!trovati.includes(a) && +a !== S.anno) delete FOTO[a];
+  const max = Math.max(...trovati.map(Number)); trovati.forEach((a) => { if (+a < max) LS.scrivi("mm:conti:" + a, null); });
+  disegna(true);
+}
+function fotografie() {  // → [fotografia] dal primo anno all'ultimo, con i dati a schermo in questo momento
+  for (const st of Object.values(ANNI)) {
+    if (!st.testo) continue;
+    if (st === S || st.fotoDi !== st.m || st.fotoInv !== INV?.at) { const f = C.fotografia(st.m, st === S ? k().a : analisiCon(st.m)[0]); if (f) FOTO[st.anno] = f; else delete FOTO[st.anno]; st.fotoDi = st.m; st.fotoInv = INV?.at; }
+  }
+  const t = JSON.stringify(FOTO); if (t !== fotoScritte) LS.scrivi("mm:conti-anni", fotoScritte = t);
+  return Object.values(FOTO).sort((a, b) => a.anno - b.anno);
+}
+let sceltoTu = false;
+function carica() {
+  const st = S; if (st.cerca) return st.coda;
+  st.cerca = true; st.lento = false; const t = setTimeout(() => { st.lento = true; if (st === S) disegna(true); }, 3500);
+  st.coda = st.coda.then(async () => {
+    try { accogli(st, await api("/api/conti?anno=" + st.anno)); } catch (e) { if (!e.rotto) st.errore = e.message; }
+    clearTimeout(t); st.cerca = false; st.quando = Date.now();
+    if (st !== S) return;
+    if (st.info) st.vuota = !st.info.haJson && !st.info.pdf.length;
+    const aa = (st.info?.anni || []).map(Number).filter((a) => a <= annoOggi() && !ANNI[a]?.vuota), giusto = aa.length ? Math.max(...aa) : st.anno;  // l'anno in corso; finché non ha niente, l'ultimo che ha qualcosa
+    if (!sceltoTu && !st.errore && !L.attiva && giusto !== st.anno) { S = dallAnno(giusto); S.info = null; carica(); }
+    else if (st.info?.collegata) leggiAnni();
+    disegna(true);
+  });
+  return st.coda;
+}
+function modifica(op, st = S) {  // applica subito a schermo, poi scrive nella cartella; se lì il file è cambiato riparte da quello e ripete la modifica
+  if (st.rotto) throw C.Err(st.rotto);
+  const v = { op, esito: op(st.m) }; st.pend.push(v); st.salva = true;
+  const fatto = new Promise((ok, no) => { v.ok = ok; v.no = no; }); fatto.catch(() => {});
+  st.coda = st.coda.then(() => scrivi(st)); return { v, fatto };
+}
+async function scrivi(st) {
+  if (!st.pend.length) return; let lotto = [], errore = null;
+  try {
+    const j = await api("/api/conti?anno=" + st.anno);
+    if (!j.collegata) throw C.Err("Nessuna cartella collegata: sceglila in «File ed estratti», toccando l’anno in alto, e riprova.");
+    accogli(st, j); lotto = st.pend.splice(0);
+    let ora = new Date(); if (ora.toISOString() <= (st.m.aggiornato || "")) ora = new Date((Date.parse(st.m.aggiornato) || +ora) + 1);
+    st.m.aggiornato = ora.toISOString(); const testo = C.inTesto(st.m);
+    await api("/api/conti/salva", { anno: st.anno, testo });
+    if (!st.info.haJson) Object.assign(st.info, { haJson: true, jsonIn: j.trovata ? "anno" : "radice" });
+    if (st.testo) st.scritti.add(segno(st.testo)); st.testo = testo; st.scrittoAlle = Date.now(); conserva(st, testo);
+    lotto.forEach((v) => v.ok(v.esito));
+  } catch (e) {  // non scritto: a schermo torna quello che c'è davvero nel file
+    errore = e; if (!lotto.length) lotto = st.pend.splice(0);
+    st.m = st.testo ? C.daTesto(st.testo, st.anno) : C.vuoto(st.anno);
+    st.pend = st.pend.filter((v) => { try { v.esito = v.op(st.m); return true; } catch (er) { v.no(er); return false; } });
+    lotto.forEach((v) => v.no(e));
+  }
+  st.salva = st.pend.length > 0; if (st === S) disegna(true);
+}
+/* ---- calcoli dell'anno a schermo, fatti da conti.js una volta per disegno */
+function k() {
+  if (K) return K; const m = S.m, r = C.riepilogo(m), letti = C.mesiLetti(m), mov = C.movimenti(m).map((x, i) => [x, i]).sort(([a, i], [b, j]) => (a.data > b.data ? -1 : a.data < b.data ? 1 : j - i)).map(([x]) => x);
+  const pdf = S.info ? S.info.pdf : m.estratti.map((e) => ({ nome: e.file, byte: e.byte, modificato: e.modificato }));  // senza risposta dalla cartella nessun file risulta sparito
+  const file = C.statoEstratti(m, pdf);
+  const a = conInvestimenti(m);
+  return (K = { r, a, an: C.andamento(m, a), letti, mov, n: letti.lastIndexOf(true) + 1, quanti: letti.filter(Boolean).length, file, nuovi: file.filter(daLeggere), assenti: file.filter((f) => f.assente).length, prob: C.problemi(m), ha: mov.length > 0 || m.estratti.some((e) => e.tipo === "estratto") });
+}
+const daLeggere = (f) => !f.assente && (f.stato === "nuovo" || f.stato === "cambiato");
+const CARTA = "Carta di credito", nomeConto = (id = "conto") => S.m.altri.find((c) => c.id === id)?.nome || S.m.nome || "Conto";
+const sigla = (id) => { const c = S.m.altri.find((z) => z.id === id); return c && c.tipo === "deposito" && S.m.altri.filter((z) => z.tipo === c.tipo).length === 1 ? "Deposito" : c ? c.nome : ""; };  // il nome corto di un altro conto; vuoto per il principale e la carta
+const pagato = (id) => (id === "carta" ? CARTA : sigla(id) || (S.m.altri.length ? "Conto corrente" : "Conto"));
+/* 2026.json può stare nella cartella dei portafogli o nella sottocartella dell'anno, dove stanno i PDF */
+const inCima = (i = S.info) => (i.haJson ? i.jsonIn === "radice" : !i.trovata), nomeCartella = (i = S.info) => (i.cartella ? `«${i.cartella}»` : "dei portafogli");
+const doveJson = () => (!S.info?.collegata ? "" : inCima() ? `nella cartella ${nomeCartella()}` : `nella cartella ${S.anno}`);
+
+/* =====================================================================
+   3. DISEGNO: quello che serve a tutti i grafici, e gli investimenti come li scrive la pagina del portafoglio
+   ===================================================================== */
+let INV = null;
+function leggiInv() { try { const j = JSON.parse(LS.leggi("mm:riepilogo")); INV = j && typeof j === "object" && j.valore && j.ren ? j : null; } catch (e) { INV = null; } }
+const misura = (svg) => { const b = svg.parentElement.getBoundingClientRect(), w = Math.round(b.width), h = Math.round(b.height); svg.setAttribute("viewBox", `0 0 ${w} ${h}`); return [w, h]; };
+const testo = (x, y, s, anc = "start", extra = "") => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anc}" fill="var(--muted)" font-size="12" style="font-variant-numeric:tabular-nums" ${extra}>${esc(s)}</text>`;
+function tacche(lo, hi, n) { if (!(hi > lo)) return []; const g = (hi - lo) / n, e = 10 ** Math.floor(Math.log10(g)), p = [1, 2, 2.5, 5, 10].map((x) => x * e).find((x) => x >= g) || g, out = []; for (let v = Math.ceil(lo / p) * p; v <= hi; v += p) out.push(v); return out; }
+
+/* =====================================================================
+   4. PRIMI PASSI: cosa manca per vedere i conti, una cosa alla volta
+   ===================================================================== */
+function guida(v) {  // → null, oppure { t: titolo, p: spiegazione, az: [testo, azione], altre: [[testo, azione]] }
+  const q = k(), i = S.info, a = S.anno, nu = q.nuovi.length, dove = i ? `«${i.cartella}»` : "", altra = ["Cambia cartella", "cartella"];
+  if (S.rotto) return { t: `Il file ${a}.json non si può usare`, p: S.rotto, p2: "Finché non è a posto non lo modifico e non leggo altri estratti.", az: ["Cerca di nuovo", "cerca"], altre: [altra] };
+  if (v === "estratti" && (S.m.estratti.length || (i && i.collegata && i.trovata && i.pdf.length))) return null;
+  if (q.ha) return null;
+  if (L.attiva) return { t: "Leggo gli estratti conto", p: "I movimenti compaiono qui appena il primo file è letto.", az: ["Vedi l’avanzamento", "file"] };
+  if (S.errore) return { t: "Non riesco ad aprire la cartella dei conti", p: S.errore, az: ["Riprova", "cerca"], altre: i ? [altra] : [] };
+  if (!i) return { t: `Apro la cartella ${a}`, p: S.lento ? "Google Drive può metterci qualche secondo." : "" };
+  if (!i.collegata) return { t: "Collega la cartella dei conti", p: `Scegli la cartella dei portafogli. Il file dei conti ${a}.json può stare lì oppure nella sua sottocartella «${a}»; i PDF degli estratti conto stanno nella sottocartella «${a}».`, ...(window.MOTORE ? { az: ["Scegli la cartella su Google Drive", "drive"], altre: [["Usa una cartella del telefono", "telefono"]] } : { az: ["Scegli la cartella", "cartella"] }) };
+  const file = `${a}.json`, porta = [`Carica ${file}`, "carica"];
+  if (!i.trovata) { const aa = i.anni.filter((x) => +x !== a); return { t: `Non ci sono ancora i conti del ${a}`, p: `Se hai già il file ${file}, caricalo da qui: lo salvo nella cartella ${dove}. Va bene anche metterlo lì a mano, o nella sua sottocartella «${a}».`, p2: `In alternativa crea in ${dove} una sottocartella che si chiama esattamente «${a}», mettici i PDF degli estratti conto e cerca di nuovo.`, az: porta, altre: [["Cerca di nuovo", "cerca"], ...aa.slice(-3).reverse().map((x) => ["Apri il " + x, "anno:" + x]), altra] }; }
+  if (!i.pdf.length) return { t: `Nella cartella ${a} non ci sono ancora i conti`, p: `Se hai già il file ${file}, caricalo da qui: lo salvo nella sottocartella «${a}» di ${dove}. Se lo metti a mano va bene anche direttamente in ${dove}.`, p2: `In alternativa metti i PDF degli estratti conto nella sottocartella «${a}», poi cerca di nuovo.`, az: porta, altre: [["Cerca di nuovo", "cerca"], altra] };
+  if (!nu && S.m.estratti.some((e) => e.tipo === "carta")) return { t: "Manca l’estratto del conto", p: `Gli estratti della carta sono letti: entrano nei totali con l’estratto del conto su cui sono addebitati. Metti il suo PDF nella cartella «${a}» dentro ${dove}, poi cerca di nuovo.`, az: ["Cerca di nuovo", "cerca"], altre: [["Vedi i file", "file"], porta] };
+  if (!nu) return { t: "Nessun estratto conto tra i PDF letti", p: `I PDF della cartella ${a} sono letti, ma in nessuno ci sono movimenti di un conto o di una carta.`, az: ["Vedi i file", "file"], altre: [porta] };
+  return { t: `${conta(nu, "estratto", "estratti")} da leggere`, p: "I PDF vengono inviati a Google Gemini, che trascrive i movimenti e propone le categorie. Ogni file può richiedere qualche minuto: tieni aperta l’app." + (i.chiave ? "" : " Serve una tua chiave: te la chiedo quando premi il pulsante."), p2: `Se hai già il file ${file}, caricalo: non serve leggere i PDF.`, az: [leggiTesto(nu), "leggi"], altre: [porta, ["Vedi i file", "file"]] };
+}
+const leggiTesto = (n) => (n === 1 ? "Leggi 1 estratto nuovo" : `Leggi ${n} estratti nuovi`);
+function vistaGuida(g) {
+  $("#s-guida").innerHTML = `<h2>${esc(g.t)}</h2>${g.p ? `<p>${esc(g.p)}</p>` : ""}${g.p2 ? `<p class="muted">${esc(g.p2)}</p>` : ""}${g.az ? `<button class="btn" type="button" data-az="${esc(g.az[1])}"${S.cerca ? " disabled" : ""}>${S.cerca ? "Cerco nella cartella…" : esc(g.az[0])}</button>` : ""}${S.cerca && S.lento && g.az ? '<p class="nota">Google Drive può metterci qualche secondo.</p>' : ""}${g.altre && g.altre.length && !S.cerca ? `<div class="altre">${g.altre.map(([t, z]) => `<button class="link" type="button" data-az="${esc(z)}">${esc(t)}</button>`).join("")}</div>` : ""}`;
+}
+async function azione(z) {
+  if ($("#spiega").matches(":popover-open")) $("#spiega").hidePopover();
+  if (z === "carica") return scegliFile(); if (z === "cerca") return cercaPdf(); if (z === "leggi") return leggi(); if (z === "gemini") return foglioGemini(); if (z === "file") return chiudi(() => { location.hash = "estratti"; });
+  if (z.startsWith("anno:")) return L.attiva && +z.slice(5) !== S.anno ? avvisa("La lettura è in corso: cambia anno quando ha finito.") : chiudi(() => { if (+z.slice(5) !== S.anno) scegliAnno(+z.slice(5)); });
+  if (z === "cartella") return foglioCartella(); return cambiaCartella({ azione: z === "drive" ? "drive" : "scegli" });
+}
+async function cercaPdf() { const st = S, aveva = k().ha, prima = new Set(k().nuovi.map((f) => f.file)), c = carica(); disegna(true); await c; if (st !== S || st.errore || st.rotto) return st === S && st.errore && k().ha ? avvisa(st.errore) : undefined; const n = k().nuovi.filter((f) => !prima.has(f.file)).length; avvisa(!aveva && k().ha ? `Trovato ${S.anno}.json: ${conta(k().mov.length, "movimento", "movimenti")}.` : n ? `${conta(n, "PDF nuovo trovato", "PDF nuovi trovati")}.` : S.info?.trovata ? `Cercato ora: nessun PDF nuovo nella cartella ${S.anno}.` : `Cercato ora: la sottocartella ${S.anno} per i PDF non c’è ancora.`); }
+
+/* ---- 2026.json scelto dal dispositivo: controllato, confrontato con quello della cartella, poi salvato come ogni altra modifica */
+function scegliFile() {
+  if (L.attiva) return avvisa("La lettura è in corso: carica il file quando ha finito."); if (S.rotto) return avvisa(S.rotto);
+  const f = $("#carica-f"); f.value = ""; f.click();
+}
+$("#carica-f").addEventListener("change", async (ev) => {
+  const f = ev.target.files[0], st = S, a = st.anno, nome = a + ".json"; if (!f) return;
+  const errore = (t) => apri(testata("File non caricato") + `<p class="warn">${esc(t)}</p><p>Nella cartella non è cambiato niente.</p><button class="btn" type="button" data-az="carica">Scegli un altro file</button>`);
+  let testo, nuovo;
+  try { testo = norma(await f.text()); nuovo = C.daTesto(testo, a); } catch (e) { return errore(e.utente ? e.message.replace(nome, `«${f.name}»`).replace(/: (?:correggilo|spostalo).*$/, ".") : `Non riesco a leggere «${f.name}»: riprova.`); }
+  avvisa("Controllo la cartella…"); await carica(); await st.coda; $("#avviso").hidden = true; if (st !== S) return;
+  if (st.errore || st.rotto) return errore(st.errore || st.rotto); if (!st.info?.collegata) return errore("Nessuna cartella collegata: scegli quella dei portafogli, poi riprova.");
+  const prima = st.m.mov.length, dopo = nuovo.mov.length, mie = st.m.mov.filter((x) => x.chi === "tu").length, al = (m) => C.riepilogo(m).al;
+  const salva = () => {
+    const x = prova(() => modifica((m) => { if (m.mov.length !== prima && m.mov.length !== dopo) throw C.Err(`${nome} nella cartella è cambiato proprio adesso: riprova.`); return Object.assign(m, C.daTesto(testo, a)); }, st)); if (!x) return;
+    x.fatto.then(() => { st.letti.clear(); st.errori.clear(); disegna(); avvisa(`${nome} caricato: ${conta(dopo, "movimento", "movimenti")}.`); }, nonScritto("File non caricato"));
+    Object.assign(FILTRI, NESSUNO); AN.mese = 0; chiudi(); disegna();
+  };
+  if (!prima) return salva();
+  const voce = (m) => `${conta(m.mov.length, "movimento", "movimenti")}${al(m) ? `, fino al ${dataIt(al(m))}` : ""}`;
+  apri(testata(`Sostituire ${nome}?`) + `<p>${st.info.haJson ? esc(maiu(doveJson())) : "Sul dispositivo"} c’è già ${nome}. Se continui viene sostituito con il file scelto.</p><dl class="dati"><dt>Adesso</dt><dd>${voce(st.m)}</dd><dt>File scelto</dt><dd>${voce(nuovo)}</dd></dl>${mie ? `<p class="warn">Quello di adesso contiene ${conta(mie, "movimento sistemato", "movimenti sistemati")} da te: nel file scelto potrebbero non esserci.</p>` : ""}<div class="azioni"><button class="btn sec" type="button" data-chiudi>Annulla</button><button class="btn" type="button" id="carica-ok">Sostituisci</button></div>`);
+  $("#carica-ok").onclick = salva;
+});
+
+/* =====================================================================
+   5. PANORAMICA, la casa dell'app: risultato, saldo, uscite, entrate e investimenti. I numeri sono di CONTI.analisi, andamento e categorie, qui si disegnano soltanto
+   ===================================================================== */
+const AN = { carta: 0, mese: 0, assoluto: LS.leggi("mm:conti-asse") === "saldo", comp: false, prima: false, q: 0, da: null };  // carta: la scheda a vista sul telefono, 0 sono gli anni e 1 le uscite; mese 0: dal 1° gennaio a oggi; assoluto: spento finché non lo accendi; comp: il saldo diviso nelle sue parti, spento a ogni apertura; prima: com'era assoluto prima di accendere comp; q: quanto il disegno è già passato alla composizione, da 0 a 1; da: la barra, [usc o ent, categoria], da cui si è passati all'estratto conto
+const posa = (el, h) => { const s = segno(h); if (el.dataset.h === s) return false; el.innerHTML = h; el.dataset.h = s; return true; };  // se non cambia niente non si ridisegna: restano fuoco e scorrimento
+const TIT = { usc: "Uscite", ent: "Entrate", neu: "Non contano" };
+const FRECCIA = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>', CROCE = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg>';
+const aMese = (m) => (/^a/.test(MESI[m - 1]) ? "ad " : "a ") + MESI[m - 1];
+const passato = () => S.anno < annoOggi(), finito = () => passato() && k().quanti === 12 && k().r.al >= S.anno + "-12-31";  // un anno passato: «oggi» e «adesso» non valgono più; finito: letto per intero, fino al 31 dicembre
+const finOggi = () => { const { r, quanti, n } = k(), ultimo = r.al || k().mov[0]?.data; return !ultimo ? "" : finito() ? `nel ${S.anno}` : quanti < n ? `in ${conta(quanti, "mese letto", "mesi letti")}, fino al ${breve(ultimo)}` : meseDi(ultimo) === 1 ? `dal 1° al ${lunga(ultimo)}` : `dal 1° gennaio al ${breve(ultimo)}`; };  // uscite, categorie e movimenti arrivano a oggi, mese in corso compreso: ogni totale lo dice
+const nelTempo = () => (AN.mese ? aMese(AN.mese) : finOggi());
+/* l'investito e la scheda degli investimenti arrivano dal portafoglio, se è quello dei conti: vale l'ultimo aperto oppure, se è un altro, l'ultimo che combaciava */
+let INVC = null;
+function analisiCon(m) {  // → [analisi, il portafoglio da cui viene]
+  const a = C.analisi(m, INV?.conto); if (a.portafoglio != null) { LS.scrivi("mm:conti-inv", JSON.stringify(INV)); return [a, INV]; }
+  let j = null; try { j = JSON.parse(LS.leggi("mm:conti-inv")); } catch (e) {} const b = j && j.valore ? C.analisi(m, j.conto) : a; return [b, b.portafoglio != null ? j : INV];
+}
+function conInvestimenti(m) { leggiInv(); const [a, i] = analisiCon(m); INVC = i; return a; }
+const voceConto = (c, i) => (i ? (c.tipo === "deposito" && S.m.altri.filter((z) => z.tipo === "deposito").length === 1 ? "Conto deposito" : c.nome) : "Conto corrente");
+function vociConti() { const cc = k().a.conti.map((c, i) => ({ nome: voceConto(c, i), qui: [i] })); return cc.length > (LARGO.matches ? 4 : 2) ? [cc[0], { nome: `Altri ${cc.length - 1} conti`, qui: cc.slice(1).map((c) => c.qui[0]), insieme: true }] : cc; }  // sul telefono c'è posto per tre voci: gli altri conti stanno insieme, uno per uno nel foglio del risultato
+/* di che cosa è fatto il saldo: le stesse voci della seconda riga del prospetto, dal basso in alto. di(parti) → centesimi. null se non c'è niente da dividere */
+const nomeCorto = (c) => ({ "Conto corrente": "Conto", "Conto deposito": "Deposito" })[c.nome] || (c.insieme ? "Altri" : c.nome);
+function fasce() {
+  const { an } = k(); if (!an) return null; const ff = vociConti().map((c, i) => ({ nome: c.nome, tinta: `var(--parte-${i + 1})`, scritta: "var(--bg)", di: (p) => somma(c.qui, (j) => p.conti[j]) }));
+  if (an.conInvestito) ff.push({ nome: "Investimenti", tinta: "var(--parte-inv)", scritta: "var(--fg)", di: (p) => p.investito });
+  return ff.filter((f) => [an.parti, ...an.mesi.filter(Boolean).map((t) => t.parti)].some((p) => f.di(p))).length < 2 ? null : ff;
+}
+const divisibile = (ff, p) => ff.every((f) => f.di(p) >= 0), pallino = (f) => (f ? `<span class="tinta" style="--t:${f.tinta}"></span>` : "");  // con una parte sotto zero le altre insieme superano il saldo: impilarle direbbe il falso
+
+/* il prospetto in alto: risultato, entrate e uscite dal 1° gennaio, poi quanto c'è in ogni parte e, più piccolo, di quanto è cambiata: le variazioni insieme fanno il risultato. Gli investimenti sono al costo.
+   Il risultato è l'unico numero colorato: un conto che scende di solito sono soldi passati altrove. Con un mese scelto, o sotto il mouse (sopra), le stesse celle dicono quel mese: quanto c'era alla fine e di quanto è cambiato */
+const LARGO = matchMedia("(width >= 1100px)"), SEGNO = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>';
+/* di che cosa è fatto il patrimonio, e com'era prima: adesso e al 1° gennaio, oppure alla fine del mese i e di quello letto prima. Vuoto se non si sa */
+function partiDi(i) {
+  const { a, an } = k(); if (!i) return [{ conti: a.conti.map((c) => c.sf), investito: a.inv0 == null ? null : a.investito }, { conti: a.conti.map((c) => c.si), investito: a.inv0 }];
+  return an?.mesi[i - 1] ? [an.mesi[i - 1].parti, (an.mesi.slice(0, i - 1).filter(Boolean).at(-1) || an).parti] : [];
+}
+const PENNA = document.createElement("canvas").getContext("2d"), misuraTesto = (s, el) => { const c = getComputedStyle(el); PENNA.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; return PENNA.measureText(s.replace(/\d/g, "0")).width; };
+function prospetto(sopra = 0) {
+  if (vista !== "conti") return;  // il mouse che esce dal grafico mentre si cambia vista
+  const { a, an } = k(), i = sopra || AN.mese, t = i ? (an ? an.mesi[i - 1] : a.mesi[i - 1]) : null, ff = AN.comp ? fasce() : null, dal = "dal 1° gennaio" + (a.al ? ` al ${lunga(a.al)}` : "");
+  const val = (x, segno, tinta) => (x == null ? '<span class="v vuoto"><b>n.d.</b></span>' : `<span class="v ${segno ? (x > 0 ? "gain" : x < 0 ? "loss" : "") : ""}">${pallino(tinta)}<b>${(segno ? sgnE : eur)(x, 0).replace("\u00a0€", "<i>\u00a0€</i>")}</b></span>`);
+  const voce = (nome, corto, dentro, az = "", dice = "") => `<${az ? `button type="button" ${az} aria-label="${dice}"` : "div"} class="voce"><span class="k"><span class="lungo">${esc(nome)}</span><span class="corto">${esc(corto)}</span>${az ? SEGNO : ""}</span>${dentro}</${az ? "button" : "div"}>`;
+  const cambio = (x, y) => { const s = x == null || y == null ? "n.d." : sgnE(x - y, 0).replace("\u00a0€", ""); return s === "0" ? "invariato" : s; }, parte = (x, y, tinta) => val(x, false, tinta) + `<span class="d">${x == null ? "\u00a0" : `<span class="vh">variazione ${t ? "nel mese" : "dal 1° gennaio"}: </span>${cambio(x, y)}`}</span>`;
+  const vc = vociConti(), somme = (c, conti) => (!conti || c.qui.some((j) => conti[j] == null) ? null : somma(c.qui, (j) => conti[j]));
+  const [p, p0] = partiDi(t ? i : 0), inv = p?.investito; let su;
+  if (t) su = voce(`Risultato di ${MES[i - 1]}`, `Risultato ${MES[i - 1]}`, val(an ? t.a - t.da : null, true)) + voce("Entrate", "Entrate", val(t.ent)) + voce("Uscite", "Uscite", val(-t.usc));
+  else {
+    const v = a.risultato, nome = a.haSaldi && !a.conInvestito ? (S.m.altri.length ? "Risultato dei conti" : "Risultato del conto") : "Risultato";
+    su = voce(nome, "Risultato", val(v, true), "data-risultato", `${nome} ${dal}: ${v == null ? "non disponibile" : sgnE(v, 0)}. Vedi da dove viene`) + voce("Entrate", "Entrate", val(a.anno.ent)) + voce("Uscite", "Uscite", val(-a.anno.usc));
+  }
+  const giu = vc.map((c, j) => { const x = somme(c, p?.conti), y = somme(c, p0?.conti); return voce(c.nome, nomeCorto(c), parte(x, y, ff?.[j]), ...(c.insieme && !t ? ["data-risultato", `${c.nome}: ${x == null ? "saldo non disponibile" : `${eur(x, 0)}, ${cambio(x, y)} ${dal}`}. Vedili uno per uno`] : [])); }).join("")  // con la composizione accesa la tinta accanto al numero fa da legenda al grafico
+    + voce("Investimenti", "Investito", inv == null && !t ? '<span class="v manca"><b>da scrivere</b></span><span class="d">\u00a0</span>' : parte(inv, p0?.investito, ff?.at(-1)), ...(t ? [] : ["data-investito", `Investimenti: ${inv == null ? "manca quanto avevi investito al 1° gennaio" : `investito ${eur(inv, 0)}, ${cambio(inv, p0.investito)} ${dal}`}. Vedi i titoli e il conto`]));
+  posa($("#an-ris"), su); posa($("#an-delta"), giu); $("#an-come").hidden = !!t; const box = $("#an-su"); box.style.setProperty("--n", 4 + vc.length); periodo(t ? i : 0);
+  const stanno = (q, margine, dove) => $$(q, dove).every((x) => { const c = x.closest(".voce"); return !x.offsetWidth || x.scrollWidth + 2 * margine(c) <= c.clientWidth; }); box.classList.remove("strette", "senza-euro");  // le celle non si allargano: si adatta il testo, in tutte insieme
+  for (const r of box.children) { r.classList.remove("corte"); r.classList.toggle("corte", !stanno(".k > span", (c) => ($("svg", c) ? 14 : 7), r)); }
+  const v0 = $(".an-delta .v b", box), d0 = $(".an-delta .d", box), posto = $(".an-delta .voce", box).clientWidth - 10 - 2 * (fasce() ? 17 : 7), stati = innerWidth < 700 ? [] : MES.map((_, m) => partiDi(m + 1)).concat([partiDi(0)]).filter(([q]) => q);
+  box.classList.toggle("fianco", !!stati.length && [...vc.map((c) => (q) => somme(c, q.conti)), (q) => q.investito].every((di) => stati.every(([q, q0]) => di(q) == null || misuraTesto(eur(di(q), 0), v0) + misuraTesto(cambio(di(q), di(q0)), d0) <= posto)));  // la variazione va accanto al valore solo se ci sta in tutti i mesi e con le tinte: passando da un mese all'altro niente si sposta
+  const numeri = () => stanno(".v b", (c) => ($(".tinta", c) ? 17 : 7), box); if (!numeri()) { box.classList.add("strette"); if (!numeri()) box.classList.add("senza-euro"); }
+}
+/* in alto a destra c'è il periodo dei numeri: l'anno fino a oggi, o il mese con il modo di tornare a tutti. Se lì c'è un avviso resta l'avviso: il mese è scritto anche nella prima cella */
+let detto = "", male = false;  // quello che la testata dice da sé, senza mese e senza filtri; male: è un avviso
+function periodo(i) {
+  const st = $("#stato"), { a } = k(); if (st.classList.contains("warn") || S.salva || L.attiva) return;
+  st.innerHTML = i ? `<span>${i > a.fino && a.al && +a.al.slice(8) > 1 ? `1–${+a.al.slice(8)} ${MESI[i - 1]}` : maiu(MESI[i - 1])}</span>${AN.mese ? `<button class="toglimese" type="button" data-tuttomesi aria-label="Togli il mese scelto e torna a tutto l’anno">Tutti ${CROCE}</button>` : ""}` : esc(detto);
+}
+function analisi() {
+  const { a, an, letti } = k(); const ff = fasce(); if (!letti[AN.mese - 1]) AN.mese = 0; if (AN.comp && !ff) { AN.comp = false; AN.assoluto = AN.prima; }
+  prospetto(); const intero = AN.comp && [an.parti, ...an.mesi.filter(Boolean).map((t) => t.parti)].some((p) => !divisibile(ff, p));
+  $("#an-ass").hidden = !an; $("#an-comp").hidden = !ff; $("#an-ass").setAttribute("aria-checked", AN.assoluto); $("#an-comp").setAttribute("aria-checked", AN.comp);
+  const cosa = $("#an-cosa"), scrivi = (t) => { cosa.textContent = t; return cosa.scrollWidth <= cosa.clientWidth; }; cosa.classList.toggle("avverte", intero || !!an && !an.conInvestito); capoSaldo();
+  if (!scrivi(intero ? "grigio: un conto è sotto zero" : an ? cosaSaldo(an) : "")) scrivi(intero ? "un conto è sotto zero" : cosaSaldo(an).replace(/ al costo|, senza investito/, ""));  // col carattere ingrandito
+  posa($("#an-mm"), a.mesi.map((x, i) => { const t = x && (an ? an.mesi[i] : x); return `<button type="button" data-mm="${i + 1}"${x ? ` aria-label="${maiu(MESI[i])}${i >= a.fino ? ", mese non completo" : ""}${t ? `: entrate ${eur(t.ent, 0)}, uscite ${eur(-t.usc, 0)}${t.neu ? `, altri movimenti ${sgnE(t.neu, 0)}` : ""}${an ? `, saldo da ${eur(t.da, 0)} a ${eur(t.a, 0)}${AN.comp ? `: ${diCosa(ff, t.parti)}` : ""}` : ""}` : ""}"` : ` disabled aria-label="${maiu(MESI[i])}: non ancora letto"`}></button>`; }).join(""));
+  $$("#an-mm button").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.mm === AN.mese));
+  graficoConto(); barre("usc"); barre("ent"); investimenti(); anni(); mostraScheda();
+}
+/* ---- il saldo, da quello di fine anno prima. I numeri sono di CONTI.andamento */
+const cosaSaldo = (an) => (an.conInvestito ? `${S.m.altri.length ? "conti" : "conto"} e investito al costo` : `solo ${S.m.altri.length ? "i conti" : "il conto"}, senza investito`);
+/* titolo e interruttori stanno su una riga: se tra loro non resta aria «Valori assoluti» diventa «Assoluti», poi si avvicinano. Solo col carattere molto ingrandito gli interruttori scendono sotto il titolo */
+function capoSaldo() {
+  const capo = $("#an-capo"), t = document.createRange(), bb = $$(".switch", capo).filter((b) => !b.hidden), n = bb.length, libero = () => capo.clientWidth - t.getBoundingClientRect().width - somma(bb, (b) => b.offsetWidth);
+  capo.classList.remove("corte", "fitta", "doppia"); if (!n || !capo.clientWidth) return; t.selectNodeContents($("h2", capo));
+  if (libero() < 28 + 18 * (n - 1)) capo.classList.add("corte"); const l = libero(); if (l < 18 * n) capo.classList.add(l < 10 * n ? "doppia" : "fitta");
+}
+const diCosa = (ff, p) => ff.map((f) => `${f.nome.toLowerCase()} ${eur(f.di(p), 0)}`).join(", ");
+/* una curva morbida per tutti i punti [x, y]: cubica monotona di Fritsch e Carlson, con le pendenze di Steffen. Tra due punti vicini non esce mai dai loro valori, così non mostra un saldo più alto o più basso di quelli veri. → per ogni tratto i due punti di controllo e l'arrivo */
+function morbida(P) {
+  const s = P.slice(1).map(([x, y], i) => (y - P[i][1]) / (x - P[i][0])), l = P.slice(1).map(([x], i) => x - P[i][0]), u = s.length - 1;
+  const m = P.map((_, i) => (i && i <= u ? (Math.sign(s[i - 1]) + Math.sign(s[i])) * Math.min(Math.abs(s[i - 1]), Math.abs(s[i]), Math.abs(s[i - 1] * l[i] + s[i] * l[i - 1]) / (l[i - 1] + l[i]) / 2) : 0));
+  m[0] = u > 0 ? (3 * s[0] - m[1]) / 2 : s[0]; m[u + 1] = u > 0 ? (3 * s[u] - m[u]) / 2 : s[u];
+  return s.map((_, i) => { const [x0, y0] = P[i], [x, y] = P[i + 1], q = l[i] / 3; return [x0 + q, y0 + m[i] * q, x - q, y - m[i + 1] * q, x, y]; });
+}
+/* il disegno: linea e area sfumata, verde sopra il saldo di fine anno prima e rossa sotto. Con i valori assoluti la forma è la stessa, cambia che cosa dicono i numeri: gli euro del saldo invece della distanza da quella linea.
+   Una curva morbida che passa dai saldi veri di fine mese; il mese in corso è tratteggiato. Con la composizione la linea è la stessa, ma l'asse parte da 0 € e sotto stanno impilate le parti: solo così l'altezza di ogni fascia è quanto vale.
+   q: da 0 a 1, quanto si è già passati alla composizione; manca: righe da scrivere nella parte dell'anno non ancora letta. → la larghezza dell'asse, per chi deve metterci sopra i mesi */
+const bez = (y0, [, y1, , y2, , y], t) => (1 - t) ** 3 * y0 + 3 * (1 - t) ** 2 * t * y1 + 3 * (1 - t) * t * t * y2 + t ** 3 * y;
+/* le parti impilate lungo la curva del totale. Ogni parte ha la sua curva morbida, mai sotto zero, poi tutte insieme si riportano al totale: così i confini non si incrociano e non lo superano mai.
+   P: [x, saldo], parti: una riga di importi per ogni punto → per ogni tratto i punti { x, s }, s = le somme dal basso, da 0 al totale */
+function impila(P, parti) {
+  const tot = morbida(P), cc = parti[0].map((_, j) => morbida(P.map(([x], i) => [x, parti[i][j]])));
+  return tot.map((c, i) => { const n = Math.max(8, Math.ceil((c[4] - P[i][0]) / 3)); return Array.from({ length: n + 1 }, (_, u) => { const t = u / n, T = bez(P[i][1], c, t), pp = cc.map((b, j) => Math.max(0, bez(parti[i][j], b[i], t))), S = somma(pp, (v) => v), s = [0]; pp.forEach((v) => s.push(s.at(-1) + (S ? v * T / S : 0))); s[pp.length] = T; return { x: P[i][0] + (c[4] - P[i][0]) * t, s }; }); });
+}
+function areaSaldo(svg, { assoluto, comp, mese, manca, q }) {
+  const { a, an } = k(), [w, h] = misura(svg); if (!w || h < 60) { svg.innerHTML = ""; return 0; }
+  const si = an?.si ?? 0, mm = an ? an.mesi : [], ff = q || comp ? fasce() : null, fermo = q === +comp, vv = mm.filter(Boolean).map((t) => t.a - si), minimo = Math.min(0, ...vv), massimo = Math.max(0, ...vv);
+  let giu = minimo, su = massimo; if (su - giu < 1e4) if (su > -giu) su = giu + 1e4; else giu = su - 1e4;
+  let giuC = Math.min(-si, minimo), suC = Math.max(massimo, giuC + 1e4);  // con la composizione: da 0 €, o dal saldo più basso se è sotto zero
+  const [g0, s0] = comp ? [giuC, suC] : [giu, su], quante = Math.max(2, Math.min(8, (h - 35) / 28)), riga = 19, segnata = (t) => (assoluto ? nf((t + si) / 100) : (t > 0 ? "+" : "") + nf(t / 100)), linee = assoluto ? tacche(g0 + si, s0 + si, quante).map((t) => t - si) : tacche(g0, s0, quante);  // sempre distanze dalla linea di fine anno prima
+  const dx = an ? Math.max(...linee.map((t) => segnata(t).length), segnata(0).length, 3) * 7 + 6 : 0, pw = w - dx, passo = pw / 12, larghi = passo >= 50 && !!an, top = 8, bot = larghi ? 38 : 21, ph = h - top - bot, fine = top + ph;
+  if (su >= -giu) giu = Math.min(giu, -su * riga / (ph - riga)); else su = Math.max(su, -giu * riga / (ph - riga));  // accanto alla linea resta il posto per scrivere quanto valeva
+  suC += (suC - giuC) * 12 / (ph - 12); giu += (giuC - giu) * q; su += (suC - su) * q;  // con la composizione il posto per l'ultimo saldo sta sopra
+  const chiaro = (...x) => testo(...x).replace("--muted", "--fg"), Y = (v) => top + (su - v + si) / (su - giu) * ph, z = Y(si), base = comp ? Y(0) : z, n = (x) => x.toFixed(1), pieni = [];  // pieni: dove c'è già qualcosa, le etichette stanno alla larga
+  const sfuma = (s, c, v) => `<linearGradient id="an-${s}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${n(Y(si + v))}" y2="${n(z)}"><stop stop-color="${c}" stop-opacity=".78"/><stop offset="1" stop-color="${c}" stop-opacity=".3"/></linearGradient>`;  // piena dove il saldo è più lontano, ma riconoscibile fino allo zero
+  const aree = (d, x0, altro = "") => ["sopra", "sotto"].map((s, i) => `<g clip-path="url(#an-${s})">${q < 1 ? `<path d="${d}V${n(z)}H${n(x0)}Z" fill="url(#an-${i ? "ro" : "ve"})"${altro || q ? ` opacity="${(altro ? .5 : 1) * (1 - q)}"` : ""}/>` : ""}<path d="${d}" fill="none" stroke="var(--${!minimo && !massimo ? "fg" : i ? "loss" : "gain"})" stroke-width="2" stroke-linejoin="round"${altro}/></g>`).join("");
+  let o = `<defs>${sfuma("ve", "var(--gain)", massimo || 1)}${sfuma("ro", "var(--loss)", minimo || -1)}<clipPath id="an-sopra"><rect y="-2" width="${w}" height="${n(z + 2)}"/></clipPath><clipPath id="an-sotto"><rect y="${n(z)}" width="${w}" height="${n(h - z)}"/></clipPath></defs>`;
+  const nomeMese = (i, scelto) => `<text x="${n((i + .5) * passo)}" y="${h - (larghi ? 21 : 5)}" text-anchor="middle" font-size="${passo < 25 ? 11 : 12}" fill="var(${scelto ? "--fg" : "--muted"})" ${scelto ? 'font-weight="600"' : ""} ${a.mesi[i] ? "" : 'opacity=".6"'}>${passo < 22 ? MES[i][0] : MES[i]}</text>`;
+  const colonna = (come) => `<rect x="${n((mese - 1) * passo)}" y="${an ? top - 2 : h - 24}" width="${n(passo)}" height="${an ? h - top + 2 : 24}" rx="6" ${come}/>`; if (mese) o += colonna('fill="var(--raised)"');
+  if (an) for (const t of linee) { const y = Y(t + si); if (t && y > top - 4 && y < fine + 4 && (!assoluto || Math.abs(y - z) > 13)) o += `<line x1="0" x2="${n(pw)}" y1="${n(y)}" y2="${n(y)}" stroke="var(--line)"/>` + testo(w, y + 4, segnata(t), "end"); }
+  const alone = 'paint-order="stroke" stroke="var(--bg)" stroke-width="4" stroke-linejoin="round"', tra = (x0, y0, x1, y1) => pieni.push([x0, Math.min(y0, y1, base), x1, Math.max(y0, y1, base)]); let arrivo = null, punti = "", pallini = [], curva = "", dentro = [];  // arrivo: l'ultimo saldo { x, y, v }; dentro: i punti dove le parti si vedono
+
+  const P = [[0, si]], parti = ff ? [ff.map((f) => f.di(an.parti))] : []; mm.forEach((t, i) => { if (t) { P.push([(i < a.fino ? i + 1 : i + +a.al.slice(8) / new Date(S.anno, i + 1, 0).getDate()) * passo, t.a]); if (ff) parti.push(ff.map((f) => f.di(t.parti))); } });
+  const tratti = P.length > 1 ? morbida(P.map(([x, v]) => [x, Y(v)])) : [], tratto1 = (i) => "C" + tratti[i].map(n).join(" "), M = (i) => `M${n(P[i][0])} ${n(Y(P[i][1]))}`;
+  let d = "M0 " + n(z); tratti.forEach((c, i) => { const [x0] = P[i], y0 = Y(P[i][1]), x = c[4], y = c[5];
+    if (i < a.fino) d += tratto1(i); else { if (i) curva += aree(d, 0); curva += aree(M(i) + tratto1(i), x0, ' stroke-dasharray="3 3"'); d = ""; }
+    for (let u = 0; u < 8; u++) tra(x0 + (x - x0) * u / 8, bez(y0, c, u / 8), x0 + (x - x0) * (u + 1) / 8, bez(y0, c, (u + 1) / 8));
+    if (a.mesi[i]) { pallini.push([x, y]); punti += `<circle cx="${n(x)}" cy="${n(y)}" r="${i + 1 === mese ? 4 : 2.5}" fill="var(${i + 1 === mese ? "--accent" : "--fg"})"/>`; } arrivo = { x, y, v: mm[i].a }; });
+  if (d && an) curva += aree(d, 0);
+  if (ff && q) {  // le fasce, dalla più alta alla più bassa: ognuna copre fino allo zero e quella sotto le sta sopra, così tra due tinte non resta un filo di fondo
+    const pila = impila(P, parti), intero = (i) => !divisibile(ff, i ? mm[i - 1].parti : an.parti) || !divisibile(ff, mm[i].parti), gruppi = []; pila.forEach((pp, i) => { const g = gruppi.at(-1), no = intero(i), meno = i >= a.fino; if (!g || g.no !== no || g.meno !== meno) gruppi.push({ da: i, no, meno, pp: [...pp] }); else g.pp.push(...pp.slice(1)); if (!no) dentro.push(...pp); });
+    o += `<g opacity="${q}">` + gruppi.map(({ da, no, meno, pp }, g) => { const quanti = (gruppi[g + 1]?.da ?? tratti.length) - da, sopra = M(da) + Array.from({ length: quanti }, (_, i) => tratto1(da + i)).join(""), giuBase = `V${n(base)}H${n(pp[0].x)}Z`, linea = (j) => pp.map((p, i) => `${i ? "L" : "M"}${n(p.x)} ${n(Y(p.s[j]))}`).join("");
+      if (no) return `<path d="${sopra}${giuBase}" fill="color-mix(in oklch, var(--muted) 45%, var(--bg))"${meno ? ' opacity=".55"' : ""}/>`;
+      return `<g${meno ? ' opacity=".55"' : ""}>` + ff.map((f, j) => `<path class="fascia" data-f="${j}" d="${j === ff.length - 1 ? sopra : linea(j + 1)}${giuBase}" fill="${f.tinta}"/>`).reverse().join("") + ff.slice(1).map((_, j) => (pp.some((p) => Y(p.s[j]) - Y(p.s[j + 1]) > .7) ? `<path d="${linea(j + 1)}" fill="none" stroke="var(--bg)" stroke-opacity=".75" stroke-width="1" stroke-dasharray="3 3"/>` : "")).join("") + "</g>"; }).join("") + "</g>";
+    if (mese) o += `<g opacity="${q}">${colonna('fill="var(--fg)" fill-opacity=".1"')}</g>`;
+  }
+  o += curva; if (an) for (let i = 0; i < 12; i++) { const t = a.mesi[i] && mm[i]; o += nomeMese(i, i + 1 === mese) + (larghi && t ? testo((i + .5) * passo, h - 4, sgnE(t.a - t.da, 0).replace("\u00a0€", ""), "middle").replace("--muted", t.a < t.da ? "--loss" : "--muted") : ""); } else for (let i = 0; i < 12; i++) o += nomeMese(i, i + 1 === mese);
+  if (an) {
+    if (comp) o += `<line x1="0" x2="${n(pw)}" y1="${n(base)}" y2="${n(base)}" stroke="var(--fg)" stroke-opacity=".75" stroke-width="1.25"/>`;
+    o += `<line x1="0" x2="${n(pw)}" y1="${n(z)}" y2="${n(z)}" stroke="var(--fg)" stroke-opacity="${comp ? .55 : .75}" stroke-width="${comp ? 1 : 1.25}"/>` + chiaro(w, z + 4, segnata(0), "end", 'font-weight="600"') + punti;
+    if (arrivo) o += `<circle cx="${n(arrivo.x)}" cy="${n(arrivo.y)}" r="3.5" fill="var(--fg)"/>`;
+    const spazio = pw - (arrivo?.x ?? 0) - 10; if (manca && ph > 60 && spazio > 48) (spazio > 90 ? manca : manca.join(" ").replace(/^\d+ \S+ /, "").split(" ")).forEach((l, i) => { o += testo(arrivo.x + 10, fine - 21 + i * 15, l); pieni.push([arrivo.x + 10, fine - 34, pw, fine]); });  // la parte dell'anno che manca lo dice nel posto dove manca
+    if (fermo) o += scritte();
+  }
+  /* le etichette si posano nel primo punto libero: la linea di fine anno prima sempre, l'ultimo saldo solo se non finisce sull'area, i nomi delle parti dove la fascia è alta abbastanza */
+  function scritte() {
+    const libero = (x, y, l) => x >= 0 && x + l <= pw && y >= 11 && y <= fine - 2 && !pieni.some(([a0, b0, a1, b1]) => a0 < x + l + 5 && a1 > x - 5 && b0 < y + 3 && b1 > y - 11), corto = `fine ${S.anno - 1}: ${eur(si, 0)}`; let r = "";
+    if (arrivo) { const v = arrivo.v, s = assoluto ? eur(v, 0) : sgnE(v - si, 0), l = s.length * 7, { x, y } = arrivo, qui = [[x + 7, y + 4], ...(v >= si ? [y - 7, y + 17] : [y + 17, y - 7]).flatMap((t) => [[Math.min(x, pw) - l, t], [Math.min(x, pw) - l - passo, t]]), ...(comp ? [[Math.min(x, pw) - l, Math.min(...pieni.filter(([, , a1]) => a1 > Math.min(x, pw) - l - 6).map(([, b0]) => b0)) - 7]] : [])].find(([a0, b0]) => libero(a0, b0, l) && Math.abs(b0 - 4 - z) > 9);
+      if (qui) { r += chiaro(qui[0], qui[1], s, "start", alone + ' font-weight="600"'); pieni.push([qui[0], qui[1] - 11, qui[0] + l, qui[1] + 3]); } }
+    if (comp) return r + nomiFasce(libero, corto);
+    const lati = (su >= -giu ? [z + 14, z - 6] : [z - 6, z + 14]).filter((y) => y > 11), coperto = (x, y, l) => somma(pieni, ([a0, b0, a1, b1]) => (b0 < y + 3 && b1 > y - 11 ? Math.max(0, Math.min(a1, x + l) - Math.max(a0, x)) : 0)) + 1e4 * pallini.filter(([c, r]) => c > x - 8 && c < x + l + 8 && r > y - 16 && r < y + 8).length; let qui = null, meno = 1 / 0;
+    for (const s of ["saldo di " + corto, corto]) { const l = s.length * 6.4; for (const y of lati) for (let x = 2; !qui && x + l <= pw; x += 6) { if (libero(x, y, l)) qui = [x, y, s]; } }
+    if (!qui) { const l = corto.length * 6.4; let p = null; for (const y of lati) for (let x = 4; x + l < pw; x += 6) { const c = coperto(x, y, l); if (c < meno) { meno = c; p = [x, y, corto]; } }  // nessun posto libero: dove copre meno e, se si può, nessun saldo di fine mese, su un fondo suo
+      if ((qui = p)) r += `<rect x="${n(qui[0] - 4)}" y="${n(qui[1] - 12)}" width="${n(l + 8)}" height="16" rx="4" fill="var(--bg)" opacity=".88"/>`; }
+    return qui ? r + chiaro(...qui, "start", alone) : r;
+  }
+  function nomiFasce(libero, corto) {
+    const presi = [], lista = ff.map((f, j) => ({ ...f, j })), scrivi = (x, y, s, f) => testo(x, y, s, "start", f ? 'font-weight="500"' : "").replace("var(--muted)", f?.scritta || "var(--fg)");
+    const striscia = (j, x, l) => { let su = -1 / 0, giu = 1 / 0; for (const p of dentro) if (p.x > x - 7 && p.x < x + l + 7) { su = Math.max(su, Y(p.s[j + 1])); giu = Math.min(giu, Y(p.s[j])); } return x + l > (dentro.at(-1)?.x ?? 0) - 4 || !tutto(x, l) ? [0, 0] : [su + (j === ff.length - 1 ? 3 : 1), giu - 1]; };  // la striscia dritta che sta tutta nella fascia
+    const tutto = (x, l) => { let da = 0; for (const p of dentro) if (p.x > x - 4 && p.x < x + l + 4) { if (da && p.x - da > 5) return false; da = p.x; } return da > 0; };  // dentro non ha buchi: i mesi non divisi non hanno fasce
+    const sgombro = (x, y, l, lontano = 0) => !presi.some(([a0, b0, a1, b1]) => a0 < x + l + 6 + lontano && a1 > x - 6 - lontano && b0 < y + 4 + lontano && b1 > y - 11 - lontano); let r = "";
+    const posti = (j, l, alta, prova) => { let m = null; for (let x = 6; x + l < pw; x += 4) { const [s, g] = striscia(j, x, l); for (const [s1, g1] of z > s && z < g ? [[s, z - 2], [z + 2, g]] : [[s, g]]) if (g1 - s1 >= alta) { const p = prova(x, s1, g1), voto = p && Math.min(g1 - s1, 30) - Math.abs(x + l / 2 - pw / 2) / passo; if (p && (!m || voto > m.voto)) m = { ...p, voto }; } } return m; };  // il posto più comodo, vicino al centro
+    const suo = (f, lontano) => posti(f.j, f.nome.length * 6.9, 13, (x, s, g) => { const y = (s + g) / 2 + 4; return sgombro(x, y, f.nome.length * 6.9, lontano) ? { x, y } : null; }), sottili = lista.filter((f) => !suo(f, 0));
+    for (const f of sottili) {  // troppo sottile per il suo nome: lo scrive la fascia accanto, lontano dal nome di quella, con un filo che arriva alla sua; se non c'è posto resta la tinta nel prospetto
+      const l = f.nome.length * 6.9 + 9; let p = null; for (const [j, verso] of [[f.j + 1, 1], [f.j - 1, -1]]) if (!p && ff[j]) p = posti(j, l, 17, (x, s, g) => { const c = dentro.reduce((m, q) => (Math.abs(q.x - x) < Math.abs(m.x - x) ? q : m)), a0 = Y(c.s[f.j + 1]), b0 = Y(c.s[f.j]), y = verso > 0 ? g - 6 : s + 14, punto = (a0 + b0) / 2; return b0 - a0 > 2.5 && Math.abs(punto - y) < 40 && sgombro(x, y, l, 18) && !presi.some(([a1, b1, a2, b2]) => x > a1 - 6 && x < a2 + 6 && Math.min(y, punto) < b2 && Math.max(y, punto) > b1) ? { x, y, j, punto } : null; });
+      if (p) { const col = ff[p.j].scritta; r += `<path d="M${n(p.x + 5)} ${n(p.y - 4)}H${n(p.x)}V${n(p.punto)}" fill="none" stroke="${col}"/><circle cx="${n(p.x)}" cy="${n(p.punto)}" r="2" fill="${f.scritta}"/>` + scrivi(p.x + 9, p.y, f.nome, ff[p.j]); presi.push([p.x, p.y - 11, p.x + l, p.y + 3], [p.x - 2, Math.min(p.y, p.punto), p.x + 2, Math.max(p.y, p.punto)]); } }
+    for (const f of lista) if (!sottili.includes(f)) { const p = suo(f, 18) || suo(f, 0); if (p) { r += scrivi(p.x, p.y, f.nome, f); presi.push([p.x, p.y - 11, p.x + f.nome.length * 6.9, p.y + 3]); } }
+    const l = corto.length * 6.4; for (const y of [z + 14, z - 6]) for (let x = 4; x + l < pw; x += 6) { if (libero(x, y, l)) return r + chiaro(x, y, corto, "start", alone); const f = lista.find((f) => { const [s, g] = striscia(f.j, x, l); return s < y - 11 && g > y + 3; }); if (f && sgombro(x, y, l)) return r + scrivi(x, y, corto, { scritta: f.scritta }).replace('font-weight="500"', ""); }
+    return r;  // se non c'è posto basta il valore in neretto sull'asse
+  }
+  svg.innerHTML = o; const serie = mm.filter(Boolean).map((t) => t.a);
+  svg.setAttribute("aria-label", !an ? "Andamento del saldo non disponibile" : `Saldo, ${cosaSaldo(an)}, nel ${S.anno}: da ${eur(si, 0)} a ${eur(serie.at(-1), 0)}, ${sgnE(serie.at(-1) - si, 0)}. Minimo ${eur(Math.min(si, ...serie), 0)}, massimo ${eur(Math.max(si, ...serie), 0)}. ` + (comp ? `Diviso in parti. Al 1° gennaio: ${diCosa(ff, an.parti)}. ${passato() ? `Al ${lunga(an.al)}` : "Adesso"}: ${diCosa(ff, mm.filter(Boolean).at(-1).parti)}` : `Verde sopra il saldo di fine ${S.anno - 1}, ${eur(si, 0)}, rosso sotto`));
+  return dx;
+}
+let giroSaldo = 0;
+function graficoConto(q = +AN.comp) {
+  const { an, nuovi } = k(), box = $("#an-g"), nu = nuovi.length; cancelAnimationFrame(giroSaldo); AN.q = q; $("#an-no").hidden = !!an;
+  box.style.setProperty("--asse", areaSaldo($("svg", box), { assoluto: AN.assoluto, comp: AN.comp, q, mese: AN.mese, manca: nu ? [conta(nu, "estratto", "estratti"), "da leggere"] : null }) + "px");
+}
+function passaSaldo() {  // accendendo o spegnendo la composizione l'asse scivola fino a zero e le tinte affiorano, un quarto di secondo
+  const da = AN.q; analisi(); const a = +AN.comp; if (da === a || matchMedia("(prefers-reduced-motion: reduce)").matches) return; let t0 = 0;
+  const passa = (t) => { t0 ||= t; const u = Math.min(1, (t - t0) / 240), e = 1 - (1 - u) ** 3; graficoConto(u < 1 ? da + (a - da) * e : a); if (u < 1) giroSaldo = requestAnimationFrame(passa); }; giroSaldo = requestAnimationFrame(passa);
+}
+/* ---- sotto il grafico: uscite ed entrate per categoria, e gli investimenti dell'anno */
+const BREVI = { "Ristoranti e bar": "Risto\u00adranti", "Tempo libero e viaggi": "Tempo libero", "Commissioni bancarie": "Banca", Trasporti: "Tra\u00adsporti", Abbonamenti: "Abbo\u00adna\u00admenti", Acquisti: "Acqui\u00adsti", Contanti: "Con\u00adtanti" }, breveCat = (c, largo) => (largo && c in BREVI && / /.test(c) ? c : BREVI[c] || c);
+/* t: usc o ent. Il totale è quello del riquadro in alto, e le colonne sommate lo danno sempre: una categoria sotto zero (più rimborsi che spese, o un’entrata restituita) resta in fondo con il suo meno, senza barra */
+function barre(t) {
+  const usc = t === "usc", box = $(usc ? "#an-barre" : "#an-barre-ent"), riga = $(`#an-${t}-tot`), w = box.clientWidth, tempo = nelTempo(), cc = C.categorie(S.m, t).map((c) => ({ nome: c.nome, v: (AN.mese ? c.mesi[AN.mese - 1] : c.tot) * (usc ? -1 : 1) })).sort((x, y) => y.v - x.v), vv = cc.filter((c) => c.v);
+  posa(riga, `<b>${eur(somma(cc, (c) => c.v), 0)}</b><span class="t"></span>${AN.mese ? `<button class="toglimese" type="button" data-tuttomesi aria-label="Togli il filtro di ${MESI[AN.mese - 1]}">Tutti ${CROCE}</button>` : ""}`);
+  const st = $(".t", riga), scrivi = (x) => { st.innerHTML = `<span class="pc">per categoria, </span>${x}`; }; scrivi(tempo); if (st.scrollWidth > st.clientWidth) scrivi(AN.mese ? MES[AN.mese - 1] : tempo.replace(/^.*( gennaio|, fino) al /, "fino al "));  // dove è stretto: l'inizio è già scritto in alto
+  if (!w) return; const lungo = Math.max(0, ...vv.map((c) => nf(c.v / 100).length)), posti = Math.max(3, Math.floor(w / Math.max(44.5, lungo * 7 + 5))), primi = vv.length > posti ? vv.slice(0, posti - 1) : vv, altre = vv.slice(primi.length), somme = somma(altre, (c) => c.v), max = Math.max(somme, vv[0]?.v || 0, 1), lc = w / (primi.length + !!altre.length), largo = lc >= 76;
+  const col = (v, n, resto, cl = "") => `<button type="button" class="${cl}${v > 0 ? "" : " sotto"}" style="--l:${(Math.max(0, v) / max).toFixed(4)}" data-t="${t}" ${resto}><span class="p"><span class="v">${v > 0 && v < 50 ? "<1" : nf(v / 100)}</span><i></i></span><span class="n">${n}</span></button>`;
+  box.style.setProperty("--nomi", lc < 50 ? "11px" : "11.5px");
+  posa(box, primi.map((c) => col(c.v, esc(breveCat(c.nome, largo)), `data-acat="${esc(c.nome)}" title="${esc(c.nome)}" aria-label="${esc(c.nome)}: ${eur(c.v, 0)}, vedi i movimenti"`)).join("")
+    + (altre.length ? col(somme, `Altre ${altre.length}`, `data-acat="" aria-label="Altre ${altre.length} categorie: ${eur(somme, 0)}, vedi tutte le ${TIT[t].toLowerCase()} nell’estratto conto"`, "piu") : "") || `<p class="nota">Nessuna ${usc ? "uscita" : "entrata"} ${tempo}.</p>`);
+}
+/* come il widget: valore di oggi, i due rendimenti e la linea dell'anno. Tutto arriva dal portafoglio, se è quello di questi conti. È l'unico punto della pagina con il valore di mercato: altrove gli investimenti sono al costo */
+function investimenti() {
+  const box0 = $("#an-inv"), fa = passato(); if (fa) box0.removeAttribute("href"); else { box0.href = "portafoglio.html"; ["role", "tabindex", "data-investito"].forEach((x) => box0.removeAttribute(x)); } if (fa) return investitoAnno(box0);
+  const { a } = k(), box = $("#an-inv"), nome = INVC?.nome || "Portafoglio", s = INVC?.conto?.serie, suo = a.portafoglio != null, dellAnno = suo && s?.giorni?.length > 1 && s.giorni.at(-1).startsWith(String(S.anno)), ora = INVC?.at ? ", aggiornato il " + quando(INVC.at).replace(/ \d{4} /, " ") : "", testa = (n) => `<div class="an-testa"><h2>Investimenti ${n ? `<span>${esc(n)}${ora}</span>` : ""}${FRECCIA}</h2></div>`;
+  if (!dellAnno) {
+    const t = !INVC ? "Aprili una volta: qui compaiono il valore di oggi e l’andamento dell’anno." : !suo ? `Il portafoglio «${esc(nome)}» non è quello di questi conti.` : "Aprili per aggiornare l’andamento dell’anno.";
+    box.removeAttribute("aria-label"); return posa(box, testa("") + `<div class="an-invito"><p>${t}</p><span>Apri gli investimenti</span></div>`);
+  }
+  const seg = (x) => (/^−/.test(x) ? "loss" : /[1-9]/.test(x) ? "gain" : ""), ytd = s.ren == null ? "n.d." : (s.ren > 0 ? "+" : "") + nf(s.ren * 100, 1) + "%", val = eur((/\d/.test(INVC.valore) ? centesimi(INVC.valore) : null) ?? s.val.at(-1), 0);  // il valore myMoney lo scrive già formattato, sempre all'italiana
+  box.setAttribute("aria-label", `Investimenti, ${nome}: valore ${val}, ${INVC.ren} sull’investito, cioè ${INVC.gua}, e ${ytd} da inizio anno${ora}. Apri gli investimenti`);
+  posa(box, testa(nome) + `<div class="an-widget num"><span class="v">${val}<span class="di"><span>${esc(nome)}</span>${FRECCIA}</span></span><dl><div><dt>sull’investito</dt><dd class="${seg(INVC.ren)}">${esc(INVC.ren)}\u2002${esc(INVC.gua)}</dd></div><div><dt>da inizio anno</dt><dd class="${seg(ytd)}">${ytd}</dd></div></dl></div><div class="disegno"><svg aria-hidden="true"></svg></div>`);
+  graficoInvestimenti($("svg:last-child", $(".disegno", box)), s);
+}
+function graficoInvestimenti(svg, { giorni, val, inv, ren }) {  // un acquisto alza insieme valore e investito: due gradini uguali, non un guadagno. L'asse va dal 1° gennaio alla fine dell'ultimo mese; con pochi giorni, dal primo all'ultimo
+  const [w, h] = misura(svg); if (!w || h < 40) { svg.innerHTML = ""; return; }
+  const T = (d) => Date.parse(d + "T12:00:00Z") / 864e5, ultimo = giorni.at(-1), corta = T(ultimo) - T(giorni[0]) < 45, nm = meseDi(ultimo), t0 = corta ? T(giorni[0]) : T(S.anno + "-01-01"), t1 = corta ? T(ultimo) : T(S.anno + "-01-01") + (Date.UTC(S.anno, nm, 1) - Date.UTC(S.anno, 0, 1)) / 864e5;
+  let lo = Math.min(...val, ...inv), hi = Math.max(...val, ...inv); const margine = Math.max((hi - lo) * .06, 500); lo -= margine; hi += margine;
+  const tt = tacche(lo, hi, Math.max(2, Math.min(6, (h - 26) / 32))), dx = Math.max(...tt.map((t) => nf(t / 100).length), 3) * 7 + 6, pw = w - dx, top = 4, fine = h - 20, n = (x) => x.toFixed(1), X = (d) => Math.max(0, (T(d) - t0) / (t1 - t0) * pw), Y = (v) => top + (hi - v) / (hi - lo) * (fine - top), c = `var(--${(ren ?? 0) < 0 ? "loss" : "gain"})`;
+  const linea = giorni.map((d, i) => (i && inv[i] !== inv[i - 1] ? `H${n(X(d))}V${n(Y(val[i]))}` : `${i ? "L" : "M"}${n(X(d))} ${n(Y(val[i]))}`)).join(""), gradini = giorni.map((d, i) => (!i ? `M${n(X(d))} ${n(Y(inv[0]))}` : inv[i] !== inv[i - 1] ? `H${n(X(d))}V${n(Y(inv[i]))}` : "")).join("") + `H${n(X(ultimo))}`, xf = X(ultimo);
+  let o = `<defs><linearGradient id="an-iv" x1="0" x2="0" y1="0" y2="1"><stop stop-color="${c}" stop-opacity=".38"/><stop offset="1" stop-color="${c}" stop-opacity=".03"/></linearGradient></defs>`;
+  for (const t of tt) o += `<line x1="0" x2="${n(pw)}" y1="${n(Y(t))}" y2="${n(Y(t))}" stroke="var(--line)"/>` + testo(w, Math.min(Y(t) + 4, fine + 2), nf(t / 100), "end");
+  o += `<path d="${linea}V${fine}H${n(X(giorni[0]))}Z" fill="url(#an-iv)"/><path d="${gradini}" fill="none" stroke="var(--fg)" stroke-opacity=".8" stroke-width="1.25" stroke-dasharray="4 3"/><path d="${linea}" fill="none" stroke="${c}" stroke-width="1.75" stroke-linejoin="round"/><circle cx="${n(xf)}" cy="${n(Y(val.at(-1)))}" r="3" fill="${c}"/>`;
+  const et = `investito ${eur(inv.at(-1), 0)}`, l = et.length * 6.4, xe = Math.max(xf - 6, l + 2), qui = inv.filter((_, i) => X(giorni[i]) >= xe - l).map(Y), sotto = Math.max(...qui) + 14, sopra = Math.min(...qui) - 6, ye = (val.at(-1) >= inv.at(-1) ? [sotto, sopra] : [sopra, sotto]).find((y) => y > 11 && y < fine - 1);  // fuori dai gradini e dalla parte opposta al valore, se c'è posto
+  if (ye) o += testo(xe, ye, et, "end", 'paint-order="stroke" stroke="var(--bg)" stroke-opacity=".75" stroke-width="3" stroke-linejoin="round"').replace("--muted", "--fg");
+  if (corta) o += testo(0, h - 4, breve(giorni[0])) + testo(pw, h - 4, breve(ultimo), "end");
+  else for (let i = 0; i < nm; i++) { const x = ((Date.UTC(S.anno, i, 15) - Date.UTC(S.anno, 0, 1)) / 864e5) / (t1 - t0) * pw; o += testo(x, h - 4, pw / nm < 22 ? MES[i][0] : MES[i], "middle").replace('size="12"', `size="${pw / nm < 25 ? 11 : 12}"`); }
+  svg.innerHTML = o;
+}
+/* un anno passato: il valore di mercato di allora non c'è, c'è quanto avevi investito, al costo, giorno per giorno. Toccandola si aprono i titoli di quell'anno, non il portafoglio di oggi */
+function investitoAnno(box) {
+  const { an } = k(), con = !!an?.conInvestito, mai = con && !an.giorni.some((g) => g.investito) && !an.parti.investito, tocca = !!an && !mai, frase = !an ? "Gli estratti letti non riportano i saldi: l’investito non si può disegnare." : !con ? "Manca quanto avevi già investito al 1° gennaio." : `Nel ${S.anno} non avevi investimenti.`;
+  for (const [n, v] of [["role", "button"], ["tabindex", "0"], ["data-investito", ""]]) if (tocca) box.setAttribute(n, v); else box.removeAttribute(n);
+  const testa = (n) => `<div class="an-testa"><h2>Investimenti ${n ? `<span>${n}</span>` : ""}${tocca ? FRECCIA : ""}</h2></div>`;
+  if (!con || mai) { box.removeAttribute("aria-label"); return posa(box, testa("") + `<div class="an-invito"><p>${frase}</p>${tocca ? "<span>Scrivi l’importo</span>" : ""}</div>`); }
+  const fine = an.giorni.at(-1).investito, d = fine - an.parti.investito, NO = "al costo, non il valore di mercato", nel = d ? `<span class="fg">${sgnE(d, 0)}</span> nell’anno` : "invariato nell’anno";
+  box.setAttribute("aria-label", `Investimenti nel ${S.anno}, ${NO}: ${eur(fine, 0)} al ${lunga(an.al)}, ${d ? sgnE(d, 0) + " nell’anno" : "invariato"}. Vedi i titoli e il conto`);
+  posa(box, testa(NO) + `<div class="an-costo num"><span><b>${eur(fine, 0)}</b> al ${breve(an.al)}</span><span>${nel}</span><span class="di">${maiu(NO)}${FRECCIA}</span></div><div class="disegno"><svg aria-hidden="true"></svg></div>`);
+  graficoCosto($(".disegno svg", box), an.giorni);
+}
+$("#an-inv").addEventListener("keydown", (e) => { if (e.currentTarget.getAttribute("role") === "button" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); foglioInvestito(); } });
+function graficoCosto(svg, giorni) {  // a gradini: tra un acquisto e l'altro il costo non cambia. L'asse parte da zero, con la tinta che gli investimenti hanno nella composizione
+  const [w, h] = misura(svg); if (!w || h < 40) { svg.innerHTML = ""; return; }
+  const hi = Math.max(...giorni.map((g) => g.investito), 1e4) * 1.06, tt = tacche(0, hi, Math.max(2, Math.min(5, (h - 26) / 32))), dx = Math.max(...tt.map((t) => nf(t / 100).length), 3) * 7 + 6, pw = w - dx, top = 4, fine = h - 20, n = (x) => x.toFixed(1), tot = Date.UTC(S.anno + 1, 0, 1) - Date.UTC(S.anno, 0, 1);
+  const X = (g) => ((Date.parse(g.d) - Date.UTC(S.anno, 0, 1)) / tot) * pw, Y = (v) => fine - v / hi * (fine - top), ultimo = giorni.at(-1), xf = n(X(ultimo) + pw * 864e5 / tot);
+  const linea = giorni.map((g, i) => (!i ? `M0 ${n(Y(g.investito))}` : g.investito !== giorni[i - 1].investito ? `H${n(X(g))}V${n(Y(g.investito))}` : "")).join("") + "H" + xf; let o = "";
+  for (const t of tt) o += `<line x1="0" x2="${n(pw)}" y1="${n(Y(t))}" y2="${n(Y(t))}" stroke="var(--line)"/>` + testo(w, Math.min(Y(t) + 4, fine + 2), nf(t / 100), "end");
+  o += `<path d="${linea}V${fine}H0Z" fill="var(--parte-inv)" fill-opacity=".5"/><path d="${linea}" fill="none" stroke="oklch(from var(--parte-inv) calc(l + .24) c h)" stroke-width="1.75" stroke-linejoin="round"/>`;
+  for (let i = 0; i < 12; i++) o += testo((i + .5) * pw / 12, h - 4, pw / 12 < 22 ? MES[i][0] : MES[i], "middle").replace('size="12"', `size="${pw / 12 < 25 ? 11 : 12}"`);
+  svg.innerHTML = o;
+}
+/* il patrimonio alla fine di ogni anno, sempre tutti: l'anno a schermo è solo segnato, e toccando una colonna ci si va. I numeri sono le fotografie di CONTI. Dal basso conto, deposito e investito al costo, come nella composizione del saldo; un conto in rosso scende sotto lo zero e il totale scritto ne tiene conto */
+const PILA = [["Conto", "conto corrente", (f) => somma(f.conti.filter((c) => c.tipo !== "deposito"), (c) => c.saldo), "--parte-1"], ["Deposito", "conto deposito", (f) => somma(f.conti.filter((c) => c.tipo === "deposito"), (c) => c.saldo), "--parte-2"], ["Investito", "investito al costo", (f) => f.investito, "--parte-inv"]];
+function anni() {
+  const ff = fotografie(), con = new Set(ff.map((f) => f.anno)), senza = anniNoti().filter((a) => !con.has(a) && ANNI[a]?.testo), tutti = [...ff, ...senza.map((anno) => ({ anno }))].sort((a, b) => a.anno - b.anno), box = $("#an-anni"), leg = $("#an-leg"), w = box.clientWidth; if (!w) return;
+  if (!ff.length) { posa(leg, ""); return posa(box, '<p class="nota">Per il patrimonio a fine anno servono i saldi degli estratti e quanto avevi investito al 1° gennaio.</p>'); }
+  const pp = PILA.filter((p) => ff.some((f) => p[2](f))), su = (f) => somma(pp, (p) => Math.max(0, p[2](f))), giu = (f) => somma(pp, (p) => Math.min(0, p[2](f))), hi = Math.max(...ff.map(su)), lo = Math.min(0, ...ff.map(giu)), alto = hi - lo || 1, pc = (v) => (v / alto * 100).toFixed(2) + "%", lc = Math.min(112, tutti.length === 1 ? 96 : w / tutti.length);
+  /* i totali per intero finché tra due vicini resta aria, poi più piccoli, poi in migliaia: si misurano nel posto dove andranno */
+  const prova = document.createElement("span"); prova.className = "v"; prova.style.cssText = "position:absolute;visibility:hidden"; box.append(prova); const mila = (d) => (v) => nf(v / 1e5, d);
+  const [fitte, scrivi, inMila] = [[0, (v) => nf(v / 100), 0], [1, (v) => nf(v / 100), 0], [0, mila(1), 1], [1, mila(1), 1], [1, mila(0), 1]].find(([f, t]) => { box.classList.toggle("fitte", !!f); return ff.every((x) => { prova.textContent = t(x.totale).replace(/\d/g, "0"); return prova.offsetWidth + 4 <= lc; }); }) || [1, mila(0), 1]; box.classList.toggle("fitte", !!fitte); prova.remove();
+  const riga = (t) => (ff.every((f) => f.chiuso) ? "" : `<small>${t}</small>`);  // la seconda riga, dove l'anno non è finito; c'è per tutti, così le colonne poggiano alla stessa altezza
+  const colonna = (f) => {
+    const nome = lc < 36 ? "’" + String(f.anno).slice(2) : f.anno; if (!f.conti) return `<button type="button" data-az="anno:${f.anno}" aria-label="${f.anno}: mancano i saldi o l’investito di partenza"><span class="p" style="--z:${pc(-lo)};--su:${pc(-lo)}"><span class="v muted">n.d.</span><span class="zero"></span></span><span class="n">${nome}${riga("\u00a0")}</span></button>`;
+    let s = -lo, g = -lo; const ultima = pp.filter((p) => p[2](f) > 0).at(-1), pezzi = pp.map((p) => { const v = p[2](f); if (!v) return ""; if (v < 0) g += v; else s += v; return `<span class="t${p === ultima ? " cima" : ""}" style="--t:var(${p[3]});bottom:${pc(v < 0 ? g : s - v)};height:${pc(Math.abs(v))}"></span>`; }).join("");
+    const dice = `${eur(f.totale, 0)}${f.chiuso ? "" : `, provvisorio, al ${lunga(f.al)}`}: ${pp.map((p) => `${p[1]} ${eur(p[2](f), 0)}`).join(", ")}`;
+    return `<button type="button" class="${f.chiuso ? "" : "provvisorio"}" data-az="anno:${f.anno}" title="${dice}" aria-label="${f.anno}, ${dice}"><span class="p" style="--z:${pc(-lo)};--su:${pc(s)}">${pezzi}<span class="zero"></span><span class="v">${scrivi(f.totale)}</span></span><span class="n">${nome}${riga(f.chiuso ? "\u00a0" : (lc < 50 ? "" : "al ") + breve(f.al))}</span></button>`;
+  };
+  posa(box, tutti.map(colonna).join("") + (tutti.length === 1 ? `<p class="nota">Con i conti di un altro anno nella cartella, per esempio ${tutti[0].anno - 1}.json, qui li confronti.</p>` : ""));
+  $$("button", box).forEach((b) => b.setAttribute("aria-pressed", b.dataset.az === "anno:" + S.anno));
+  const voci = `<span class="voci">${pp.map((p) => `<span><i class="tinta" style="--t:var(${p[3]})"></i>${p[0]}</span>`).join("")}</span>`, titolo = !$(".an-anni .an-testa").offsetWidth;  // il titolo sta già sopra dove le schede sono tutte in vista
+  for (const t of inMila ? [...(titolo ? ["Patrimonio a fine anno, in migliaia di €", "A fine anno, in migliaia di €"] : []), "In migliaia di €"] : titolo ? ["Patrimonio a fine anno", "A fine anno", ""] : [""]) { posa(leg, (t ? `<span>${t}</span>` : "") + voci); if ($(".voci", leg).offsetTop === leg.firstChild.offsetTop) break; }
+}
+/* le quattro schede: scorrimento nativo, la riga delle linguette lo segue. Aprendo la Panoramica si parte dagli anni; tornando dall'estratto conto, dalla scheda di prima */
+const fineSchede = () => { const s = $("#an-schede"); return s.clientWidth ? Math.max(0, s.scrollWidth - s.clientWidth) : 0; };  // 0: le schede stanno affiancate, o non si vedono
+const quale = () => { const s = $("#an-schede"); return s.scrollLeft / fineSchede() * (s.childElementCount - 1); };  // la scheda a vista, da 0 a 3, con i decimali mentre si scorre
+function mostraScheda(vaiDolce) {
+  const s = $("#an-schede"), x = AN.carta * fineSchede() / (s.childElementCount - 1); if (vaiDolce) s.scrollTo({ left: x, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); else if (AN.carta && !s.scrollLeft) s.scrollLeft = x;  // ridisegnando, il browser può ripartire dalla prima
+  segnaScheda();
+}
+function segnaScheda() {  // la riga sotto le linguette passa da una all'altra insieme al dito, prendendo la larghezza di ognuna
+  const tt = $$("#an-tab button"), g = $("#an-tab").style; if (fineSchede()) { const q = Math.max(0, Math.min(tt.length - 1, quale())), i = Math.min(tt.length - 2, Math.floor(q)), tra = (c) => tt[i][c] + (tt[i + 1][c] - tt[i][c]) * (q - i); g.setProperty("--x", tra("offsetLeft").toFixed(2) + "px"); g.setProperty("--w", tra("offsetWidth").toFixed(2)); }
+  tt.forEach((b) => b.setAttribute("aria-current", +b.dataset.carta === AN.carta));
+}
+$("#an-schede").addEventListener("scroll", () => { if (fineSchede() > 1) AN.carta = Math.round(quale()); segnaScheda(); }, { passive: true });
+
+const scegliMese = (m) => { AN.mese = m; analisi(); if (m && !AN.carta) { AN.carta = 1; mostraScheda(true); } };  // il mese filtra uscite ed entrate, gli anni no: da lì si passa alle uscite, dove si vede
+
+/* il risultato spiegato: ogni conto da/a, poi perché entrate meno uscite non bastano. Gli investimenti sono al costo in tutt'e due le date: la differenza è di soldi messi da parte, non di prezzi */
+function foglioRisultato() {
+  const { a } = k(), { ent, usc, altro, delta } = a.anno, con = a.inv0 != null, seg = (v) => (v > 0 ? "gain" : v < 0 ? "loss" : "");
+  const n0 = (v) => (v == null ? "n.d." : nf(v / 100)), riga = (t, x, y, d) => `<th scope="row">${t}</th><td>${n0(x)}</td><td>${n0(y)}</td><td>${d == null ? "n.d." : sgnE(d, 0).replace("\u00a0€", "")}</td>`;
+  const tab = `<table class="pat num"><thead><tr><th scope="col">In euro</th><th scope="col">1° gen</th><th scope="col">${a.al ? breve(a.al) : "Oggi"}</th><th scope="col">Differenza</th></tr></thead><tbody>${a.conti.map((c, i) => `<tr>${riga(esc(voceConto(c, i)), c.si, c.sf, delta.conti[i])}</tr>`).join("")}${con ? `<tr>${riga("Investito<small>al costo</small>", a.inv0, a.investito, a.investito - a.inv0)}</tr>` : ""}</tbody>${a.risultato == null ? "" : `<tfoot><tr>${riga("Totale", con ? a.patrimonio0 : a.liquido0, con ? a.patrimonio : a.liquido, a.risultato)}</tr></tfoot>`}</table>`;
+  const nomi = { giroconti: "Giroconti con conti che qui non vedi", proventi: "Dividendi e cedole", realizzato: altro.realizzato < 0 ? "Perdita sui titoli venduti" : "Guadagno sui titoli venduti", commissioni: altro.commissioni < 0 ? "Commissioni su acquisti e vendite" : "Differenza tra banca e portafoglio", titoli: altro.titoli < 0 ? "Soldi messi in titoli" : "Soldi tornati dai titoli", manca: "Differenza da chiarire" };
+  const voci = Object.entries(nomi).filter(([c]) => altro[c]).map(([c, t]) => `<dt>${t}</dt><dd${c === "manca" ? ' class="warn"' : ""}>${sgnE(altro[c])}</dd>`).join("");
+  apri(testata(finito() ? `Risultato del ${S.anno}` : `Risultato dal 1° gennaio${passato() ? " " + S.anno : ""}`) + (a.risultato == null ? "<p>Gli estratti letti non riportano tutti i saldi: il risultato non si può calcolare. Entrate e uscite invece ci sono.</p>" : `<p>${passato() ? "Al 1° gennaio " : ""}${((t) => (passato() ? t[0].toLowerCase() + t.slice(1) : t))(con ? "Conti e investito insieme valevano" : a.conti.length > 1 ? "I conti insieme avevano" : "Il conto aveva")} ${eur(con ? a.patrimonio0 : a.liquido0, 0)}, ${passato() && a.al ? `al ${lunga(a.al)}` : "adesso"} ${eur(con ? a.patrimonio : a.liquido, 0)}.</p>`) + `<div class="inv-g due"><div>${tab}<p class="nota">${con ? "Gli investimenti sono contati a quanto li hai pagati, senza commissioni: se i prezzi salgono o scendono, qui non cambia niente." : "Gli investimenti non sono compresi: manca quanto avevi già investito al 1° gennaio."} <button class="link" type="button" id="ris-inv">${con ? "Vedi l’investito" : "Scrivi l’importo"}</button></p></div>`
+    + `<div><h3>${voci && a.risultato != null ? "Perché entrate meno uscite non bastano" : "Da dove viene"}</h3><dl class="inv num"><dt>Entrate</dt><dd>${sgnE(ent)}</dd><dt>Uscite</dt><dd>${sgnE(usc)}</dd>${a.risultato == null ? "" : `${voci ? `<dt class="fine">Entrate meno uscite</dt><dd class="fine">${sgnE(ent + usc)}</dd>${voci}` : ""}<dt class="fine">Risultato</dt><dd class="fine ${seg(a.risultato)}">${sgnE(a.risultato)}</dd>`}</dl>${voci && a.risultato != null ? '<p class="nota">Le voci in mezzo cambiano i conti senza essere né entrate né uscite.</p>' : ""}</div></div>`);
+  $("#ris-inv").onclick = () => { foglioInvestito(); $("#foglio-c .chiudi").focus({ preventScroll: true }); };
+}
+const QUOTE = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 3, useGrouping: "always" });
+function foglioInvestito() {
+  const { a } = k(), tt = a.titoli, manca = a.inv0 == null, pf = a.portafoglio != null, seg = (v) => (v > 0 ? "gain" : v < 0 ? "loss" : "");
+  const scarto = a.investito - somma(tt, (t) => t.costo), resto = pf && Math.abs(scarto) < 100 ? 0 : scarto, rTit = (n, v, q) => `<li><span class="n">${n}</span><span class="v">${eur(v)}${q ? `<small>${q}</small>` : ""}</span></li>`;  // resto: quello che i titoli non spiegano, così l'elenco dà sempre l'investito; con il portafoglio, che arrotonda titolo per titolo, i centesimi non contano
+  const nomeResto = pf ? `Operazioni dopo il ${S.anno}` : resto > 0 ? (tt.length ? "Altri titoli di partenza" : "Titoli di partenza") + "<small>senza dettaglio nel file</small>" : a.incerte ? "Vendite non abbinate a un titolo" : manca ? "Partenza ancora da scrivere" : "Differenza con la partenza scritta";
+  const elenco = tt.length || resto ? `<div><h3>${tt.length ? conta(tt.length, "titolo posseduto", "titoli posseduti") : "Titoli posseduti"}${passato() && a.al ? ` al ${lunga(a.al)}` : ""}, al costo ${pf ? "d’acquisto" : "pagato"}</h3><ul class="tit num">${tt.map((t) => rTit(esc(t.titolo), t.costo, t.quote == null ? "quote n.d." : `${QUOTE.format(t.quote)} ${t.quote === 1 ? "quota" : "quote"}`)).join("")}${resto ? rTit(nomeResto, resto) : ""}</ul></div>` : "";
+  const modulo = `<form class="inv-f" id="inv-f" autocomplete="off"${manca ? "" : " hidden"}><label class="campo"><span class="et">Investito al 1° gennaio, in euro</span><input id="inv-0" inputmode="decimal" enterkeyhint="done" placeholder="Per esempio 8.000" value="${manca ? "" : nf(a.inv0 / 100, a.inv0 % 100 ? 2 : 0)}"></label><button class="btn" type="submit">Salva</button><p class="warn" id="inv-err" role="alert" hidden></p></form>`;
+  const fuori = (a.realizzato || (a.vendite && !a.incerte) ? `<dt>Vendite del ${S.anno}, rispetto al costo</dt><dd class="${seg(a.realizzato)}">${sgnE(a.realizzato)}</dd>` : "") + (a.proventi ? `<dt>Dividendi e cedole</dt><dd class="${seg(a.proventi)}">${sgnE(a.proventi)}</dd>` : "");
+  apri(testata("Investito") + (manca ? "<p>Per avere l’investito completo manca quanto avevi già investito al 1° gennaio. Se non lo ricordi, scrivi una cifra indicativa: si cambia quando vuoi.</p>" + modulo : "")
+    + `<div class="inv-g${elenco ? " due" : ""}">${elenco}<div><h3>${finito() ? `Nel ${S.anno}` : passato() && a.al ? `Dal 1° gennaio al ${lunga(a.al)} ${S.anno}` : "Dal 1° gennaio a oggi"}</h3><dl class="inv num"><dt>Di partenza${manca || pf ? "" : '<button class="link" type="button" id="inv-cambia" aria-expanded="false" aria-controls="inv-f" aria-label="Cambia l’investito di partenza">Cambia</button>'}</dt><dd>${manca ? '<span class="warn">da scrivere</span>' : eur(a.inv0)}</dd><dt>Acquisti</dt><dd>${sgnE(a.acquisti)}</dd><dt>Costo dei titoli venduti</dt><dd>${sgnE(-a.costoVenduto)}</dd><dt class="fine">Investito</dt><dd class="fine">${eurCent(a.investito)}</dd></dl>${manca || pf ? "" : modulo}`
+    + (a.incerte ? `<p class="nota">${a.incerte === 1 ? "Di una vendita non conosco il costo: ho tolto" : `Di ${nf(a.incerte)} vendite non conosco il costo: ho tolto`} dall’investito quanto hai incassato.</p>` : "")
+    + (fuori ? `<h3>Non inclusi nell’investito</h3><dl class="inv num">${fuori}</dl>` : "")
+    + `<p class="nota">${pf ? `Titoli e costi sono quelli del portafoglio${a.portafoglio ? " " + esc(a.portafoglio) : ""}, senza commissioni. I dividendi vengono dai conti.` : "Acquisti, vendite e dividendi vengono dalla categoria Investimenti."} <button class="link" type="button" data-invmov>Vedi i movimenti</button></p></div></div>`);
+  if (pf) return;
+  if (!manca) $("#inv-cambia").onclick = (e) => { const f = $("#inv-f"); f.hidden = !f.hidden; e.currentTarget.setAttribute("aria-expanded", !f.hidden); if (!f.hidden) { $("#inv-0").focus(); $("#inv-0").select(); } };
+  $("#inv-f").onsubmit = (e) => {
+    e.preventDefault(); const t = $("#inv-0").value, c = /^\s*[−-]/.test(t) ? null : centesimi(t), er = $("#inv-err"); if (c == null) { er.textContent = "Scrivi un importo, per esempio 8.000. Va bene anche 0."; er.hidden = false; return $("#inv-0").focus(); }
+    const z = prova(() => modifica((m) => { const p = m.inv0; C.impostaInvestito(m, c); return { disfa(y) { C.impostaInvestito(y, p); return {}; } }; })); if (!z) return; z.fatto.catch(nonScritto("Investito non salvato"));
+    disegna(true); chiudi(() => $("#an-delta [data-investito]")?.focus({ preventScroll: true })); avvisa(`Investito di partenza: ${eur(c, 0)}.`, () => { const u = prova(() => modifica((m) => z.v.esito.disfa(m))); if (u) { u.fatto.catch(nonScritto("Modifica non annullata")); disegna(true); } });
+  };
+}
+/* cosa non torna, in breve: le categorie incerte e le differenze tra saldi e movimenti */
+function daVedere() { const attese = new Set(S.m.estratti.filter((e) => e.attesa).map((e) => e.file)); return k().prob.map((p, i) => [p, i]).filter(([p]) => p.importo && p.tipo !== "attesa" && !attese.has(p.file)); }
+const RIGHE_ESTRATTI = (n) => `${conta(n, "estratto", "estratti")} da leggere`;
+function avvisi() {  // quello che aspetta te, dal più importante: { t: testo, storto, vai }
+  const { r, nuovi } = k(), pp = daVedere(), out = []; if (pp.length) out.push({ t: "I conti non tornano", storto: true, vai: foglioAvvisi });
+  if (nuovi.length && !L.attiva) out.push({ t: RIGHE_ESTRATTI(nuovi.length), vai: () => { location.hash = "estratti"; } });
+  if (r.incerti) out.push({ t: conta(r.incerti, "categoria incerta", "categorie incerte"), storto: true, vai: () => filtra({ incerte: true }) }); return out;
+}
+function foglioAvvisi() {
+  const vv = avvisi(), riga = (az, t, s, nuovo) => `<li><button class="restr avv" type="button" ${az}><span class="f">${t}</span><span class="s ${nuovo ? "nuovo" : "manca"}">${nuovo ? ICO.nu : ICO.no}<span>${s}</span></span></button></li>`, nu = k().nuovi.length, n = k().r.incerti;
+  if (vv.length === 1 && vv[0].vai !== foglioAvvisi) return vv[0].vai();
+  apri(testata("Da controllare") + `<ul>${daVedere().map(([p, i]) => { const mese = p.al || p.dal ? ", " + MESI[meseDi(p.dal || p.al) - 1] : ""; return riga(`data-prob="${i}"`, (p.tipo === "altro conto" ? "Non torna: " + esc(p.nome) : p.tipo === "differenza" ? "Movimento mancante" : p.dal <= p.al ? "Estratto mancante" : "Saldi non uguali") + mese, `differenza di ${eur(Math.abs(p.importo))}`); }).join("")}${nu ? riga('data-az="file"', RIGHE_ESTRATTI(nu), "i movimenti nuovi non sono ancora nei totali", true) : ""}${n ? riga("data-incerti", conta(n, "categoria incerta", "categorie incerte"), "da confermare nell’estratto conto") : ""}</ul>`);
+}
+$("#s-analisi").addEventListener("click", (e) => {
+  const p = (s) => e.target.closest(s); let b;
+  if ((b = p("[data-carta]"))) { AN.carta = +b.dataset.carta; return mostraScheda(true); }
+  if ((b = p("[data-mm]"))) return scegliMese(+b.dataset.mm === AN.mese ? 0 : +b.dataset.mm);
+  if (p("[data-tuttomesi]")) return scegliMese(0);
+  if (p("#an-comp")) { AN.comp = !AN.comp; if (AN.comp) { AN.prima = AN.assoluto; AN.assoluto = true; } else AN.assoluto = AN.prima; return passaSaldo(); }  // le parti si impilano solo in euro da zero: accendendola si accendono anche i valori assoluti, spegnendola tornano com'erano
+  if (p("#an-ass")) { AN.assoluto = !AN.assoluto; AN.comp = false; LS.scrivi("mm:conti-asse", AN.assoluto ? "saldo" : null); return passaSaldo(); }
+  if ((b = p("[data-acat]"))) { const { t, acat } = b.dataset; AN.da = [t, acat]; return filtra({ ...(acat ? { cat: acat } : { tipo: t }), ...delMese(AN.mese) }); }
+  if (p("[data-investito]")) return foglioInvestito();
+  if (p("[data-risultato]")) return foglioRisultato();
+});
+/* il mouse legge il mese su cui passa; il dito e la tastiera lo scelgono */
+$("#an-mm").addEventListener("pointerover", (e) => { const b = e.target.closest("[data-mm]"); if (e.pointerType === "mouse" && b && !b.disabled) prospetto(+b.dataset.mm); });
+$("#an-mm").addEventListener("pointerleave", () => prospetto());
+$("#stato").addEventListener("click", (e) => { if (e.target.closest("[data-azzera]")) { filtra({}); return $("#mov-elenco .mov")?.focus({ preventScroll: true }); } if (!e.target.closest("[data-tuttomesi]")) return; const m = AN.mese; scegliMese(0); $(`#an-mm [data-mm="${m}"]`).focus({ preventScroll: true }); });  // il pulsante sparisce: il fuoco torna al mese
+
+/* =====================================================================
+   6. ESTRATTO CONTO: quattro filtri, i movimenti in fila e la scheda per cambiare categoria
+   ===================================================================== */
+/* da e al: giorni contabili, vuoti quando sono i due estremi dell'anno letto; tipo: usc, ent, neu o una voce di C.OPERAZIONI. Incerte, file e conto non hanno un comando: arrivano dagli altri fogli e si tolgono dalla loro etichetta */
+const NESSUNO = { da: "", al: "", cat: "", tipo: "", incerte: false, file: "", conto: "" }, FILTRI = { ...NESSUNO };
+const tipo = (x) => C.tipoCat(S.m, x.cat), verde = (x) => (x.importo > 0 && tipo(x) !== "neu" ? "gain" : "");
+const estremi = () => { const a = S.anno, fine = [k().r.al, k().mov[0]?.data].filter(Boolean).sort().at(-1) || ""; return { da: a + "-01-01", al: !fine || fine > a + "-12-31" ? a + "-12-31" : fine }; };
+const delMese = (m) => { const e = estremi(), g = `${S.anno}-${due(m)}-`, al = g + new Date(S.anno, m, 0).getDate(); return !m ? {} : { da: m === 1 ? "" : g + "01", al: al >= e.al ? "" : al }; };
+const filtrati = () => C.filtra(S.m, k().mov, FILTRI), filtrato = () => Object.keys(NESSUNO).some((f) => FILTRI[f]);
+const giornoIt = (s) => lunga(s).replace(/^1 /, "1° ");
+/* il giorno è quello del conto per tutti, come nei totali della Panoramica: per la carta di credito è l'addebito, il giorno dell'acquisto sta nella scheda */
+const rigaMov = (x) => `<li><button class="mov" type="button" data-mov="${esc(x.id)}"><span class="g num">${breve(x.data)}</span><span class="d">${esc(x.nome)}</span><span class="c">${esc(x.cat)}</span><span class="o">${C.tipoOp(x)}</span><span class="v num ${verde(x)}">${sgnE(x.importo)}</span></button></li>`;
+const scelteCat = (sel) => Object.entries(TIT).map(([t, l]) => `<optgroup label="${l}">${C.catDi(S.m, t).map((c) => `<option${c === sel ? " selected" : ""}>${esc(c)}</option>`).join("")}</optgroup>`).join("");
+const TIPI = { usc: "Solo uscite", ent: "Solo entrate", neu: "Trasferimenti e investimenti" };  // gli stessi tre totali della Panoramica
+const STRETTI = { "Trasferimenti e investimenti": "Trasf. e investim.", "Commissioni e imposte": "Commiss. e imposte", "Commissioni bancarie": "Comm. bancarie", "Tempo libero e viaggi": "Tempo libero", "Trasferimenti interni": "Trasf. interni" };
+function vistaMovimenti(tieni) {
+  const m = S.m, tutti = k().mov, e = estremi(), ci = new Set(tutti.map((x) => x.cat)).add(FILTRI.cat), op = new Set(tutti.map(C.tipoOp)).add(FILTRI.tipo), voce = (v, t, sel) => `<option value="${esc(v)}"${v === sel ? " selected" : ""}>${esc(t)}</option>`, gruppo = (t, o) => (o ? `<optgroup label="${t}">${o}</optgroup>` : "");
+  for (const f of ["da", "al"]) { const el = $("#f-" + f), v = FILTRI[f] || e[f]; el.min = e.da; el.max = e.al; if (el.value !== v && el !== scrive) el.value = v; mostra(el, giornoIt(v), FILTRI[f]); }
+  const sc = $("#f-cat"), st = $("#f-tipo");
+  posa(sc, voce("", "Tutte", FILTRI.cat) + Object.entries(TIT).map(([t, l]) => gruppo(l, C.catDi(m, t).filter((c) => ci.has(c)).map((c) => voce(c, c, FILTRI.cat)).join(""))).join("")); sc.value = FILTRI.cat; mostra(sc, FILTRI.cat || "Tutte", FILTRI.cat);
+  posa(st, voce("", "Tutte", FILTRI.tipo) + gruppo("Entrate e uscite", Object.entries(TIPI).map(([v, l]) => voce(v, l, FILTRI.tipo)).join("")) + gruppo("Operazioni della banca", C.OPERAZIONI.filter((o) => op.has(o)).map((o) => voce(o, o, FILTRI.tipo)).join(""))); st.value = FILTRI.tipo; mostra(st, TIPI[FILTRI.tipo] || FILTRI.tipo || "Tutte", FILTRI.tipo);
+  const solo = [FILTRI.incerte && "Categorie incerte", FILTRI.file, FILTRI.conto && pagato(FILTRI.conto)].filter(Boolean).join(", "); $("#mov-solo").hidden = !solo;
+  posa($("#mov-solo"), solo ? `<button class="toglimese" type="button" data-solo aria-label="${esc(solo)}: togli e mostra gli altri movimenti"><span>${esc(solo)}</span>${CROCE}</button>` : "");
+  const mm = filtrati(), box = $("#mov-elenco"), y = tieni ? box.scrollTop : 0, pezzi = []; for (let i = 0; i < mm.length; i += 30) { const p = mm.slice(i, i + 30); pezzi.push(`<ul class="b" style="--n:${p.length}">${p.map(rigaMov).join("")}</ul>`); }
+  totale(mm); stendi(box, pezzi.length ? pezzi : [`<p class="vuoto">${FILTRI.incerte && !k().r.incerti ? "Nessuna categoria da controllare." : "Nessun movimento con questi filtri."}</p>`], y);
+}
+function mostra(el, t, attivo) { const v = $(".v", el.parentElement); v.textContent = t; if (v.scrollWidth > v.clientWidth && STRETTI[t]) v.textContent = STRETTI[t]; el.parentElement.toggleAttribute("data-attiva", !!attivo); }
+function totale(mm) {  // in alto a destra, solo con un filtro: quanto fa quello che si vede. Senza filtri lì restano gli avvisi
+  const st = $("#stato"), si = filtrato() && !L.attiva; st.classList.toggle("warn", !si && male); if (!si) { st.textContent = detto; return; } st.innerHTML = `<b class="num" title="${conta(mm.length, "movimento", "movimenti")}">${sgnE(somma(mm, (x) => x.importo))}</b><button class="link" type="button" data-azzera aria-label="Azzera i filtri">Azzera</button>`;
+}
+/* subito quello che si vede, il resto un pezzo alla volta: aprire e filtrare non fermano il telefono */
+let steso = null;
+function stendi(box, pezzi, y) {
+  const qui = $("#mov-righe"), uguale = steso && steso.pezzi.length === pezzi.length && steso.pezzi.every((p, i) => p === pezzi[i]); if (uguale) { box.scrollTop = y; return; }
+  const io = (steso = { pezzi }); let i = 0; const uno = () => qui.insertAdjacentHTML("beforeend", pezzi[i++]);
+  qui.innerHTML = ""; uno(); const riga = $("li", qui)?.getBoundingClientRect().height; if (riga) qui.style.setProperty("--riga", riga.toFixed(2) + "px");
+  while (i < pezzi.length && box.scrollHeight < y + box.clientHeight * 1.5) uno(); box.scrollTop = y;
+  const dopo = () => { if (steso !== io || i >= pezzi.length) return; uno(); setTimeout(dopo, 0); }; setTimeout(dopo, 30);
+}
+const rigaDi = (id) => $(`#mov-elenco [data-mov="${CSS.escape(id || "")}"]`);
+function segnaMov(id) { $('#mov-elenco [aria-current="true"]')?.removeAttribute("aria-current"); if (id) rigaDi(id)?.setAttribute("aria-current", "true"); }  // la riga della scheda aperta
+const daChi = (x) => (x.chi === "tu" ? "Tu" : x.chi === "regola" ? "La tua scelta per i movimenti simili" : (x.chi === "claude" ? "Claude" : "Gemini") + (x.inc ? ", ma non è sicuro" : ""));
+const testata = (t) => `<div class="f-testa"><h2 id="foglio-t">${t}</h2><button class="chiudi" type="button" data-chiudi aria-label="Chiudi"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>`;
+function schedaMov(x) {  // si tocca la categoria e basta: il resto sono dettagli
+  const g = x.coppia ? k().mov.find((z) => z.id === x.coppia) : null, n = C.simili(S.m, x, "").length, nome = esc(x.nome), gg = x.importo > 0 ? ["ent", "usc", "neu"] : ["usc", "ent", "neu"];  // g: l'altra riga dello stesso passaggio
+  const det = [[x.conto === "carta" && x.acquisto && x.acquisto !== x.data && "Acquisto", dataIt(x.acquisto)], [x.conto !== "carta" && x.valuta && x.valuta !== x.data && "Valuta", dataIt(x.valuta)], [x.conto !== "carta" && "Conto", esc(nomeConto(x.conto))], [g && "Si annulla con", g && `<button class="gemella" type="button" data-mov="${esc(g.id)}" data-gemella><span class="t">${esc(g.conto === "carta" ? CARTA : nomeConto(g.conto))}</span><span class="num">${dataIt(g.data)}</span><span class="num">${sgnE(g.importo)}</span></button>`], [x.file && "File", esc(x.file)], ["Categoria da", daChi(x)]];
+  return testata(nome) + `<div class="sp-capo"><span class="d-imp num ${verde(x)}">${sgnE(x.importo)}</span><span class="nota num">${dataIt(x.data)}, ${esc(pagato(x.conto).toLowerCase())}</span></div>${x.testo && x.testo !== x.nome ? `<p class="sp-testo">${esc(x.testo)}</p>` : ""}
+  ${x.inc ? `<p class="warn">Categoria incerta: tocca «${esc(x.cat)}» per confermarla, o scegline un’altra.</p>` : ""}
+  <label class="spunta"><input type="checkbox" class="s-sim"><span>${n ? (n === 1 ? "Anche l’altro movimento" : `Anche gli altri ${nf(n)}`) + ` di «${nome}»` : `Anche i prossimi di «${nome}»`}</span><small>${n ? "In tutto l’anno, e per i prossimi" : "Nell’anno non ce ne sono altri da cambiare"}</small></label>
+  ${gg.map((t) => `<div class="sp-g" role="group" aria-label="${TIT[t]}"><h3>${TIT[t]}</h3>${C.catDi(S.m, t).map((c) => `<button type="button" data-verso="${esc(c)}" aria-pressed="${c === x.cat}">${esc(c)}</button>`).join("")}</div>`).join("")}
+  <dl class="dati">${det.filter(([t]) => t).map(([t, v]) => `<dt>${t}</dt><dd class="banca num">${v}</dd>`).join("")}</dl>`;
+}
+function legaScheda(box, x) { box.onclick = (e) => { const b = e.target.closest("[data-verso]"); if (b) { box.onclick = null; salvaCategoria(x.id, b.dataset.verso, $(".s-sim", box).checked); } }; }
+const foto = (m) => ({ mov: new Map(m.mov.map((x) => [x.id, [x.cat, x.inc, x.chi]])), regole: { ...m.regole } });
+function cambiaCat(id, cat, anche) {  // ripetibile su dati riletti dalla cartella, e annullabile allo stesso modo
+  return (m) => {
+    const f = foto(m), n = C.impostaCategoria(m, id, cat, anche).cambiati, toccati = m.mov.filter((x) => { const p = f.mov.get(x.id); return p && (p[0] !== x.cat || p[1] !== x.inc || p[2] !== x.chi); }).map((x) => x.id), regole = Object.keys(m.regole).filter((r) => m.regole[r] !== f.regole[r]);
+    return { n, disfa(z) { z.mov.forEach((x) => { if (toccati.includes(x.id)) [x.cat, x.inc, x.chi] = f.mov.get(x.id); }); regole.forEach((r) => { if (f.regole[r]) z.regole[r] = f.regole[r]; else delete z.regole[r]; }); return {}; } };
+  };
+}
+const prova = (fai) => { try { return fai(); } catch (e) { avvisa(e.message); return null; } };
+const nonScritto = (cosa) => (e) => avvisa(`${cosa}: ${e.message}`);
+function salvaCategoria(id, cat, anche) {
+  const x = k().mov.find((z) => z.id === id), ii = filtrati().map((y) => y.id), i = ii.indexOf(id), uguale = x.cat === cat; if (uguale && !x.inc && !anche) return chiudi();
+  const z = prova(() => modifica(cambiaCat(id, cat, anche))); if (!z) return; z.fatto.catch(nonScritto("Categoria non salvata")); K = null;
+  const visti = new Set(filtrati().map((y) => y.id)), poi = [id, ...ii.slice(i + 1), ...ii.slice(0, Math.max(0, i)).reverse()].find((d) => visti.has(d));  // se la riga esce dall'elenco filtrato si passa alla successiva
+  disegna(true); chiudi(() => (rigaDi(poi) || $("#mov-elenco")).focus({ preventScroll: true })); const n = z.v.esito.n;
+  avvisa(uguale && n === 1 ? `«${cat}» confermata.` : n > 1 ? `${nf(n)} movimenti in «${cat}».` : `Spostato in «${cat}».`, () => { const u = prova(() => modifica((m) => z.v.esito.disfa(m))); if (u) { u.fatto.catch(nonScritto("Modifica non annullata")); disegna(true); rigaDi(id)?.focus({ preventScroll: true }); } });
+}
+/* i comandi. Una data scritta coi tasti si applica quando ti fermi, scelta dal calendario subito, e il campo torna a scriversi come gli altri. Se i due giorni si scavalcano, l'altro torna al suo estremo; una data tolta fa lo stesso */
+let scrive = null, attesaData = 0;
+for (const f of ["da", "al"]) {
+  const el = $("#f-" + f), applica = () => {
+    clearTimeout(attesaData); const e = estremi(), v = el.value && el.value >= e.da && el.value <= e.al ? el.value : e[f]; scrive = null; if (v === (FILTRI[f] || e[f])) { el.value = v; return; }
+    FILTRI[f] = v === e[f] ? "" : v; if ((FILTRI.da || e.da) > (FILTRI.al || e.al)) FILTRI[f === "da" ? "al" : "da"] = ""; vistaMovimenti();
+  };
+  el.addEventListener("keydown", (ev) => { if (ev.key === "Enter") return applica(); if (ev.key !== "Tab") scrive = el; });
+  el.addEventListener("input", () => { clearTimeout(attesaData); if (scrive === el) attesaData = setTimeout(applica, 900); else { applica(); el.blur(); } });
+  el.addEventListener("blur", applica);
+  el.addEventListener("click", () => { scrive = null; if (matchMedia("(pointer: fine)").matches) try { el.showPicker(); } catch (e) {} });
+}
+for (const f of ["cat", "tipo"]) $("#f-" + f).addEventListener("change", (e) => { FILTRI[f] = e.target.value; vistaMovimenti(); });
+$("#mov-solo").addEventListener("click", (e) => { if (!e.target.closest("[data-solo]")) return; Object.assign(FILTRI, { incerte: false, file: "", conto: "" }); disegna(); $("#mov-elenco .mov")?.focus({ preventScroll: true }); });
+function filtra(f) { Object.assign(FILTRI, NESSUNO, f); if (vista === "movimenti") disegna(); else location.hash = "movimenti"; }
+
+/* =====================================================================
+   7. FILE ED ESTRATTI: elenco, lettura, fogli
+   ===================================================================== */
+const L = { attiva: false, file: null, coda: [], fase: "", passo: 0, quanti: 0, ferma: false, da: 0 };
+const ico = (d, col = "currentColor") => `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICO = { at: ico('<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.2l2 1.4"/>'), ok: ico('<path d="M3 8.5l3.2 3.2L13 5"/>', "var(--gain)"), no: ico('<path d="M8 2.5L14.5 13.5h-13z"/><path d="M8 6.5v3.2M8 11.6v.1"/>'), nu: '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.5" fill="currentColor"/></svg>' };
+function statoFile(f) {  // → [classe, icona, testo]
+  if (L.attiva && L.file === f.file) return ["nuovo", "", L.fase];
+  if (L.attiva && L.coda.includes(f.file)) return ["nuovo", ICO.nu, "In attesa"];
+  if (S.errori.has(f.file)) return ["manca lungo", ICO.no, S.errori.get(f.file).startsWith("letto,") ? maiu(S.errori.get(f.file)) : "Non letto: " + S.errori.get(f.file)];
+  if (f.stato === "nuovo") return ["nuovo", ICO.nu, "Nuovo, non ancora letto"];
+  if (f.stato === "cambiato") return ["nuovo", ICO.nu, "Il PDF è cambiato, da rileggere"];
+  if (f.stato === "altro") return ["", "", "Non è un estratto conto"];
+  if (f.stato === "differenza") return ["manca", ICO.no, `${f.e.tipo === "carta" ? "Totale" : "Saldi"}: differenza di ${eur(Math.abs(f.differenza))}`];
+  if (f.stato === "attesa") return ["", ICO.at, "Letto, aspetta l’addebito sul conto"];
+  if (f.e.tipo === "carta") return ["", ICO.ok, f.e.importo == null ? "Letto, senza totale" : `${f.e.importo > 0 ? "Accreditati" : "Addebitati"} ${eur(f.e.importo)}${f.e.addebito ? " il " + breve(f.e.addebito) : ""}`];
+  return ["", ICO.ok, f.e.si == null || f.e.sf == null ? "Letto, senza saldi nel PDF" : "Letto, i saldi tornano"];
+}
+function vistaEstratti() {
+  const { file, prob, nuovi, assenti } = k(), a = S.anno, i = S.info, box = $("#est-elenco"), y = box.scrollTop;
+  const ordine = (f) => (L.attiva && L.file === f.file ? -1 : daLeggere(f) || S.errori.has(f.file) ? 0 : f.stato === "differenza" ? 1 : f.stato === "altro" ? 3 : 2), fine = (f) => f.e?.al || "";
+  const ff = [...file].sort((p, q) => ordine(p) - ordine(q) || (ordine(p) === 0 ? 0 : fine(p) < fine(q) ? 1 : fine(p) > fine(q) ? -1 : 0));
+  $("#apri-json").textContent = $("#json-t").textContent = a + ".json"; $("#apri-json").hidden = $("#est-json").hidden = !S.testo;
+  const soloJson = !!i?.haJson && !i.pdf.length && S.m.estratti.length > 0;  // in cartella c'è il JSON già scritto e nessun PDF: va bene così
+  const avv = prob.map((p, n) => [p, n]).filter(([p]) => ["buco", "sovrapposti", "altro conto"].includes(p.tipo)).map(([p, n]) => p.tipo === "altro conto" ? `<li><button class="restr avv" type="button" data-prob="${n}"><span class="f">I movimenti non spiegano il saldo: ${esc(p.nome)}</span><span class="s manca">${ICO.no}<span>differenza di ${eur(Math.abs(p.importo))}</span></span></button></li>` : `<li><button class="restr avv" type="button" data-prob="${n}"><span class="f">${p.tipo === "buco" ? (p.dal <= p.al ? "Manca un estratto del conto" : "Saldi non uguali tra due estratti del conto") : "Due estratti del conto si sovrappongono"}</span><span class="s ${p.tipo === "buco" ? "manca" : ""}">${p.tipo === "buco" ? ICO.no : ""}<span>${p.dal <= p.al ? tratto(p.dal, p.al) : `differenza di ${eur(Math.abs(p.importo))}`}</span></span></button></li>`).join("");
+  box.innerHTML = '<div class="col-est" aria-hidden="true"><span>File</span><span>Movimenti</span><span>Saldo iniziale</span><span>Saldo finale</span><span>Stato</span></div><ul>' + avv + ff.map((f) => { const [cl, ic, t] = statoFile(f), e = f.e && f.e.tipo === "estratto" ? f.e : null, sal = (v) => (e ? (v == null ? "n.d." : eur(v)) : "");
+    return `<li><button class="restr" type="button" data-file="${esc(f.file)}"><span class="f" title="${esc(f.file)}">${esc(f.file)}</span><span class="s ${cl}">${ic}<span>${esc(t)}</span></span><span class="v num">${f.e && f.e.tipo !== "altro" ? `${nf(f.n)}<span class="u"> ${f.n === 1 ? "movimento" : "movimenti"}</span>` : ""}</span><span class="a num">${sal(e?.si)}</span><span class="z num">${sal(e?.sf)}</span></button></li>`; }).join("") + "</ul>" + (i?.trovata && assenti && !soloJson ? `<p class="nota">${assenti === 1 ? "Un estratto già letto non è più tra i PDF" : `${nf(assenti)} estratti già letti non sono tra i PDF`} della cartella: i movimenti restano in ${a}.json.</p>` : ""); box.scrollTop = y;
+  const n = nuovi.length, box2 = $("#est-fare"), nota = (t, gem) => `<p class="nota">${t}${gem && i.chiave ? ' <button class="link" type="button" data-az="gemini">Chiave di Gemini</button>' : ""}</p>`, bott = (t, z, sec) => `<button class="btn${sec ? " sec" : ""}" type="button" data-az="${z}"${S.cerca ? " disabled" : ""}>${S.cerca ? "Cerco nella cartella…" : t}</button>`;
+  const ko = k().file.filter((f) => S.errori.has(f.file)).length;
+  if (L.attiva) box2.innerHTML = `<div class="corso"><span role="status">Leggo il file ${L.passo} di ${L.quanti}<small>Tieni aperta l’app fino alla fine</small></span><span class="muted num" id="l-tempo">${tempo()}</span></div><div class="avanza"><i style="--q:${(L.passo - 1) / L.quanti}"></i></div><button class="btn sec fermati" type="button" data-ferma${L.ferma ? " disabled" : ""}>${L.ferma ? "Mi fermo dopo questo file" : "Interrompi dopo questo file"}</button>`;
+  else if (S.errore) box2.innerHTML = `<p class="warn">${esc(S.errore)}</p>` + bott("Cerca di nuovo", "cerca", true);
+  else if (!i) box2.innerHTML = nota("Cerco i PDF nella cartella…");
+  else if (!i.collegata) box2.innerHTML = nota("Nessuna cartella collegata: qui vedi l’ultima copia dei conti.") + bott("Scegli la cartella", "cartella");
+  else if (!i.trovata) box2.innerHTML = i.haJson ? nota(`I conti sono in ${a}.json, ${esc(doveJson())}. Per aggiungere un estratto conto crea lì la sottocartella «${a}» e mettici il PDF.`) + bott("Cerca nuovi PDF", "cerca", true)
+    : nota(`Non trovo ${a}.json ${esc(doveJson())}: qui vedi l’ultima copia dei conti.`) + bott("Cerca di nuovo", "cerca", true);
+  else if (n) box2.innerHTML = (ko ? nota(`${conta(ko, "file non letto", "file non letti")}: tocca il file per sapere perché.`, true) : nota("I PDF vengono inviati a Google Gemini, che legge i movimenti e propone le categorie." + (i.chiave ? "" : " La prima volta serve una tua chiave."), true)) + bott(leggiTesto(n), "leggi") + (S.testo ? "" : bott(`Carica ${a}.json`, "carica", true));
+  else box2.innerHTML = nota(soloJson ? `${esc(maiu(doveJson()))} c’è ${a}.json senza i PDF da cui è stato scritto: per vedere i conti basta quello.` : i.pdf.length ? "Tutti i PDF della cartella sono letti." : "Nella cartella non ci sono PDF.") + bott("Cerca nuovi PDF", "cerca", true);
+  if (S.testo) { $("#json-quando").textContent = S.m.aggiornato ? "scritto il " + quando(S.m.aggiornato) : ""; $("#json-lato").innerHTML = jsonBreve(); $("#est-json .btn").textContent = `Carica ${a}.json`; }
+}
+const tempo = () => { const s = Math.max(0, Math.floor((Date.now() - L.da) / 1000)); return `${Math.floor(s / 60)}:${due(s % 60)}`; };
+function jsonBreve() {  // il testo vero del file, accorciando gli elenchi lunghi
+  const out = [], t = /^  "movimenti": \[(\n    \{.*\}|\],?$)/m.test(S.testo) ? S.testo : C.inTesto(S.m); let dentro = "", n = 0, max = 3, sotto = 0;  // scritto da altri e impaginato diversamente: lo mostro come lo scriverebbe myMoney
+  const chiudiElenco = () => { if (n > max) out.push(`    <b>… altri ${nf(n - max)}</b>`); dentro = ""; n = 0; };
+  for (const l of t.trimEnd().split("\n")) {
+    const a = /^  "(\w+)": [[{]$/.exec(l); if (a) { dentro = a[1]; n = 0; max = dentro === "movimenti" ? 4 : 2; out.push(esc(l) + (dentro === "movimenti" ? `  <b>${conta(S.m.mov.filter((x) => !x.attesa && !sigla(x.conto)).length, "movimento", "movimenti")}</b>` : "")); continue; }
+    if (dentro === "altri_conti" && !/^  \],?$/.test(l)) {  // ogni conto ha i suoi campi e il suo elenco di movimenti
+      if (/^ {8}/.test(l)) { if (++sotto <= 2) out.push(esc(l)); continue; }
+      if (sotto > 2) out.push(`        <b>… altri ${nf(sotto - 2)}</b>`); sotto = 0; out.push(esc(l)); continue;
+    }
+    if (dentro && /^  [\]}],?$/.test(l)) { chiudiElenco(); out.push(esc(l)); continue; }
+    if (dentro) { if (++n <= max) out.push(esc(l)); continue; }
+    if (out.length < 200) out.push(esc(l));
+  }
+  return out.join("\n").replace(/,(?=&quot;)/g, ", ");
+}
+
+/* ---- lettura: un file alla volta, ognuno salvato appena letto */
+let schermo = null;
+const tieniAcceso = async () => { try { schermo = await navigator.wakeLock?.request("screen"); } catch (e) { schermo = null; } };
+async function leggi(soli) {
+  const st = S; if (L.attiva || st.rotto || !st.info) return;
+  const ff = soli ? st.info.pdf.filter((p) => soli.includes(p.nome)) : k().nuovi.map((f) => st.info.pdf.find((p) => p.nome === f.file)); if (!ff.length) return;
+  if (soli) soli.forEach((f) => { if (!st.errori.has(f)) st.letti.delete(f); });
+  if (!st.info.chiave && ff.some((p) => !st.letti.has(p.nome))) return foglioGemini();
+  Object.assign(L, { attiva: true, coda: ff.map((p) => p.nome), quanti: ff.length, passo: 0, ferma: false }); $("#avviso").hidden = true; tieniAcceso();
+  const orologio = setInterval(() => { const t = $("#l-tempo"); if (t) t.textContent = tempo(); }, 1000);
+  if (vista !== "estratti") location.hash = "estratti";
+  let ok = 0, mov = 0, storti = 0, altri = 0, chiaveNo = null, stop = "";
+  for (const p of ff) {
+    L.passo++; L.file = p.nome; L.coda = L.coda.filter((x) => x !== p.nome); L.da = Date.now(); L.fase = "Invio il PDF a Gemini"; st.errori.delete(p.nome); disegna(true); $("#est-elenco").scrollTop = 0;
+    let salvo = false;
+    try {
+      let g = st.letti.get(p.nome); if (g && (g.byte !== p.byte || g.modificato !== p.modificato)) g = null;  // già letto ma non salvato: non lo si paga due volte
+      if (!g) { g = { d: await C.leggiPdf(st.m, p.nome, chiedi, (t) => { L.fase = t; disegna(true); }), byte: p.byte, modificato: p.modificato }; st.letti.set(p.nome, g); }
+      L.fase = "Salvo i movimenti"; disegna(true); salvo = true;
+      const x = modifica((m) => C.metti(m, p, g.d), st); await x.fatto; st.letti.delete(p.nome); ok++; mov += g.d.mov.length;
+      const f = C.statoEstratti(st.m, st.info.pdf).find((z) => z.file === p.nome); if (f?.stato === "differenza") storti++; if (f?.stato === "altro") altri++;
+    } catch (e) {
+      st.errori.set(p.nome, salvo ? "letto, ma non salvato. " + e.message : e.message || "errore sconosciuto");
+      if (e.chiave) { chiaveNo = e; break; } if (salvo) { stop = "La lettura si è fermata: non riesco a scrivere nella cartella."; break; }
+    }
+    if (L.ferma) break;
+  }
+  clearInterval(orologio); Object.assign(L, { attiva: false, file: null, coda: [] }); try { schermo?.release(); } catch (e) {} schermo = null;
+  disegna(true); if (chiaveNo) return foglioGemini(chiaveNo.message);
+  const ko = st.errori.size, inc = k().r.incerti, parti = [ok ? `${ok === 1 ? "Letto 1 file" : `Letti ${ok} file`}, ${conta(mov, "movimento", "movimenti")}.` : "", storti ? `In ${storti} i conti non tornano.` : "", altri ? `${conta(altri, "file non è un estratto conto", "file non sono estratti conto")}.` : "", stop || (ko ? `${conta(ko, "file non letto", "file non letti")}.` : "")].filter(Boolean);
+  avvisa(parti.join(" "), ok && inc && !storti && !ko ? () => filtra({ incerte: true }) : null, `Controlla ${inc}`);
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible") return; if (L.attiva) tieniAcceso(); else if (S && !S.cerca && !S.pend.length && Date.now() - (S.quando || 0) > 6e4) carica(); });
+addEventListener("beforeunload", (e) => { if (L.attiva) e.preventDefault(); });
+
+/* ---- fogli */
+const totaliFile = (m, mm) => { const t = { ent: 0, usc: 0, neu: 0 }; mm.forEach((x) => { t[C.tipoCat(m, x.cat)] += x.importo; }); return t; };
+const ESITO_DIFF = (d, carta) => `${carta ? "Le righe lette non fanno il totale dell’estratto" : "I saldi non tornano"}: la differenza è ${sgnE(d)}.`;
+function foglioFile(nome) {
+  const f = k().file.find((x) => x.file === nome); if (!f) return; const e = f.e, titolo = testata(esc(f.file)), err = S.errori.get(nome), qui = !f.assente && S.info && !L.attiva, rileggi = (t, sec = true) => (qui ? `<button class="btn${sec ? " sec" : ""}" type="button" data-rileggi="${esc(nome)}">${t}</button>` : "");
+  if (daLeggere(f) || !e) return apri(titolo + (err ? `<p class="warn">${esc(maiu(err))}</p>` : f.stato === "cambiato" ? "<p>Questo PDF è diverso da quello letto l’ultima volta. Rileggilo per aggiornare i movimenti: le categorie scelte da te restano.</p>" : "<p>Questo PDF è nella cartella ma non è ancora letto: i suoi movimenti non sono nei totali.</p>") + `<p class="nota">Per leggerlo viene inviato a Google Gemini.</p>` + rileggi(err ? "Riprova a leggerlo" : "Leggi solo questo", false));
+  if (e.tipo === "altro") return apri(titolo + `<p>In questo PDF non ci sono movimenti di un conto o di una carta, quindi non entra nei totali.</p>${err ? `<p class="warn">${esc(maiu(err))}</p>` : ""}` + rileggi("Rileggi il PDF"));
+  const d = f.differenza, carta = e.tipo === "carta", suoi = S.m.mov.filter((x) => x.file === nome), t = totaliFile(S.m, suoi), visti = k().mov.filter((x) => x.file === nome).length, s = (v) => (v == null ? "n.d." : eur(v));
+  apri(titolo + (err ? `<p class="warn">${esc(maiu(err))}</p>` : "") + (d ? `<p class="warn">${ESITO_DIFF(d, carta)}</p><p>Di solito è un movimento saltato, letto due volte o con il segno sbagliato. ${qui ? "Rileggi il PDF, oppure cerca lì" : "Cerca nel PDF"} il movimento che manca e aggiungilo.</p>` : "")
+    + (e.attesa ? `<p>I suoi movimenti entrano nei totali quando si legge l’estratto del conto che contiene l’addebito${e.addebito ? " del " + lunga(e.addebito) : ""}. Non devi fare niente.</p>` : "")
+    + `<dl class="dati importi"><dt>${carta ? "Pagato con" : "Conto"}</dt><dd>${carta ? CARTA : esc(nomeConto())}</dd><dt>Periodo</dt><dd class="num">${tratto(e.dal, e.al)}</dd>${carta ? `<dt>Addebito</dt><dd class="num">${e.addebito ? dataIt(e.addebito) : "non ancora sul conto"}</dd>` : `<dt>Saldo iniziale</dt><dd class="num">${s(e.si)}</dd>`}<dt>${carta ? "Rimborsi" : "Entrate"}</dt><dd class="num">${sgnE(t.ent)}</dd><dt>Uscite</dt><dd class="num">${sgnE(t.usc)}</dd><dt>Non contano</dt><dd class="num">${sgnE(t.neu)}</dd>${d ? `<dt class="warn">Differenza</dt><dd class="num warn">${sgnE(d)}</dd>` : ""}<dt>${carta ? "Totale" : "Saldo finale"}</dt><dd class="num">${s(carta ? e.importo : e.sf)}</dd></dl>`
+    + (!carta && (e.si == null || e.sf == null) ? '<p class="nota">Questo PDF non riporta i saldi: i movimenti contano tra entrate e uscite, ma non posso controllare che ci siano tutti.</p>' : "")
+    + (f.assente ? `<p class="nota">Il PDF non è nella cartella: i movimenti restano in ${S.anno}.json.</p>` : "")
+    + (visti < suoi.length && !e.attesa ? `<p class="nota">${conta(suoi.length - visti, "movimento non conta", "movimenti non contano")} nei totali: di un altro anno, o già in un altro estratto.</p>` : "")
+    + (d ? `<button class="btn" type="button" data-aggiungi="${esc(nome)}">Aggiungi il movimento mancante</button><div class="azioni">${rileggi("Rileggi il PDF")}${visti ? `<button class="btn sec" type="button" data-movdi="${esc(nome)}">Vedi ${conta(visti, "movimento", "movimenti")}</button>` : ""}</div>`
+      : `<div class="azioni">${f.assente ? `<button class="btn sec" type="button" data-toglifile="${esc(nome)}">Togli dai conti</button>` : rileggi("Rileggi il PDF")}${visti ? `<button class="btn sec" type="button" data-movdi="${esc(nome)}">Vedi ${conta(visti, "movimento", "movimenti")}</button>` : ""}</div>`));
+}
+function togliFile(b) {
+  const nome = b.dataset.toglifile; if (!b.dataset.sicuro) { b.dataset.sicuro = "1"; b.textContent = `Togli ${conta(k().file.find((f) => f.file === nome)?.n || 0, "movimento", "movimenti")}`; b.classList.add("warn"); return; }
+  const x = prova(() => modifica((m) => { C.togli(m, nome); return {}; })); if (!x) return; x.fatto.then(() => avvisa("Estratto tolto dai conti."), nonScritto("Estratto non tolto")); chiudi(); disegna(true);
+}
+function foglioProblema(i) {
+  const p = k().prob[i]; if (!p) return; if (p.tipo === "differenza") return foglioFile(p.file);
+  const a = S.anno, due2 = `<dl class="dati"><dt>Primo</dt><dd class="banca">${esc(p.altro)}</dd><dt>Secondo</dt><dd class="banca">${esc(p.file)}</dd></dl>`, conto = "del conto";
+  if (p.tipo === "altro conto") return apri(testata("Il saldo non torna") + `<p>I movimenti di «${esc(p.nome)}» non bastano a spiegare il suo saldo: la differenza è ${sgnE(p.importo)}. Di solito manca un movimento o un importo è sbagliato.</p><p>Saldi e movimenti di questo conto si correggono in ${a}.json, poi il file si carica di nuovo.</p><div class="azioni"><button class="btn sec" type="button" data-delconto="${esc(p.conto)}">Vedi i suoi movimenti</button><button class="btn" type="button" data-az="carica">Carica ${a}.json</button></div>`);
+  if (p.tipo === "sovrapposti") return apri(testata("Due estratti si sovrappongono") + `<p>Coprono entrambi ${p.dal === p.al ? "il giorno" : "i giorni"} ${tratto(p.dal, p.al).replace(/^il /, "")} ${conto}. I movimenti in comune contano una volta sola: non devi fare niente.</p>` + due2);
+  if (p.dal <= p.al) return apri(testata(`Manca un estratto ${conto}`) + `<p>Tra questi due estratti non ce n’è nessuno ${tratto(p.dal, p.al)}.${p.importo ? ` In quei giorni il saldo è cambiato di ${sgnE(p.importo)}.` : ""}</p>` + due2 + `<p>Metti il PDF che manca nella cartella ${a}, poi cerca di nuovo.</p><button class="btn" type="button" data-cerca2>Cerca nuovi PDF</button>`);
+  apri(testata("Saldi non uguali tra due estratti") + `<p>Il saldo finale del primo e quello iniziale del secondo dovrebbero essere uguali, invece la differenza è ${sgnE(p.importo)}. Confrontali con i PDF e fai rileggere quello sbagliato.</p>` + due2 + `<div class="azioni"><button class="btn sec" type="button" data-rileggi="${esc(p.altro)}">Rileggi il primo</button><button class="btn sec" type="button" data-rileggi="${esc(p.file)}">Rileggi il secondo</button></div>`);
+}
+function centesimi(s) {  // "1.234,56", "1234.56" e "12,5" → centesimi; null se non è un importo
+  let t = String(s).replace(/[\s€\u00a0+]/g, "").replace(/^[−-]/, ""); if (t.includes(",")) t = t.replace(/\./g, "").replace(",", "."); else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "");
+  return /^\d+(\.\d{0,2})?$/.test(t) ? Math.round(+t * 100) : null;
+}
+function foglioAggiungi(nome) {
+  const f = k().file.find((x) => x.file === nome), e = f.e, d = f.differenza, carta = e.tipo === "carta", torna = carta ? "il totale torna" : "i saldi tornano"; let esce = d < 0;
+  const min = carta ? "" : e.dal || "", max = carta ? e.addebito || "" : e.al || "";  // con la carta il periodo può essere solo stimato: basta che l'acquisto venga prima dell'addebito
+  apri(testata("Aggiungi il movimento mancante") + `<p class="nota">L’importo è già quello che fa tornare ${carta ? "il totale" : "i saldi"} di ${esc(nome)}. Cerca nel PDF a cosa corrisponde.</p>
+    <div class="campo"><span class="et" id="ag-imp-t">Importo in euro</span><div class="segno"><input id="ag-imp" inputmode="decimal" autocomplete="off" aria-labelledby="ag-imp-t" value="${nf(Math.abs(d) / 100, 2)}"><div class="seg" role="group" aria-label="Esce o entra"><button type="button" data-esce="1">Uscita</button><button type="button" data-esce="">Entrata</button></div></div><span class="nota num" id="ag-resta"></span></div>
+    <label class="campo"><span class="et">Descrizione</span><input id="ag-nome" autocomplete="off" maxlength="80"></label>
+    <label class="campo"><span class="et">${carta ? "Data dell’acquisto" : "Data"}</span><input id="ag-data" type="date"${min ? ` min="${esc(min)}"` : ""}${max ? ` max="${esc(max)}"` : ""} value="${esc(e.al || "")}"></label>
+    <label class="campo"><span class="et">Categoria</span><select id="ag-cat"></select></label><p class="warn" id="ag-err" role="alert" hidden></p>
+    <button class="btn" type="button" id="ag-ok">Aggiungi il movimento</button>`);
+  let tocca = false; const imp = () => { const c = centesimi($("#ag-imp").value); return c == null ? null : esce ? -c : c; };
+  const agg = () => { const v = imp(), r = v == null ? null : d - v; $$("#foglio-c [data-esce]").forEach((b) => b.setAttribute("aria-pressed", !!b.dataset.esce === esce)); $("#ag-resta").textContent = r == null ? "Scrivi un importo, per esempio 12,50" : r ? `Resterebbe una differenza di ${sgnE(r)}` : `Con questo importo ${torna}`; if (!tocca) $("#ag-cat").innerHTML = scelteCat(esce ? "Altro" : "Altre entrate"); };
+  $$("#foglio-c [data-esce]").forEach((b) => { b.onclick = () => { esce = !!b.dataset.esce; agg(); }; }); $("#ag-imp").oninput = agg; $("#ag-cat").onchange = () => { tocca = true; }; agg();
+  $("#ag-ok").onclick = () => {
+    const err = $("#ag-err"), dico = (t) => { err.textContent = t; err.hidden = false; }, v = imp(), x = { data: $("#ag-data").value, importo: v, nome: $("#ag-nome").value.trim(), cat: $("#ag-cat").value };
+    if (!v) return dico("Scrivi un importo diverso da zero, per esempio 12,50."); if (!x.nome) return dico("Scrivi una descrizione."); if (!x.data) return dico("Scegli una data."); if (carta && max && x.data > max) return dico(`L’acquisto deve venire prima dell’addebito del ${lunga(max)}.`); if ((min && x.data < min) || (max && x.data > max)) return dico(`La data deve essere nel periodo dell’estratto, ${tratto(e.dal, e.al)}.`);
+    let z; try { z = modifica((m) => C.aggiungiMovimento(m, nome, x)); } catch (er) { return dico(er.message); }
+    z.fatto.catch(nonScritto("Movimento non aggiunto")); chiudi(); disegna(true);
+    avvisa(d - v ? "Movimento aggiunto." : `Movimento aggiunto: ${torna}.`, () => { const u = prova(() => modifica((m) => { C.togliMovimento(m, z.v.esito.id); return {}; })); if (u) { u.fatto.catch(nonScritto("Modifica non annullata")); disegna(true); } });
+  };
+}
+function foglioGemini(motivo) {
+  const c = !!S.info?.chiave;
+  apri(testata("Collegamento a Gemini") + `<form class="gem" id="gem-f" autocomplete="off">
+    <p>Gemini legge i PDF degli estratti conto e propone le categorie. Serve una tua chiave, che si crea in <a class="testo-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>.</p>
+    <label class="campo"><span class="et">${c ? "Sostituisci la chiave salvata" : "Chiave di Gemini"}</span><span class="con-occhio"><input type="password" id="gem-k" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="${c ? "Una chiave è già salvata" : "Incolla qui la chiave"}"><button type="button" id="gem-vedi" aria-pressed="false">Mostra</button></span></label>
+    <p id="gem-esito" role="status" class="${motivo ? "warn" : "nota"}">${esc(motivo || "")}</p>
+    <button class="btn" type="submit" id="gem-ok">${c ? "Prova la chiave" : "Salva e prova la chiave"}</button>
+    ${c ? '<button class="btn sec" type="button" id="gem-togli">Togli la chiave</button>' : ""}
+    <p class="nota">La chiave resta su questo dispositivo e non va su Drive. I PDF che leggi vengono inviati a Google Gemini.</p>
+    <p class="nota">Google sconsiglia di mandare dati personali al servizio gratuito: meglio una chiave con la fatturazione attiva. Quando ${S.anno}.json è scritto, Gemini non serve più.</p></form>`);
+  const campo = $("#gem-k"), es = $("#gem-esito"), ok = $("#gem-ok"), dico = (t, cl = "nota") => { if (!es.isConnected) return; es.className = cl; es.textContent = t; };
+  campo.oninput = () => { ok.textContent = campo.value.trim() || !S.info?.chiave ? "Salva e prova la chiave" : "Prova la chiave"; };
+  $("#gem-vedi").onclick = (ev) => { const v = campo.type === "password"; campo.type = v ? "text" : "password"; ev.target.textContent = v ? "Nascondi" : "Mostra"; ev.target.setAttribute("aria-pressed", v); };
+  const segna = (v) => Object.values(ANNI).forEach((st) => { if (st.info) st.info.chiave = v; });
+  $("#gem-f").onsubmit = async (ev) => {
+    ev.preventDefault(); if (ok.disabled) return; const nuova = campo.value.trim(); if (!nuova && !S.info?.chiave) return dico("Incolla la chiave creata in Google AI Studio.", "warn");
+    ok.disabled = true;
+    try {
+      if (nuova) { dico("Salvo la chiave…"); const inviata = api("/api/conti/chiave", { chiave: nuova }); campo.value = ""; campo.type = "password"; $("#gem-vedi").textContent = "Mostra"; segna((await inviata).chiave === true); }
+      dico("Chiedo una risposta a Gemini…"); await C.provaChiave(chiedi); disegna(true); const n = k().nuovi.length;
+      if (es.isConnected && n) { foglioGemini(); $("#gem-esito").className = "gain"; $("#gem-esito").textContent = "La chiave funziona."; const b = $("#gem-ok"); b.textContent = leggiTesto(n); b.type = "button"; b.onclick = (x) => { x.preventDefault(); chiudi(() => leggi()); }; $("#gem-k").oninput = null; $("#gem-k").closest(".campo").hidden = true; return; }
+      if (es.isConnected) { foglioGemini(); $("#gem-esito").className = "gain"; $("#gem-esito").textContent = "La chiave funziona."; }
+    } catch (e) { disegna(true); if (es.isConnected) foglioGemini(e.message); }
+  };
+  if (c) $("#gem-togli").onclick = async () => { try { const r = await api("/api/conti/chiave", { togli: true }); segna(r.chiave === true); disegna(true); foglioGemini(); $("#gem-esito").textContent = "Chiave tolta da questo dispositivo."; } catch (e) { dico(e.message, "warn"); } };
+}
+async function foglioCartella() {
+  if (L.attiva) return avvisa("La lettura è in corso: cambia cartella quando ha finito.");
+  apri(testata("Cartella dei portafogli e dei conti") + '<p class="nota">Leggo la cartella in uso…</p>'); const c = $("#foglio-c");
+  let j; try { j = await api("/api/cartella"); } catch (e) { c.innerHTML = testata("Cartella dei portafogli e dei conti") + `<p class="warn">${esc(e.message)}</p>`; return; }
+  const dr = (j.suggerite || []).find((x) => x.tipo === "drive"), inUso = `<dl class="dati"><dt>In uso</dt><dd>${esc(j.cartella)}</dd></dl><p class="nota">La cartella è una sola: cambiandola qui cambia anche per gli investimenti.</p><p class="warn" id="ca-err" role="alert"></p>`;
+  if (j.nativo) c.innerHTML = testata("Cartella dei portafogli e dei conti") + inUso + '<button class="btn" type="button" data-az="drive">Scegli su Google Drive</button><button class="btn sec" type="button" data-az="telefono">Scegli una cartella del telefono</button>';
+  else {
+    c.innerHTML = testata("Cartella dei portafogli e dei conti") + inUso + (dr ? `<button class="btn" type="button" id="ca-dr">Usa Google Drive</button><p class="nota">${esc(dr.percorso)}</p>` : "")
+      + `<label class="campo"><span class="et">Percorso della cartella</span><input id="ca-p" autocomplete="off" spellcheck="false"></label><div class="azioni"><button class="btn sec" type="button" id="ca-s">Sfoglia…</button><button class="btn${dr ? " sec" : ""}" type="button" id="ca-ok">Usa questa cartella</button></div>`;
+    $("#ca-p").value = j.tipo === "predefinita" ? "" : j.cartella || "";
+    if (dr) $("#ca-dr").onclick = () => cambiaCartella({ cartella: dr.percorso, crea: true });
+    $("#ca-ok").onclick = () => { const p = $("#ca-p").value.trim(); if (p) cambiaCartella({ cartella: p, crea: true }); else $("#ca-err").textContent = "Scrivi il percorso della cartella o usa «Sfoglia…»."; };
+    $("#ca-s").onclick = async (e) => { e.target.disabled = true; try { const r = await api("/api/cartella", { sfoglia: true, iniziale: $("#ca-p").value.trim() }); if (r.scelta) $("#ca-p").value = r.scelta; } catch (er) { $("#ca-err").textContent = er.message; } e.target.disabled = false; };
+  }
+}
+async function cambiaCartella(corpo) {
+  if (L.attiva) return; const st = S; st.cerca = true; st.lento = true; disegna(true); await st.coda;
+  try { await api("/api/cartella", corpo); } catch (e) { st.cerca = false; disegna(true); const er = $("#ca-err"); if (er) er.textContent = e.message; else avvisa("Cartella non cambiata: " + e.message); return; }
+  ANNI = {}; FOTO = {}; anniAlle = 0; S = dallAnno(S.anno); S.info = null; chiudi(); carica(); disegna();
+}
+
+/* =====================================================================
+   8. NAVIGAZIONE: le viste sono nell'indirizzo, così Indietro funziona anche sul telefono; un foglio aperto è un passo in più
+   ===================================================================== */
+const VISTE = { conti: "s-analisi", movimenti: "s-movimenti", estratti: "s-estratti" }, VECCHI = { categorie: "movimenti" };  // conti è la Panoramica: si apre da lì, e da lì Indietro esce
+let vista = "conti", passo = -1, poi = null, yMov = 0;  // yMov: dov'era l'elenco, per chi torna dai file
+function disegna(tieni) {
+  K = null; const q = k(); 
+  const g = guida(vista), nu = q.nuovi.length;
+  $$("#cont > section").forEach((s) => { s.hidden = s.id !== (g ? "s-guida" : VISTE[vista]); });
+  $$(".nav-mob a, .nav-pc a").forEach((a) => (a.hash === "#" + vista ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+  sceltaAnno();
+  const copia = q.ha && S.m.aggiornato ? `: ultima copia del ${quando(S.m.aggiornato)}` : "";
+  const st = $("#stato"); male = q.ha && !!(S.errore || (S.info && !S.info.collegata)); st.classList.toggle("warn", male);
+  st.textContent = S.salva && !L.attiva ? `Salvo in ${S.anno}.json…` : S.rotto ? "" : q.ha && S.errore ? "Cartella non raggiungibile" + copia : q.ha && S.info && !S.info.collegata ? "Nessuna cartella collegata" + copia : L.attiva ? `Leggo il file ${L.passo} di ${L.quanti}` : !q.ha ? "" : vista === "conti" ? (finito() ? "Saldi al 31 dicembre" : maiu(finOggi() || " ").trim()) : ""; detto = st.textContent;
+  $("#nav-n").textContent = nu; $("#nav-n").hidden = !nu || !!S.rotto || vista !== "conti";
+  /* un comando solo in alto a destra, e solo se qualcosa aspetta te: nell'Estratto conto porta ai file */
+  const f = $("#fai"), aa2 = g || S.rotto ? [] : avvisi(), qui = vista === "movimenti" ? aa2.filter((x) => !/categori/.test(x.t)) : aa2, primo = qui[0]; f.hidden = !!g || vista === "estratti" || !primo; f.classList.toggle("warn", !!primo?.storto);
+  posa(f, primo ? `${primo.storto ? ICO.no : ICO.nu}<span>${primo.t}${vista === "conti" && qui.length > 1 ? " e altro" : ""}</span>` : ""); const alto = $(".barra-su"), ft = $("span", f); alto.classList.remove("stretta"); alto.classList.toggle("stretta", !f.hidden && !!ft && ft.scrollWidth > ft.clientWidth);  // un avviso lungo su un telefono stretto prende il posto di «Conti»: l'anno resta
+  f.onclick = () => (vista === "movimenti" ? (location.hash = "estratti") : foglioAvvisi());
+  if (g) return vistaGuida(g);
+  ({ conti: analisi, movimenti: () => vistaMovimenti(tieni), estratti: vistaEstratti })[vista]();
+}
+function vai() {
+  const h = location.hash.slice(1), hs = history.state, prima = vista; $("#avviso").hidden = true; if (prima === "movimenti") yMov = $("#mov-elenco").scrollTop; vista = h in VISTE ? h : VECCHI[h] || "conti"; if (vista === "conti" && prima !== "movimenti") AN.carta = 0;
+  const nuovo = !Number.isInteger(hs?.passo); passo = !nuovo ? hs.passo : vista === "conti" ? 0 : passo >= 0 ? passo + 1 : -1; if (nuovo || hs.foglio) history.replaceState({ passo, da: nuovo ? prima : hs.da }, "");  // da: la vista da cui si è arrivati
+  if ($("#foglio").open) $("#foglio").close(); if ($("#spiega").matches(":popover-open")) $("#spiega").hidePopover(); disegna();
+  if (vista === "movimenti" && prima === "estratti") $("#mov-elenco").scrollTop = yMov;
+  if (vista === "conti") { $("#an-schede").scrollLeft = 0; mostraScheda(); if (prima === "movimenti" && AN.da) $(`#an-schede [data-t="${AN.da[0]}"][data-acat="${CSS.escape(AN.da[1])}"]`)?.focus({ preventScroll: true }); AN.da = null; }
+}
+addEventListener("hashchange", vai);
+const foglio = $("#foglio");
+function apri(html) { $("#foglio-c").innerHTML = html; if (!foglio.open) { foglio.showModal(); history.pushState({ passo, da: history.state?.da, foglio: 1 }, ""); } $("#foglio-c").scrollTop = 0; }
+function chiudi(dopo) { if (!foglio.open) { dopo?.(); return; } poi = dopo || null; foglio.close(); }
+const dopoFoglio = () => { const f = poi; poi = null; f?.(); };
+foglio.addEventListener("close", () => { segnaMov(); if (history.state?.foglio) history.back(); else dopoFoglio(); });
+addEventListener("popstate", () => {
+  if (history.state?.foglio) return; if (foglio.open) foglio.close(); else dopoFoglio();
+});
+const anniScelta = () => [...new Set([annoOggi(), S.anno, ...anniNoti()])].sort((x, y) => x - y), bottoneAnno = (x) => `<button type="button" data-az="anno:${x}" aria-pressed="${x === S.anno}"${L.attiva && x !== S.anno ? " disabled" : ""}>${x}</button>`;
+function sceltaAnno() {  // in alto: l'anno a schermo, che apre il foglio; su PC gli anni in fila, se accanto alle pagine e agli avvisi c'è posto per tutti
+  const aa = anniScelta(); $("#anno b span").textContent = S.anno; $(".barra-su").classList.toggle("in-linea", !TEL.matches && aa.length > 1 && innerWidth >= 940 + 52 * aa.length);
+  posa($("#anni"), aa.map((x) => bottoneAnno(x).replace(/ aria-pressed="\w+"/, "")).join("")); $$("#anni button").forEach((b) => b.setAttribute("aria-pressed", +b.textContent === S.anno)); $("#anni-file").toggleAttribute("aria-current", vista === "estratti");
+}
+function menuConti() {  // gli anni e i file da cui vengono i conti
+  const { r, nuovi } = k(), a = S.anno, nu = nuovi.length, leggo = L.attiva, sotto = leggo ? `Leggo il file ${L.passo} di ${L.quanti}` : nu && !S.rotto ? RIGHE_ESTRATTI(nu) : `I PDF della banca e ${a}.json${r.al ? `, aggiornati al ${dataIt(r.al)}` : ""}`;
+  apri(testata("Scegli l’anno") + `<div class="anni-g">${anniScelta().map(bottoneAnno).join("")}</div><div class="menu"><button type="button" data-az="file"><span>File ed estratti</span>${FRECCIA}<small${leggo || nu ? ' class="nuovo"' : ""}>${sotto}</small></button></div>`);
+  $('#foglio-c [aria-pressed="true"]').focus({ preventScroll: true });
+}
+$("#anno").addEventListener("click", menuConti);
+function scegliAnno(a) { sceltoTu = true; S.fotoDi = null; $("#avviso").hidden = true; Object.assign(FILTRI, NESSUNO); AN.mese = 0; S = dallAnno(a); carica(); disegna(); }
+document.addEventListener("click", async (e) => {  // lasciare la pagina interrompe ciò che sta facendo
+  if (!e.target.closest?.('a[href="portafoglio.html"]')) return;
+  if (L.attiva) { e.preventDefault(); return apri(testata("Lettura in corso") + "<p>Se apri gli investimenti adesso la lettura si interrompe. I file già letti restano salvati, quello in corso va riletto.</p><div class=\"azioni\"><button class=\"btn sec\" type=\"button\" data-esci>Interrompi ed esci</button><button class=\"btn\" type=\"button\" data-chiudi>Resta qui</button></div>"); }
+  if (S.pend.length || S.salva) { e.preventDefault(); avvisa(`Salvo in ${S.anno}.json, poi apro gli investimenti…`); await S.coda; location.href = "portafoglio.html"; }
+});
+
+document.addEventListener("click", (ev) => {
+  const t = ev.target, p = (s) => t.closest?.(s); let b;
+  if (t === foglio || p("[data-chiudi]")) return chiudi();
+  if (p('a[href="#conti"]') && (passo > 0 || vista === "conti")) { ev.preventDefault(); return passo > 0 ? history.go(-passo) : $("#s-analisi").scrollTo({ top: 0 }); }  // torna davvero alla Panoramica, invece di aggiungere un altro passo
+  if (p('a[href="#movimenti"]') && vista === "movimenti") return ev.preventDefault();
+  if (p("#est-indietro") || (p('a[href="#movimenti"]') && vista === "estratti" && history.state?.da === "movimenti")) { ev.preventDefault(); if (passo > 0) history.back(); else location.hash = "conti"; return; }
+  if ((b = p(".info"))) return spiega(b);
+  if ((b = p("[data-az]"))) return azione(b.dataset.az);
+  if ((b = p("[data-mov]"))) { const x = k().mov.find((z) => z.id === b.dataset.mov); if (!x) return; const gem = "gemella" in b.dataset;
+    apri(schedaMov(x)); segnaMov(x.id); legaScheda($("#foglio-c"), x); if (gem) $("#foglio-c .gemella")?.focus({ preventScroll: true }); return; }
+  if ((b = p("[data-prob]"))) return foglioProblema(+b.dataset.prob);
+  if ((b = p("[data-file]"))) return foglioFile(b.dataset.file);
+  if ((b = p("[data-movdi]"))) { const f = b.dataset.movdi; return chiudi(() => filtra({ file: f })); }
+  if ((b = p("[data-delconto]"))) { const c = b.dataset.delconto; return chiudi(() => filtra({ conto: c })); }
+  if ((b = p("[data-aggiungi]"))) return foglioAggiungi(b.dataset.aggiungi);
+  if ((b = p("[data-rileggi]"))) { const f = b.dataset.rileggi; return chiudi(() => leggi([f])); }
+  if ((b = p("[data-toglifile]"))) return togliFile(b);
+  if (p("[data-cerca2]")) return chiudi(cercaPdf);
+  if (p("[data-ferma]")) { L.ferma = true; return disegna(true); }
+  if (p("[data-esci]")) { L.attiva = false; location.href = "portafoglio.html"; return; }
+  if (p("#apri-json")) return apri(testata(S.anno + ".json") + `<p class="nota">${S.m.aggiornato ? `Scritto il ${quando(S.m.aggiornato)}` : S.info?.haJson ? "È" : "Ultima copia"}${S.info?.haJson ? (S.m.aggiornato ? ", " : " ") + esc(doveJson()) : ""}: per vedere i conti basta questo file. Gli elenchi lunghi qui sono accorciati.</p><pre class="json">${jsonBreve()}</pre><button class="btn sec" type="button" data-az="carica">Carica ${S.anno}.json</button>`);
+  if (p("[data-invmov]")) return chiudi(() => filtra({ cat: "Investimenti" }));
+  if (p("[data-incerti]")) return chiudi(() => filtra({ incerte: true }));
+});
+function spiega(b) {
+  const s = $("#spiega"), a = S.anno;
+  s.innerHTML = { cartella: () => `<p>${S.info?.haJson ? `I conti stanno in ${a}.json, ${esc(doveJson())}.` : `I conti stanno in ${a}.json, nella cartella dei portafogli o nella sua sottocartella ${a}.`} I PDF degli estratti conto vanno nella sottocartella ${a}: da qui puoi leggere quelli nuovi e unire i loro movimenti.</p>${S.info?.chiave ? '<button class="link" type="button" data-az="gemini" style="margin-top:10px">Chiave di Gemini</button>' : ""}` }[b.dataset.i]?.() || "";
+  s.showPopover(); const q = b.getBoundingClientRect(), w = s.offsetWidth, h = s.offsetHeight;
+  s.style.left = Math.max(12, Math.min(innerWidth - w - 12, q.left - 24)) + "px"; s.style.top = (q.bottom + 10 + h < innerHeight ? q.bottom + 10 : Math.max(12, q.top - h - 10)) + "px";
+}
+let sveglia = 0;
+function avvisa(t, fai, nome = "Annulla") { const a = $("#avviso"), b = $("button", a); if (!t) return; $("span", a).textContent = t; b.hidden = !fai; b.textContent = nome; b.onclick = () => { a.hidden = true; fai(); }; a.hidden = false;
+  a.style.bottom = vista === "estratti" && TEL.matches && !$("#s-estratti").hidden ? innerHeight - $("#est-fare").getBoundingClientRect().top + 8 + "px" : "";  // mai sopra il pulsante «Leggi»
+  clearTimeout(sveglia); sveglia = setTimeout(() => { a.hidden = true; }, fai ? 8000 : Math.max(4000, t.length * 70)); }
+
+/* =====================================================================
+   9. AVVIO
+   ===================================================================== */
+document.fonts?.ready.then(() => { if ($("#an-ris").childElementCount) { prospetto(); capoSaldo(); } });  // i caratteri arrivati dopo cambiano le misure
+let rid = 0; addEventListener("resize", () => { cancelAnimationFrame(rid); rid = requestAnimationFrame(() => { sceltaAnno(); if (vista === "conti" || (vista === "movimenti" && !$("#s-movimenti").contains(document.activeElement))) disegna(true); }); });
+addEventListener("storage", (e) => { if (e.key === "mm:cvd") daltonici(); if (e.key === "mm:riepilogo" && vista === "conti") disegna(true); });
+addEventListener("pageshow", (e) => { if (e.persisted) { daltonici(); disegna(true); } });
+S = dallAnno(primoAnno()); carica(); vai();
+document.fonts?.ready.then(() => { if (vista === "conti") disegna(true); });
+setTimeout(() => {  // i numeri degli investimenti si aggiornano dietro, quando la Panoramica è già a schermo
+  if (window.MOTORE?.riepilogo) {
+    const agg = () => { try { Promise.resolve(window.MOTORE.riepilogo()).then(() => { if (vista === "conti") disegna(true); }, () => {}); } catch (e) {} };
+    agg(); addEventListener("mm:cartella", agg); return;  // «mm:cartella»: nella cartella è arrivato un portafoglio nuovo o cambiato
+  }
+  const f = document.createElement("iframe"); f.src = "portafoglio.html"; f.title = "Aggiornamento degli investimenti"; f.tabIndex = -1; f.inert = true; f.setAttribute("aria-hidden", "true");
+  f.style.cssText = "position:fixed;left:0;top:0;width:1280px;height:800px;border:0;visibility:hidden;pointer-events:none;z-index:-1"; document.body.append(f);
+}, 400);
+})();
+</script>
+</body>
+</html>

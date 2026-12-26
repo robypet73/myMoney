@@ -5,8 +5,8 @@ Stessa pagina `portafoglio.html` del programma per PC, dentro un involucro [Capa
 | File | A cosa serve |
 |---|---|
 | `motore.js` | il programma Python (`avvia_myMoney.py` + `fonti.py`) riscritto in JavaScript: elenco, salvataggio ed eliminazione dei portafogli (nella memoria dell'app), scarico da justETF, scheda dei titoli, prezzi |
-| `prepara.py` | prepara `www/`: copia `portafoglio.html` con tre modifiche in memoria, scrive `seed.js` con i portafogli di `portafogli/`, le schede note dei titoli e le tabelle di `fonti.py` |
-| `overlay/` | codice nativo Android aggiunto in compilazione: `MyMoneyFolderPlugin` (cartella scelta con il selettore di Android, sul telefono o su Google Drive), `MyMoneyCartella` (lettura della cartella, per l'app e per il widget), `MyMoneyWidget` + plugin e `MyMoneyCalcolo` (widget della schermata Home), risorse e permessi |
+| `prepara.py` | prepara `www/`: copia `conti.html` e `conti.js` (la prima pagina dell'app) e `portafoglio.html` con tre modifiche in memoria, scrive `seed.js` con i portafogli di `portafogli/`, le schede note dei titoli e le tabelle di `fonti.py` |
+| `overlay/` | codice nativo Android aggiunto in compilazione: `MyMoneyFolderPlugin` (cartella scelta con il selettore di Android, sul telefono o su Google Drive), `MyMoneyContiPlugin` (conti: `2026.json`, PDF degli estratti, chiave di Gemini cifrata con l'Android Keystore), `MyMoneyCartella` (lettura della cartella, per l'app e per il widget; i file dei conti non li apre), `MyMoneyWidget` + plugin e `MyMoneyCalcolo` (widget della schermata Home), risorse e permessi |
 | `capacitor.config.json`, `package.json` | involucro Capacitor; `CapacitorHttp` rende nativo `fetch`, così justETF risponde senza limiti CORS |
 
 ## Come si ottiene l'APK

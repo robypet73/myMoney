@@ -6,6 +6,8 @@ import os
 radice = os.path.abspath(os.getcwd())
 dati = [
     (os.path.join(radice, "portafoglio.html"), "."),
+    (os.path.join(radice, "conti.html"), "."),
+    (os.path.join(radice, "conti.js"), "."),
     (os.path.join(radice, "VERSIONE"), "."),
     (os.path.join(radice, "fineco_gratis.json"), "."),
     (os.path.join(radice, "portafogli", "schema.json"), "portafogli"),
