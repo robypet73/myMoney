@@ -100,11 +100,12 @@ test("dopo l'ultimo estratto contano solo le operazioni che non ci sono, segnate
 });
 
 test("quando arriva l'estratto vero le stime che contiene spariscono", () => {
-  const m = conti(), posta = POSTA("2026-04-06T10:00:00Z"); C.stima([m], posta, "2026-04-06");
+  const m = conti(), posta = POSTA("2026-04-06T10:00:00Z"); C.stima([m], posta, "2026-04-06"); C.impostaCategoria(m, m.mov.find((x) => x.stima && x.importo === -6000).id, "Casa", false);
   const v = (data, valuta, importo, nome, descrizione, categoria) => ({ data, valuta, importo, descrizione, nome, categoria, sicura: true });
   C.metti(m, { nome: "t2.pdf", byte: 1, modificato: 1 }, C.interpreta(JSON.stringify({ tipo_documento: "estratto_conto", banca: "Banca Prova", ultime_cifre: "123", dal: "2026-04-01", al: "2026-04-05", saldo_iniziale: 2000, saldo_finale: 3424.5, totale_carta: null, data_addebito: null, movimenti: [v("2026-04-02", "2026-03-31", -15.5, "Bar Prova", "Pagamento effettuato con Carta di Debito presso BAR PROVA", "Ristoranti e bar"), v("2026-04-04", "2026-04-04", 1500, "Azienda Prova", "Accredito Stipendio", "Stipendio"), v("2026-04-04", "2026-04-04", -60, "Luce", "Addebito diretto Luce", "Bollette")] })));
   assert.equal(m.mov.filter((x) => x.stima).length, 0); const s = C.stima([m], posta, "2026-04-06");
   assert.deepEqual([s.dal, s.n, m.mov.filter((x) => x.stima).map((x) => x.importo), C.riepilogo(m).manca], ["2026-04-05", 1, [-4000], 0]);
+  const luce = m.mov.find((x) => x.nome === "Luce"); assert.deepEqual([luce.cat, luce.chi, C.inTesto(m).includes("categorie_stimate")], ["Casa", "tu", false]);  // la categoria scelta passa al movimento vero
 });
 
 test("la categoria scelta per una stima resta, anche dopo la rilettura del file", () => {

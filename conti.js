@@ -522,9 +522,9 @@ ${differenza ? `\nAttenzione: in una lettura precedente di questo stesso documen
     return { ...m, mov: m.mov.filter((x) => !x.stima), stime: stimeTue(m), stima: null, ...(v ? { nome: "", cifre: "", altri: [], inv0: v.inv0 ? null : m.inv0 } : {}) };
   }
   const spoglia = (m) => { if (m.stima) { Object.assign(m, senzaStime(m)); sistema(m); } return m; };
-  function abbina(ops, pool) {  // → l'insieme degli id delle email la cui operazione è già tra i movimenti
-    const presi = new Set(), fatte = new Set(), pag = (o) => o.tipo === "debito" || o.tipo === "prelievo";
-    const giro = (va) => { for (const o of ops) { if (fatte.has(o.id)) continue; const x = pool.find((x) => !presi.has(x) && va(o, x)); if (x) { presi.add(x); fatte.add(o.id); } } };
+  function abbina(ops, pool) {  // → le email la cui operazione è già tra i movimenti: id → movimento
+    const presi = new Set(), fatte = new Map(), pag = (o) => o.tipo === "debito" || o.tipo === "prelievo";
+    const giro = (va) => { for (const o of ops) { if (fatte.has(o.id)) continue; const x = pool.find((x) => !presi.has(x) && va(o, x)); if (x) { presi.add(x); fatte.set(o.id, x); } } };
     const scarto = (o, x) => meno(pag(o) ? x.acquisto : x.data, o.data), sua = (o, x) => (pag(o) ? /^(Carta di debito|Prelievi|Altre operazioni)$/ : /^(?!Carta di debito|Prelievi)/).test(tipoOp(x));
     giro((o, x) => o.trn && x.testo.includes(o.trn));
     giro((o, x) => x.importo === o.importo && sua(o, x) && scarto(o, x) === 0);
@@ -542,6 +542,7 @@ ${differenza ? `\nAttenzione: in una lettura precedente di questo stesso documen
     let mie = [...veri].reverse().flatMap((m) => [m.cifre, ...m.mov.map((x) => (/\brapporto (\d{4,})/i.exec(x.testo) || [])[1])]).find(Boolean);  // le ultime cifre del conto: le dice il file, oppure l'addebito del bollo, oppure le email che si ritrovano nei movimenti
     if (!mie) { const c = {}; posta.ops.forEach((o) => { if (o.conto && vere.some((x) => x.data === o.data && x.importo === o.importo)) c[o.conto] = (c[o.conto] || 0) + 1; }); mie = (Object.entries(c).sort((a, b) => b[1] - a[1])[0] || [])[0]; }
     const nuove = posta.ops.filter((o) => meno(dal, o.data) <= (o.tipo === "credito" ? 45 : RITARDO * 2) && o.data <= al), sue = nuove.filter((o) => !mie || !o.conto || coda(mie, o.conto)), gia = abbina(sue.filter((o) => o.tipo !== "credito"), recenti);
+    for (const [id, x] of gia) for (const m of veri) { const c = m.stime["stima-" + id]; if (c) { if (x.chi !== "tu") Object.assign(x, { cat: c, chi: "tu", inc: false }); delete m.stime["stima-" + id]; } }  // la categoria che avevi scelto per la stima passa al movimento vero
     const chi = memoria(veri), carte = veri.flatMap((m) => m.estratti.filter((e) => e.tipo === "carta")), attese = [], addebito = (d) => giornoDopo(d.slice(0, 7) + "-28", 4).slice(0, 7) + "-10", mov = [];
     const voce = (o, data) => { const [nome, cat, sicura] = chi(o); return { id: "stima-" + o.id, conto: o.tipo === "credito" ? "carta" : "conto", data, valuta: o.data, acquisto: o.data, importo: o.importo, nome, testo: TESTI[o.tipo] + (o.chi ? ": " + o.chi : ""), cat, chi: "stima", inc: !sicura, file: "", doppio: false, attesa: false, coppia: "", altro: {}, stima: true }; };
     const inConto = (d) => { const p = al > dal ? giornoDopo(dal) : dal; return d < p ? p : d > al ? al : d; };
