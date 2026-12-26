@@ -59,7 +59,7 @@ Copia sul telefono `dist\v<versione>\myMoney-<versione>.apk` (costruito con `cos
 
 ## Uso
 
-1. Apri myMoney (oppure `python avvia_myMoney.py`). Si apre la **Panoramica** dei conti: da «Investimenti» si entra in `portafoglio.html` con **l'ultimo portafoglio caricato** (`--file nome_V1.json` per forzarne uno). Dal menu «Portafoglio» in alto si passa a qualsiasi altro JSON della cartella.
+1. Apri myMoney (oppure `python avvia_myMoney.py`). Si apre la **Panoramica** dei conti: da «Investimenti» si entra in `portafoglio.html` con **l'ultimo portafoglio aperto, nella sua versione più recente** (`--file nome_V1.json` per forzarne uno): se nella cartella arriva `Roberto_V3.json`, prende da solo il posto di `Roberto_V1.json`. La cartella si ricontrolla ogni minuto e quando si torna sulla pagina: la pagina passa da sola alla versione nuova, o si ricarica se il file aperto è cambiato (non mentre è aperta una finestra o una simulazione). Dal menu «Portafoglio» in alto si passa a qualsiasi altro JSON della cartella, anche a una versione vecchia. I widget mostrano di ogni portafoglio solo la versione più recente.
 2. **All'apertura parte da solo il download** dei prezzi da justETF (lo stato compare sotto i pulsanti). Alla prima apertura di un portafoglio, o in un giorno nuovo, il programma scarica anche scheda e storico dei suoi titoli: una finestra mostra l'avanzamento, poi la pagina si apre.
 3. **Aggiorna i valori**: rifà lo scarico dei prezzi quando vuoi (finestra con l'avanzamento).
 4. **Carica portafoglio (JSON)**: scegli un file nel formato qui sotto. Il programma lo salva in `portafogli/` (nome e versione esistenti non si sovrascrivono: cambia la versione), scarica i dati dei titoli e apre il portafoglio.

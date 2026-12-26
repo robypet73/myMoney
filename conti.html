@@ -1513,7 +1513,10 @@ addEventListener("pageshow", (e) => { if (e.persisted) { daltonici(); disegna(tr
 S = dallAnno(primoAnno()); ristima(); if (ANNI[annoOggi()]?.m.stima) S = ANNI[annoOggi()]; carica(); vai();
 document.fonts?.ready.then(() => { if (vista === "conti") disegna(true); });
 setTimeout(() => {  // i numeri degli investimenti si aggiornano dietro, quando la Panoramica è già a schermo
-  if (window.MOTORE?.riepilogo) { try { Promise.resolve(window.MOTORE.riepilogo()).then(() => { if (vista === "conti") disegna(true); }, () => {}); } catch (e) {} return; }
+  if (window.MOTORE?.riepilogo) {
+    const agg = () => { try { Promise.resolve(window.MOTORE.riepilogo()).then(() => { if (vista === "conti") disegna(true); }, () => {}); } catch (e) {} };
+    agg(); addEventListener("mm:cartella", agg); return;  // «mm:cartella»: nella cartella è arrivato un portafoglio nuovo o cambiato
+  }
   const f = document.createElement("iframe"); f.src = "portafoglio.html"; f.title = "Aggiornamento degli investimenti"; f.tabIndex = -1; f.inert = true; f.setAttribute("aria-hidden", "true");
   f.style.cssText = "position:fixed;left:0;top:0;width:1280px;height:800px;border:0;visibility:hidden;pointer-events:none;z-index:-1"; document.body.append(f);
 }, 400);

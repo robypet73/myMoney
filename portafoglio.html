@@ -2729,7 +2729,7 @@ const nVers = (v) => +String(v).replace(/^V/i, "") || 0;
 async function caricaPortafogli() {
   try {
     const r = await fetch("/api/portafogli", { cache: "no-store" }); if (!r.ok) throw 0; const j = await r.json();
-    PF.server = true; PF.lista = j.lista || []; if (!PF.bozza && !/\.json$/i.test(PF.file)) PF.file = j.ultimo || "";
+    PF.server = true; PF.lista = j.lista || []; PF.firme = { ...Object.fromEntries(PF.lista.map((x) => [x.file, x.firma])), ...(PF.firme && PF.file in PF.firme ? { [PF.file]: PF.firme[PF.file] } : {}) }; if (!PF.bozza && !/\.json$/i.test(PF.file)) PF.file = j.ultimo || "";
   } catch (e) { PF.server = false; return; }
   const s = $("#pfsel"); s.innerHTML = PF.lista.map((x) => `<option value="${esc(x.file)}"${x.file === PF.file ? " selected" : ""} title="${esc(x.descrizione || "")}">${esc(x.nome)} · ${esc(x.versione)}</option>`).join("");
   try { const rc = await fetch("/api/cartella", { cache: "no-store" }); if (rc.ok) { PF.cartella = await rc.json(); const b = $("#pf-cartella"); b.hidden = false; b.title = "Cartella dei portafogli: " + PF.cartella.cartella; $("#pf-cartella-x").hidden = !(PF.cartella.nativo && PF.cartella.personalizzata); } } catch (e) {}
@@ -2737,6 +2737,25 @@ async function caricaPortafogli() {
   $("#pfsel-w").hidden = false; $("#pfsel-w").hidden = PF.lista.length === 0 && !PF.cartella; $("#pf-del").hidden = $("#pf-mod").hidden = VUOTO || !PF.lista.some((x) => x.file === PF.file);
   $("#imp-modtit").hidden = VUOTO; $("#imp-annprop").hidden = VUOTO; $$(".js-nuovo").forEach((b) => { b.hidden = false; });  // «Crea portafoglio» serve il programma locale o l'app
 }
+/* la cartella è condivisa (Google Drive, altri dispositivi): se il portafoglio aperto cambia, sparisce o ne arriva una versione più recente, la pagina ci passa da sola */
+function daAprire(prima, ora, file, ultimo) {  // prima: {file: firma} all'apertura della pagina; ora: elenco attuale. Ritorna il file da aprire, o null
+  const parti = (f) => { const m = /^(.+)_V(\d+)\.json$/i.exec(f || ""); return m ? [m[1].toLowerCase(), +m[2]] : ["", 0]; }, [nome, v] = parti(file);
+  const nuove = ora.filter((x) => parti(x.file)[0] === nome && parti(x.file)[1] > v && prima[x.file] !== x.firma).sort((a, b) => parti(b.file)[1] - parti(a.file)[1]);
+  if (nome && nuove.length) return nuove[0].file;
+  const qui = ora.find((x) => x.file === file);
+  if (!qui) return ultimo && ultimo !== file ? ultimo : null;
+  return prima[file] !== undefined && prima[file] !== qui.firma ? file : null;
+}
+const occupata = () => !!(PF.bozza || BOZZA || SC.aperta || $$(".ovl").some((e) => !e.hidden) || document.querySelector("dialog[open]") || document.activeElement?.matches?.("input:not([type=checkbox],[type=radio],[type=range]), textarea"));  // non si cambia pagina sotto le mani di chi sta inserendo dati
+async function seguiCartella() {
+  if (document.hidden || !PF.server || !PF.firme || occupata()) return;
+  try {
+    const r = await fetch("/api/portafogli", { cache: "no-store" }); if (!r.ok) return; const j = await r.json();
+    const f = daAprire(PF.firme, j.lista || [], PF.file, j.ultimo); if (f && !occupata()) location.replace(urlPf(f));
+  } catch (e) {}
+}
+setInterval(seguiCartella, 60000); window.addEventListener("mm:cartella", seguiCartella);  // «mm:cartella»: nell'app, appena la cartella è stata riletta
+document.addEventListener("visibilitychange", () => { if (!document.hidden) seguiCartella(); });
 $("#report-pdf").onclick = () => {  // il browser stampa tutta la pagina con lo stile da carta; si sceglie «Salva come PDF»
   const t0 = document.title, d = new Date();
   $("#stampa-data").textContent = "Report del " + d.toLocaleDateString("it-IT") + " · prezzi al " + dataIt(DATES[DATES.length - 1]);

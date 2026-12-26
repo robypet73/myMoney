@@ -51,7 +51,7 @@ public class MyMoneyWidgetSettings extends Activity {
             public void run() {
                 String f = MyMoneyWidget.corrente(MyMoneyWidgetSettings.this, id);
                 nome.setText(f == null ? "Nessun portafoglio: aprilo nell'app" : MyMoneyWidget.nomeDi(MyMoneyWidgetSettings.this, f));
-                boolean piu = MyMoneyWidget.portafogli(MyMoneyWidgetSettings.this).size() > 1;
+                boolean piu = MyMoneyWidget.visibili(MyMoneyWidgetSettings.this).size() > 1;
                 prec.setEnabled(piu);
                 succ.setEnabled(piu);
             }

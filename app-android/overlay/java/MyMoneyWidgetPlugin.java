@@ -38,10 +38,11 @@ public class MyMoneyWidgetPlugin extends Plugin {
             android.content.SharedPreferences.Editor ed = getContext().getSharedPreferences(MyMoneyWidget.PREFS, 0).edit();
             ed.remove("data");  // formato delle versioni precedenti: un solo portafoglio
             ed.putString(MyMoneyWidget.chiave(file), data);
+            ed.putString(MyMoneyWidget.chiaveFirma(file), call.getString("firma", ""));
             if (call.getBoolean("ultimo", true)) ed.putString("ultimo", file);  // false: portafoglio calcolato in background, non aperto nell'app
             java.util.HashSet<String> ok = nomi(call.getArray("files"));
             if (ok != null && !ok.isEmpty())  // i portafogli eliminati o rinominati escono dal widget
-                for (String f : MyMoneyWidget.portafogli(getContext())) if (!ok.contains(f) && !f.equals(file)) ed.remove(MyMoneyWidget.chiave(f));
+                for (String f : MyMoneyWidget.daTogliere(getContext(), ok)) if (!f.equals(file)) ed.remove(MyMoneyWidget.chiave(f)).remove(MyMoneyWidget.chiaveFirma(f));
             ed.apply();
         }
         MyMoneyWidget.scheduleWork(getContext());  // da ora il widget si aggiorna da solo ogni ora
@@ -81,7 +82,7 @@ public class MyMoneyWidgetPlugin extends Plugin {
 
     /**
      * L'elenco dei portafogli dell'app dopo la sincronizzazione con la cartella (Google Drive): escono dal widget quelli
-     * che l'app non ha più e quelli cambiati nella cartella, i cui numeri sul widget sarebbero vecchi (tornano appena li apri nell'app).
+     * che l'app non ha più. Se al loro posto c'è una versione nuova, restano finché l'app non ne ha calcolato i numeri.
      */
     @PluginMethod
     public void elenco(PluginCall call) {
@@ -90,15 +91,13 @@ public class MyMoneyWidgetPlugin extends Plugin {
             call.reject("elenco mancante");
             return;
         }
-        java.util.HashSet<String> cambiati = nomi(call.getArray("cambiati"));
         boolean tolto = false;
         synchronized (MyMoneyWidget.LOCK) {
             android.content.SharedPreferences.Editor ed = getContext().getSharedPreferences(MyMoneyWidget.PREFS, 0).edit();
-            for (String f : MyMoneyWidget.portafogli(getContext()))
-                if (!ok.contains(f) || (cambiati != null && cambiati.contains(f))) {
-                    ed.remove(MyMoneyWidget.chiave(f));
-                    tolto = true;
-                }
+            for (String f : MyMoneyWidget.daTogliere(getContext(), ok)) {
+                ed.remove(MyMoneyWidget.chiave(f)).remove(MyMoneyWidget.chiaveFirma(f));
+                tolto = true;
+            }
             ed.apply();
         }
         if (tolto) MyMoneyWidget.refreshAll(getContext());

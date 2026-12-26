@@ -39,7 +39,11 @@
     return { file: f, nome: d.nome || m[1], versione: "V" + String(d.versione || m[2]).replace(/^[Vv]/, ""), descrizione: d.descrizione || "" };
   };
   const elenco = () => files().map(info).filter(Boolean).sort((a, b) => (a.nome.toLowerCase() < b.nome.toLowerCase() ? -1 : a.nome.toLowerCase() > b.nome.toLowerCase() ? 1 : numVers(a.versione) - numVers(b.versione)));
-  const ultimo = () => { const u = LS.getItem("mm:ultimo"); if (u && info(u)) return u; const e = elenco(); return e.length ? e[e.length - 1].file : null; };
+  // versioni dello stesso portafoglio (nome_V1.json, nome_V3.json): si mostra da sola la più recente
+  const nomeFile = (f) => String(f).replace(/_V\d+\.json$/, "").toLowerCase(), versFile = (f) => +(/_V(\d+)\.json$/.exec(f) || [0, 0])[1];
+  const versioneRecente = (f) => files().filter((x) => nomeFile(x) === nomeFile(f) && info(x)).sort((a, b) => versFile(b) - versFile(a))[0] || null;
+  const ultimo = () => { const u = LS.getItem("mm:ultimo"), r = u && versioneRecente(u); if (r) return r; const e = elenco(); return e.length ? e[e.length - 1].file : null; };
+  const firmaTesto = (t) => { let h = 5381; for (let i = 0; i < (t || "").length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36); };  // la pagina capisce se il file è cambiato
   const segna = (f) => LS.setItem("mm:ultimo", f);
 
   // ---- cartella dei portafogli scelta con il selettore di Android (memoria del telefono o Google Drive); la memoria dell'app resta la copia di lavoro
@@ -54,7 +58,7 @@
     });
     return "{\n" + r.join(",\n") + "\n}\n";
   }
-  let ultimoSpecchio = null;
+  let ultimoSpecchio = null, scritture = 0, inScrittura = 0;  // quante volte l'app ha scritto nella cartella, e quante scritture sono in corso
   // «mm:visti»: i portafogli che l'app sa essere nella cartella. Se uno di questi sparisce dalla cartella, l'hai cancellato tu (per esempio da Google Drive)
   // e va tolto anche dall'app e dal widget; quelli mai arrivati nella cartella invece ci vengono scritti.
   const visti = () => { const v = leggiLS("mm:visti"); return Array.isArray(v) ? new Set(v) : null; };
@@ -64,9 +68,21 @@
     (op.write || []).forEach((w) => v.add(w.name)); (op.trash || []).forEach((n) => v.delete(n)); (op.remove || []).forEach((n) => v.delete(n));
     segnaVisti(v);
   }
+  // «mm:firme»: data e dimensione dei file già letti, per rileggere da Drive solo quelli cambiati.
+  // «mm:mie»: ciò che l'app ha appena scritto o tolto. L'elenco di Google Drive può restare indietro di qualche minuto: in quel tempo vale l'app.
+  const MIE_MS = 600000;
+  const firme = () => leggiLS("mm:firme") || {};
+  const mie = () => Object.fromEntries(Object.entries(leggiLS("mm:mie") || {}).filter(([, x]) => Math.abs(Date.now() - x.at) < MIE_MS));
+  function segnaMie(op, annulla) {
+    const m = mie(), fi = firme(), at = Date.now();
+    (op.write || []).forEach((w) => { delete fi[w.name]; if (annulla) delete m[w.name]; else m[w.name] = { op: "scritto", at }; });
+    [...(op.trash || []), ...(op.remove || [])].forEach((n) => { delete fi[n]; if (annulla) delete m[n]; else m[n] = { op: "tolto", at }; });
+    scriviLS("mm:mie", m); scriviLS("mm:firme", fi);
+  }
   function rispecchia(op) {  // ciò che cambia nella memoria dell'app si riflette nella cartella scelta
     const F = cartellaAttiva() && plug("MyMoneyFolder"); if (!F) return;
-    ultimoSpecchio = F.apply(op).then(() => { aggiornaVisti(op); return null; }, (e) => e || new Error("errore sconosciuto"));
+    scritture++; inScrittura++; segnaMie(op);
+    ultimoSpecchio = F.apply(op).then(() => { aggiornaVisti(op); return null; }, (e) => { segnaMie(op, true); return e || new Error("errore sconosciuto"); }).finally(() => { inScrittura--; });
   }
   function togliDallApp(f) {  // cancellato fuori dall'app: esce dall'elenco e dal widget, ma una copia resta in «mm:tolto:» per sicurezza
     const d = LS.getItem("mm:pf:" + f); if (d) LS.setItem("mm:tolto:" + f, d);
@@ -79,42 +95,75 @@
     throw Err("Salvato nell'app, ma NON nella cartella" + (c ? " «" + c.label + "»" : "") + ": " + (e.message || e) + ". Resta nell'app: riapri l'app per riprovare a scriverlo nella cartella.");
   }
   const scriviFile = (f) => ({ name: f, text: formatta(definizione(f)) });
-  async function sincronizza(opz) {  // all'avvio: i portafogli della cartella diventano quelli dell'app; una cartella vuota riceve quelli dell'app. opz: {drive, cambio} quando la cartella è appena stata scelta
-    const F = plug("MyMoneyFolder"); if (!F) return; opz = opz || {};
-    let i; try { i = await F.info(); } catch (e) { return; }
-    if (!i || !i.uri) { LS.removeItem("mm:cartella"); LS.removeItem("mm:visti"); return; }
+  // All'avvio, al ritorno nell'app e ogni minuto: i portafogli della cartella diventano quelli dell'app; una cartella vuota riceve quelli dell'app.
+  // opz: {drive, cambio} quando la cartella è appena stata scelta. Ritorna true se nell'app è cambiato qualcosa.
+  let codaSinc = Promise.resolve(false), sincInCorso = 0;
+  function sincronizza(opz) {
+    if (!opz && sincInCorso) return codaSinc;  // una lettura è già in corso: vale quella
+    sincInCorso++;
+    codaSinc = codaSinc.then(() => sincronizzaOra(opz || {})).catch((e) => { console.error("cartella non allineata:", e && e.message); return false; }).finally(() => { sincInCorso--; });
+    return codaSinc;
+  }
+  async function sincronizzaOra(opz) {
+    const F = plug("MyMoneyFolder"); if (!F) return false;
+    let i; try { i = await F.info(); } catch (e) { return false; }
+    if (!i || !i.uri) { ["mm:cartella", "mm:visti", "mm:firme", "mm:mie", "mm:mancanti"].forEach((k) => LS.removeItem(k)); return false; }
+    if (opz.cambio) ["mm:firme", "mm:mie", "mm:mancanti"].forEach((k) => LS.removeItem(k));
     const prima = cartellaAttiva(); scriviLS("mm:cartella", { label: i.label || "cartella", drive: opz.drive != null ? !!opz.drive : !!(prima && prima.drive) });
-    let l; try { l = await F.list(); } catch (e) { return; }  // cartella non raggiungibile: restano i portafogli già nell'app
-    const nella = (l.files || []).filter((f) => FILE_PF.test(f.name));
-    const inCartella = new Set(nella.map((f) => f.name));
+    const note = firme(), giro = scritture; Object.keys(note).forEach((f) => { if (!LS.getItem("mm:pf:" + f)) delete note[f]; });
+    let l; try { l = await F.list({ noti: note }); } catch (e) { return false; }  // cartella non raggiungibile: restano i portafogli già nell'app
+    if (inScrittura || giro !== scritture) return false;  // nel frattempo l'app ha salvato o eliminato qualcosa: l'elenco letto è già vecchio, si riprova al prossimo giro
+    const completo = l.completo !== false;  // false: Google Drive sta ancora caricando l'elenco, quindi un file che manca non è un file cancellato
+    const m = mie(), nella = (l.files || []).filter((f) => FILE_PF.test(f.name) && !(m[f.name] && m[f.name].op === "tolto" && !(f.mtime > m[f.name].at)));
+    const inCartella = new Set(nella.map((f) => f.name)), scrittoOra = (f) => !!m[f] && m[f].op === "scritto";
     const giaVisti = opz.cambio ? null : visti();  // cartella appena scelta, o prima volta con questa versione: nessuna cancellazione da riconoscere
-    if (giaVisti) files().filter((f) => giaVisti.has(f) && !inCartella.has(f)).forEach(togliDallApp);  // erano nella cartella e non ci sono più: cancellati da te
-    if (!nella.length) {  // cartella vuota: riceve i portafogli dell'app (quelli cancellati dalla cartella sono già stati tolti)
-      const tutti = files();
-      try { await F.apply({ write: [...tutti.map(scriviFile), { name: "schema.json", text: SEED.schema || "{}" }] }); segnaVisti(tutti); } catch (e) { segnaVisti([]); }
-      elencoWidget([]);
-      return;
+    let mosso = false;
+    if (giaVisti && completo) {  // erano nella cartella e non ci sono più: cancellati da te. Si tolgono alla seconda lettura di fila in cui mancano
+      const mancano = files().filter((f) => giaVisti.has(f) && !inCartella.has(f) && !scrittoOra(f)), prec = new Set(leggiLS("mm:mancanti") || []);
+      mancano.filter((f) => prec.has(f)).forEach((f) => { togliDallApp(f); mosso = true; });
+      scriviLS("mm:mancanti", mancano.filter((f) => !prec.has(f)));
+    }
+    if (!nella.length) {  // cartella vuota: riceve i portafogli dell'app (quelli cancellati dalla cartella escono dall'app)
+      if (!completo) return false;
+      const tutti = files().filter((f) => !(giaVisti && giaVisti.has(f)));
+      if (tutti.length || !giaVisti) {
+        const op = { write: [...tutti.map(scriviFile), { name: "schema.json", text: SEED.schema || "{}" }] };
+        try { await F.apply(op); segnaMie(op); segnaVisti([...(giaVisti || []), ...tutti]); } catch (e) { if (!giaVisti) segnaVisti([]); }
+      }
+      elencoWidget();
+      return mosso;
     }
     if (opz.cambio) files().filter((f) => !inCartella.has(f)).forEach((f) => LS.removeItem("mm:pf:" + f));  // da una cartella a un'altra: una sola cartella, quelli della precedente non si mescolano
-    const soloApp = files().filter((f) => !inCartella.has(f));  // creati nell'app e non ancora arrivati nella cartella: non vanno persi
-    const primaDi = {};  // com'era ogni portafoglio nell'app: se nella cartella è cambiato (modificato sul PC), il widget ha numeri vecchi
-    files().filter((f) => inCartella.has(f)).forEach((f) => { primaDi[f] = LS.getItem("mm:pf:" + f); LS.removeItem("mm:pf:" + f); });
-    const cambiati = [];
-    nella.forEach((f) => { try { const d = JSON.parse(f.text); if (d && Array.isArray(d.titoli)) { delete d.$schema; scriviLS("mm:pf:" + f.name, d); if (!uguali(primaDi[f.name], d)) cambiati.push(f.name); } } catch (e) {} });
-    const ora = new Set(inCartella);
-    if (soloApp.length) { try { await F.apply({ write: soloApp.map(scriviFile) }); soloApp.forEach((f) => ora.add(f)); } catch (e) { console.error("portafogli non scritti nella cartella:", e && e.message); } }
+    const nuove = {};
+    nella.forEach((f) => {
+      const vecchio = LS.getItem("mm:pf:" + f.name);
+      if (f.text == null) { if (note[f.name] && vecchio) nuove[f.name] = note[f.name]; return; }  // non cambiato, oppure non leggibile ora: resta quello dell'app
+      if (vecchio && scrittoOra(f.name) && !(f.mtime > m[f.name].at)) return;  // appena salvato dall'app: Google Drive dà ancora il testo di prima
+      try {
+        const d = JSON.parse(f.text); if (!d || !Array.isArray(d.titoli)) return;
+        delete d.$schema;
+        if (!uguali(vecchio, d)) { if (!scriviLS("mm:pf:" + f.name, d)) return; mosso = true; }
+        nuove[f.name] = f.firma;
+      } catch (e) {}  // file non valido: resta quello di prima
+    });
+    scriviLS("mm:firme", nuove);
+    const ora = new Set([...inCartella, ...(giaVisti ? [...giaVisti].filter((f) => LS.getItem("mm:pf:" + f)) : [])]);
+    const soloApp = completo ? files().filter((f) => !ora.has(f) && !scrittoOra(f)) : [];  // creati nell'app e non ancora arrivati nella cartella: non vanno persi
+    if (soloApp.length) { const op = { write: soloApp.map(scriviFile) }; try { await F.apply(op); segnaMie(op); soloApp.forEach((f) => ora.add(f)); } catch (e) { console.error("portafogli non scritti nella cartella:", e && e.message); } }
+    files().filter(scrittoOra).forEach((f) => ora.add(f));
     segnaVisti(ora);
-    elencoWidget(cambiati);
+    if (mosso) elencoWidget();
+    return mosso;
   }
   const uguali = (testo, d) => { try { return testo != null && JSON.stringify(JSON.parse(testo)) === JSON.stringify(d); } catch (e) { return false; } };
-  function elencoWidget(cambiati) {  // il widget segue l'elenco dell'app: escono i portafogli che l'app non ha più e quelli cambiati nella cartella (tornano aggiornati quando li apri)
+  function elencoWidget() {  // il widget segue l'elenco dell'app: escono i portafogli che l'app non ha più. Quelli cambiati restano finché non arrivano i numeri nuovi (allineaWidget)
     const W = plug("MyMoneyWidget"); if (!W || !W.elenco) return;
-    try { W.elenco({ files: files(), cambiati: cambiati || [] }).catch(() => {}); } catch (e) {}
+    try { W.elenco({ files: files() }).catch(() => {}); } catch (e) {}
   }
   async function cartellaApi(r) {  // risposta di /api/cartella
     const F = plug("MyMoneyFolder"); if (!F) return null;
     if (r && r.azione) {
-      if (r.azione === "reset") { try { await F.forget(); } catch (e) {} LS.removeItem("mm:cartella"); LS.removeItem("mm:visti"); }
+      if (r.azione === "reset") { try { await F.forget(); } catch (e) {} ["mm:cartella", "mm:visti", "mm:firme", "mm:mie", "mm:mancanti"].forEach((k) => LS.removeItem(k)); }
       else { const cambio = !!cartellaAttiva(); let i = {}; try { i = await F.pick({ drive: r.azione === "drive" }); } catch (e) { throw Err("Selezione della cartella non riuscita: " + (e && e.message)); } if (i && i.uri) await sincronizza({ drive: r.azione === "drive", cambio }); }
     }
     const c = cartellaAttiva();
@@ -559,7 +608,7 @@
     }
     if (metodo === "GET") {
       if (percorso === "/api/prezzi") return json(leggiPrezzi());
-      if (percorso === "/api/portafogli") return json({ ultimo: ultimo(), lista: elenco() });
+      if (percorso === "/api/portafogli") return json({ ultimo: ultimo(), lista: elenco().map((x) => ({ ...x, firma: firmaTesto(LS.getItem("mm:pf:" + x.file)) })) });
       if (percorso === "/api/fineco") { try { const r = await FETCH("fineco_gratis.json"); if (r.ok) return json(await r.json()); } catch (e) {} return json({ errore: "lista Fineco non trovata" }, 404); }  // ETF a zero commissioni Fineco, copiata nell'app da prepara.py
       if (percorso === "/api/cartella") { const c = await cartellaApi(null); return c ? json(c) : json({ errore: "non trovato" }, 404); }
       return json({ errore: "non trovato" }, 404);
@@ -598,6 +647,8 @@
       catch (e) { const m = modello(); m.meta.descrizione = e.mancano ? "La bozza non è più valida: riaprila dal portafoglio." : "Errore: " + e.message; return m; }
     }
     let pf = new URLSearchParams(location.search).get("pf") || ultimo();
+    if (!NASCOSTA && pf && !info(pf)) pf = versioneRecente(pf) || ultimo();  // non c'è più (per esempio sostituito nella cartella da una versione nuova)
+    firmaAperto = (pf && firme()[pf]) || "";
     if (NASCOSTA) {  // pagina nascosta per il widget: solo dati già scaricati oggi; se mancano, nessun numero
       try { return costruisciDaCache(pf); } catch (e) { setTimeout(() => window.parent.MOTORE.daNascosta(pf, null), 0); return modello(); }
     }
@@ -624,7 +675,7 @@
     return { name: NOMEPF + " " + VERS, val: Math.round(val * 100) / 100, cost: INV, acq: ACQ, real: REAL, proventi: PROVENTI, day: giorno, ds, vs,
       ...(iv ? { is: iv, ms: mv.map((x) => Math.round(x * 100) / 100) } : {}), pos, at: Date.now(), v: 2 };
   }
-  let ultimoWidget = "";
+  let ultimoWidget = "", firmaAperto = "";  // firmaAperto: la versione del file con cui è stata calcolata la pagina aperta
   function pubblicaWidget() {
     if (NASCOSTA) return;
     const W = plug("MyMoneyWidget"); if (!W) return;
@@ -632,7 +683,7 @@
       const d = sintesiWidget(); if (!d) return;
       const s = JSON.stringify(d), firma = s + JSON.stringify(files());
       if (firma === ultimoWidget) return; ultimoWidget = firma;
-      W.update({ data: s, file: (META && META.file) || "portafoglio", files: files() }).catch(() => {});  // un portafoglio per volta; l'elenco toglie dal widget quelli eliminati
+      const file = (META && META.file) || "portafoglio"; W.update({ data: s, file, files: files(), firma: firmaAperto }).catch(() => {});  // un portafoglio per volta; l'elenco toglie dal widget quelli eliminati
     } catch (e) {}
   }
   // pagina pronta: prezzi letti e scarico automatico finito (avvia → ricevi → scaricaAuto)
@@ -652,28 +703,32 @@
       document.body.appendChild(fr);
     });
   }
-  let allineando = false, ultimoAllinea = 0;
+  let allineando = false, daRiallineare = false, ultimoAllinea = 0;
   async function allineaWidget() {  // a ogni apertura dell'app: tutti i portafogli (anche quelli nuovi arrivati da Google Drive) entrano nella cache del widget
-    const W = plug("MyMoneyWidget"); if (!W || allineando || NASCOSTA) return;
+    const W = plug("MyMoneyWidget"); if (!W || NASCOSTA) return; if (allineando) { daRiallineare = true; return; }  // cambiato qualcosa mentre si calcolava: si rifà alla fine
     allineando = true; ultimoAllinea = Date.now();
     try {
       if (!(await attesaPagina(120000))) return;
       const aperto = typeof META !== "undefined" && META.file;
       for (const { file } of elenco()) {
-        if (file === aperto || !info(file)) continue;  // quello aperto lo pubblica la pagina
+        if (file === aperto || !info(file) || versioneRecente(file) !== file) continue;  // quello aperto lo pubblica la pagina; delle versioni vecchie il widget non ha bisogno
         try { await prepara(file); } catch (e) { continue; }  // dati di oggi dei titoli (si scaricano solo se mancano)
-        const s = await calcolaNascosto(file);
+        const firma = firme()[file] || "", s = await calcolaNascosto(file);
         if (!s || !info(file)) continue;  // non calcolato, o eliminato nel frattempo
-        try { await W.update({ data: JSON.stringify(s), file, files: files(), ultimo: false }); } catch (e) {}
+        try { await W.update({ data: JSON.stringify(s), file, files: files(), firma, ultimo: false }); } catch (e) {}
       }
-      try { await W.elenco({ files: files(), cambiati: [] }); } catch (e) {}  // fuori quelli che l'app non ha più
-    } finally { allineando = false; }
+      try { await W.elenco({ files: files() }); } catch (e) {}  // fuori quelli che l'app non ha più
+    } finally { allineando = false; if (daRiallineare) { daRiallineare = false; setTimeout(allineaWidget, 1000); } }
   }
-  async function riepilogo() {  // per l'apertura (conti.html): prezzi di oggi, poi la pagina del portafoglio aperta di nascosto scrive i suoi numeri in «mm:riepilogo»
+  let codaRiepilogo = Promise.resolve();
+  const riepilogo = () => (codaRiepilogo = codaRiepilogo.then(riepilogoOra, riepilogoOra));  // uno alla volta: se la cartella cambia mentre si calcola, si rifà dopo
+  async function riepilogoOra() {  // per l'apertura (conti.html): prezzi di oggi, poi la pagina del portafoglio aperta di nascosto scrive i suoi numeri in «mm:riepilogo»
     const pf = ultimo(); if (!pf || NASCOSTA) return null;
     try { await condividiPrezzi(); } catch (e) {}
     try { await prepara(pf); await aggiornaPrezzi(() => {}); } catch (e) {}  // senza rete restano i dati già scaricati
-    return calcolaNascosto(pf);
+    const firma = firme()[pf] || "", s = await calcolaNascosto(pf), W = plug("MyMoneyWidget");
+    if (s && W && info(pf)) { try { await W.update({ data: JSON.stringify(s), file: pf, files: files(), firma }); } catch (e) {} }  // la Panoramica è la prima pagina: il widget riceve i numeri anche senza aprire gli investimenti
+    return s;
   }
   if (NASCOSTA) {  // pagina nascosta: appena pronta passa i numeri all'app e basta
     attesaPagina(30000).then((ok) => { let s = null; try { s = ok ? sintesiWidget() : null; } catch (e) {} window.parent.MOTORE.daNascosta(new URLSearchParams(location.search).get("pf"), s); });
@@ -682,6 +737,12 @@
     if (/portafoglio\.html$/.test(location.pathname)) {
       setTimeout(allineaWidget, 4000);
       document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - ultimoAllinea > 600000) setTimeout(allineaWidget, 4000); });
+    }
+    // La cartella si rilegge da sola: appena aperta la pagina (se la lettura dell'avvio non era finita, qui finisce), quando si torna nell'app e ogni minuto.
+    if (!/index\.html$|\/$/.test(location.pathname)) {
+      const segui = async () => { if (document.hidden || !cartellaAttiva()) return; if (await sincronizza()) { window.dispatchEvent(new Event("mm:cartella")); if (/portafoglio\.html$/.test(location.pathname)) setTimeout(allineaWidget, 4000); } };
+      setTimeout(segui, 1500); setTimeout(segui, 15000); setInterval(segui, 60000);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) { segui(); setTimeout(segui, 8000); } });  // due letture: la prima fa aggiornare l'elenco a Google Drive
     }
     // quando si torna nell'app (o ogni 5 minuti se resta aperta) i prezzi si riscaricano da justETF: non restano quelli di quando l'hai aperta
     let ultimoAuto = Date.now();

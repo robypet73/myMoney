@@ -273,6 +273,7 @@ class Widget:
         self.gettex_mtime = None
         self.fallito = {}  # file -> ora dell'ultimo aggiornamento non riuscito (si mostra per qualche minuto)
         self.da_ridisegnare = False
+        self.da_aggiornare = False
         self.diag = ""
         self.sposta = None
         radice.overrideredirect(True)
@@ -390,16 +391,19 @@ class Widget:
 
     # -- portafogli
     def elenco(self):
+        """I portafogli della cartella, ognuno nella versione più recente."""
         try:
-            return [i["file"] for i in self.pf.elenco()]
+            return [i["file"] for i in programma.versioni_recenti(self.pf.elenco())]
         except Exception:
             return []
 
     def corrente(self):
         el = self.elenco()
-        f = self.imp.d.get("file")
-        if f in el:
-            return f
+        scelto = self.imp.d.get("file")
+        if scelto:  # la versione può essere cambiata: Roberto_V1.json -> Roberto_V3.json
+            f = next((x for x in el if programma.parti_file(x)[0] == programma.parti_file(scelto)[0]), None)
+            if f:
+                return f
         u = None
         try:
             u = self.pf.ultimo()
@@ -518,13 +522,30 @@ class Widget:
         t = self.fallito.get(f)
         return t is not None and time.time() - t < 600
 
+    def _segui_cartella(self):
+        """Ogni minuto, in un filo a parte: se nella cartella il portafoglio mostrato è cambiato o ne è arrivata una versione nuova, si ricalcola subito."""
+        try:
+            if time.time() - self.pf.ultima_lettura > 300:  # Google Drive online: ogni 5 minuti
+                self.pf.leggi_remoto()
+        except Exception:
+            pass
+        f = self.corrente()
+        base = self.basi.get(f)
+        if f and f not in self.in_corso and (base is None or base[1] != self.pf.definizione(f)):
+            self.da_aggiornare = True  # lo avvia il thread principale
+
     def _poll(self):
+        if self.da_aggiornare:
+            self.da_aggiornare = False
+            self.aggiorna(True)
         if self.da_ridisegnare:
             self.da_ridisegnare = False
             self.disegna()
         self.giro = getattr(self, "giro", 0) + 1
         if self.giro % 10 == 0:  # ogni 3 secondi circa: prezzi nuovi scaricati dalla pagina?
             self._segui_gettex()
+        if self.giro % 200 == 0:  # ogni minuto
+            threading.Thread(target=self._segui_cartella, daemon=True).start()
         if self.imp.d.get("livello", "sfondo") == "sfondo" and self.giro % 3 == 0:
             self.manda_dietro()  # circa una volta al secondo: resta dietro anche se un'altra finestra viene aperta o spostata
         self.r.after(300, self._poll)
